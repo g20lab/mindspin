@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2d31">
+<title>MindSpin</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&display=swap" rel="stylesheet">
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+<div id="app">
+  
+  <section id="screen" aria-label="Screen">
+    <div id="lcd">
+      <div id="sbar"><span>MindSpin</span><span class="path" id="spath"></span><span class="dots" id="sdots"></span><button class="gear" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+      <div id="view"><div class="pane on" id="paneA"></div><div class="pane" id="paneB"></div></div>
+      <div id="list"><div class="hd" id="listHd"></div><div class="rows" id="listRows"></div></div>
+      <div id="strip" aria-live="polite"><span class="d" id="stripD"></span><span class="nm" id="stripN"></span><span class="ct" id="stripC"></span></div>
+      <div id="banner"></div><div id="jump"></div>
+      <div id="boot"><img id="bootImg" alt=""><b>MindSpin</b><div class="sub">Don’t scroll. Spin.</div><div class="flash" id="bootFlash"></div></div>
+    </div>
+  </section>
+  <section id="deck" aria-label="Wheel">
+    <div id="pad"></div>
+    <svg id="wheel" viewBox="-190 -190 380 380" aria-hidden="true"></svg>
+  </section>
+  <section id="controls">
+    <div class="lbtns">
+      <button class="pb" id="bHome" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>Home</button>
+      <button class="pb" id="bSize" aria-label="Screen size">Screen</button>
+    </div>
+    <div id="dpad" role="group" aria-label="Thumb cross">
+      <div class="cross" aria-hidden="true"><svg viewBox="-1 -1 152 152"><defs><linearGradient id="gX" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#464a50"/><stop offset="1" stop-color="#2a2c30"/></linearGradient></defs><path d="M62 0h26a12 12 0 0 1 12 12v38h38a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12h-38v38a12 12 0 0 1-12 12h-26a12 12 0 0 1-12-12v-38h-38a12 12 0 0 1-12-12v-26a12 12 0 0 1 12-12h38v-38a12 12 0 0 1 12-12z"/></svg></div>
+      <button class="dk up" id="dUp" aria-label="List"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>List</button>
+      <button class="dk lt" id="dLt" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z" fill="currentColor"/></svg>Back</button>
+      <button class="dk rt" id="dRt" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z" fill="currentColor"/></svg>Fwd</button>
+      <button class="dk dn" id="dDn" aria-label="Open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open</button>
+      <button class="dk ct" id="dCt" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3.1-1.6 4.2-3.5M13.3 9.5C14.4 8 15.6 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+    </div>
+  </section>
+  <div id="article" aria-label="Artwork page"></div>
+  <div id="scrim"></div><div id="sheet" role="dialog"></div><div id="toast" role="status"></div>
+</div>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{
+ "when": "2026-12-04 12:37",
+ "viewport": "390x700",
+ "passed": 20,
+ "total": 20,
+ "results": [
+  [
+   "no script errors at load",
+   true,
+   "[]"
+  ],
+  [
+   "opens on 19th-Century Europe \u203a Post-Impressionism \u203a Van Gogh",
+   true,
+   "['c19', 'postimp', 'vangogh']"
+  ],
+  [
+   "screen, wheel and thumb pad all fit on screen",
+   true,
+   ""
+  ],
+  [
+   "middle ring turns alone (2 detents)",
+   true,
+   "([10, 3, 0], [10, 5, 0])"
+  ],
+  [
+   "inner ring turns alone",
+   true,
+   "([10, 5, 0], [10, 5, -2])"
+  ],
+  [
+   "back on Van Gogh after reversing",
+   true,
+   "['c19', 'postimp', 'vangogh']"
+  ],
+  [
+   "Select enters Van Gogh: outer = his works",
+   true,
+   "['cypresses', 'cypresses~story', 'irises']"
+  ],
+  [
+   "middle ring = facets of the work, inner = links",
+   true,
+   "['cypresses', 'cypresses~story', 'irises']"
+  ],
+  [
+   "d-pad Next steps the focused ring by one",
+   true,
+   "['vgstraw', 'vgstraw~story', 'shower']"
+  ],
+  [
+   "d-pad List shows the ring as a menu on the screen",
+   true,
+   ""
+  ],
+  [
+   "middle ring reaches \"Same era\" facet",
+   true,
+   "['cypresses', 'cypresses~era', 'irises']"
+  ],
+  [
+   "Select on \"Same era\" enters a list of linked works from other areas",
+   true,
+   "['irises', 'irises~story', 'roses']"
+  ],
+  [
+   "Select on a linked work tunnels to it",
+   true,
+   "('vangogh', ['irises', 'irises~story', 'roses'])"
+  ],
+  [
+   "d-pad Open shows the artwork page",
+   true,
+   "irises"
+  ],
+  [
+   "Back x N returns to the very start exactly",
+   true,
+   "['c19', 'postimp', 'vangogh']"
+  ],
+  [
+   "Shuffle lands on a work and labels it",
+   true,
+   "['kouros', 'kouros~story', 'eros']"
+  ],
+  [
+   "B: focused middle ring turns from a drag on the outer ring",
+   true,
+   "([0, 0, 0], [0, 2, 0])"
+  ],
+  [
+   "C: 60 px stroke on inner ring = 2 detents",
+   true,
+   "([0, 2, 0], [0, 2, 2])"
+  ],
+  [
+   "every work has 5+ facets and every link facet has content",
+   true,
+   "[]"
+  ],
+  [
+   "no script errors during run",
+   true,
+   "[]"
+  ]
+ ]
+}

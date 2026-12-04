@@ -1,0 +1,962 @@
+[
+ {
+  "id": "perneb",
+  "n": "Mastaba Tomb of Perneb",
+  "y": -2350,
+  "dt": "c. 2381\u20132323 BCE",
+  "m": "Limestone, paint",
+  "artist": null,
+  "era": "Ancient Egypt",
+  "dept": "Egyptian Art"
+ },
+ {
+  "id": "william",
+  "n": "Hippopotamus (\"William\")",
+  "y": -1920,
+  "dt": "c. 1961\u20131878 BCE",
+  "m": "Faience",
+  "artist": null,
+  "era": "Ancient Egypt",
+  "dept": "Egyptian Art"
+ },
+ {
+  "id": "khnum",
+  "n": "Coffin of Khnumhotep",
+  "y": -1900,
+  "dt": "c. 1981\u20131802 BCE",
+  "m": "Wood, paint",
+  "artist": null,
+  "era": "Ancient Egypt",
+  "dept": "Egyptian Art"
+ },
+ {
+  "id": "hatshepsut",
+  "n": "Seated Statue of Hatshepsut",
+  "y": -1470,
+  "dt": "c. 1479\u20131458 BCE",
+  "m": "Indurated limestone, paint",
+  "artist": null,
+  "era": "Ancient Egypt",
+  "dept": "Egyptian Art"
+ },
+ {
+  "id": "dendur",
+  "n": "Temple of Dendur",
+  "y": -10,
+  "dt": "c. 10 BCE",
+  "m": "Aeolian sandstone",
+  "artist": null,
+  "era": "Ancient Egypt",
+  "dept": "Egyptian Art"
+ },
+ {
+  "id": "gudea",
+  "n": "Seated statue of Gudea",
+  "y": -2090,
+  "dt": "c. 2090 BCE",
+  "m": "Diorite",
+  "artist": null,
+  "era": "Ancient Near East",
+  "dept": "Ancient Near Eastern Art"
+ },
+ {
+  "id": "lamassu",
+  "n": "Human-headed winged lion (lamassu)",
+  "y": -870,
+  "dt": "c. 883\u2013859 BCE",
+  "m": "Gypsum alabaster",
+  "artist": null,
+  "era": "Ancient Near East",
+  "dept": "Ancient Near Eastern Art"
+ },
+ {
+  "id": "genie",
+  "n": "Relief panel: winged genie",
+  "y": -870,
+  "dt": "c. 883\u2013859 BCE",
+  "m": "Gypsum alabaster",
+  "artist": null,
+  "era": "Ancient Near East",
+  "dept": "Ancient Near Eastern Art"
+ },
+ {
+  "id": "kouros",
+  "n": "Marble statue of a kouros",
+  "y": -585,
+  "dt": "c. 590\u2013580 BCE",
+  "m": "Marble",
+  "artist": null,
+  "era": "Greek & Roman",
+  "dept": "Greek and Roman Art"
+ },
+ {
+  "id": "eros",
+  "n": "Bronze statue of Eros sleeping",
+  "y": -200,
+  "dt": "3rd\u20132nd century BCE",
+  "m": "Bronze",
+  "artist": null,
+  "era": "Greek & Roman",
+  "dept": "Greek and Roman Art"
+ },
+ {
+  "id": "boscoreale",
+  "n": "Cubiculum from the Villa of P. Fannius Synistor at Boscoreale",
+  "y": -45,
+  "dt": "c. 50\u201340 BCE",
+  "m": "Fresco",
+  "artist": null,
+  "era": "Greek & Roman",
+  "dept": "Greek and Roman Art"
+ },
+ {
+  "id": "sarco",
+  "n": "Marble sarcophagus with the Triumph of Dionysus and the Seasons",
+  "y": 265,
+  "dt": "c. 260\u2013270 CE",
+  "m": "Marble",
+  "artist": null,
+  "era": "Greek & Roman",
+  "dept": "Greek and Roman Art"
+ },
+ {
+  "id": "nightwhite",
+  "n": "Night-Shining White",
+  "y": 750,
+  "dt": "c. 750",
+  "m": "Handscroll; ink on paper",
+  "artist": "Han Gan",
+  "era": "Asian Art",
+  "dept": "Asian Art"
+ },
+ {
+  "id": "oldtrees",
+  "n": "Old Trees, Level Distance",
+  "y": 1080,
+  "dt": "c. 1080",
+  "m": "Handscroll; ink and color on silk",
+  "artist": "Guo Xi",
+  "era": "Asian Art",
+  "dept": "Asian Art"
+ },
+ {
+  "id": "greatwave",
+  "n": "Under the Wave off Kanagawa (The Great Wave)",
+  "y": 1831,
+  "dt": "c. 1830\u201332",
+  "m": "Woodblock print; ink and color on paper",
+  "artist": "Katsushika Hokusai",
+  "era": "Asian Art",
+  "dept": "Asian Art"
+ },
+ {
+  "id": "shower",
+  "n": "Sudden Shower over Shin-\u014chashi Bridge and Atake",
+  "y": 1857,
+  "dt": "1857",
+  "m": "Woodblock print; ink and color on paper",
+  "artist": "Utagawa Hiroshige",
+  "era": "Asian Art",
+  "dept": "Asian Art"
+ },
+ {
+  "id": "mihrab",
+  "n": "Mihrab from the Madrasa Imami, Isfahan",
+  "y": 1355,
+  "dt": "c. 1354\u201355",
+  "m": "Mosaic of glazed tiles",
+  "artist": null,
+  "era": "Arts of the Islamic World",
+  "dept": "Islamic Art"
+ },
+ {
+  "id": "sada",
+  "n": "The Feast of Sada (Shahnama of Shah Tahmasp)",
+  "y": 1525,
+  "dt": "c. 1525",
+  "m": "Opaque watercolor, ink, silver and gold on paper",
+  "artist": "Sultan Muhammad",
+  "era": "Arts of the Islamic World",
+  "dept": "Islamic Art"
+ },
+ {
+  "id": "damascus",
+  "n": "Damascus Room",
+  "y": 1707,
+  "dt": "1707",
+  "m": "Wood, gesso, paint, gold, marble",
+  "artist": null,
+  "era": "Arts of the Islamic World",
+  "dept": "Islamic Art"
+ },
+ {
+  "id": "iyoba",
+  "n": "Queen Mother Pendant Mask: Iyoba",
+  "y": 1530,
+  "dt": "16th century",
+  "m": "Ivory, iron, copper",
+  "artist": null,
+  "era": "Africa, Oceania & the Americas",
+  "dept": "Arts of Africa, Oceania, and the Americas"
+ },
+ {
+  "id": "couple",
+  "n": "Seated Couple",
+  "y": 1700,
+  "dt": "16th\u201319th century",
+  "m": "Wood, metal",
+  "artist": null,
+  "era": "Africa, Oceania & the Americas",
+  "dept": "Arts of Africa, Oceania, and the Americas"
+ },
+ {
+  "id": "cross",
+  "n": "The Cloisters Cross",
+  "y": 1155,
+  "dt": "c. 1150\u201360",
+  "m": "Walrus ivory",
+  "artist": null,
+  "era": "Medieval & The Cloisters",
+  "dept": "Medieval Art and The Cloisters"
+ },
+ {
+  "id": "duccio_mc",
+  "n": "Madonna and Child",
+  "y": 1295,
+  "dt": "c. 1290\u20131300",
+  "m": "Tempera and gold on wood",
+  "artist": "Duccio di Buoninsegna",
+  "era": "Medieval & The Cloisters",
+  "dept": "Medieval Art and The Cloisters"
+ },
+ {
+  "id": "unicorn",
+  "n": "The Unicorn Rests in a Garden",
+  "y": 1500,
+  "dt": "c. 1495\u20131505",
+  "m": "Wool, silk, silver and gilt wefts",
+  "artist": null,
+  "era": "Medieval & The Cloisters",
+  "dept": "Medieval Art and The Cloisters"
+ },
+ {
+  "id": "merode",
+  "n": "Annunciation Triptych (Merode Altarpiece)",
+  "y": 1430,
+  "dt": "c. 1427\u201332",
+  "m": "Oil on oak",
+  "artist": "Workshop of Robert Campin",
+  "era": "Medieval & The Cloisters",
+  "dept": "Medieval Art and The Cloisters"
+ },
+ {
+  "id": "lippi_pw",
+  "n": "Portrait of a Woman with a Man at a Casement",
+  "y": 1440,
+  "dt": "c. 1440",
+  "m": "Tempera on wood",
+  "artist": "Fra Filippo Lippi",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "mantegna_ad",
+  "n": "The Adoration of the Shepherds",
+  "y": 1451,
+  "dt": "c. 1450\u201351",
+  "m": "Tempera on canvas, transferred from wood",
+  "artist": "Andrea Mantegna",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "jerome",
+  "n": "The Last Communion of Saint Jerome",
+  "y": 1495,
+  "dt": "early 1490s",
+  "m": "Tempera and gold on wood",
+  "artist": "Sandro Botticelli",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "colonna",
+  "n": "Madonna and Child Enthroned with Saints",
+  "y": 1504,
+  "dt": "c. 1504",
+  "m": "Oil and gold on wood",
+  "artist": "Raphael",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "sibyl",
+  "n": "Studies for the Libyan Sibyl",
+  "y": 1511,
+  "dt": "c. 1510\u201311",
+  "m": "Red chalk",
+  "artist": "Michelangelo",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "venusadonis",
+  "n": "Venus and Adonis",
+  "y": 1555,
+  "dt": "1550s",
+  "m": "Oil on canvas",
+  "artist": "Titian",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "lastjudg",
+  "n": "The Crucifixion; The Last Judgment",
+  "y": 1440,
+  "dt": "c. 1440\u201341",
+  "m": "Oil on canvas, transferred from wood",
+  "artist": "Jan van Eyck",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "carthusian",
+  "n": "Portrait of a Carthusian",
+  "y": 1446,
+  "dt": "1446",
+  "m": "Oil on wood",
+  "artist": "Petrus Christus",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "portinari",
+  "n": "Tommaso and Maria Portinari",
+  "y": 1470,
+  "dt": "c. 1470",
+  "m": "Oil on wood",
+  "artist": "Hans Memling",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "adameve",
+  "n": "Adam and Eve",
+  "y": 1504,
+  "dt": "1504",
+  "m": "Engraving",
+  "artist": "Albrecht D\u00fcrer",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "harvesters",
+  "n": "The Harvesters",
+  "y": 1565,
+  "dt": "1565",
+  "m": "Oil on wood",
+  "artist": "Pieter Bruegel the Elder",
+  "era": "Renaissance",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "aristotle",
+  "n": "Aristotle with a Bust of Homer",
+  "y": 1653,
+  "dt": "1653",
+  "m": "Oil on canvas",
+  "artist": "Rembrandt van Rijn",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "remself",
+  "n": "Self-Portrait",
+  "y": 1660,
+  "dt": "1660",
+  "m": "Oil on canvas",
+  "artist": "Rembrandt van Rijn",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "flora",
+  "n": "Flora",
+  "y": 1654,
+  "dt": "c. 1654",
+  "m": "Oil on canvas",
+  "artist": "Rembrandt van Rijn",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "pitcher",
+  "n": "Young Woman with a Water Pitcher",
+  "y": 1662,
+  "dt": "c. 1662",
+  "m": "Oil on canvas",
+  "artist": "Johannes Vermeer",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "maid",
+  "n": "A Maid Asleep",
+  "y": 1657,
+  "dt": "c. 1656\u201357",
+  "m": "Oil on canvas",
+  "artist": "Johannes Vermeer",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "studyyw",
+  "n": "Study of a Young Woman",
+  "y": 1666,
+  "dt": "c. 1665\u201367",
+  "m": "Oil on canvas",
+  "artist": "Johannes Vermeer",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "merry",
+  "n": "Merrymakers at Shrovetide",
+  "y": 1616,
+  "dt": "c. 1616\u201317",
+  "m": "Oil on canvas",
+  "artist": "Frans Hals",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "toledo",
+  "n": "View of Toledo",
+  "y": 1600,
+  "dt": "c. 1599\u20131600",
+  "m": "Oil on canvas",
+  "artist": "El Greco",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "cardinal",
+  "n": "Portrait of a Cardinal",
+  "y": 1600,
+  "dt": "c. 1600",
+  "m": "Oil on canvas",
+  "artist": "El Greco",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "pareja",
+  "n": "Juan de Pareja",
+  "y": 1650,
+  "dt": "1650",
+  "m": "Oil on canvas",
+  "artist": "Diego Vel\u00e1zquez",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "musicians",
+  "n": "The Musicians",
+  "y": 1597,
+  "dt": "1597",
+  "m": "Oil on canvas",
+  "artist": "Caravaggio",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "peter",
+  "n": "The Denial of Saint Peter",
+  "y": 1610,
+  "dt": "1610",
+  "m": "Oil on canvas",
+  "artist": "Caravaggio",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "esther",
+  "n": "Esther before Ahasuerus",
+  "y": 1629,
+  "dt": "c. 1628\u201330",
+  "m": "Oil on canvas",
+  "artist": "Artemisia Gentileschi",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "rubensfam",
+  "n": "Rubens, His Wife Helena Fourment, and Their Son Frans",
+  "y": 1635,
+  "dt": "c. 1635",
+  "m": "Oil on wood",
+  "artist": "Peter Paul Rubens",
+  "era": "Baroque",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "mezzetin",
+  "n": "Mezzetin",
+  "y": 1719,
+  "dt": "c. 1718\u201320",
+  "m": "Oil on canvas",
+  "artist": "Antoine Watteau",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "loveletter",
+  "n": "The Love Letter",
+  "y": 1772,
+  "dt": "early 1770s",
+  "m": "Oil on canvas",
+  "artist": "Jean Honor\u00e9 Fragonard",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "labille_sp",
+  "n": "Self-Portrait with Two Pupils",
+  "y": 1785,
+  "dt": "1785",
+  "m": "Oil on canvas",
+  "artist": "Ad\u00e9la\u00efde Labille-Guiard",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "mmegrand",
+  "n": "Madame Grand",
+  "y": 1783,
+  "dt": "1783",
+  "m": "Oil on canvas",
+  "artist": "\u00c9lisabeth Vig\u00e9e Le Brun",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "socrates",
+  "n": "The Death of Socrates",
+  "y": 1787,
+  "dt": "1787",
+  "m": "Oil on canvas",
+  "artist": "Jacques Louis David",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "redboy",
+  "n": "Manuel Osorio Manrique de Z\u00fa\u00f1iga",
+  "y": 1788,
+  "dt": "1787\u201388",
+  "m": "Oil on canvas",
+  "artist": "Francisco de Goya",
+  "era": "18th Century",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "whalers",
+  "n": "Whalers",
+  "y": 1845,
+  "dt": "c. 1845",
+  "m": "Oil on canvas",
+  "artist": "J. M. W. Turner",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "natchez",
+  "n": "The Natchez",
+  "y": 1835,
+  "dt": "1823\u201324 and 1835",
+  "m": "Oil on canvas",
+  "artist": "Eug\u00e8ne Delacroix",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "leblanc",
+  "n": "Madame Jacques-Louis Leblanc",
+  "y": 1823,
+  "dt": "1823",
+  "m": "Oil on canvas",
+  "artist": "Jean Auguste Dominique Ingres",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "parrot",
+  "n": "Woman with a Parrot",
+  "y": 1866,
+  "dt": "1866",
+  "m": "Oil on canvas",
+  "artist": "Gustave Courbet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "horsefair",
+  "n": "The Horse Fair",
+  "y": 1855,
+  "dt": "1852\u201355",
+  "m": "Oil on canvas",
+  "artist": "Rosa Bonheur",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "haystacksm",
+  "n": "Haystacks: Autumn",
+  "y": 1874,
+  "dt": "c. 1874",
+  "m": "Oil on canvas",
+  "artist": "Jean-Fran\u00e7ois Millet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "saintadresse",
+  "n": "Garden at Sainte-Adresse",
+  "y": 1867,
+  "dt": "1867",
+  "m": "Oil on canvas",
+  "artist": "Claude Monet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "grenouillere",
+  "n": "La Grenouill\u00e8re",
+  "y": 1869,
+  "dt": "1869",
+  "m": "Oil on canvas",
+  "artist": "Claude Monet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "haystacks",
+  "n": "Haystacks (Effect of Snow and Sun)",
+  "y": 1891,
+  "dt": "1891",
+  "m": "Oil on canvas",
+  "artist": "Claude Monet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "bridge",
+  "n": "Bridge over a Pond of Water Lilies",
+  "y": 1899,
+  "dt": "1899",
+  "m": "Oil on canvas",
+  "artist": "Claude Monet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "parliament",
+  "n": "The Houses of Parliament (Effect of Fog)",
+  "y": 1904,
+  "dt": "1903\u201304",
+  "m": "Oil on canvas",
+  "artist": "Claude Monet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "charpentier",
+  "n": "Madame Georges Charpentier and Her Children",
+  "y": 1878,
+  "dt": "1878",
+  "m": "Oil on canvas",
+  "artist": "Pierre-Auguste Renoir",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "seashore",
+  "n": "By the Seashore",
+  "y": 1883,
+  "dt": "1883",
+  "m": "Oil on canvas",
+  "artist": "Pierre-Auguste Renoir",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "danceclass",
+  "n": "The Dance Class",
+  "y": 1874,
+  "dt": "1874",
+  "m": "Oil on canvas",
+  "artist": "Edgar Degas",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "littledancer",
+  "n": "The Little Fourteen-Year-Old Dancer",
+  "y": 1880,
+  "dt": "modeled 1878\u201381, cast 1922",
+  "m": "Bronze, cotton skirt, satin ribbon",
+  "artist": "Edgar Degas",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "boating",
+  "n": "Boating",
+  "y": 1874,
+  "dt": "1874",
+  "m": "Oil on canvas",
+  "artist": "\u00c9douard Manet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "spanishsinger",
+  "n": "The Spanish Singer",
+  "y": 1860,
+  "dt": "1860",
+  "m": "Oil on canvas",
+  "artist": "\u00c9douard Manet",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "cypresses",
+  "n": "Wheat Field with Cypresses",
+  "y": 1889,
+  "dt": "1889",
+  "m": "Oil on canvas",
+  "artist": "Vincent van Gogh",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "vgstraw",
+  "n": "Self-Portrait with a Straw Hat",
+  "y": 1887,
+  "dt": "1887",
+  "m": "Oil on canvas",
+  "artist": "Vincent van Gogh",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "irises",
+  "n": "Irises",
+  "y": 1890,
+  "dt": "1890",
+  "m": "Oil on canvas",
+  "artist": "Vincent van Gogh",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "roses",
+  "n": "Roses",
+  "y": 1890,
+  "dt": "1890",
+  "m": "Oil on canvas",
+  "artist": "Vincent van Gogh",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "cardplayers",
+  "n": "The Card Players",
+  "y": 1891,
+  "dt": "1890\u201392",
+  "m": "Oil on canvas",
+  "artist": "Paul C\u00e9zanne",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "montsv",
+  "n": "Mont Sainte-Victoire",
+  "y": 1904,
+  "dt": "c. 1902\u201306",
+  "m": "Oil on canvas",
+  "artist": "Paul C\u00e9zanne",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "parade",
+  "n": "Circus Sideshow (Parade de cirque)",
+  "y": 1888,
+  "dt": "1887\u201388",
+  "m": "Oil on canvas",
+  "artist": "Georges Seurat",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "iaorana",
+  "n": "Ia Orana Maria (Hail Mary)",
+  "y": 1891,
+  "dt": "1891",
+  "m": "Oil on canvas",
+  "artist": "Paul Gauguin",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "twotahitian",
+  "n": "Two Tahitian Women",
+  "y": 1899,
+  "dt": "1899",
+  "m": "Oil on canvas",
+  "artist": "Paul Gauguin",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "mada",
+  "n": "M\u00e4da Primavesi",
+  "y": 1913,
+  "dt": "1912\u201313",
+  "m": "Oil on canvas",
+  "artist": "Gustav Klimt",
+  "era": "19th-Century Europe",
+  "dept": "European Paintings"
+ },
+ {
+  "id": "oxbow",
+  "n": "The Oxbow",
+  "y": 1836,
+  "dt": "1836",
+  "m": "Oil on canvas",
+  "artist": "Thomas Cole",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "andes",
+  "n": "Heart of the Andes",
+  "y": 1859,
+  "dt": "1859",
+  "m": "Oil on canvas",
+  "artist": "Frederic Edwin Church",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "landers",
+  "n": "The Rocky Mountains, Lander\u2019s Peak",
+  "y": 1863,
+  "dt": "1863",
+  "m": "Oil on canvas",
+  "artist": "Albert Bierstadt",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "delaware",
+  "n": "Washington Crossing the Delaware",
+  "y": 1851,
+  "dt": "1851",
+  "m": "Oil on canvas",
+  "artist": "Emanuel Leutze",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "madamex",
+  "n": "Madame X (Madame Pierre Gautreau)",
+  "y": 1884,
+  "dt": "1883\u201384",
+  "m": "Oil on canvas",
+  "artist": "John Singer Sargent",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "teatable",
+  "n": "Lady at the Tea Table",
+  "y": 1885,
+  "dt": "1883\u201385",
+  "m": "Oil on canvas",
+  "artist": "Mary Cassatt",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "gulfstream",
+  "n": "The Gulf Stream",
+  "y": 1899,
+  "dt": "1899",
+  "m": "Oil on canvas",
+  "artist": "Winslow Homer",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "northeaster",
+  "n": "Northeaster",
+  "y": 1895,
+  "dt": "1895",
+  "m": "Oil on canvas",
+  "artist": "Winslow Homer",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "schmitt",
+  "n": "Max Schmitt in a Single Scull",
+  "y": 1871,
+  "dt": "1871",
+  "m": "Oil on canvas",
+  "artist": "Thomas Eakins",
+  "era": "The American Wing",
+  "dept": "The American Wing"
+ },
+ {
+  "id": "henry2",
+  "n": "Armor of Henry II of France",
+  "y": 1555,
+  "dt": "c. 1555",
+  "m": "Steel, gold, silver, leather, textile",
+  "artist": null,
+  "era": "Arms & Armor",
+  "dept": "Arms and Armor"
+ },
+ {
+  "id": "clifford",
+  "n": "Armor of George Clifford, Third Earl of Cumberland",
+  "y": 1583,
+  "dt": "c. 1580\u201385",
+  "m": "Steel, gold, leather",
+  "artist": null,
+  "era": "Arms & Armor",
+  "dept": "Arms and Armor"
+ },
+ {
+  "id": "cristofori",
+  "n": "Grand Piano by Bartolomeo Cristofori",
+  "y": 1720,
+  "dt": "1720",
+  "m": "Cypress, boxwood, ebony and other woods",
+  "artist": null,
+  "era": "Musical Instruments",
+  "dept": "Musical Instruments"
+ },
+ {
+  "id": "gould",
+  "n": "The \"Gould\" Violin by Antonio Stradivari",
+  "y": 1693,
+  "dt": "1693",
+  "m": "Spruce, maple, ebony",
+  "artist": null,
+  "era": "Musical Instruments",
+  "dept": "Musical Instruments"
+ }
+]

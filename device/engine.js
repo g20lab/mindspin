@@ -1,0 +1,817 @@
+/* MindSpin instrument engine v0.2.0 — ArtSpin channel, graphite skin.
+   Same three-ring touch engine and variants A/B/C as v0.1.0; new screen, thumb controls and content adapter. */
+{
+const $ = id => document.getElementById(id);
+const VERSION = 'v0.3.0';
+const store = { get(k, d) { try { const v = localStorage.getItem('ms_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ms_' + k, JSON.stringify(v)); } catch (e) {} } };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mod = (a, n) => ((a % n) + n) % n, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const IMG = window.ART_IMAGES || {};   // workId -> relative image path (filled by tools/fetch_met_images.py)
+
+/* ================= content graph ================= */
+PORTALS.find(p => p.id === 'art').c = ART.ERAS;   // ArtSpin carries the full v0.2.0 collection
+/* Harvested works (Met, Art Institute of Chicago, National Gallery of Art): merged into periods → movements → artists. */
+(function mergeHarvest() {
+  const H = window.HARVEST || [], slug = s => s.normalize('NFKD').replace(/[^\w]/g, '').toLowerCase(), MUSNAME = { met: 'The Metropolitan Museum of Art', aic: 'the Art Institute of Chicago', nga: 'the National Gallery of Art in Washington' };
+  const RANGES = { renaissance: 'c. 1400 – 1600', baroque: 'c. 1590 – 1770' };
+  H.forEach(m => {
+    const era = ART.ERAS.find(e => e.id === m.era); if (!era) return; if (RANGES[era.id]) era.range = RANGES[era.id];
+    let mv = era.c.find(x => x.id === m.id); if (!mv) { mv = { id: m.id, kind: 'move', n: m.n, abbr: m.abbr, line: m.line, c: [] }; era.c.push(mv); }
+    m.artists.forEach(a => {
+      if (!a.works.length) return;
+      let ar = mv.c.find(x => x.kind === 'artist' && slug(x.n) === slug(a.n));
+      if (!ar) { ar = { id: slug(a.n) + '-' + m.id, kind: 'artist', n: a.n, life: a.life, nat: a.nat, ini: a.n.split(' ').filter(w => /^[A-ZÀ-Ý]/.test(w)).map(w => w[0]).join('').slice(0, 2), line: a.pl, c: [] }; mv.c.push(ar); }
+      ar.bio = ar.bio || a.bio;
+      a.works.forEach(w => ar.c.push({ id: w.id, kind: 'work', n: w.n, y: w.y, dt: w.dt || '', m: w.m || '', pl: a.pl, co: a.co, pal: ['#d9cdb4', '#a88f62', '#5c4a33', '#211b14'],
+        sh: w.w > w.h * 1.15 ? 'land' : 'port', fr: 'gilt', auto: true, s: a.bio + ' This work is in the collection of ' + MUSNAME[w.mus] + '.', lk: '' }));
+      ar.c.sort((p, q) => (p.y || 0) - (q.y || 0));
+    });
+  });
+})();
+/* Breadth: every period filled from the Met (CC0). Named makers get their own artist node when they appear twice or more in a topic. */
+(function mergeBroad() {
+  const BD = window.BROAD; if (!BD) return; const slug = s => s.normalize('NFKD').replace(/[^\w]/g, '').toLowerCase(), clean = s => String(s || '').replace(/<[^>]+>/g, '').trim();
+  BD.eras.forEach(([id, n, ic, range, dept, line]) => { if (!ART.ERAS.find(e => e.id === id)) ART.ERAS.push({ id, kind: 'era', n, ic, range, dept, line, c: [] }); });
+  BD.movements.forEach(m => {
+    const era = ART.ERAS.find(e => e.id === m.era); if (!era || !m.works.length) return;
+    let mv = era.c.find(x => x.id === m.id); if (!mv) { mv = { id: m.id, kind: 'move', n: m.n, abbr: m.abbr, line: m.line, c: [] }; era.c.push(mv); }
+    mv.intro = m.intro;
+    const counts = {}; m.works.forEach(w => { if (w.artist) counts[w.artist] = (counts[w.artist] || 0) + 1; });
+    m.works.forEach(w => {
+      const node = { id: w.id, kind: 'work', n: clean(w.n), y: w.y, dt: w.dt, m: w.m, pl: w.pl || w.culture || '', co: w.co || '', pal: ['#d9cdb4', '#a88f62', '#5c4a33', '#211b14'],
+        sh: w.w > w.h * 1.15 ? 'land' : 'port', fr: m.era === 'photo' ? 'plain' : (w.m || '').match(/oil|tempera|canvas|panel/i) ? 'gilt' : 'none', auto: true, hdr: 'About ' + m.n,
+        s: m.intro + (w.culture ? ' This piece: ' + clean(w.culture) + (w.dt ? ', ' + w.dt : '') + '.' : '') + ' In the collection of The Metropolitan Museum of Art.', lk: '' };
+      if (w.artist && counts[w.artist] > 1) {
+        let ar = mv.c.find(x => x.kind === 'artist' && slug(x.n) === slug(w.artist));
+        if (!ar) { ar = { id: slug(w.artist) + '-' + m.id, kind: 'artist', n: w.artist, life: (w.life || '').replace(/^.*?,\s*/, '') || '', nat: (w.life || '').split(',')[0] || '', ini: w.artist.split(' ').filter(x => /^[A-ZÀ-Ý]/.test(x)).map(x => x[0]).join('').slice(0, 2) || w.artist[0], line: w.pl || '', c: [] }; mv.c.push(ar); }
+        ar.c.push(node); ar.c.sort((p, q) => (p.y || 0) - (q.y || 0));
+      } else mv.c.push(node);
+    });
+  });
+})();
+/* Within each movement, artists are listed A–Z by the name people look them up under (works without a named artist come first). */
+const SORTKEY = { 'Rembrandt van Rijn': 'Rembrandt', 'Pieter Bruegel the Elder': 'Bruegel', 'Workshop of Robert Campin': 'Campin', 'Duccio di Buoninsegna': 'Duccio',
+  'Élisabeth Vigée Le Brun': 'Vigée Le Brun', 'Katsushika Hokusai': 'Hokusai', 'Utagawa Hiroshige': 'Hiroshige', 'Han Gan': 'Han Gan', 'Guo Xi': 'Guo Xi', 'Sultan Muhammad': 'Sultan Muhammad' };
+const sortKey = n => SORTKEY[n] || n.split(' ').slice(-1)[0];
+(function sortArtists(n) { if (n.kind === 'move' && n.c) n.c.sort((a, b) => (a.kind === 'artist') - (b.kind === 'artist') || (a.kind === 'artist' && b.kind === 'artist' ? sortKey(a.n).localeCompare(sortKey(b.n), 'en', { sensitivity: 'base' }) : a.kind === 'work' && b.kind === 'work' ? (a.y || 0) - (b.y || 0) : 0));
+  (n.c || []).forEach(sortArtists); })({ c: ART.ERAS });
+const ROOT = { id: 'home', kind: 'home', n: 'MindSpin', c: PORTALS };
+const NODES = { home: ROOT }, WORKS = [];
+(function reg(n, p, ctx) {
+  NODES[n.id] = n; if (p) n.parent = p.id;
+  const c2 = { ...ctx }; if (n.kind === 'portal') { c2.pt = n; } else if (ctx.pt) n.pt = ctx.pt;
+  if (n.kind === 'portal' && !n.fidget && n.id !== 'art') n.soon = true; if (ctx.soon) n.soon = true; if (n.soon) c2.soon = true;
+  if (n.kind === 'era') c2.era = n; if (n.kind === 'move') c2.move = n; if (n.kind === 'artist') c2.artist = n;
+  if (n.kind === 'work') { n.era = ctx.era; n.move = ctx.move; n.artist = ctx.artist; WORKS.push(n); }
+  (n.c || []).forEach(ch => reg(ch, n, c2));
+})(ROOT, null, {});
+const countWorks = n => n.kind === 'work' ? 1 : (n.c || []).reduce((a, c) => a + countWorks(c), 0);
+const countArtists = n => n.kind === 'artist' ? 1 : (n.c || []).reduce((a, c) => a + countArtists(c), 0);
+const firstWork = n => n.kind === 'work' ? n : (n.c || []).map(firstWork).find(Boolean);
+const famOf = m => { m = m.toLowerCase();
+  if (/woodblock|engraving/.test(m)) return 'print'; if (/oil/.test(m)) return 'oil'; if (/tempera/.test(m)) return 'tempera';
+  if (/chalk|handscroll|watercolor/.test(m)) return 'paper'; if (/marble|limestone|diorite|alabaster|sandstone/.test(m)) return 'stone';
+  if (/bronze|steel/.test(m)) return 'metal'; if (/faience|tile/.test(m)) return 'glaze'; if (/ivory/.test(m)) return 'ivory'; if (/wool/.test(m)) return 'textile';
+  if (/fresco/.test(m)) return 'fresco'; return 'wood'; };
+const TECH = {
+  oil: 'Oil paint: pigment ground in linseed oil. It dries slowly, so painters can blend, glaze in thin transparent layers or build thick texture.',
+  tempera: 'Egg tempera: pigment bound with egg yolk, laid down in fine hatched strokes on a gessoed wooden panel, often with gold leaf.',
+  print: 'A print: the image is cut or engraved into a block or plate, inked and pressed onto paper, so many impressions can be made.',
+  paper: 'Works on paper and silk: drawn or painted with ink, chalk or watercolour; light-sensitive, so they are shown only for short periods.',
+  stone: 'Carved stone: shaped with chisels and abrasives. Many ancient sculptures were once brightly painted.',
+  metal: 'Metalwork: bronze is cast from a model; armour is hammered, embossed and etched from sheets of steel.',
+  glaze: 'Glazed ceramic: faience and tile get their colour from glassy glazes fused in a kiln.',
+  ivory: 'Ivory carving: walrus or elephant tusk, carved with fine tools into tiny, detailed figures.',
+  textile: 'Tapestry: woven on a loom with coloured wool and silk wefts, sometimes with metal-wrapped thread.',
+  fresco: 'Fresco: pigment painted into wet lime plaster, so the colour becomes part of the wall.',
+  wood: 'Wood and mixed materials: carved, joined, painted or gilded by specialist workshops.' };
+
+const FAC = {};
+const portal = (from, to) => ({ id: 'p~' + from + '~' + to, ref: to, portal: true });
+function facets(w) {
+  if (FAC[w.id]) return FAC[w.id];
+  const byTime = WORKS.filter(o => o !== w).sort((a, b) => Math.abs(a.y - w.y) - Math.abs(b.y - w.y)); let near = byTime.filter(o => Math.abs(o.y - w.y) <= 30).slice(0, 10); if (near.length < 4) near = byTime.slice(0, 6);
+  const samePlace = WORKS.filter(o => o !== w && o.co === w.co).slice(0, 8);
+  const sameFam = WORKS.filter(o => o !== w && famOf(o.m) === famOf(w.m) && o.era !== w.era).slice(0, 8);
+  const byArtist = w.artist ? w.artist.c.filter(o => o !== w) : [];
+  const relIds = (w.rel || []).filter(id => NODES[id]).concat(byArtist.map(o => o.id), (w.move ? WORKS.filter(o => o.move === w.move && o !== w && (!w.artist || o.artist !== w.artist)) : []).map(o => o.id), (w.era ? WORKS.filter(o => o.era === w.era && o !== w) : []).map(o => o.id), near.slice(0, 3).map(o => o.id)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 6);
+  const mk = (k, n, ic, extra) => { const f = { id: w.id + '~' + k, kind: 'facet', fk: k, n, ic, parent: w.id, work: w, ...extra }; NODES[f.id] = f; return f; };
+  const chans = [{ id: 'chan~travel~' + w.id, kind: 'chan', chan: 'TravelSpin', n: 'TravelSpin · ' + w.pl, ic: 'i:plane', work: w, relIds: samePlace.map(o => o.id) }];
+  if (w.era && w.era.id === 'music') chans.unshift({ id: 'chan~music~' + w.id, kind: 'chan', chan: 'MusicSpin', n: 'MusicSpin · hear it', ic: 'i:music', work: w, relIds: relIds });
+  const list = [
+    mk('story', w.hdr || (w.auto ? 'About the artist' : 'Story'), 'i:book', { relIds }),
+    ...(w.lk ? [mk('look', 'Look closer', 'i:look', { relIds })] : []),
+    mk('era', (Math.abs(near[near.length - 1].y - w.y) <= 30 ? 'Same era · ' : 'Closest in time · ') + near.length, 'i:clock', { c: near.map(o => portal(w.id + 'e', o.id)) }),
+    mk('place', 'Made in ' + w.pl, 'i:pin', { c: chans.concat(samePlace.map(o => portal(w.id + 'p', o.id))) }),
+    mk('make', 'Medium & making', 'i:brush', { relIds: sameFam.map(o => o.id) })];
+  if (byArtist.length) list.push(mk('artist', 'More by ' + w.artist.n.split(' ').slice(-1)[0], 'i:user', { c: byArtist.map(o => portal(w.id + 'a', o.id)) }));
+  list.forEach(f => { (f.c || []).forEach(x => { if (x.kind === 'chan') { x.parent = f.id; NODES[x.id] = x; } }); });
+  return (FAC[w.id] = list);
+}
+const relCache = {};
+/* FidgetSpin: plain beads on every ring, no content behind them */
+const BEADS = [12, 10, 8].map((k, i) => Array.from({ length: k }, (_, j) => ({ id: 'bead' + i + '.' + j, kind: 'bead', n: 'Spin', ic: 'i:dot', ring: i })));
+const inFidget = () => S.frame === 'fidget';
+function kidsOfNode(n) {
+  if (!n) return [];
+  if (n.ref) return kidsOfNode(NODES[n.ref]);
+  if (n.id === 'fidget') return BEADS[0];
+  if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
+  if (n.kind === 'work') return facets(n);
+  if (n.c && n.c.length) return n.c;
+  if (n.relIds) return relCache[n.id] || (relCache[n.id] = n.relIds.filter(id => NODES[id]).map(id => portal(n.id, id)));
+  return [];
+}
+const tgt = it => it && it.ref ? NODES[it.ref] : it;
+const hasKids = t => t && (t.kind === 'work' || t.kind === 'home' || t.id === 'fidget' || (t.c && t.c.length));
+function chain(n) { const out = []; while (n) { out.unshift(n); n = n.parent ? NODES[n.parent] : null; } return out; }
+/* Images arrive in bundles (p/NN.jpg): fetched on first need, cut into blob URLs; a colour study shows for the moment it takes. */
+const BLOB = {}, PACK = {};
+function loadPack(n) {
+  if (PACK[n]) return PACK[n];
+  return PACK[n] = fetch('b/' + String(n).padStart(2, '0') + '.jpg').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(buf => {
+    for (const [id, v] of Object.entries(IMG)) if (v[0] === n) BLOB[id] = URL.createObjectURL(new Blob([buf.slice(v[1], v[1] + v[2])], { type: 'image/jpeg' }));
+    clearTimeout(loadPack.t); loadPack.t = setTimeout(refreshImages, 30);
+  }).catch(() => { delete PACK[n]; });
+}
+function refreshImages() {
+  try { S.viewId = null; commitView(true); RG.forEach((r, i) => { r.els.forEach(e => e._k = null); renderRing(i, true); }); if (S.art) showArticle(S.art); } catch (e) {}
+}
+function imgURL(w, size) { const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
+const imgOf = w => imgURL(w);
+const thumbOf = w => imgURL(w, 72);
+
+/* ================= icons ================= */
+const P = {
+  pyramid: '<path d="M2.5 20h19L12 4.5zM8 20l4-7.5 4 7.5"/>', ziggurat: '<path d="M3 20h18M5 20v-4h14v4M7 16v-4h10v4M9 12V8h6v4M11 8V5h2v3"/>',
+  column: '<path d="M4 21h16M5 6h14M6 3.5h12L19 6M7 6v15M12 6v15M17 6v15"/>', pagoda: '<path d="M12 2.5v3M5 9l7-3.5L19 9M8 9v3M16 9v3M4 15l8-3.5 8 3.5M7 15v6h10v-6"/>',
+  star8: '<path d="M12 2.5l2.7 4.2 4.8-1.2-1.2 4.8 4.2 2.7-4.2 2.7 1.2 4.8-4.8-1.2L12 21.5l-2.7-4.2-4.8 1.2 1.2-4.8L1.5 12l4.2-2.7-1.2-4.8 4.8 1.2z"/>',
+  mask: '<path d="M6.5 3.5h11v9a5.5 5.5 0 0 1-11 0z"/><path d="M9 9h2M13 9h2M10.5 15h3M12 3.5v2"/>', arch: '<path d="M4 21V11a8 8 0 0 1 16 0v10M8.5 21v-8a3.5 3.5 0 0 1 7 0v8M2.5 21h19"/>',
+  vitruvian: '<circle cx="12" cy="12" r="8.5"/><rect x="5.5" y="5.5" width="13" height="13"/><path d="M12 6.5v11M7 10h10"/>', candle: '<path d="M12 2.5c2.2 3 2.2 5 0 7-2.2-2-2.2-4 0-7zM9.5 10.5h5V21h-5zM7 21h10"/>',
+  fan: '<path d="M12 20.5L3.5 9.5a12 12 0 0 1 17 0zM12 20.5L8 7M12 20.5V6.5M12 20.5L16 7"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.4-1-2.4 1-1.6 2-1.6h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>', shield: '<path d="M12 3l7.5 3v6c0 4.6-3.2 7.7-7.5 9-4.3-1.3-7.5-4.4-7.5-9V6z"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', book: '<path d="M4 4.5h6.5a2 2 0 0 1 1.5 1v14a2.5 2.5 0 0 0-1.5-.8H4zM20 4.5h-6.5a2 2 0 0 0-1.5 1v14a2.5 2.5 0 0 1 1.5-.8H20z"/>',
+  look: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5M10.5 8v5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  pin: '<path d="M12 21s-6-6.4-6-11a6 6 0 0 1 12 0c0 4.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>', brush: '<path d="M14.5 4.5l5 5-8 8-5-5zM6.5 12.5c-2 .5-3 2.3-3 4.5 0 1.6-.8 2.5-1.5 3 3.5.5 7-.5 7.5-4.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', plane: '<path d="M2.5 13.5l8-2 4-7.5 2 .5-2 7.5 6 1.5v2l-6-.5-2 5.5-2-.5.5-5.5-8 .5z"/>',
+  back: '<path d="M10 6l-6 6 6 6M4 12h16"/>', shuffle: '<path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3.1-1.6 4.2-3.5M13.3 9.5C14.4 8 15.6 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  list: '<path d="M4 6h16M4 12h16M4 18h16"/>', open: '<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  prev: '<path d="M15 5l-8 7 8 7z" fill="currentColor"/>', next: '<path d="M9 5l8 7-8 7z" fill="currentColor"/>',
+  son: '<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>', soff: '<path d="M4 10v4h4l5 4V6L8 10zM17 9.5l5 5M22 9.5l-5 5"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  leaf: '<path d="M5 19c0-9 5-14 15-15-1 10-6 15-15 15zM5 19l8-8"/>', fork: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-2 1-3 4-3 7h3v11"/>',
+  rocket: '<path d="M12 2.5c3.5 2.5 5 6.5 4.5 11.5h-9C7 9 8.5 5 12 2.5zM7.5 14L5 18l3.5-1M16.5 14l2.5 4-3.5-1M10 18h4l-2 3.5z"/><circle cx="12" cy="9" r="1.6"/>',
+  chat: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', lamp: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  burst: '<path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"/><circle cx="12" cy="12" r="2.6"/>',
+  spinner: '<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.8"/><circle cx="6" cy="15.5" r="2.8"/><circle cx="18" cy="15.5" r="2.8"/><path d="M12 7.8v2M10.2 13.1l-2 1.2M13.8 13.1l2 1.2"/>',
+  dot: '<circle cx="12" cy="12" r="3"/>', big: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', small: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' };
+const svgI = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
+let clipN = 0;
+function specOf(it) { const t = tgt(it); if (!t) return 'i:book';
+  if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
+function iconSVG(spec, r, rc) {
+  const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
+  if (kind === 'img') {
+    const w = NODES[rest], id = 'ic' + (++clipN);
+    return `<clipPath id="${id}"><circle r="${r}"/></clipPath><image href="${thumbOf(w)}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle r="${r}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`;
+  }
+  const disc = `<circle r="${r}" fill="url(#gIcon)" stroke="${rc || '#9aa0a8'}" stroke-opacity=".55" stroke-width="1.2"/>`;
+  if (kind === 'tx') return disc + `<text text-anchor="middle" dominant-baseline="central" font-size="${(rest.length > 2 ? r * .62 : r * .78).toFixed(1)}" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="#e3e6ea">${esc(rest)}</text>`;
+  return disc + `<g transform="translate(${-r * .62},${-r * .62}) scale(${(r * 1.24 / 24).toFixed(3)})" fill="none" stroke="#e3e6ea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[rest] || P.book}</g>`;
+}
+
+/* ================= audio ================= */
+let AC = null, NOISE = null, lastClick = 0, OUT = null, VOICES = 0, AT0 = 0;   // AT0: scheduling offset used by the loop player
+const dest = () => OUT || AC.destination;
+function audioInit() { try {
+  if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); const n = Math.floor(AC.sampleRate * .03); NOISE = AC.createBuffer(1, n, AC.sampleRate);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+    const s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0);
+    OUT = AC.createDynamicsCompressor(); OUT.threshold.value = -16; OUT.knee.value = 12; OUT.ratio.value = 8; OUT.attack.value = .003; OUT.release.value = .25; OUT.connect(AC.destination); }
+  if (AC.state !== 'running') AC.resume().catch(() => {}); } catch (e) {} }
+['touchstart', 'touchend', 'pointerup', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, audioInit, { passive: true, capture: true }));
+/* iPhone haptics: Safari has no vibrate(), but tapping a native switch control gives a system haptic tick (iOS 18+).
+   Works best from inside touch handlers, so drags tick from pointermove; coasting spins may tick less reliably. */
+let hapLast = 0;
+const HAP = (() => { if (navigator.vibrate) return null; try {
+  const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', '');
+  l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:fixed;left:-60px;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none'; l.appendChild(i);
+  document.body.appendChild(l); return l; } catch (e) { return null; } })();
+function hap() { const t = performance.now(); if (!HAP || t - hapLast < 32) return; if (!(inFidget() ? S.fsnd : S.nav)) return; hapLast = t; try { HAP.click(); } catch (e) {} }
+const live_ = () => AC && AC.state === 'running';
+let NOISE2 = null;
+function noiseBuf() { if (!NOISE2) { const n = Math.floor(AC.sampleRate * 1.6); NOISE2 = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE2.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return NOISE2; }
+function tone(type, f0, f1, dur, gain, at, glide) {   // one synthesised note with a pitch sweep
+  const t = AC.currentTime + AT0 + (at || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency[glide === 'lin' ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](f1, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(dest()); VOICES++; o.onended = () => VOICES--; o.start(t); o.stop(t + dur + .02); return o;
+}
+function hiss(type, f0, f1, dur, gain, at, q) {         // filtered noise with a sweep
+  const t = AC.currentTime + AT0 + (at || 0), src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + dur + .02);
+}
+/* FidgetSpin sound packs: each is one consistent family; the three rings are low, middle and high voices of it */
+const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
+const PACKS = [
+  { id: 'bubbles', c: '#4ea1ff', n: 'Bubbles', play(ring, det, amp) {   // musical bubble pops: a note that blips upward
+      const f = PENTA[((det % 10) + 10) % 10] * [1, 2, 4][ring]; tone('sine', f * .7, f, .05, .34 * amp); tone('sine', f, null, .14, .16 * amp, .02); } },
+  { id: 'synth', c: '#b46cff', n: 'Electronic', play(ring, det, amp) {  // synth blips on a minor-pentatonic arpeggio
+      const MIN = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33], f = MIN[((det % 8) + 8) % 8] * [1, 2, 3][ring];
+      tone(ring === 1 ? 'sawtooth' : 'square', f, ring === 2 ? f * 1.5 : null, ring === 0 ? .09 : .06, .1 * amp); } },
+  { id: 'drums', c: '#ff9a3c', n: 'Clicks & drums', play(ring, det, amp) {  // outer kick, middle snare, inner hi-hat; every 4th a little accent
+      const acc = ((det % 4) + 4) % 4 === 0 ? 1.35 : 1;
+      if (ring === 0) { tone('sine', 150, 45, .14, .9 * amp * acc); hiss('lowpass', 2500, 400, .02, .5 * amp); }
+      else if (ring === 1) { hiss('bandpass', 1900, 900, .1, 1.3 * amp * acc, 0, .8); tone('triangle', 210, 160, .06, .2 * amp); }
+      else hiss('highpass', 7000, null, .035, .7 * amp * acc); } },
+  { id: 'chimes', c: '#6fe3d0', n: 'Wind chimes', gap: .07, play(ring, det, amp) {   // tuned metal tubes: inharmonic overtones, long ring
+      const TUBES = [523.25, 587.33, 659.25, 783.99, 880], f = TUBES[(((det * 3 + ring) % 5) + 5) % 5] * [.5, 1, 2][ring], j = Math.random() * .03;
+      [[1, .22, 3.2], [2.76, .09, 1.8], [5.4, .045, 1], [8.93, .02, .6]].forEach(([r, g, d]) => tone('sine', f * r, null, d, g * amp, j)); } },
+  { id: 'piano', c: '#f4f4f4', n: 'Piano', gap: .06, play(ring, det, amp) {   // walks through scales; the key changes as you keep spinning
+      const sc = SCALES[Math.floor(F.clicks / 48) % SCALES.length], st = sc.steps, i = ((det % st.length) + st.length) % st.length;
+      const f = 261.63 * Math.pow(2, (sc.root + st[i]) / 12) * [.25, 1, 2][ring];
+      [[1, .3, 1.8], [2, .12, 1.1], [3, .05, .7], [4, .025, .45], [5, .012, .3]].forEach(([n, g, d]) => tone(n === 1 ? 'triangle' : 'sine', f * n * Math.sqrt(1 + .0004 * n * n), null, d * (ring === 0 ? 1.4 : ring === 2 ? .7 : 1), g * amp)); } },
+  { id: 'kalimba', c: '#ffd166', n: 'Kalimba', gap: .05, play(ring, det, amp) {   // thumb piano: soft pluck, quick metallic shimmer
+      const K = [392, 440, 493.88, 587.33, 659.25, 783.99, 880], f = K[((det % 7) + 7) % 7] * [.5, 1, 2][ring];
+      tone('sine', f, null, 1.1, .3 * amp); tone('sine', f * 5.95, null, .12, .05 * amp); tone('triangle', f * 2, null, .25, .04 * amp); } }];
+const SCALES = [{ n: 'C major', root: 0, steps: [0, 2, 4, 5, 7, 9, 11] }, { n: 'A minor', root: -3, steps: [0, 2, 3, 5, 7, 8, 10] },
+  { n: 'F Lydian', root: 5, steps: [0, 2, 4, 6, 7, 9, 11] }, { n: 'D Dorian', root: 2, steps: [0, 2, 3, 5, 7, 9, 10] },
+  { n: 'G Mixolydian', root: 7, steps: [0, 2, 4, 5, 7, 9, 10] }, { n: 'E Phrygian', root: 4, steps: [0, 1, 3, 5, 7, 8, 10] }];
+const RES = [{ n: 'Light', k: .16, c: .5, drag: 1.15, rel: 1.6 }, { n: 'Medium', k: .32, c: 1.2, drag: 1, rel: 2.6 }, { n: 'Heavy', k: .85, c: 3.2, drag: .72, rel: 5 }];
+const ringLast = [0, 0, 0];
+const rp = ring => (S.rpack || [S.pack, S.pack, S.pack])[ring];   // each ring can have its own sound pack
+const RTG = ['All rings', 'Outer', 'Middle', 'Inner'];
+function fidClick(ring) {
+  const P = PACKS[rp(ring)], t = AC.currentTime; if (t - ringLast[ring] < (P.gap || .028) || VOICES > 90) return; ringLast[ring] = t;
+  const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; P.play(ring, det, amp); loopRec({ p: rp(ring), r: ring, d: det, a: amp });
+}
+function click(ring, strong) {
+  const fid = inFidget(), lvl = fid ? (S.fsnd ? 2 : 0) : S.nav;   // nav: 0 off, 1 soft, 2 on
+  if (!lvl) return;
+  if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(fid ? (strong ? 18 : 7) : (strong ? 10 : 3)); } catch (e) {}
+  else hap();
+  if (!live_()) return;
+  if (fid && !strong) return fidClick(ring);
+  const t = AC.currentTime; if (t - lastClick < .018 && !strong) return; lastClick = t;
+  const src = AC.createBufferSource(); src.buffer = NOISE; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = [1700, 2600, 3600][ring] || 2000; f.Q.value = 3.5;
+  const g = AC.createGain(), v = lvl === 1 ? .35 : 1; g.gain.setValueAtTime((strong ? 1.6 : 1.1) * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .035); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + .05);
+}
+function clunk() { click(0, true); const lvl = inFidget() ? (S.fsnd ? 2 : 0) : S.nav; if (!lvl || !live_()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + .09); g.gain.setValueAtTime(lvl === 1 ? .22 : .55, t); g.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(g); g.connect(dest()); o.start(t); o.stop(t + .14); }
+/* FidgetSpin Easter eggs: the cross arms make sounds instead of navigating (Home and Shuffle still leave) */
+const KIT = {
+  kick() { tone('sine', 160, 42, .32, 1.1); hiss('lowpass', 1800, 300, .03, .5); },
+  snare() { hiss('bandpass', 2200, 1200, .18, 1.6, 0, .7); tone('triangle', 230, 170, .09, .35); },
+  hat() { hiss('highpass', 6500, null, .07, 3.2); hiss('bandpass', 10000, null, .04, 2.2, 0, 1.5); tone('square', 4100, null, .03, .05); },
+  crash() { hiss('highpass', 4200, 2600, 1.8, 3); hiss('bandpass', 7500, 5000, 1.1, 2.4, 0, .6); hiss('lowpass', 3000, 800, .25, 1.4); }
+};
+function drum(k) { loopRec({ k }); if (S.fsnd) { audioInit(); if (live_()) KIT[k](); } hap(); const l = $('lcd'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
+/* Loop pedal (FidgetSpin): record ring clicks and drum hits, then overdub layers on top.
+   States: empty → armed (starts at your first sound) → rec → play ⇄ dub; Stop → stopped; Stop again clears. */
+const L = { st: 'empty', ev: [], len: 0, t0: 0, start: 0, layer: 0, from: 0, timer: 0, raf: 0 };
+const now_ = () => AC ? AC.currentTime : performance.now() / 1000;
+function loopRec(e) {
+  if (L.st === 'armed') { L.st = 'rec'; L.t0 = now_(); L.layer = 1; loopUI(); loopHead(); }
+  if (L.st === 'rec') L.ev.push({ ...e, t: now_() - L.t0, l: L.layer });
+  else if (L.st === 'dub') L.ev.push({ ...e, t: (now_() - L.start) % L.len, l: L.layer });
+}
+function loopFire(e) {
+  if (!S.fsnd || !live_()) return;
+  if (e.k) KIT[e.k](); else PACKS[e.p].play(e.r, e.d, e.a);
+}
+function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
+  if (!live_() || !L.len) return; const end = AC.currentTime + .12;
+  for (let k = Math.floor((L.from - L.start) / L.len); L.start + k * L.len < end; k++)
+    for (const e of L.ev) { const at = L.start + k * L.len + e.t; if (at >= L.from && at < end) { AT0 = Math.max(0, at - AC.currentTime); loopFire(e); AT0 = 0; } }
+  L.from = end;
+}
+function loopPlay() { audioInit(); L.start = now_() + .05; L.from = L.start; clearInterval(L.timer); L.timer = setInterval(loopTick, 25); loopTick(); loopHead(); }
+function loopHalt() { clearInterval(L.timer); L.timer = 0; cancelAnimationFrame(L.raf); }
+function loopHead() { cancelAnimationFrame(L.raf); (function f() { drawLanes(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') L.raf = requestAnimationFrame(f); })(); }
+const DRUMC = { kick: '#ff6b6b', snare: '#ff9fb0', hat: '#ffe08a', crash: '#fff3c4' };
+function drawLanes() {   // one lane per layer; each hit is a dot that lights as the playhead passes
+  const cv = document.querySelector('.pane.on .lcv'); if (!cv) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const lanes = Math.max(1, L.layer), lh = H / lanes, rec = L.st === 'rec', span = rec ? Math.max(2, now_() - L.t0) : L.len;
+  const head = L.st === 'play' || L.st === 'dub' ? ((now_() - L.start) % L.len + L.len) % L.len : rec ? now_() - L.t0 : -1;
+  for (let k = 0; k < lanes; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.06)'; c.fillRect(0, k * lh, W, lh);
+    if (L.st === 'dub' && k === lanes - 1) { c.fillStyle = 'rgba(255,90,90,.14)'; c.fillRect(0, k * lh, W, lh); } }
+  if (span) for (const e of L.ev) {
+    const x = 6 + (e.t / span) * (W - 12), y = (e.l - .5) * lh + (e.k ? 0 : (e.r - 1) * Math.min(6, lh / 5));
+    const dt = head >= 0 ? (head - e.t + span) % span : 9, lit = dt < .12;
+    c.globalAlpha = lit ? 1 : .55; c.fillStyle = e.k ? DRUMC[e.k] : PACKS[e.p].c; c.beginPath(); c.arc(x, y, lit ? 4.5 : 2.6, 0, 6.3); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (head >= 0 && span) { const x = 6 + (head / span) * (W - 12); c.fillStyle = rec || L.st === 'dub' ? '#ff5a5a' : '#5fd08a'; c.fillRect(x - 1, 0, 2, H); }
+}
+function loopBtn(which) {
+  audioInit(); hap();
+  if (which === 'rec') {
+    if (L.st === 'empty') L.st = 'armed';
+    else if (L.st === 'armed') L.st = 'empty';
+    else if (L.st === 'rec') { const len = now_() - L.t0; if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.layer = 2; L.st = 'dub'; loopPlay(); } }   // loop closes and layer 2 starts recording straight away
+    else if (L.st === 'play') { L.layer++; L.st = 'dub'; }
+    else if (L.st === 'dub') { dropEmpty(); L.st = 'play'; }
+    else if (L.st === 'stopped') { L.st = 'play'; loopPlay(); }
+  } else if (which === 'stop') {
+    if (L.st === 'play' || L.st === 'dub') { dropEmpty(); L.st = 'stopped'; loopHalt(); }
+    else { L.st = 'empty'; L.ev = []; L.len = 0; L.layer = 0; loopHalt(); }
+  } else if (which === 'undo' && L.layer > 1) { if (L.st === 'dub') dropEmpty(); L.ev = L.ev.filter(e => e.l !== L.layer); L.layer = Math.max(1, L.layer - 1); if (L.st === 'dub') L.st = 'play'; }
+  loopUI();
+}
+function dropEmpty() { if (L.layer > 1 && !L.ev.some(e => e.l === L.layer)) L.layer--; }   // a layer you played nothing on doesn't count
+function loopUI() {
+  const R = { empty: ['Record', 'tap to start'], armed: ['Ready', 'play a sound'], rec: ['Recording', 'tap to loop it'], play: ['Record', 'layer ' + (L.layer + 1)],
+    dub: ['Recording', 'layer ' + L.layer + ' · tap to keep'], stopped: ['Play', 'stopped'] }[L.st];
+  const H = { empty: 'Tap Record, then spin or drum. Your loop shows up here.', armed: 'Recording starts on your first sound.', rec: '', play: '', dub: '', stopped: '' }[L.st];
+  const done = L.st === 'dub' ? L.layer - 1 : L.layer, lay = done ? done + (done === 1 ? ' layer' : ' layers') + (L.st === 'play' ? ' · playing' : L.st === 'dub' ? ' · recording layer ' + L.layer : '') : 'Loop';
+  document.querySelectorAll('.lRec').forEach(b => { b.innerHTML = '<i></i><b>' + esc(R[0]) + '</b><small>' + esc(R[1]) + '</small>'; b.dataset.st = L.st; });
+  document.querySelectorAll('.lStop').forEach(b => { b.innerHTML = (L.st === 'play' || L.st === 'dub' ? '■' : '✕') + '<small>' + (L.st === 'play' || L.st === 'dub' ? 'Stop' : 'Clear') + '</small>'; b.disabled = L.st === 'empty'; });
+  document.querySelectorAll('.lUndo').forEach(b => { b.innerHTML = '↶<small>Undo</small>'; b.disabled = L.layer < 2; });
+  document.querySelectorAll('.lhint').forEach(b => b.textContent = H || lay);
+  document.querySelectorAll('.floop').forEach(b => b.dataset.st = L.st);
+  drawLanes();
+}
+const EGGS = {
+  pew: { msg: 'Pew pew pew', fx: 'pew', play() { [0, .14, .28].forEach(a => { tone('square', 1900, 180, .16, .16, a); tone('sawtooth', 950, 120, .16, .05, a); }); } },
+  boom: { msg: 'Boom', fx: 'boom', play() { tone('sine', 1500, 300, .7, .12, 0); hiss('lowpass', 900, 60, 1.4, 2.2, .72); tone('sine', 90, 32, .9, .9, .72); } },
+  up: { msg: 'Power up', fx: 'up', play() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone('square', f, null, .09, .12, i * .065)); } },
+  boing: { msg: 'Boing', fx: 'boing', play() { const o = tone('sine', 140, 140, .7, .5, 0), l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 14; lg.gain.value = 70;
+    l.connect(lg); lg.connect(o.frequency); o.frequency.linearRampToValueAtTime(420, AC.currentTime + .7); l.start(); l.stop(AC.currentTime + .75); } },
+  whoosh: { msg: 'Whoosh', fx: 'whoosh', play() { hiss('bandpass', 300, 3200, .6, 1.4, 0, 2); } },
+  fanfare: { msg: '', fx: 'up', play() { [[523, 0], [659, .12], [784, .24], [1047, .36], [784, .52], [1047, .64]].forEach(([f, a]) => tone('triangle', f, null, .2, .3, a)); } }
+};
+function egg(k, msg) {
+  const e = EGGS[k]; if (S.fsnd && live_()) e.play(); hap();
+  const l = $('lcd'); ['pew', 'boom', 'up', 'boing', 'whoosh'].forEach(c => l.classList.remove(c)); void l.offsetWidth; l.classList.add(e.fx); clearTimeout(egg.t); egg.t = setTimeout(() => l.classList.remove(e.fx), 1500);
+  const m = msg || e.msg; if (m) document.querySelectorAll('.fMsg').forEach(x => { x.textContent = m; x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); });
+}
+
+/* ================= state + wheel ================= */
+const S = { frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
+const RG = [
+  { name: 'Outer', col: '#e8ecf0', r0: 142, r1: 178, rc: 160, slots: 12, ir: 15.5 },
+  { name: 'Middle', col: '#9fc7ff', r0: 101, r1: 139, rc: 120, slots: 10, ir: 14.5 },
+  { name: 'Inner', col: '#ffd58a', r0: 58, r1: 98, rc: 78, slots: 8, ir: 13.5 }];
+RG.forEach(r => Object.assign(r, { step: 360 / r.slots, pos: 0, vel: 0, mode: 'idle', target: 0, list: [], key: null, lastDet: 0, els: [], committed: null, st: 0, drawn: null }));
+const ZB = [57, 99.5, 140], ZMAX = 244, CENTER_R = 54;
+const FRIC = [{ n: 'Light', k: 2.3, a: .2 }, { n: 'Medium', k: 3.6, a: .34 }, { n: 'Firm', k: 5.6, a: .5 }];
+const ann = (a, b) => `M${b} 0A${b} ${b} 0 1 0 ${-b} 0A${b} ${b} 0 1 0 ${b} 0ZM${a} 0A${a} ${a} 0 1 1 ${-a} 0A${a} ${a} 0 1 1 ${a} 0Z`;
+function buildWheel() {
+  let h = `<defs>
+    <radialGradient id="gBase" r=".5"><stop offset=".9" stop-color="#0b0c0d"/><stop offset=".98" stop-color="#55595f"/><stop offset="1" stop-color="#1a1b1e"/></radialGradient>
+    <linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e64"/><stop offset="1" stop-color="#2c2e32"/></linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c5056"/><stop offset="1" stop-color="#26282c"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595f"/><stop offset="1" stop-color="#2a2c30"/></linearGradient>
+    <radialGradient id="gIcon" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3c4046"/><stop offset="1" stop-color="#1c1e21"/></radialGradient>
+    <radialGradient id="gC" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#eef0f2"/><stop offset=".5" stop-color="#b9bec4"/><stop offset="1" stop-color="#6d7279"/></radialGradient>
+    <linearGradient id="gGl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
+  </defs><circle r="188" fill="url(#gBase)"/><circle r="181" fill="#0d0e10"/>`;
+  RG.forEach((r, i) => {
+    let tex = '';
+    if (i === 0) for (let k = 0; k < 7; k++) tex += `<circle r="${r.r0 + 4 + k * 4.6}" fill="none" stroke="${k % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.06)'}" stroke-width="1"/>`;
+    if (i === 0) for (let k = 0; k < 36; k++) tex += `<rect x="-.6" y="${-r.r1 + 1}" width="1.2" height="4" transform="rotate(${k * 10})" fill="rgba(255,255,255,.14)"/>`;
+    if (i === 1) for (let k = 0; k < 48; k++) { const a = k * 7.5; tex += `<g transform="rotate(${a})"><circle cy="${-r.r0 - 5}" r="1.8" fill="#16171a"/><circle cy="${-r.r0 - 5.6}" r="1" fill="#fff" opacity=".16"/><circle cy="${-r.r1 + 5}" r="1.8" fill="#16171a"/><circle cy="${-r.r1 + 4.4}" r="1" fill="#fff" opacity=".16"/></g>`; }
+    if (i === 2) for (let k = 0; k < 60; k++) tex += `<path transform="rotate(${k * 6})" d="M0 ${-r.r0 - 1.5}v-5M0 ${-r.r1 + 1.5}v5" stroke="rgba(0,0,0,.45)" stroke-width="1.6"/><path transform="rotate(${k * 6 + 1.4})" d="M0 ${-r.r0 - 1.5}v-5M0 ${-r.r1 + 1.5}v5" stroke="rgba(255,255,255,.10)" stroke-width=".8"/>`;
+    h += `<g class="ring" id="ring${i}"><path class="band" fill-rule="evenodd" d="${ann(r.r0, r.r1)}" fill="url(#g${i})"/>
+      <circle r="${r.r1 - .6}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1"/><circle r="${r.r0 + .6}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1.6"/><circle r="${r.r1 + 1.2}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="2.4"/>
+      <g class="tex">${tex}</g><g class="hl" fill="none" stroke="${r.col}" stroke-opacity=".85" stroke-width="2"><circle r="${r.r1 - 1.3}"/><circle r="${r.r0 + 1.3}"/></g><g class="icons"></g></g>`;
+  });
+  let brushed = ''; for (let k = 4; k < CENTER_R; k += 2.2) brushed += `<circle r="${k}" fill="none" stroke="${k % 4.4 < 2.2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.06)'}" stroke-width="1"/>`;
+  h += `<rect x="-24" y="-179" width="48" height="124" rx="24" fill="url(#gGl)" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/>
+    <path d="M-8 -189 L8 -189 L0 -178Z" fill="#e8ecf0"/>
+    <g id="cbtn"><circle r="${CENTER_R + 3}" fill="#0b0c0d"/><circle r="${CENTER_R}" fill="url(#gC)"/>${brushed}
+      <text y="-3" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="15" fill="#2a2d31" letter-spacing=".02em">Select</text>
+      <text id="cverb" y="15" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="600" font-size="12" fill="#4a4f56">Enter</text></g>`;
+  $('wheel').innerHTML = h;
+  RG.forEach((r, i) => { r.g = $('ring' + i); r.tex = r.g.querySelector('.tex'); const ic = r.g.querySelector('.icons');
+    for (let j = 0; j <= r.slots; j++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ic.appendChild(e); r.els.push(e); } });
+}
+function dispPos(r) { const a = FRIC[S.fric].a; return r.pos - a * Math.sin(2 * Math.PI * r.pos) / (2 * Math.PI); }
+function renderRing(i, force) {
+  const r = RG[i], dp = dispPos(r); if (!force && r.drawn === dp) return; r.drawn = dp;
+  r.tex.setAttribute('transform', `rotate(${(dp * r.step).toFixed(2)})`);
+  const N = r.list.length, base = Math.round(r.pos), half = Math.floor(r.slots / 2);
+  for (let j = 0; j <= r.slots; j++) {
+    const el = r.els[j], k = base - half + j;
+    if (!N) { el.style.display = 'none'; continue; } el.style.display = '';
+    const it = r.list[mod(k, N)], key = it.id;
+    if (el._k !== key) { el.innerHTML = iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : ''); el._k = key; }
+    const ang = (dp - k) * r.step;
+    el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
+    el.style.opacity = clamp((182 - Math.abs(ang)) / 22, 0, 1);
+  }
+}
+const selAt = (i, p) => { const r = RG[i]; return r.list.length ? r.list[mod(Math.round(p == null ? r.pos : p), r.list.length)] : null; };
+const sel = i => selAt(i);
+function fillRings(from, positions) {
+  for (let i = from; i <= 2; i++) {
+    const r = RG[i], par = i === 0 ? NODES[S.frame] : sel(i - 1);
+    r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null;
+    const p = positions ? positions[i] : (S.mem[r.key] || 0);
+    r.pos = p; r.target = p; r.mode = 'idle'; r.vel = 0; r.lastDet = Math.round(p);
+    if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(p), r.list.length);
+    r.committed = (sel(i) || {}).id || null; r.drawn = null;
+    r.g.classList.add('swap'); renderRing(i, true); requestAnimationFrame(() => r.g.classList.remove('swap'));
+  }
+}
+
+/* ================= gestures (unchanged engine from v0.1.0) ================= */
+const pad = $('pad'), G = new Map(); let geo = { cx: 0, cy: 0, s: 1 };
+function measure() { const b = $('wheel').getBoundingClientRect(); geo = { cx: b.left + b.width / 2, cy: b.top + b.height / 2, s: b.width / 380 }; }
+function polar(e) { const x = (e.clientX - geo.cx) / geo.s, y = (e.clientY - geo.cy) / geo.s; return { x, y, r: Math.hypot(x, y), a: Math.atan2(x, -y) * 180 / Math.PI }; }
+function zone(r) { if (r < ZB[0]) return 'c'; if (r < ZB[1]) return 2; if (r < ZB[2]) return 1; if (r < ZMAX) return 0; return null; }
+const nearZone = r => { const z = zone(r); return z === 'c' ? 2 : z == null ? 0 : z; };
+pad.addEventListener('pointerdown', e => {
+  audioInit(); measure(); const p = polar(e), z = zone(p.r); if (z === null) return;
+  e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+  const g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), p0: p, lastA: p.a, lx: e.clientX, ly: e.clientY, z, ring: null, pending: false, moved: false, samples: [] };
+  if (S.variant === 'B') g.ring = S.focus; else if (z !== 'c') { if (ZB.some(b => Math.abs(p.r - b) < 9)) g.pending = true; else g.ring = z; }
+  if (g.ring != null) grab(g.ring); if (z === 'c') pressCenter(true); G.set(e.pointerId, g);
+});
+pad.addEventListener('pointermove', e => {
+  const g = G.get(e.pointerId); if (!g) return; const p = polar(e), dist = Math.hypot(e.clientX - g.x0, e.clientY - g.y0);
+  if (!g.moved && dist > 9) { g.moved = true; if (g.z === 'c') pressCenter(false);
+    if (g.pending) { g.ring = nearZone(p.r); g.pending = false; grab(g.ring); }
+    if (g.ring != null) { setFocus(g.ring); RG[g.ring].mode = 'drag'; S.shuffle = false; live(g.ring); } }
+  if (!g.moved || g.ring == null) { g.lastA = p.a; g.lx = e.clientX; g.ly = e.clientY; return; }
+  const r = RG[g.ring]; let d = 0;
+  if (S.variant === 'C') { const dx = e.clientX - g.lx, dy = e.clientY - g.ly, rr = Math.max(p.r, 1); d = (dx * (-p.y / rr) + dy * (p.x / rr)) / 30; }
+  else { if (p.r < 26) { g.lastA = p.a; g.lx = e.clientX; g.ly = e.clientY; return; } let da = p.a - g.lastA; if (da > 180) da -= 360; if (da < -180) da += 360; d = da / r.step; }
+  if (inFidget()) d *= RES[S.res].drag; r.pos += d; g.lastA = p.a; g.lx = e.clientX; g.ly = e.clientY; const hd = Math.round(r.pos); if (hd !== g.hd) { if (g.hd != null) hap(); g.hd = hd; }
+  const t = performance.now(); g.samples.push({ t, pos: r.pos }); while (g.samples.length > 2 && t - g.samples[0].t > 120) g.samples.shift(); kick();
+});
+function endPointer(e) { const g = G.get(e.pointerId); if (!g) return; G.delete(e.pointerId); if (g.z === 'c') pressCenter(false);
+  const dt = performance.now() - g.t0;
+  if (!g.moved) { if (dt < 650 && e.type === 'pointerup') tap(g); else if (g.ring != null) snapTo(g.ring); return; }
+  if (g.ring != null) release(g.ring, g.samples); }
+pad.addEventListener('pointerup', endPointer); pad.addEventListener('pointercancel', endPointer); pad.addEventListener('contextmenu', e => e.preventDefault());
+function tap(g) {
+  if (g.z === 'c') { if (g.ring != null) snapTo(g.ring); doSelect(); return; }
+  const z = g.pending ? nearZone(g.p0.r) : g.z;
+  if (S.variant === 'B') { if (g.ring != null) snapTo(g.ring); setFocus(z); live(z); liveOffSoon(); commitView(); return; }
+  setFocus(z); const r = RG[z], k = Math.round(dispPos(r) - g.p0.a / r.step);
+  if (r.list.length && k !== Math.round(r.pos) && Math.abs(g.p0.a) > r.step * .5) { S.shuffle = false; animateTo(z, k, 11); } else snapTo(z);
+  live(z); liveOffSoon(); commitView();
+}
+function grab(i) { const r = RG[i]; clearTimeout(r.st); if (r.mode === 'coast' && inFidget()) caught(i); r.mode = 'hold'; r.vel = 0; kick(); }
+function snapTo(i, t) { const r = RG[i]; r.mode = 'snap'; r.target = t == null ? Math.round(r.pos) : t; r.sk = 16; kick(); }
+function animateTo(i, k, sk) { const r = RG[i]; clearTimeout(r.st); r.mode = 'snap'; r.target = k; r.sk = sk || 10; kick(); }
+function release(i, sm) { const r = RG[i], now = performance.now(); let v = 0;
+  if (sm.length >= 2 && now - sm[sm.length - 1].t < 70) { const a = sm[0], b = sm[sm.length - 1]; if (b.t - a.t > 8) v = (b.pos - a.pos) / ((b.t - a.t) / 1000); }
+  const fid = inFidget(); if (Math.abs(v) > (fid ? RES[S.res].rel : 2.6)) { const K = FRIC[S.fric].k; r.mode = 'coast'; r.vel = fid ? clamp(v * RES[S.res].drag, -70, 70) : clamp(v, -32, 32); const N = r.list.length, far = clamp(Math.round(N / 4), 6, 80), mult = N > 24 ? 1 + N / 40 : 1; if (mult > 1) r.vel = clamp(v * mult, -90, 90);
+    r.limit = inFidget() ? r.pos + Math.sign(r.vel) * 1e6 : r.pos + clamp(r.vel / K, -far, far); } else snapTo(i);
+  liveOffSoon(); kick(); }
+let raf = 0, lastT = 0;
+function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+function frame(t) {
+  const dt = Math.min(.05, Math.max(.001, (t - lastT) / 1000)); lastT = t; let active = false; const fid = inFidget(), K = FRIC[S.fric].k, RZ = RES[S.res];
+  RG.forEach((r, i) => {
+    if (r.mode === 'coast' && fid) {   // roulette: exponential drag plus a little bearing friction, then it ticks to a stop
+      const sg = Math.sign(r.vel); r.vel -= (RZ.k * r.vel + RZ.c * sg) * dt; if (Math.sign(r.vel) !== sg) r.vel = 0; r.pos += r.vel * dt;
+      if (Math.abs(r.vel) < .7) { if (F.game && F.game.need.includes(i) && !F.game.caught.includes(i)) { F.game = null; fmsg('Got away. Press Select to try again.'); } r.mode = 'snap'; r.sk = 9; r.target = sg > 0 ? Math.ceil(r.pos) : Math.floor(r.pos); } active = true; }
+    else if (r.mode === 'coast') { r.vel *= Math.exp(-K * dt); r.pos += r.vel * dt; const over = (r.vel > 0 && r.pos >= r.limit) || (r.vel < 0 && r.pos <= r.limit);
+      if (Math.abs(r.vel) < 1.8 || over) { r.mode = 'snap'; r.sk = 15; r.target = Math.round(over ? r.limit : r.pos + r.vel * .07); } active = true; }
+    else if (r.mode === 'snap') { r.pos += (r.target - r.pos) * (1 - Math.exp(-(r.sk || 16) * dt)); if (Math.abs(r.target - r.pos) < .004) { r.pos = r.target; r.mode = 'idle'; scheduleSettle(i); } else active = true; }
+    else if (r.mode === 'drag' || r.mode === 'hold') active = true;
+    const det = Math.round(r.pos); if (det !== r.lastDet) { r.lastDet = det; if (r.list.length > 20 && !fid) jumpMark(i); if (r.list.length) { click(i); if (inFidget()) fidgetTick(); else if (liveRing === i) live(i); } }
+    renderRing(i);
+  });
+  raf = active ? requestAnimationFrame(frame) : 0;
+}
+/* iPod-style index: flying through a long list shows a big letter (or year) for where you are */
+let jmT = 0, jmLast = 0;
+function jumpMark(i) {
+  const now = performance.now(), fast = now - jmLast < 90; jmLast = now; if (!fast) return;
+  const t = tgt(selAt(i, RG[i].lastDet)); if (!t) return;
+  const k = t.kind === 'artist' ? sortKey(t.n)[0] : t.kind === 'work' && t.y ? (t.y < 0 ? -t.y + ' BCE' : String(t.y)) : t.n.replace(/^(The|A|An) /, '')[0];
+  const el = $('jump'); el.textContent = k.toUpperCase(); el.classList.add('on'); clearTimeout(jmT); jmT = setTimeout(() => el.classList.remove('on'), 450);
+}
+function scheduleSettle(i) { const r = RG[i]; clearTimeout(r.st); r.st = setTimeout(() => settle(i), 110); }
+function settle(i) { const r = RG[i]; if (r.mode !== 'idle') return; const s = sel(i);
+  if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length);
+  const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); }
+  commitView(); liveOffSoon(); }
+function settleNow() {
+  RG.forEach((r, i) => { if (r.mode !== 'idle') { r.pos = r.mode === 'snap' ? r.target : Math.round(r.pos); r.mode = 'idle'; r.lastDet = Math.round(r.pos); renderRing(i, true); } clearTimeout(r.st); });
+  RG.forEach((r, i) => { const s = sel(i); if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length); const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); } }); }
+
+/* ================= navigation ================= */
+function setFocus(i) { S.focus = i; RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
+function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (inFidget()) return 'Fling'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
+function pressCenter(on) { $('cbtn').setAttribute('transform', on ? 'scale(.95)' : ''); }
+function doSelect() {
+  settleNow(); clunk(); setList(false);
+  if (inFidget()) return fidgetFling();
+  const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
+  const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
+  if (it.ref) return jumpTo(it.ref, true);
+  if (hasKids(t)) return enter(t);
+  openArticle(t.id);
+}
+function snapshot() { return { frame: S.frame, p: RG.map(r => Math.round(r.mode === 'snap' ? r.target : r.pos)), focus: S.focus, art: S.art, shuffle: S.shuffle }; }
+function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 80) S.hist.shift(); }
+function restore(sn) { if (sn.frame === 'home' && S.frame !== 'home' && !restore.inner) { restore.inner = true; return door(null, false, () => { restore(sn); restore.inner = false; }); }
+  S.frame = sn.frame; S.shuffle = sn.shuffle; fillRings(0, sn.p); setFocus(sn.focus); commitView(true); if (sn.art) showArticle(sn.art); else hideArticle(); }
+function enter(t) { if (t.kind === 'portal') return door(t, true); pushHist(); S.frame = t.id; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); }
+/* Going through a portal: the master wheel's portals fade and shrink away, the portal's own rings spin in, its name flashes on screen.
+   Home (or Back out of a portal) plays it in reverse. */
+function door(t, inward, after) {
+  const w = $('wheel'); if (inward) pushHist(); settleNow(); w.classList.add('out');
+  banner(inward ? t : { n: 'Home', hue: '#2b2d31' });
+  setTimeout(() => { if (after) after(); else { S.frame = t.id; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); }
+    w.classList.remove('out'); RG.forEach((r, i) => { const tp = r.pos; r.pos = tp + (inward ? -1 : 1) * (3 + i * 2); r.lastDet = Math.round(r.pos); animateTo(i, tp, 7 + i * 1.5); }); }, 230);
+}
+function banner(p) { const b = $('banner'); b.textContent = p.n; b.style.setProperty('--h', p.hue || '#2b2d31'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function placement(id) {
+  const n = NODES[id]; if (!n) return null;
+  const ch = chain(n), leaf = !hasKids(n), fi = Math.max(0, ch.length - (leaf ? 3 : 2)), pos = [0, 0, 0];
+  for (let j = 0; j < 3 && fi + 1 + j < ch.length; j++) { const par = ch[fi + j], kids = kidsOfNode(par), idx = kids.findIndex(k => k.id === ch[fi + 1 + j].id); if (idx < 0) return null; pos[j] = idx; S.mem[par.id] = idx; }
+  return { frame: ch[fi].id, focus: ch.length - 1 - (fi + 1) };
+}
+function jumpTo(id, push) { const pl = placement(id); if (!pl) return toast('Can’t reach that from here yet.'); if (push) pushHist();
+  S.frame = pl.frame; S.shuffle = false; fillRings(0); setFocus(clamp(pl.focus, 0, 2)); commitView(true); }
+function shuffle() {
+  settleNow(); setList(false);
+  // any portal, equally likely (never the same portal twice in a row), then a random spot inside it
+  const rnd = arr => arr[(Math.random() * arr.length) | 0], curP = (chain(NODES[S.frame])[1] || {}).id;
+  let P = rnd(PORTALS); for (let t = 0; t < 10 && (P.id === S.lastShufP || P.id === curP); t++) P = rnd(PORTALS);
+  S.lastShufP = P.id;
+  if (P.fidget) { pushHist(); clunk(); S.frame = 'fidget'; S.shuffle = true; fillRings(0); setFocus(0); commitView(true); flashBtn('dCt'); return fidgetFling(); }
+  let pl = null;
+  for (let t = 0; t < 30 && !pl; t++) {
+    let id; if (P.id === 'art') { const w = rnd(WORKS); if ('w:' + w.id === S.viewId) continue; id = w.id; }
+    else { const sec = rnd(P.c); id = rnd(sec.c).id; }
+    pl = placement(id);
+  }
+  if (!pl) return; pushHist(); clunk(); S.frame = pl.frame; fillRings(0); setFocus(clamp(pl.focus, 0, 2)); S.shuffle = true;
+  RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (4 + i * 2) - Math.round(Math.random() * 3); r.lastDet = Math.round(r.pos); animateTo(i, tp, 5.5 + i); });
+  flashBtn('dCt');
+}
+function back() {
+  if ($('sheet').classList.contains('on')) return closeSheet();
+  if (S.list) return setList(false);
+  settleNow(); if (S.hist.length) { clunk(); restore(S.hist.pop()); } else if (S.frame !== 'home') goHome(); else toast('You’re home.');
+}
+function goHome() { settleNow(); closeSheet(); setList(false); hideArticle(); const was = S.frame; S.hist = []; clunk(); flashBtn('bHome');
+  const fin = () => { S.frame = 'home'; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); };
+  if (was === 'home') return fin(); door(null, false, fin); }
+function step(d) { const i = S.focus, r = RG[i]; if (!r.list.length) return; setFocus(i); S.shuffle = false;
+  animateTo(i, Math.round(r.mode === 'snap' ? r.target : r.pos) + d, 14); live(i); liveOffSoon(); }
+
+/* ================= screen ================= */
+let paneCur = 'paneA';
+const lvlName = t => ({ home: 'Home', portal: 'Portal', sec: 'Section', pick: 'Pick', root: 'Collection', era: 'Collection area', move: 'Movement', artist: 'Artist', work: 'Artwork', facet: 'Facet', chan: 'Tunnel' }[t.kind] || '');
+function imgNote(w) { return IMG[w.id] ? '<span class="pill">' + esc(((window.ART_META || {})[w.id] || {}).mus || 'The Met') + ' · CC0</span>' : '<span class="pill warn">Colour study · image pending</span>'; }
+function screenHTML(it) {
+  const t = tgt(it);
+  if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
+  if (inFidget() || t.kind === 'bead') return fidgetHTML();
+  if (t.fidget || t.soon) return portalCard(t);
+  if (t.kind === 'work') {
+    const fr = t.fr, shape = (t.sh === 'land' || t.sh === 'sea' || t.sh === 'room') ? 'land' : 'port';
+    const by = t.artist ? t.artist.n : (t.move ? t.move.n : '');
+    const fw = shape === 'land' ? 52 : null;
+    return `<div class="wall"><div class="spot"></div><div class="frame ${fr} ${shape}"><img class="kb" src="${imgOf(t)}" alt=""></div>
+      <div class="label" style="left:${shape === 'land' ? 'calc(52% + 28px)' : 'calc(43% + 10px)'}">${S.shuffle ? '<span class="pill" style="background:#2a7fe0;border-color:#2a7fe0">Shuffle</span>' : ''}<h3>${esc(t.n)}</h3><div class="a">${esc(by)}</div><div class="t">${esc(t.dt)} · ${esc(t.m)}</div>${imgNote(t)}</div></div>`;
+  }
+  if (t.kind === 'facet' || t.kind === 'chan') {
+    const w = t.work, hero = `<img class="bgart kb" src="${imgOf(w)}" alt="">`;
+    if (t.kind === 'chan') return `<div class="tunnel">${[0, .6, 1.2, 1.8].map(d => `<i style="animation-delay:${d}s"></i>`).join('')}</div><div class="txt" style="background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.85))"><div class="k">Tunnel to another channel</div><h3>${esc(t.chan)} → ${esc(w.pl)}, ${esc(w.co)}</h3><p>This channel opens later. Turn the inner ring for works linked to this place.</p></div>`;
+    const body = { story: w.s, look: w.lk, make: TECH[famOf(w.m)] + ' This work: ' + w.m + '.', era: 'Works made closest in time to ' + w.dt + ', from anywhere in the collection.', place: w.pl + ', ' + w.co + '. Other works from ' + w.co + ' are linked here, plus a tunnel to TravelSpin.', artist: 'Other works by ' + (w.artist ? w.artist.n : '') + ' in this tour.' }[t.fk];
+    return hero + `<div class="txt"><div class="k">${esc(t.n.split(' · ')[0])} · ${esc(w.n)}</div><p>${esc(body)}</p></div>`;
+  }
+  const hero = firstWork(t), nW = countWorks(t), nA = countArtists(t);
+  const sub = t.kind === 'move' && t.intro ? t.intro : t.kind === 'portal' ? t.line : t.kind === 'era' ? t.range + ' · ' + t.dept : t.kind === 'artist' ? t.life + ' · ' + t.nat : t.kind === 'move' ? t.line : '5,000 years · ' + ART.OPEN_ACCESS + ' open-access images';
+  return (hero ? `<img class="bgart kb" src="${imgOf(hero)}" alt="">` : '') + `<div class="shadeL"></div><div class="card"><div class="k">${esc(lvlName(t))}${S.shuffle ? ' · Shuffle' : ''}</div><h2>${esc(t.n)}</h2><div class="s">${esc(sub)}</div>
+    <div class="m">${t.kind === 'artist' ? `<span class="pill">${esc(t.line)}</span>` : ''}</div></div>`;
+}
+function portalCard(t) {
+  const p = t.pt || t, kids = (t.kind === 'pick' ? [] : (t.c || [])).slice(0, 4), sub = t.kind === 'pick' ? NODES[t.parent].n : t.kind === 'sec' ? p.n : '';
+  return `<div class="stub" style="--h:${p.hue}"><div class="glyph">${svgI(p.ic.slice(2))}</div></div><div class="card"><div class="k">${esc(p.n)}${sub && sub !== p.n ? ' · ' + esc(sub) : ''}</div><h2>${esc(t.n)}</h2><div class="s">${esc(p.line)}</div>
+    <div class="m">${p.fidget ? '<span class="pill ready">Ready · press Select</span>' : '<span class="pill soon">Opening soon</span>'}${kids.map(k => `<span class="pill">${esc(k.n)}</span>`).join('')}</div><div class="src">${esc(p.src)}</div></div>`;
+}
+const F = { clicks: 0, times: [], best: store.get('fbest', 0), next: 0 };
+const MILES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
+function fidgetHTML() {
+  return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></div>
+    <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
+      <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
+    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
+    <div class="fMsg">Spin or drum to play. Select flings the rings; catch them all.</div></div>`;
+}
+function fidgetSet(k) {
+  if (k === 'pack') { S.pack = (S.pack + 1) % PACKS.length; store.set('pack', S.pack); } else { S.res = (S.res + 1) % RES.length; store.set('res', S.res); }
+  document.querySelectorAll('.fRes').forEach(b => b.innerHTML = '<small>Resistance</small>' + esc(RES[S.res].n));
+  audioInit(); hap(); if (k === 'pack' && live_() && S.fsnd) [0, 1, 2].forEach((r, i) => setTimeout(() => PACKS[S.pack].play(r, i * 2, 1), i * 110));
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fx]'); if (b) { e.stopPropagation(); fidgetSet(b.dataset.fx); } });
+function packUI() {
+  document.querySelectorAll('.rtg').forEach(b => { b.innerHTML = '<small>Ring</small>' + RTG[S.rtgt]; b.dataset.t = S.rtgt; });
+  document.querySelectorAll('.pk').forEach(x => { const i = +x.dataset.pk, use = [0, 1, 2].map(r => rp(r) === i);
+    x.classList.toggle('on', S.rtgt ? rp(S.rtgt - 1) === i : use.every(Boolean)); x.classList.toggle('some', use.some(Boolean));
+    x.querySelectorAll('.rd i').forEach((d, r) => d.classList.toggle('on', use[r])); });
+  if (inFidget()) RG.forEach((r, k) => r.g.classList.toggle('focus', S.rtgt ? k === S.rtgt - 1 : false));
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rt]'); if (!b) return; e.stopPropagation(); S.rtgt = (S.rtgt + 1) % 4; hap(); packUI(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pk]'); if (!b) return; e.stopPropagation();
+  const i = +b.dataset.pk, cur = (S.rpack || [S.pack, S.pack, S.pack]).slice();
+  if (S.rtgt) cur[S.rtgt - 1] = i; else { cur[0] = cur[1] = cur[2] = i; S.pack = i; store.set('pack', i); }
+  S.rpack = cur; store.set('rpack', cur); packUI();
+  b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); audioInit(); hap();
+  if (live_() && S.fsnd) (S.rtgt ? [S.rtgt - 1] : [0, 1, 2]).forEach((r, k) => setTimeout(() => PACKS[i].play(r, k * 2, 1), k * 110)); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lp]'); if (b) { e.stopPropagation(); loopBtn(b.dataset.lp); } });
+function fidgetTick() {
+  const now = performance.now(); F.clicks++; F.times.push(now); while (F.times.length && now - F.times[0] > 1000) F.times.shift();
+  const sp = F.times.length; let rec = false; if (sp > F.best && F.clicks > 5) { F.best = sp; store.set('fbest', sp); rec = true; }
+  document.querySelectorAll('.fCount').forEach(e => e.textContent = F.clicks.toLocaleString('en-US'));
+  document.querySelectorAll('.fSpeed').forEach(e => e.textContent = sp);
+  document.querySelectorAll('.fBest').forEach(e => e.textContent = F.best);
+  const m = MILES.find(x => x === F.clicks);
+  if (m) egg('fanfare', m.toLocaleString('en-US') + ' clicks!'); else if (rec) document.querySelectorAll('.fMsg').forEach(e => { e.textContent = m ? m.toLocaleString('en-US') + ' clicks.' : 'New speed record: ' + sp + ' clicks a second.'; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); });
+}
+/* Select in FidgetSpin: a different fling every time, then try to catch all three rings before they stop */
+const launch = (i, v) => { const r = RG[i]; clearTimeout(r.st); r.mode = 'coast'; r.vel = clamp(v * RES[S.res].drag, -70, 70); r.limit = r.pos + Math.sign(r.vel) * 1e6; kick(); };
+const rdir = () => Math.random() < .5 ? -1 : 1, rv = (a, b) => a + Math.random() * (b - a);
+const FLINGS = [
+  { n: 'Whoosh', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, d * rv(40, 64))); snd(() => hiss('bandpass', 300, 3200, .6, 1.3, 0, 2)); } },
+  { n: 'Counter-spin', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, (i % 2 ? -d : d) * rv(36, 58))); snd(() => { tone('sawtooth', 200, 1600, .35, .08); tone('sawtooth', 1600, 200, .35, .08); }); } },
+  { n: 'Cascade', go() { const d = rdir(); [0, 1, 2].forEach(i => setTimeout(() => { launch(i, d * rv(34, 54)); snd(() => tone('triangle', [392, 523, 659][i], null, .3, .3)); }, i * 260)); } },
+  { n: 'Reverse', go() { [0, 1, 2].forEach(i => { const v = RG[i].vel; launch(i, Math.abs(v) > 2 ? -v * 1.25 : rdir() * rv(30, 50)); }); snd(() => { hiss('bandpass', 2400, 400, .25, 1.4, 0, 3); tone('square', 600, 120, .2, .08); }); } },
+  { n: 'Gentle push', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, d * rv(9, 15))); snd(() => tone('sine', 880, null, 1.2, .2)); } },
+  { n: 'Lone spinner', go() { const i = (Math.random() * 3) | 0; launch(i, rdir() * 70); snd(() => tone('sine', 300, 1200, .4, .3)); } },
+  { n: 'Earthquake', go() { [0, 1, 2].forEach(i => launch(i, rdir() * rv(20, 70))); snd(() => { tone('sine', 70, 40, .8, .7); hiss('lowpass', 400, 80, .8, 1); }); } }];
+function snd(f) { if (S.fsnd && live_()) f(); }
+function fidgetFling() {
+  let k; do { k = (Math.random() * FLINGS.length) | 0; } while (k === F.lastFling); F.lastFling = k;
+  const fl = FLINGS[k]; fl.go(); hap();
+  const moving = [0, 1, 2].filter(i => RG[i].mode === 'coast');
+  F.game = { t0: performance.now(), need: k === 2 ? [0, 1, 2] : moving, caught: [] };
+  fmsg(fl.n + ' · catch ' + (F.game.need.length === 1 ? 'it' : 'all ' + F.game.need.length) + ' before they stop');
+  const l = $('lcd'); l.classList.remove('whoosh'); void l.offsetWidth; l.classList.add('whoosh');
+}
+function fmsg(m) { document.querySelectorAll('.fMsg').forEach(x => { x.textContent = m; x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }); }
+function caught(i) {
+  const g = F.game; if (!g || !g.need.includes(i) || g.caught.includes(i)) return; g.caught.push(i); snd(() => tone('triangle', [523, 659, 784][g.caught.length - 1] || 880, null, .15, .25));
+  if (g.caught.length === g.need.length) { const sec = (performance.now() - g.t0) / 1000; F.game = null;
+    const best = store.get('fcatch', 0); const rec = !best || sec < best; if (rec) store.set('fcatch', sec);
+    snd(() => [523, 659, 784, 1047].forEach((f, j) => tone('triangle', f, null, .2, .28, j * .08)));
+    fmsg('Caught ' + (g.need.length === 1 ? 'it' : 'all ' + g.need.length) + ' in ' + sec.toFixed(1) + ' s' + (rec ? ' · new best!' : ' · best ' + best.toFixed(1) + ' s')); }
+}
+function crossLabels() { const fid = inFidget(); if (crossLabels.f === fid) return; crossLabels.f = fid;
+  if (!fid && (L.st === 'play' || L.st === 'dub')) { L.st = 'stopped'; loopHalt(); } if (!fid && (L.st === 'armed' || L.st === 'rec')) { L.st = L.len ? 'stopped' : 'empty'; if (!L.len) L.ev = []; }
+  [['dUp', 'List', 'Crash'], ['dLt', 'Back', 'Snare'], ['dRt', 'Fwd', 'Hat'], ['dDn', 'Open', 'Kick']].forEach(([id, a, b]) => { const el = $(id); el.lastChild.textContent = fid ? b : a; el.classList.toggle('pad', fid); }); }
+function commitView(force) {
+  crossLabels();
+  const it = focusItem(), t = tgt(it), vid = inFidget() ? 'fidget' : (t ? (t.kind === 'work' ? 'w:' : '') + t.id : 'x') + (S.shuffle ? '#s' : '');
+  updateBar(); updateVerb(); idleStrip();
+  if (!force && vid === S.viewId) return; S.viewId = vid;
+  const next = paneCur === 'paneA' ? 'paneB' : 'paneA';
+  $(next).innerHTML = screenHTML(it); if (inFidget()) { requestAnimationFrame(() => { loopUI(); packUI(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') loopHead(); }); } $(next).classList.add('on'); $(paneCur).classList.remove('on'); paneCur = next;
+  if (S.list) renderList();
+}
+function updateBar() {
+  const cn = chain(NODES[S.frame]), ch = cn.slice(1).map(n => n.n); $('spath').textContent = ch.length ? ch.join(' › ') : 'Home';
+  const depth = chain(NODES[S.frame]).length - 1 + S.focus + 1; $('sdots').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= depth ? 'on' : ''}"></i>`).join('');
+}
+let liveRing = -1, liveT = 0;
+function live(i) {
+  clearTimeout(liveT); liveRing = i; const r = RG[i], N = r.list.length, it = selAt(i, r.lastDet), t = tgt(it);
+  $('strip').classList.add('live'); $('stripD').style.background = r.col;
+  $('stripN').textContent = t ? (it.portal ? '→ ' : '') + t.n : 'Nothing deeper here';
+  $('stripC').textContent = N ? (mod(r.lastDet, N) + 1) + ' of ' + N : '';
+  if (S.list) renderList();
+}
+function idleStrip() {
+  if (liveRing >= 0) return; const r = RG[S.focus], it = sel(S.focus), t = tgt(it), N = r.list.length;
+  $('strip').classList.remove('live'); $('stripD').style.background = r.col;
+  $('stripN').textContent = t ? r.name + ' ring · ' + t.n : r.name + ' ring';
+  $('stripC').textContent = N ? (mod(Math.round(r.pos), N) + 1) + ' of ' + N : '';
+}
+function liveOffSoon() { clearTimeout(liveT); liveT = setTimeout(() => { if (G.size) return liveOffSoon(); liveRing = -1; idleStrip(); }, 1000); }
+function setList(on) { S.list = on; $('list').classList.toggle('on', on); $('dUp').classList.toggle('on', on); if (on) renderList(); }
+function renderList() {
+  const i = S.focus, r = RG[i], N = r.list.length, cur = N ? mod(Math.round(r.mode === 'snap' ? r.target : r.pos), N) : 0;
+  const par = i === 0 ? NODES[S.frame] : sel(i - 1);
+  $('listHd').textContent = (tgt(par) || {}).n + ' · ' + r.name + ' ring';
+  const rowsH = $('list').clientHeight - 26, vis = Math.max(3, Math.floor(rowsH / 32)), start = clamp(cur - Math.floor(vis / 2), 0, Math.max(0, N - vis));
+  $('listRows').innerHTML = r.list.slice(start, start + vis).map((it, k) => { const t = tgt(it), idx = start + k;
+    const sub = t.kind === 'work' ? t.dt : t.kind === 'artist' ? t.life : t.kind === 'era' ? t.range : t.soon ? 'soon' : it.portal ? 'linked' : '';
+    return `<div class="r ${idx === cur ? 'on' : ''}" data-i="${idx}"><span>${it.portal ? '→ ' : ''}${esc(t.n)}</span><small>${esc(sub)}</small></div>`; }).join('');
+  $('listRows').querySelectorAll('.r').forEach(el => el.onclick = () => { const d = +el.dataset.i - cur; if (d) animateTo(i, Math.round(r.pos) + d, 12); else doSelect(); });
+}
+
+/* ================= article (Open) ================= */
+function chipsFor(items) { return `<div class="chips">${items.map(it => { const t = tgt(it); return `<button data-go="${esc(t.id)}"><svg viewBox="-17 -17 34 34">${iconSVG(specOf(it), 15.5, '#9aa0a8')}</svg>${esc(t.n)}</button>`; }).join('')}</div>`; }
+function showArticle(id) {
+  const t = NODES[id]; S.art = id; let html = '';
+  if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') {
+    const w = t.work || t, f = facets(w), by = w.artist ? w.artist.n + ' (' + w.artist.nat + ', ' + w.artist.life + ')' : (w.move ? w.move.n : '');
+    const nearF = f.find(x => x.fk === 'era'), artF = f.find(x => x.fk === 'artist'), placeF = f.find(x => x.fk === 'place');
+    html = `<div class="hero"><img class="bg" src="${imgOf(w)}" alt=""><img class="full ${w.fr === 'gilt' ? 'gilt' : ''}" src="${imgOf(w)}" alt="${esc(w.n)}"></div>
+      <div class="body"><div class="k">${esc(w.era.n)} · ${esc(w.move ? w.move.n : '')}</div><h1>${esc(w.n)}</h1><p class="meta">${esc(by)}<br>${esc(w.dt)} · ${esc(w.m)} · ${esc(w.pl)}, ${esc(w.co)}</p>
+      <h4>${esc(w.hdr || (w.auto ? 'About the artist' : 'Story'))}</h4><p>${esc(w.s)}</p>${w.lk ? '<h4>Look closer</h4><p>' + esc(w.lk) + '</p>' : ''}<h4>Medium & making</h4><p>${esc(TECH[famOf(w.m)])}</p>
+      ${artF ? '<h4>More by this artist</h4>' + chipsFor(artF.c) : ''}<h4>Same era, across the collection</h4>${chipsFor(nearF.c.slice(0, 6))}
+      <h4>Made in ${esc(w.pl)}</h4>${chipsFor(placeF.c.filter(x => x.ref).slice(0, 6))}<p class="credit">TravelSpin tunnel to ${esc(w.pl)}: channel coming later.</p>
+      <p class="credit">Collection: ${esc(((window.ART_META || {})[w.id] || {}).museum || 'The Metropolitan Museum of Art')}${w.auto ? '' : ' (' + esc(w.era.dept) + ')'}. ${IMG[w.id] ? (() => { const m = (window.ART_META || {})[w.id] || {}; return 'Image: ' + esc(m.lic || 'CC0 (Met Open Access)') + (m.oid ? ', object ' + esc(m.oid) : '') + (m.url ? '. <a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + (m.src ? 'View on ' + esc(m.src) : 'View at The Met') + '</a>.' : '.'); })() : 'Image shown is an ArtSpin colour study, not the artwork. The Met’s open-access photograph will replace it.'} Text: ${w.auto ? 'museum record; artist note by ArtSpin, to be fact-checked' : 'ArtSpin editorial summary, to be fact-checked before publication'}.</p></div>`;
+  }
+  $('article').innerHTML = `<button class="ib close" id="aClose" aria-label="Close">${svgI('down')}</button>` + html;
+  $('article').scrollTop = 0; $('article').classList.add('on'); $('aClose').onclick = back;
+  $('article').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
+}
+function hideArticle() { S.art = null; $('article').classList.remove('on'); }
+function openArticle(id) {
+  const t = NODES[id];
+  if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { pushHist(); showArticle(id); return; }
+  // levels above a work: Open shows the list on the screen instead of a page
+  setList(true); toast('Turn the ring or tap a row. Select to go in.');
+}
+
+/* ================= sheets ================= */
+function openSheet(h) { $('sheet').innerHTML = '<div class="grab"></div>' + h; $('sheet').classList.add('on'); $('scrim').classList.add('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
+$('scrim').onclick = closeSheet;
+const VAR = { A: ['Radial zones', 'Touch the ring you want and turn it. Zones reach past the visible edges; a touch near a boundary waits for your movement before choosing.'],
+  B: ['Focus + lock', 'Tap a ring to focus it, then turn from anywhere on the wheel.'],
+  C: ['Short stroke', 'Touch a ring’s zone and slide a short way; every ring clicks once per 30 px.'] };
+function settingsSheet() {
+  openSheet(`<h2>Instrument</h2><h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}
+    <h3>Clicks while browsing</h3><div class="opts">${['Off', 'Soft', 'On'].map((n, i) => `<button data-n="${i}" class="${S.nav === i ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <h3>FidgetSpin sounds</h3><div class="opts"><button data-fs="1" class="${S.fsnd ? 'on' : ''}">On</button><button data-fs="0" class="${S.fsnd ? '' : 'on'}">Off</button></div>
+    <p class="note">FidgetSpin has its own sounds: a ratchet on the outer ring, notes on the middle, pops on the inner. Try every button on the cross. If you hear nothing on iPhone, check Silent mode.</p>
+    <h3>Resistance</h3><div class="opts">${FRIC.map((f, i) => `<button data-f="${i}" class="${i === S.fric ? 'on' : ''}">${f.n}</button>`).join('')}</div>
+    <h3>Controls</h3><p class="note">Home: straight back to the master wheel. Screen: normal → big with a ghost wheel → big with the wheel hidden (it still works by feel) → normal. Cross: ◀ Back one step, ▶ Forward (same as Select), ▲ List, ▼ Open, centre Shuffle. In FidgetSpin the cross arms become a drum pad: kick, snare, hi-hat, crash. Turn the rings to move; Select goes in.</p>
+    <h3>About ${VERSION}</h3><p class="note">MindSpin master wheel: ${PORTALS.length} portals. ArtSpin holds ${WORKS.length} works from The Met’s collection; until open-access images are loaded, each shows a labelled colour study. FidgetSpin is fully working; the other portals open later. Texts are AI-drafted summaries to fact-check. Not affiliated with or endorsed by The Met.</p>`);
+  $('sheet').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setVariant(b.dataset.v); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nav = +b.dataset.n; store.set('nav', S.nav); audioInit(); click(1, true); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fsnd = b.dataset.fs === '1'; store.set('fsnd', S.fsnd); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.fric = +b.dataset.f; store.set('fric', S.fric); settingsSheet(); });
+}
+function setVariant(v) { S.variant = v; store.set('variant', v); setFocus(S.focus); toast(v + ' · ' + VAR[v][0] + ': ' + VAR[v][1], 4000); }
+let toT = 0; function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toT); toT = setTimeout(() => t.classList.remove('on'), ms || 2800); }
+function flashBtn(id) { $(id).classList.add('on'); setTimeout(() => $(id).classList.remove('on'), 500); }
+
+/* ================= boot sequence ================= */
+function boot() {
+  const b = $('boot'), fl = $('bootFlash'); let done = false;
+  const finish = () => { if (done) return; done = true; b.classList.add('off'); setTimeout(() => b.remove(), 600); };
+  b.onclick = finish;
+  RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (14 + i * 5); r.lastDet = Math.round(r.pos); animateTo(i, tp, 2.4 + i * .5); });
+  const picks = PORTALS.slice(1).concat(PORTALS[0]); let i = 0;   // ends on FidgetSpin, where the wheel lands
+  setTimeout(function flick() { if (done) return; if (i >= picks.length) return setTimeout(finish, 380);
+    const p = picks[i++]; b.style.setProperty('--h', p.hue); fl.textContent = p.n; fl.style.opacity = 1; setTimeout(flick, 70 + i * 9); }, 250);
+}
+
+/* ================= wiring ================= */
+function layout() {
+  // First-preview arrangement with small moves: wheel just left of centre, cross bottom right tucked up into the
+  // wheel's lower corner, Home + Screen stacked bottom left. Everything below the screen is packed to the bottom.
+  const W = Math.min(window.innerWidth, 460), H = window.innerHeight, de = document.documentElement.style;
+  const D = Math.round(clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
+  const WL = Math.round((W - D) / 2 - 14), cx = WL + D / 2, edge = dx => Math.sqrt(Math.max(0, R * R - dx * dx)) + 6;
+  const x0 = W - 16 - C, cTop = Math.max(D / 2 + edge(Math.max(0, x0 + A - cx)), D / 2 + edge(Math.max(0, x0 - cx)) - A);
+  const bTop = D / 2 + edge(Math.max(0, cx - 14 - BW));
+  const span = Math.max(cTop + C, bTop + BH, D);              // wheel top → lowest control
+  const WT = Math.round(H - 18 - span), SH = WT - 16;
+  const app = $('app'); app.classList.toggle('big', S.scr > 0); app.classList.toggle('ghost', S.scr === 1); app.classList.toggle('hidew', S.scr === 2);
+  de.setProperty('--SH', (S.scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
+  de.setProperty('--CT', Math.round(WT + cTop) + 'px'); de.setProperty('--BT', Math.round(WT + bTop) + 'px'); measure();
+  setTimeout(measure, 360);
+}
+const SCR = [['big', 'Screen'], ['small', 'Ghost'], ['small', 'Hidden']];
+function setScr(m, quiet) {
+  S.scr = m; store.set('scr', m); layout(); $('bSize').innerHTML = svgI(SCR[m][0]) + SCR[m][1]; $('bSize').classList.toggle('on', m > 0);
+  if (!quiet) { click(1, true); toast(['Normal screen', 'Big screen · ghost wheel', 'Big screen · wheel hidden, still works'][m], 1600); }
+  setTimeout(() => { S.viewId = null; commitView(true); }, 380);
+}
+window.addEventListener('resize', layout); window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
+$('bHome').onclick = () => { if (S.frame === 'home' && !S.hist.length && !S.art) return toast('You’re home.'); goHome(); };
+$('bSize').onclick = () => setScr((S.scr + 1) % 3);
+$('dCt').onclick = () => { if (S.art) return; shuffle(); };
+const PADS = { dUp: 'crash', dLt: 'snare', dRt: 'hat', dDn: 'kick' };
+Object.keys(PADS).forEach(id => $(id).addEventListener('pointerdown', e => { if (inFidget()) { e.preventDefault(); drum(PADS[id]); } }));
+$('dUp').onclick = () => { if (!inFidget()) setList(!S.list); }; $('dLt').onclick = () => { if (!inFidget()) back(); }; $('dRt').onclick = () => { if (inFidget()) return; if (!S.art) doSelect(); };
+$('dDn').onclick = () => { settleNow(); if (inFidget()) return; const it = sel(S.focus), t = tgt(it); if (!t) return; if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { setList(false); pushHist(); showArticle(t.id); } else openArticle(t.id); };
+$('setBtn').onclick = e => { e.stopPropagation(); settingsSheet(); };
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') back(); if (e.key === 'ArrowRight' && !S.art) doSelect();
+  if (e.key === 'ArrowUp') setList(!S.list); if (e.key === 'ArrowDown') $('dDn').onclick();
+  if (e.key === '1' || e.key === '2' || e.key === '3') setFocus(+e.key - 1);
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSelect(); } if (e.key === 'Backspace' || e.key === 'Escape') back(); if (e.key === 's') shuffle(); if (e.key === 'b') setScr((S.scr + 1) % 3); if (e.key === 'h') goHome();
+});
+buildWheel(); setScr(S.scr, true);
+// opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
+S.mem.home = 0; S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
+fillRings(0); setFocus(0); commitView(true); boot();
+window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, PACKS, RES, L, loopBtn, VERSION };
+}

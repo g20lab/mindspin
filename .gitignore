@@ -1,0 +1,6 @@
+dist/
+tests/shots*/
+artspin/images/*.jpg
+__pycache__/
+i/
+.DS_Store

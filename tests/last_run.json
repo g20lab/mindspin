@@ -1,0 +1,220 @@
+{
+ "when": "2026-12-04 11:59",
+ "passed": 26,
+ "total": 26,
+ "results": [
+  [
+   "loads without script errors",
+   true,
+   []
+  ],
+  [
+   "opens on Sports \u203a Football \u203a Premier League",
+   true,
+   [
+    "sports",
+    "football",
+    "premier"
+   ]
+  ],
+  [
+   "wheel fits portrait width",
+   true,
+   376
+  ],
+  [
+   "A: middle ring turns by drag",
+   true,
+   [
+    0,
+    2
+   ]
+  ],
+  [
+   "A: outer ring untouched while middle turns",
+   true,
+   ""
+  ],
+  [
+   "A: inner ring not driven during middle drag",
+   true,
+   ""
+  ],
+  [
+   "A: inner ring turns independently",
+   true,
+   [
+    [
+     7,
+     2,
+     0
+    ],
+    [
+     7,
+     2,
+     -2
+    ]
+   ]
+  ],
+  [
+   "A: outer ring turns one detent per 30\u00b0",
+   true,
+   8
+  ],
+  [
+   "A: boundary touch defers and resolves to the ring you move along",
+   true,
+   [
+    [
+     7,
+     2,
+     0
+    ],
+    [
+     7,
+     3,
+     0
+    ]
+   ]
+  ],
+  [
+   "A: drag starting on centre rotates nothing",
+   true,
+   ""
+  ],
+  [
+   "A: flick coasts with momentum, capped and snapped to a detent",
+   true,
+   3
+  ],
+  [
+   "jump places Premier League on the outer ring",
+   true,
+   [
+    "premier",
+    "mci",
+    "haaland"
+   ]
+  ],
+  [
+   "centre Select enters the focused item",
+   true,
+   [
+    "mci",
+    "haaland",
+    "h_career"
+   ]
+  ],
+  [
+   "rings show City \u203a Haaland \u203a Career path",
+   true,
+   [
+    "mci",
+    "haaland",
+    "h_career"
+   ]
+  ],
+  [
+   "tap on inner ring focuses it",
+   true,
+   2
+  ],
+  [
+   "Select on a story opens the article",
+   true,
+   "h_career"
+  ],
+  [
+   "closing the article restores the exact wheel position",
+   true,
+   ""
+  ],
+  [
+   "Back restores the previous level exactly",
+   true,
+   [
+    "football",
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ]
+  ],
+  [
+   "B: tap focuses middle ring",
+   true,
+   ""
+  ],
+  [
+   "B: drag anywhere turns only the focused ring",
+   true,
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     2,
+     0
+    ]
+   ]
+  ],
+  [
+   "C: 60 px stroke on inner ring = 2 detents",
+   true,
+   [
+    [
+     0,
+     2,
+     0
+    ],
+    [
+     0,
+     2,
+     2
+    ]
+   ]
+  ],
+  [
+   "edition switches to San Diego",
+   true,
+   ""
+  ],
+  [
+   "Sections index jumps to Local (San Diego)",
+   true,
+   [
+    "loc_sd",
+    "loc_sd_1",
+    "front"
+   ]
+  ],
+  [
+   "Discover lands on a story and labels it as random",
+   true,
+   [
+    "premier",
+    "pl_golden",
+    "haaland"
+   ]
+  ],
+  [
+   "Back leaves random discovery and restores the previous view",
+   true,
+   ""
+  ],
+  [
+   "no script errors during run",
+   true,
+   []
+  ]
+ ]
+}

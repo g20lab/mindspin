@@ -1,0 +1,6625 @@
+[
+ {
+  "era": "renaissance",
+  "id": "earlyren",
+  "n": "Early Renaissance",
+  "abbr": "ER",
+  "line": "Florence rediscovers the human figure.",
+  "artists": [
+   {
+    "n": "Fra Angelico",
+    "life": "1395–1455",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A Dominican friar who painted with jewel-like colour and gold, bringing calm, light-filled space to sacred scenes.",
+    "works": [
+     {
+      "id": "nga5",
+      "mus": "nga",
+      "n": "The Madonna of Humility",
+      "dt": "c. 1430",
+      "y": 1430,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.5.html",
+      "w": 671,
+      "h": 900
+     },
+     {
+      "id": "met437007",
+      "mus": "met",
+      "n": "The Crucifixion",
+      "dt": "ca. 1420–23",
+      "y": 1420,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/437007",
+      "w": 483,
+      "h": 624
+     },
+     {
+      "id": "aic129756",
+      "mus": "aic",
+      "n": "Saint Anthony Abbot",
+      "dt": "1440–41",
+      "y": 1440,
+      "m": "Tempera on panel",
+      "url": "https://www.artic.edu/artworks/129756",
+      "w": 351,
+      "h": 900
+     },
+     {
+      "id": "nga41581",
+      "mus": "nga",
+      "n": "The Adoration of the Magi",
+      "dt": "c. 1440/1460",
+      "y": 1440,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41581.html",
+      "w": 900,
+      "h": 900
+     },
+     {
+      "id": "met435576",
+      "mus": "met",
+      "n": "Saint Alexander",
+      "dt": "ca. 1425",
+      "y": 1420,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/435576",
+      "w": 595,
+      "h": 625
+     },
+     {
+      "id": "nga41613",
+      "mus": "nga",
+      "n": "The Healing of Palladia by Saint Cosmas and Saint Damian",
+      "dt": "c. 1438/1440",
+      "y": 1438,
+      "m": "tempera and oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41613.html",
+      "w": 900,
+      "h": 705
+     }
+    ]
+   },
+   {
+    "n": "Fra Filippo Lippi",
+    "life": "c. 1406–1469",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A Carmelite friar with a scandalous love life, whose tender Madonnas shaped the young Botticelli, his pupil.",
+    "works": [
+     {
+      "id": "nga433",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1440",
+      "y": 1440,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.433.html",
+      "w": 576,
+      "h": 900
+     },
+     {
+      "id": "met436895",
+      "mus": "met",
+      "n": "Madonna and Child Enthroned with Two Angels",
+      "dt": "ca. 1440",
+      "y": 1435,
+      "m": "Tempera and gold on wood, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436895",
+      "w": 330,
+      "h": 623
+     },
+     {
+      "id": "nga12133",
+      "mus": "nga",
+      "n": "The Annunciation",
+      "dt": "c. 1435/1440",
+      "y": 1435,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.12133.html",
+      "w": 900,
+      "h": 555
+     },
+     {
+      "id": "met436897",
+      "mus": "met",
+      "n": "Saint Lawrence Enthroned with Saints and Donors",
+      "dt": "1440s",
+      "y": 1440,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/436897",
+      "w": 592,
+      "h": 624
+     },
+     {
+      "id": "nga41581",
+      "mus": "nga",
+      "n": "The Adoration of the Magi",
+      "dt": "c. 1440/1460",
+      "y": 1440,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41581.html",
+      "w": 900,
+      "h": 900
+     },
+     {
+      "id": "met436898",
+      "mus": "met",
+      "n": "Saints Augustine and Francis, a Bishop Saint, and Saint Benedict",
+      "dt": "",
+      "y": 1426,
+      "m": "Tempera on paper, laid down on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436898",
+      "w": 439,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Sandro Botticelli",
+    "life": "1445–1510",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Painter to the Medici circle, famous for flowing line and graceful figures, from mythologies to devotional panels.",
+    "works": [
+     {
+      "id": "nga21",
+      "mus": "nga",
+      "n": "Portrait of a Youth",
+      "dt": "c. 1482/1485",
+      "y": 1482,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.21.html",
+      "w": 674,
+      "h": 900
+     },
+     {
+      "id": "aic80530",
+      "mus": "aic",
+      "n": "Virgin and Child with an Angel",
+      "dt": "1475–85",
+      "y": 1475,
+      "m": "Tempera on panel",
+      "url": "https://www.artic.edu/artworks/80530",
+      "w": 619,
+      "h": 900
+     },
+     {
+      "id": "nga23",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1470",
+      "y": 1470,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.23.html",
+      "w": 655,
+      "h": 900
+     },
+     {
+      "id": "aic80526",
+      "mus": "aic",
+      "n": "Virgin and Child with Two Angels",
+      "dt": "1485–95",
+      "y": 1485,
+      "m": "Tempera on panel",
+      "url": "https://www.artic.edu/artworks/80526",
+      "w": 843,
+      "h": 845
+     },
+     {
+      "id": "nga24",
+      "mus": "nga",
+      "n": "The Adoration of the Magi",
+      "dt": "c. 1478/1482",
+      "y": 1478,
+      "m": "tempera and oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.24.html",
+      "w": 900,
+      "h": 599
+     },
+     {
+      "id": "nga41583",
+      "mus": "nga",
+      "n": "The Virgin Adoring the Child",
+      "dt": "1480/1490",
+      "y": 1480,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41583.html",
+      "w": 900,
+      "h": 900
+     },
+     {
+      "id": "nga41671",
+      "mus": "nga",
+      "n": "Giuliano de' Medici",
+      "dt": "c. 1478/1480",
+      "y": 1478,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41671.html",
+      "w": 605,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Andrea Mantegna",
+    "life": "1431–1506",
+    "nat": "Italian",
+    "pl": "Mantua",
+    "co": "Italy",
+    "bio": "Court painter in Mantua, obsessed with ancient Rome and daring foreshortening; figures that look carved from stone.",
+    "works": [
+     {
+      "id": "nga41584",
+      "mus": "nga",
+      "n": "Portrait of a Man",
+      "dt": "c. 1470",
+      "y": 1470,
+      "m": "tempera on hardboard transferred from canvas transferred from panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41584.html",
+      "w": 707,
+      "h": 900
+     },
+     {
+      "id": "met436967",
+      "mus": "met",
+      "n": "The Holy Family with Saint Mary Magdalen",
+      "dt": "ca. 1495–1500",
+      "y": 1495,
+      "m": "Distemper on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436967",
+      "w": 499,
+      "h": 624
+     },
+     {
+      "id": "nga41682",
+      "mus": "nga",
+      "n": "The Infant Savior",
+      "dt": "c. 1460",
+      "y": 1460,
+      "m": "tempera on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41682.html",
+      "w": 434,
+      "h": 900
+     },
+     {
+      "id": "met436968",
+      "mus": "met",
+      "n": "Madonna and Child with Seraphim and Cherubim",
+      "dt": "ca. 1454",
+      "y": 1449,
+      "m": "Tempera and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436968",
+      "w": 401,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Domenico Ghirlandaio",
+    "life": "1448–1494",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Ran Florence’s busiest workshop, filling chapels with portraits of real citizens; the teenage Michelangelo trained there.",
+    "works": [
+     {
+      "id": "nga1162",
+      "mus": "nga",
+      "n": "Lucrezia Sommaria",
+      "dt": "c. 1510",
+      "y": 1510,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.1162.html",
+      "w": 661,
+      "h": 900
+     },
+     {
+      "id": "met436490",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "",
+      "y": 1469,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436490",
+      "w": 490,
+      "h": 624
+     },
+     {
+      "id": "aic16151",
+      "mus": "aic",
+      "n": "Portrait of a Gentleman",
+      "dt": "c. 1505",
+      "y": 1500,
+      "m": "Oil, with tempera (?), on panel, transferred to canvas",
+      "url": "https://www.artic.edu/artworks/16151",
+      "w": 656,
+      "h": 900
+     },
+     {
+      "id": "nga46148",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1470/1475",
+      "y": 1470,
+      "m": "tempera on panel transferred to hardboard",
+      "url": "https://www.nga.gov/collection/art-object-page.46148.html",
+      "w": 620,
+      "h": 900
+     },
+     {
+      "id": "met436492",
+      "mus": "met",
+      "n": "Saint Christopher and the Infant Christ",
+      "dt": "",
+      "y": 1469,
+      "m": "Fresco",
+      "url": "https://www.metmuseum.org/art/collection/search/436492",
+      "w": 352,
+      "h": 625
+     },
+     {
+      "id": "met436489",
+      "mus": "met",
+      "n": "Francesco Sassetti (1421–1490) and His Son Teodoro",
+      "dt": "ca. 1488",
+      "y": 1483,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436489",
+      "w": 473,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Giovanni Bellini",
+    "life": "c. 1430–1516",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "The father of Venetian painting, who used oil to bathe saints and landscapes in soft, golden light.",
+    "works": [
+     {
+      "id": "nga36",
+      "mus": "nga",
+      "n": "Portrait of a Young Man in Red",
+      "dt": "c. 1480",
+      "y": 1480,
+      "m": "oil and tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.36.html",
+      "w": 740,
+      "h": 900
+     },
+     {
+      "id": "met459023",
+      "mus": "met",
+      "n": "Madonna and Child",
+      "dt": "ca. 1465",
+      "y": 1460,
+      "m": "Tempera, oil, and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/459023",
+      "w": 473,
+      "h": 624
+     },
+     {
+      "id": "nga323",
+      "mus": "nga",
+      "n": "Portrait of a Young Man",
+      "dt": "c. 1490",
+      "y": 1490,
+      "m": "oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.323.html",
+      "w": 708,
+      "h": 900
+     },
+     {
+      "id": "met435640",
+      "mus": "met",
+      "n": "Madonna Adoring the Sleeping Child",
+      "dt": "early 1460s",
+      "y": 1460,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435640",
+      "w": 405,
+      "h": 624
+     },
+     {
+      "id": "nga358",
+      "mus": "nga",
+      "n": "Saint Jerome Reading",
+      "dt": "1505",
+      "y": 1505,
+      "m": "oil on linden panel",
+      "url": "https://www.nga.gov/collection/art-object-page.358.html",
+      "w": 710,
+      "h": 900
+     },
+     {
+      "id": "met435642",
+      "mus": "met",
+      "n": "Madonna and Child with Saints",
+      "dt": "ca. 1505–10",
+      "y": 1500,
+      "m": "Tempera and oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435642",
+      "w": 599,
+      "h": 381
+     },
+     {
+      "id": "nga395",
+      "mus": "nga",
+      "n": "Portrait of a Venetian Gentleman",
+      "dt": "c. 1500",
+      "y": 1500,
+      "m": "oil on panel transferred to panel",
+      "url": "https://www.nga.gov/collection/art-object-page.395.html",
+      "w": 586,
+      "h": 900
+     },
+     {
+      "id": "nga1138",
+      "mus": "nga",
+      "n": "The Feast of the Gods",
+      "dt": "1514/1529",
+      "y": 1514,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1138.html",
+      "w": 900,
+      "h": 824
+     }
+    ]
+   },
+   {
+    "n": "Carlo Crivelli",
+    "life": "c. 1435–1495",
+    "nat": "Italian",
+    "pl": "Ascoli Piceno",
+    "co": "Italy",
+    "bio": "A Venetian exile in the Marche who painted hard-edged, ornamental altarpieces full of fruit, gold and trompe-l’oeil flies.",
+    "works": [
+     {
+      "id": "nga407",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1490",
+      "y": 1490,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.407.html",
+      "w": 706,
+      "h": 900
+     },
+     {
+      "id": "met459026",
+      "mus": "met",
+      "n": "An Apostle",
+      "dt": "ca. 1471–73",
+      "y": 1468,
+      "m": "Tempera and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/459026",
+      "w": 458,
+      "h": 625
+     },
+     {
+      "id": "aic111622",
+      "mus": "aic",
+      "n": "The Crucifixion",
+      "dt": "c. 1487",
+      "y": 1482,
+      "m": "Tempera on panel",
+      "url": "https://www.artic.edu/artworks/111622",
+      "w": 652,
+      "h": 900
+     },
+     {
+      "id": "nga41616",
+      "mus": "nga",
+      "n": "Madonna and Child Enthroned with Donor",
+      "dt": "1470",
+      "y": 1470,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41616.html",
+      "w": 352,
+      "h": 900
+     },
+     {
+      "id": "met436051",
+      "mus": "met",
+      "n": "Madonna and Child Enthroned",
+      "dt": "1472",
+      "y": 1472,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/436051",
+      "w": 273,
+      "h": 624
+     },
+     {
+      "id": "met436053",
+      "mus": "met",
+      "n": "Pietà",
+      "dt": "1476",
+      "y": 1476,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/436053",
+      "w": 564,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Pietro Perugino",
+    "life": "c. 1450–1523",
+    "nat": "Italian",
+    "pl": "Perugia",
+    "co": "Italy",
+    "bio": "Master of serene, symmetrical compositions and soft Umbrian landscapes; Raphael’s teacher.",
+    "works": [
+     {
+      "id": "nga29",
+      "mus": "nga",
+      "n": "The Crucifixion with the Virgin, Saint John, Saint Jerome, and Saint Mary Magdalene [left panel]",
+      "dt": "c. 1482/1485",
+      "y": 1482,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.29.html",
+      "w": 276,
+      "h": 900
+     },
+     {
+      "id": "met437273",
+      "mus": "met",
+      "n": "Saint John the Baptist; Saint Lucy",
+      "dt": "",
+      "y": 1469,
+      "m": "Oil(?) on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437273",
+      "w": 278,
+      "h": 624
+     },
+     {
+      "id": "aic16197",
+      "mus": "aic",
+      "n": "The Baptism of Christ",
+      "dt": "1500–05",
+      "y": 1500,
+      "m": "Tempera on panel, transferred to canvas",
+      "url": "https://www.artic.edu/artworks/16197",
+      "w": 843,
+      "h": 495
+     },
+     {
+      "id": "nga30",
+      "mus": "nga",
+      "n": "The Crucifixion with the Virgin, Saint John, Saint Jerome, and Saint Mary Magdalene [middle panel]",
+      "dt": "c. 1482/1485",
+      "y": 1482,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.30.html",
+      "w": 494,
+      "h": 900
+     },
+     {
+      "id": "met437272",
+      "mus": "met",
+      "n": "The Resurrection",
+      "dt": "",
+      "y": 1497,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437272",
+      "w": 599,
+      "h": 364
+     },
+     {
+      "id": "aic16200",
+      "mus": "aic",
+      "n": "Christ and the Woman of Samaria",
+      "dt": "1500–05",
+      "y": 1500,
+      "m": "Tempera on panel, transferred to canvas",
+      "url": "https://www.artic.edu/artworks/16200",
+      "w": 843,
+      "h": 498
+     }
+    ]
+   },
+   {
+    "n": "Filippino Lippi",
+    "life": "c. 1457–1504",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Son of Fra Filippo and pupil of Botticelli, with a restless, decorative style that grew stranger with age.",
+    "works": [
+     {
+      "id": "nga20",
+      "mus": "nga",
+      "n": "The Adoration of the Child",
+      "dt": "c. 1475/1480",
+      "y": 1475,
+      "m": "oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.20.html",
+      "w": 623,
+      "h": 900
+     },
+     {
+      "id": "met436892",
+      "mus": "met",
+      "n": "Madonna and Child",
+      "dt": "ca. 1483–84",
+      "y": 1483,
+      "m": "Tempera, oil, and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436892",
+      "w": 464,
+      "h": 624
+     },
+     {
+      "id": "nga22",
+      "mus": "nga",
+      "n": "Portrait of a Youth",
+      "dt": "c. 1485",
+      "y": 1485,
+      "m": "oil and tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.22.html",
+      "w": 622,
+      "h": 900
+     },
+     {
+      "id": "nga370",
+      "mus": "nga",
+      "n": "Tobias and the Angel",
+      "dt": "c. 1475/1480",
+      "y": 1475,
+      "m": "oil and tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.370.html",
+      "w": 641,
+      "h": 900
+     },
+     {
+      "id": "nga12134",
+      "mus": "nga",
+      "n": "The Coronation of the Virgin",
+      "dt": "c. 1475",
+      "y": 1475,
+      "m": "tempera and oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.12134.html",
+      "w": 900,
+      "h": 363
+     }
+    ]
+   },
+   {
+    "n": "Benozzo Gozzoli",
+    "life": "c. 1421–1497",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Painted the glittering procession of the Magi in the Medici palace chapel, full of horses, hunters and portraits.",
+    "works": [
+     {
+      "id": "nga408",
+      "mus": "nga",
+      "n": "Saint Ursula with Two Angels and Donor",
+      "dt": "c. 1455/1460",
+      "y": 1455,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.408.html",
+      "w": 568,
+      "h": 900
+     },
+     {
+      "id": "met436562",
+      "mus": "met",
+      "n": "The Conversion of Saint Paul",
+      "dt": "",
+      "y": 1440,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436562",
+      "w": 599,
+      "h": 519
+     },
+     {
+      "id": "nga1163",
+      "mus": "nga",
+      "n": "The Raising of Lazarus",
+      "dt": "mid 1490s",
+      "y": 1492,
+      "m": "oil (?) on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1163.html",
+      "w": 900,
+      "h": 720
+     },
+     {
+      "id": "met436563",
+      "mus": "met",
+      "n": "Saint Peter and Simon Magus",
+      "dt": "",
+      "y": 1440,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436563",
+      "w": 599,
+      "h": 526
+     }
+    ]
+   },
+   {
+    "n": "Cosimo Rosselli",
+    "life": "1439–1507",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A Florentine workshop head called to Rome to help fresco the walls of the Sistine Chapel.",
+    "works": [
+     {
+      "id": "met437510",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "ca. 1481–82",
+      "y": 1481,
+      "m": "Tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437510",
+      "w": 418,
+      "h": 625
+     },
+     {
+      "id": "met437509",
+      "mus": "met",
+      "n": "Madonna and Child with Two Angels",
+      "dt": "early 1480s",
+      "y": 1480,
+      "m": "Tempera and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437509",
+      "w": 437,
+      "h": 624
+     },
+     {
+      "id": "met459015",
+      "mus": "met",
+      "n": "Madonna and Child with the Young Saint John the Baptist",
+      "dt": "ca. 1490",
+      "y": 1487,
+      "m": "Tempera, oil, and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/459015",
+      "w": 494,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Giovanni di Paolo",
+    "life": "c. 1398–1482",
+    "nat": "Italian",
+    "pl": "Siena",
+    "co": "Italy",
+    "bio": "A Sienese visionary who kept gold grounds and dreamlike, tilted worlds long after Florence moved on.",
+    "works": [
+     {
+      "id": "nga15",
+      "mus": "nga",
+      "n": "The Adoration of the Magi",
+      "dt": "c. 1450",
+      "y": 1450,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.15.html",
+      "w": 900,
+      "h": 512
+     },
+     {
+      "id": "met458971",
+      "mus": "met",
+      "n": "The Creation of the World and the Expulsion from Paradise",
+      "dt": "1445",
+      "y": 1445,
+      "m": "Tempera and gold on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/458971",
+      "w": 600,
+      "h": 534
+     },
+     {
+      "id": "aic16156",
+      "mus": "aic",
+      "n": "Saint John the Baptist Entering the Wilderness",
+      "dt": "1455–60",
+      "y": 1455,
+      "m": "Tempera on panel",
+      "url": "https://www.artic.edu/artworks/16156",
+      "w": 458,
+      "h": 900
+     },
+     {
+      "id": "nga364",
+      "mus": "nga",
+      "n": "The Annunciation and Expulsion from Paradise",
+      "dt": "c. 1435",
+      "y": 1435,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.364.html",
+      "w": 900,
+      "h": 773
+     },
+     {
+      "id": "met436512",
+      "mus": "met",
+      "n": "Paradise",
+      "dt": "1445",
+      "y": 1445,
+      "m": "Tempera and gold on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436512",
+      "w": 542,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Sassetta",
+    "life": "c. 1392–1450",
+    "nat": "Italian",
+    "pl": "Siena",
+    "co": "Italy",
+    "bio": "Siena’s great storyteller, mixing Gothic sparkle with new ideas of space in small, poetic panels.",
+    "works": [
+     {
+      "id": "nga387",
+      "mus": "nga",
+      "n": "Madonna of Humility",
+      "dt": "c. 1435/1440",
+      "y": 1435,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.387.html",
+      "w": 374,
+      "h": 900
+     },
+     {
+      "id": "met437612",
+      "mus": "met",
+      "n": "Madonna and Child with Angels",
+      "dt": "ca. 1445–50",
+      "y": 1445,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/437612",
+      "w": 380,
+      "h": 624
+     },
+     {
+      "id": "nga12102",
+      "mus": "nga",
+      "n": "Saint Margaret",
+      "dt": "c. 1435",
+      "y": 1435,
+      "m": "tempera on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.12102.html",
+      "w": 381,
+      "h": 900
+     },
+     {
+      "id": "met458966",
+      "mus": "met",
+      "n": "The Annunciation",
+      "dt": "1437–44",
+      "y": 1432,
+      "m": "Tempera on wood, gold ground",
+      "url": "https://www.metmuseum.org/art/collection/search/458966",
+      "w": 393,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Antonello da Messina",
+    "life": "c. 1430–1479",
+    "nat": "Italian",
+    "pl": "Messina",
+    "co": "Italy",
+    "bio": "A Sicilian who mastered Flemish-style oil painting and brought it to Venice, famous for intense small portraits.",
+    "works": [
+     {
+      "id": "nga37",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1475",
+      "y": 1475,
+      "m": "oil and tempera on panel transferred from panel",
+      "url": "https://www.nga.gov/collection/art-object-page.37.html",
+      "w": 668,
+      "h": 900
+     },
+     {
+      "id": "met435581",
+      "mus": "met",
+      "n": "Portrait of a Young Man",
+      "dt": "ca. 1470",
+      "y": 1465,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435581",
+      "w": 473,
+      "h": 624
+     },
+     {
+      "id": "met435580",
+      "mus": "met",
+      "n": "Christ Crowned with Thorns",
+      "dt": "",
+      "y": 1450,
+      "m": "Oil, possibly over tempera, on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435580",
+      "w": 450,
+      "h": 624
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "renaissance",
+  "id": "highren",
+  "n": "High Renaissance",
+  "abbr": "HR",
+  "line": "Rome and Florence at their peak.",
+  "artists": [
+   {
+    "n": "Raphael",
+    "life": "1483–1520",
+    "nat": "Italian",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "The model of grace and balance: Madonnas, portraits and the Vatican frescoes, all before he died at 37.",
+    "works": [
+     {
+      "id": "nga26",
+      "mus": "nga",
+      "n": "The Alba Madonna",
+      "dt": "c. 1510",
+      "y": 1510,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.26.html",
+      "w": 900,
+      "h": 900
+     },
+     {
+      "id": "aic120154",
+      "mus": "aic",
+      "n": "Still Life—Strawberries, Nuts, &c.",
+      "dt": "1822",
+      "y": 1822,
+      "m": "Oil on wood panel",
+      "url": "https://www.artic.edu/artworks/120154",
+      "w": 843,
+      "h": 604
+     },
+     {
+      "id": "nga27",
+      "mus": "nga",
+      "n": "The Niccolini-Cowper Madonna",
+      "dt": "1508",
+      "y": 1508,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.27.html",
+      "w": 636,
+      "h": 900
+     },
+     {
+      "id": "aic30899",
+      "mus": "aic",
+      "n": "Portrait of Cardinal Zelada",
+      "dt": "1773",
+      "y": 1773,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/30899",
+      "w": 669,
+      "h": 900
+     },
+     {
+      "id": "nga28",
+      "mus": "nga",
+      "n": "Saint George and the Dragon",
+      "dt": "c. 1506",
+      "y": 1506,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.28.html",
+      "w": 688,
+      "h": 900
+     },
+     {
+      "id": "aic88372",
+      "mus": "aic",
+      "n": "Portrait of the Artist's Father, Ismael Mengs",
+      "dt": "1747–48",
+      "y": 1747,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/88372",
+      "w": 664,
+      "h": 900
+     },
+     {
+      "id": "nga1196",
+      "mus": "nga",
+      "n": "The Small Cowper Madonna",
+      "dt": "c. 1505",
+      "y": 1505,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.1196.html",
+      "w": 661,
+      "h": 900
+     },
+     {
+      "id": "nga12131",
+      "mus": "nga",
+      "n": "Bindo Altoviti",
+      "dt": "c. 1515",
+      "y": 1515,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.12131.html",
+      "w": 655,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Leonardo da Vinci",
+    "life": "1452–1519",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Painter, engineer and anatomist; only around twenty paintings survive, and one is in Washington.",
+    "works": [
+     {
+      "id": "nga50724",
+      "mus": "nga",
+      "n": "Ginevra de' Benci [obverse]",
+      "dt": "c. 1474/1478",
+      "y": 1474,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.50724.html",
+      "w": 872,
+      "h": 900
+     },
+     {
+      "id": "aic272694",
+      "mus": "aic",
+      "n": "Divine Proportion",
+      "dt": "Venice: Paganinus de Paganinus, 1509",
+      "y": 1509,
+      "m": "Letterpress and woodcut in black with hand lettering in red ink, on ivory laid paper; binding in full buckram bookcloth",
+      "url": "https://www.artic.edu/artworks/272694",
+      "w": 843,
+      "h": 597
+     },
+     {
+      "id": "nga50725",
+      "mus": "nga",
+      "n": "Wreath of Laurel, Palm, and Juniper with a Scroll inscribed Virtutem Forma Decorat [reverse]",
+      "dt": "c. 1474/1478",
+      "y": 1474,
+      "m": "tempera on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.50725.html",
+      "w": 866,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Michelangelo Buonarroti",
+    "life": "1475–1564",
+    "nat": "Italian",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "Sculptor first, painter of the Sistine ceiling second; his drawings show bodies twisting with energy.",
+    "works": []
+   },
+   {
+    "n": "Andrea del Sarto",
+    "life": "1486–1530",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Florence’s “faultless painter”, admired for soft modelling and warm colour.",
+    "works": [
+     {
+      "id": "nga43724",
+      "mus": "nga",
+      "n": "Charity",
+      "dt": "before 1530",
+      "y": 1530,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.43724.html",
+      "w": 688,
+      "h": 900
+     },
+     {
+      "id": "met437609",
+      "mus": "met",
+      "n": "The Holy Family with the Young Saint John the Baptist",
+      "dt": "ca. 1528",
+      "y": 1523,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437609",
+      "w": 464,
+      "h": 625
+     },
+     {
+      "id": "aic22270",
+      "mus": "aic",
+      "n": "Lucrezia di Lippo di Iacopo Guidi",
+      "dt": "1525–28",
+      "y": 1525,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/22270",
+      "w": 843,
+      "h": 659
+     },
+     {
+      "id": "met437610",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "1528–29",
+      "y": 1528,
+      "m": "Oil on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437610",
+      "w": 479,
+      "h": 625
+     },
+     {
+      "id": "aic154037",
+      "mus": "aic",
+      "n": "Domenico da Gambassi",
+      "dt": "1525–28",
+      "y": 1525,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/154037",
+      "w": 843,
+      "h": 644
+     }
+    ]
+   },
+   {
+    "n": "Fra Bartolomeo",
+    "life": "1472–1517",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A friar-painter inspired by the preacher Savonarola, known for grand, simple altarpieces.",
+    "works": [
+     {
+      "id": "nga170",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1490",
+      "y": 1490,
+      "m": "oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.170.html",
+      "w": 734,
+      "h": 900
+     },
+     {
+      "id": "met435615",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "shortly after 1497",
+      "y": 1497,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435615",
+      "w": 484,
+      "h": 624
+     },
+     {
+      "id": "aic59847",
+      "mus": "aic",
+      "n": "Cupid Chastised",
+      "dt": "1613",
+      "y": 1613,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/59847",
+      "w": 643,
+      "h": 900
+     },
+     {
+      "id": "nga398",
+      "mus": "nga",
+      "n": "Portrait of a Gentleman",
+      "dt": "c. 1520",
+      "y": 1520,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.398.html",
+      "w": 683,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Correggio",
+    "life": "c. 1489–1534",
+    "nat": "Italian",
+    "pl": "Parma",
+    "co": "Italy",
+    "bio": "Painted dizzying ceiling skies in Parma and tender, glowing figures that later inspired the Baroque.",
+    "works": [
+     {
+      "id": "nga224",
+      "mus": "nga",
+      "n": "The Mystic Marriage of Saint Catherine",
+      "dt": "1510/1515",
+      "y": 1510,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.224.html",
+      "w": 693,
+      "h": 900
+     },
+     {
+      "id": "met435992",
+      "mus": "met",
+      "n": "Saints Peter, Martha, Mary Magdalen, and Leonard",
+      "dt": "ca. 1515",
+      "y": 1510,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435992",
+      "w": 455,
+      "h": 624
+     },
+     {
+      "id": "aic23972",
+      "mus": "aic",
+      "n": "Virgin and Child with the Young Saint John the Baptist",
+      "dt": "c. 1515",
+      "y": 1510,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/23972",
+      "w": 701,
+      "h": 900
+     },
+     {
+      "id": "nga46167",
+      "mus": "nga",
+      "n": "Salvator Mundi",
+      "dt": "c. 1515",
+      "y": 1515,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46167.html",
+      "w": 706,
+      "h": 900
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "renaissance",
+  "id": "venetian",
+  "n": "Venetian Renaissance",
+  "abbr": "VR",
+  "line": "Colour, light and the lagoon.",
+  "artists": [
+   {
+    "n": "Titian",
+    "life": "c. 1488–1576",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "Venice’s greatest painter for six decades, whose loose, glowing brushwork changed what oil paint could do.",
+    "works": [
+     {
+      "id": "nga41",
+      "mus": "nga",
+      "n": "Venus with a Mirror",
+      "dt": "c. 1555",
+      "y": 1555,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41.html",
+      "w": 760,
+      "h": 900
+     },
+     {
+      "id": "met437827",
+      "mus": "met",
+      "n": "Venus and the Lute Player",
+      "dt": "ca. 1565–70",
+      "y": 1565,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437827",
+      "w": 600,
+      "h": 486
+     },
+     {
+      "id": "nga354",
+      "mus": "nga",
+      "n": "Cupid with the Wheel of Time",
+      "dt": "c. 1515/1520",
+      "y": 1515,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.354.html",
+      "w": 751,
+      "h": 900
+     },
+     {
+      "id": "met437823",
+      "mus": "met",
+      "n": "Filippo Archinto (born about 1500, died 1558), Archbishop of Milan",
+      "dt": "mid-1550s",
+      "y": 1554,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437823",
+      "w": 503,
+      "h": 625
+     },
+     {
+      "id": "nga435",
+      "mus": "nga",
+      "n": "Woman Holding an Apple",
+      "dt": "c. 1550",
+      "y": 1550,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.435.html",
+      "w": 678,
+      "h": 900
+     },
+     {
+      "id": "met437824",
+      "mus": "met",
+      "n": "Madonna and Child",
+      "dt": "ca. 1508",
+      "y": 1503,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437824",
+      "w": 599,
+      "h": 489
+     },
+     {
+      "id": "nga1138",
+      "mus": "nga",
+      "n": "The Feast of the Gods",
+      "dt": "1514/1529",
+      "y": 1514,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1138.html",
+      "w": 900,
+      "h": 824
+     },
+     {
+      "id": "met437825",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "ca. 1515",
+      "y": 1510,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437825",
+      "w": 561,
+      "h": 624
+     },
+     {
+      "id": "nga41593",
+      "mus": "nga",
+      "n": "Ranuccio Farnese",
+      "dt": "1541-1542",
+      "y": 1541,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41593.html",
+      "w": 737,
+      "h": 900
+     },
+     {
+      "id": "nga41638",
+      "mus": "nga",
+      "n": "Cardinal Pietro Bembo",
+      "dt": "1539/1540",
+      "y": 1539,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41638.html",
+      "w": 733,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Giorgione",
+    "life": "c. 1477–1510",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "A mysterious young genius who died of plague around 33, inventing moody, poetic landscapes.",
+    "works": [
+     {
+      "id": "nga432",
+      "mus": "nga",
+      "n": "The Adoration of the Shepherds",
+      "dt": "1505/1510",
+      "y": 1505,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.432.html",
+      "w": 900,
+      "h": 736
+     },
+     {
+      "id": "nga41590",
+      "mus": "nga",
+      "n": "The Holy Family",
+      "dt": "probably c. 1500",
+      "y": 1500,
+      "m": "oil on panel transferred to hardboard",
+      "url": "https://www.nga.gov/collection/art-object-page.41590.html",
+      "w": 900,
+      "h": 730
+     }
+    ]
+   },
+   {
+    "n": "Vittore Carpaccio",
+    "life": "c. 1465–1525",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "Painted crowded stories of Venetian life, with canals, gondolas and exotic visitors.",
+    "works": [
+     {
+      "id": "nga32",
+      "mus": "nga",
+      "n": "The Flight into Egypt",
+      "dt": "c. 1515",
+      "y": 1515,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.32.html",
+      "w": 900,
+      "h": 583
+     },
+     {
+      "id": "met435851",
+      "mus": "met",
+      "n": "The Meditation on the Passion",
+      "dt": "ca. 1490",
+      "y": 1485,
+      "m": "Oil and tempera on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435851",
+      "w": 599,
+      "h": 488
+     },
+     {
+      "id": "nga498",
+      "mus": "nga",
+      "n": "The Virgin Reading",
+      "dt": "c. 1505",
+      "y": 1505,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.498.html",
+      "w": 584,
+      "h": 900
+     },
+     {
+      "id": "nga46107",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "c. 1505/1510",
+      "y": 1505,
+      "m": "oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46107.html",
+      "w": 723,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Lorenzo Lotto",
+    "life": "c. 1480–1556",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "A restless outsider who painted psychologically sharp portraits and odd, touching altarpieces.",
+    "works": [
+     {
+      "id": "nga258",
+      "mus": "nga",
+      "n": "Saint Catherine",
+      "dt": "1522",
+      "y": 1522,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.258.html",
+      "w": 806,
+      "h": 900
+     },
+     {
+      "id": "met436917",
+      "mus": "met",
+      "n": "Brother Gregorio Belo of Vicenza",
+      "dt": "1547",
+      "y": 1547,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436917",
+      "w": 512,
+      "h": 624
+     },
+     {
+      "id": "nga288",
+      "mus": "nga",
+      "n": "Allegory of Chastity",
+      "dt": "c. 1505",
+      "y": 1505,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.288.html",
+      "w": 699,
+      "h": 900
+     },
+     {
+      "id": "met436918",
+      "mus": "met",
+      "n": "Venus and Cupid",
+      "dt": "1520s",
+      "y": 1520,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436918",
+      "w": 600,
+      "h": 502
+     },
+     {
+      "id": "nga297",
+      "mus": "nga",
+      "n": "Allegory of Virtue and Vice",
+      "dt": "1505",
+      "y": 1505,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.297.html",
+      "w": 691,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Paolo Veronese",
+    "life": "1528–1588",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "Painted huge, silvery feasts and allegories full of silk, architecture and dogs.",
+    "works": [
+     {
+      "id": "nga45",
+      "mus": "nga",
+      "n": "The Finding of Moses",
+      "dt": "c. 1581/1582",
+      "y": 1581,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45.html",
+      "w": 681,
+      "h": 900
+     },
+     {
+      "id": "met437889",
+      "mus": "met",
+      "n": "Alessandro Vittoria (1525–1608)",
+      "dt": "ca. 1580",
+      "y": 1575,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437889",
+      "w": 490,
+      "h": 624
+     },
+     {
+      "id": "nga63264",
+      "mus": "nga",
+      "n": "The Martyrdom and Last Communion of Saint Lucy",
+      "dt": "c. 1585/1586",
+      "y": 1585,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.63264.html",
+      "w": 900,
+      "h": 726
+     },
+     {
+      "id": "met438134",
+      "mus": "met",
+      "n": "Saint Catherine of Alexandria in Prison",
+      "dt": "ca. 1585",
+      "y": 1580,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/438134",
+      "w": 463,
+      "h": 624
+     },
+     {
+      "id": "met437891",
+      "mus": "met",
+      "n": "Mars and Venus United by Love",
+      "dt": "1570s",
+      "y": 1570,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437891",
+      "w": 486,
+      "h": 624
+     },
+     {
+      "id": "met437890",
+      "mus": "met",
+      "n": "Boy with a Greyhound",
+      "dt": "possibly 1570s",
+      "y": 1570,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437890",
+      "w": 389,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Tintoretto",
+    "life": "1518–1594",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "Worked at furious speed with dramatic lighting and plunging space; nicknamed “Il Furioso”.",
+    "works": [
+     {
+      "id": "nga372",
+      "mus": "nga",
+      "n": "Susanna",
+      "dt": "c. 1580s",
+      "y": 1580,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.372.html",
+      "w": 615,
+      "h": 900
+     },
+     {
+      "id": "met437821",
+      "mus": "met",
+      "n": "The Miracle of the Loaves and Fishes",
+      "dt": "ca. 1545–50",
+      "y": 1545,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437821",
+      "w": 599,
+      "h": 265
+     },
+     {
+      "id": "aic64920",
+      "mus": "aic",
+      "n": "Tarquin and Lucretia",
+      "dt": "1578–80",
+      "y": 1578,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/64920",
+      "w": 760,
+      "h": 900
+     },
+     {
+      "id": "nga12208",
+      "mus": "nga",
+      "n": "Portrait of a Man with a Landscape View",
+      "dt": "1552/1556",
+      "y": 1552,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.12208.html",
+      "w": 700,
+      "h": 900
+     },
+     {
+      "id": "met437822",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "1550s",
+      "y": 1550,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437822",
+      "w": 468,
+      "h": 624
+     },
+     {
+      "id": "aic10509",
+      "mus": "aic",
+      "n": "Saint Helen Testing the True Cross",
+      "dt": "c. 1545",
+      "y": 1540,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/10509",
+      "w": 843,
+      "h": 364
+     }
+    ]
+   },
+   {
+    "n": "Cima da Conegliano",
+    "life": "c. 1459–1517",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "Set his saints against crisp hill towns from his native countryside, in clear morning light.",
+    "works": [
+     {
+      "id": "nga40",
+      "mus": "nga",
+      "n": "Madonna and Child with Saint Jerome and Saint John the Baptist",
+      "dt": "c. 1492/1495",
+      "y": 1492,
+      "m": "oil on poplar panel",
+      "url": "https://www.nga.gov/collection/art-object-page.40.html",
+      "w": 900,
+      "h": 638
+     },
+     {
+      "id": "met435901",
+      "mus": "met",
+      "n": "Madonna and Child with Saints Francis and Clare",
+      "dt": "ca. 1510",
+      "y": 1505,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435901",
+      "w": 600,
+      "h": 451
+     },
+     {
+      "id": "nga309",
+      "mus": "nga",
+      "n": "Saint Jerome in the Wilderness",
+      "dt": "c. 1500/1505",
+      "y": 1500,
+      "m": "oil on panel transferred to canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.309.html",
+      "w": 750,
+      "h": 900
+     },
+     {
+      "id": "met435902",
+      "mus": "met",
+      "n": "Three Saints: Roch, Anthony Abbot, and Lucy",
+      "dt": "ca. 1513",
+      "y": 1508,
+      "m": "Oil on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435902",
+      "w": 591,
+      "h": 624
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "renaissance",
+  "id": "mannerism",
+  "n": "Mannerism",
+  "abbr": "MA",
+  "line": "Elegance, strain and strange colour.",
+  "artists": [
+   {
+    "n": "Agnolo Bronzino",
+    "life": "1503–1572",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "Court painter to the Medici dukes, with cool, polished portraits that feel like porcelain.",
+    "works": [
+     {
+      "id": "nga531",
+      "mus": "nga",
+      "n": "The Holy Family",
+      "dt": "c. 1527/1528",
+      "y": 1527,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.531.html",
+      "w": 684,
+      "h": 900
+     },
+     {
+      "id": "met435802",
+      "mus": "met",
+      "n": "Portrait of a Young Man",
+      "dt": "1530s",
+      "y": 1530,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435802",
+      "w": 490,
+      "h": 624
+     },
+     {
+      "id": "nga1143",
+      "mus": "nga",
+      "n": "A Young Woman and Her Little Boy",
+      "dt": "c. 1540",
+      "y": 1540,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.1143.html",
+      "w": 688,
+      "h": 900
+     },
+     {
+      "id": "nga46106",
+      "mus": "nga",
+      "n": "Eleonora di Toledo",
+      "dt": "c. 1560",
+      "y": 1560,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46106.html",
+      "w": 674,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Pontormo",
+    "life": "1494–1557",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "An eccentric, anxious genius of acid colours and weightless, stretched figures.",
+    "works": [
+     {
+      "id": "nga46182",
+      "mus": "nga",
+      "n": "Monsignor della Casa",
+      "dt": "probably 1541/1544",
+      "y": 1541,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46182.html",
+      "w": 696,
+      "h": 900
+     },
+     {
+      "id": "aic110759",
+      "mus": "aic",
+      "n": "Alessandro de' Medici",
+      "dt": "1534–35",
+      "y": 1534,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/110759",
+      "w": 710,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Parmigianino",
+    "life": "1503–1540",
+    "nat": "Italian",
+    "pl": "Parma",
+    "co": "Italy",
+    "bio": "Famous for elongated, elegant figures and a self-portrait painted in a convex mirror.",
+    "works": []
+   },
+   {
+    "n": "Rosso Fiorentino",
+    "life": "1494–1540",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A wild Florentine who ended up decorating the French king’s palace at Fontainebleau.",
+    "works": [
+     {
+      "id": "nga46158",
+      "mus": "nga",
+      "n": "Portrait of a Man",
+      "dt": "early 1520s",
+      "y": 1520,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46158.html",
+      "w": 691,
+      "h": 900
+     },
+     {
+      "id": "met928091",
+      "mus": "met",
+      "n": "Madonna and Child with Saint John the Evangelist",
+      "dt": "1512/13",
+      "y": 1512,
+      "m": "Oil on canvas, laid down on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/928091",
+      "w": 469,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Francesco Salviati",
+    "life": "1510–1563",
+    "nat": "Italian",
+    "pl": "Florence",
+    "co": "Italy",
+    "bio": "A brilliant, quarrelsome decorator of palaces in Rome and Florence.",
+    "works": [
+     {
+      "id": "nga41726",
+      "mus": "nga",
+      "n": "Portrait of a Lady",
+      "dt": "c. 1555",
+      "y": 1555,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41726.html",
+      "w": 700,
+      "h": 900
+     },
+     {
+      "id": "met761570",
+      "mus": "met",
+      "n": "Carlo Rimbotti (1518–1591)",
+      "dt": "1548",
+      "y": 1548,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/761570",
+      "w": 501,
+      "h": 624
+     },
+     {
+      "id": "met822083",
+      "mus": "met",
+      "n": "Bindo Altoviti (1491–1557)",
+      "dt": "ca. 1545",
+      "y": 1540,
+      "m": "Oil on marble",
+      "url": "https://www.metmuseum.org/art/collection/search/822083",
+      "w": 530,
+      "h": 624
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "renaissance",
+  "id": "northren",
+  "n": "Northern Renaissance",
+  "abbr": "NR",
+  "line": "Oil paint and microscopic detail.",
+  "artists": [
+   {
+    "n": "Jan van Eyck",
+    "life": "c. 1390–1441",
+    "nat": "Netherlandish",
+    "pl": "Bruges",
+    "co": "Belgium",
+    "bio": "Perfected oil painting in Bruges with impossible detail: every jewel, hair and reflection.",
+    "works": [
+     {
+      "id": "nga46",
+      "mus": "nga",
+      "n": "The Annunciation",
+      "dt": "c. 1434/1436",
+      "y": 1434,
+      "m": "oil on canvas transferred from panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46.html",
+      "w": 341,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Rogier van der Weyden",
+    "life": "c. 1399–1464",
+    "nat": "Netherlandish",
+    "pl": "Brussels",
+    "co": "Belgium",
+    "bio": "The most emotional of the early Netherlandish painters; his grieving figures influenced all of Europe.",
+    "works": [
+     {
+      "id": "nga51",
+      "mus": "nga",
+      "n": "Portrait of a Lady",
+      "dt": "c. 1460",
+      "y": 1460,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.51.html",
+      "w": 658,
+      "h": 900
+     },
+     {
+      "id": "met437487",
+      "mus": "met",
+      "n": "Francesco d'Este (born ca. 1429, died after 1486)",
+      "dt": "ca. 1460",
+      "y": 1455,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437487",
+      "w": 484,
+      "h": 625
+     },
+     {
+      "id": "aic16298",
+      "mus": "aic",
+      "n": "Portrait of Jean Gros (recto); Coat of Arms of Jean Gros (verso)",
+      "dt": "1460–64",
+      "y": 1460,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/16298",
+      "w": 656,
+      "h": 900
+     },
+     {
+      "id": "nga50662",
+      "mus": "nga",
+      "n": "Saint George and the Dragon",
+      "dt": "c. 1432/1435",
+      "y": 1432,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.50662.html",
+      "w": 645,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Petrus Christus",
+    "life": "c. 1410–1475",
+    "nat": "Netherlandish",
+    "pl": "Bruges",
+    "co": "Belgium",
+    "bio": "Van Eyck’s successor in Bruges, among the first in the north to use single-point perspective.",
+    "works": [
+     {
+      "id": "nga47",
+      "mus": "nga",
+      "n": "The Nativity",
+      "dt": "c. 1450",
+      "y": 1450,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.47.html",
+      "w": 668,
+      "h": 900
+     },
+     {
+      "id": "met435897",
+      "mus": "met",
+      "n": "Head of Christ (Ecce Homo)",
+      "dt": "ca. 1445",
+      "y": 1440,
+      "m": "Oil on parchment, laid down on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435897",
+      "w": 460,
+      "h": 624
+     },
+     {
+      "id": "nga46109",
+      "mus": "nga",
+      "n": "Portrait of a Male Donor",
+      "dt": "c. 1455",
+      "y": 1455,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46109.html",
+      "w": 462,
+      "h": 900
+     },
+     {
+      "id": "met459052",
+      "mus": "met",
+      "n": "A Goldsmith in his Shop",
+      "dt": "1449",
+      "y": 1449,
+      "m": "Oil on oak panel",
+      "url": "https://www.metmuseum.org/art/collection/search/459052",
+      "w": 542,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Hans Memling",
+    "life": "c. 1430–1494",
+    "nat": "Netherlandish",
+    "pl": "Bruges",
+    "co": "Belgium",
+    "bio": "Bruges’s favourite portraitist, painting calm, gentle faces for Italian bankers and local merchants.",
+    "works": [
+     {
+      "id": "nga48",
+      "mus": "nga",
+      "n": "Madonna and Child with Angels",
+      "dt": "after 1479",
+      "y": 1479,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.48.html",
+      "w": 723,
+      "h": 900
+     },
+     {
+      "id": "met459055",
+      "mus": "met",
+      "n": "The Annunciation",
+      "dt": "1480–89",
+      "y": 1480,
+      "m": "Oil on panel, transferred to canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459055",
+      "w": 456,
+      "h": 624
+     },
+     {
+      "id": "aic16295",
+      "mus": "aic",
+      "n": "Virgin and Child",
+      "dt": "c. 1485",
+      "y": 1480,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/16295",
+      "w": 697,
+      "h": 900
+     },
+     {
+      "id": "nga49",
+      "mus": "nga",
+      "n": "Portrait of a Man with an Arrow",
+      "dt": "c. 1470/1475",
+      "y": 1470,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.49.html",
+      "w": 696,
+      "h": 900
+     },
+     {
+      "id": "met437056",
+      "mus": "met",
+      "n": "Tommaso di Folco Portinari (1428–1501); Maria Portinari (Maria Maddalena Baroncelli, born 1456)",
+      "dt": "ca. 1470",
+      "y": 1465,
+      "m": "Oil on oak",
+      "url": "https://www.metmuseum.org/art/collection/search/437056",
+      "w": 599,
+      "h": 392
+     },
+     {
+      "id": "aic79777",
+      "mus": "aic",
+      "n": "Portrait of a Donor (recto); Saint Anthony of Padua (verso)",
+      "dt": "c. 1485",
+      "y": 1480,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/79777",
+      "w": 733,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Gerard David",
+    "life": "c. 1460–1523",
+    "nat": "Netherlandish",
+    "pl": "Bruges",
+    "co": "Belgium",
+    "bio": "The last great painter of Bruges, known for quiet devotion and lovely landscapes.",
+    "works": [
+     {
+      "id": "nga50",
+      "mus": "nga",
+      "n": "The Rest on the Flight into Egypt",
+      "dt": "c. 1510",
+      "y": 1510,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.50.html",
+      "w": 881,
+      "h": 900
+     },
+     {
+      "id": "met436104",
+      "mus": "met",
+      "n": "The Adoration of the Magi",
+      "dt": "ca. 1520",
+      "y": 1515,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436104",
+      "w": 599,
+      "h": 577
+     },
+     {
+      "id": "aic16261",
+      "mus": "aic",
+      "n": "Lamentation over the Body of Christ",
+      "dt": "c. 1500",
+      "y": 1490,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/16261",
+      "w": 843,
+      "h": 730
+     },
+     {
+      "id": "nga34110",
+      "mus": "nga",
+      "n": "Edwin Forrest",
+      "dt": "1871",
+      "y": 1871,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.34110.html",
+      "w": 755,
+      "h": 900
+     },
+     {
+      "id": "met439327",
+      "mus": "met",
+      "n": "Christ Blessing",
+      "dt": "ca. 1500–1505",
+      "y": 1500,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/439327",
+      "w": 450,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Hieronymus Bosch",
+    "life": "c. 1450–1516",
+    "nat": "Netherlandish",
+    "pl": "’s-Hertogenbosch",
+    "co": "Netherlands",
+    "bio": "Creator of hallucinatory worlds of monsters, sinners and strange machines.",
+    "works": [
+     {
+      "id": "nga41645",
+      "mus": "nga",
+      "n": "Death and the Miser",
+      "dt": "c. 1485/1490",
+      "y": 1485,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41645.html",
+      "w": 301,
+      "h": 900
+     },
+     {
+      "id": "met435724",
+      "mus": "met",
+      "n": "The Adoration of the Magi",
+      "dt": "ca. 1475",
+      "y": 1470,
+      "m": "Oil and gold on oak",
+      "url": "https://www.metmuseum.org/art/collection/search/435724",
+      "w": 500,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Albrecht Dürer",
+    "life": "1471–1528",
+    "nat": "German",
+    "pl": "Nuremberg",
+    "co": "Germany",
+    "bio": "Painter and printmaker of Nuremberg who brought Italian ideas north and made himself Europe’s first art celebrity.",
+    "works": [
+     {
+      "id": "nga41598",
+      "mus": "nga",
+      "n": "Madonna and Child [obverse]",
+      "dt": "c. 1496/1499",
+      "y": 1496,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41598.html",
+      "w": 718,
+      "h": 900
+     },
+     {
+      "id": "met436243",
+      "mus": "met",
+      "n": "Salvator Mundi",
+      "dt": "ca. 1505",
+      "y": 1500,
+      "m": "Oil on linden",
+      "url": "https://www.metmuseum.org/art/collection/search/436243",
+      "w": 508,
+      "h": 625
+     },
+     {
+      "id": "aic55330",
+      "mus": "aic",
+      "n": "The Four Horsemen of the Apocalypse, from The Apocalypse",
+      "dt": "c. 1497/98",
+      "y": 1496,
+      "m": "Woodcut in black on ivory laid paper",
+      "url": "https://www.artic.edu/artworks/55330",
+      "w": 652,
+      "h": 900
+     },
+     {
+      "id": "nga41599",
+      "mus": "nga",
+      "n": "Lot and His Daughters [reverse]",
+      "dt": "c. 1496/1499",
+      "y": 1496,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.41599.html",
+      "w": 715,
+      "h": 900
+     },
+     {
+      "id": "met436244",
+      "mus": "met",
+      "n": "Virgin and Child with Saint Anne",
+      "dt": "probably 1519",
+      "y": 1519,
+      "m": "Oil on linden",
+      "url": "https://www.metmuseum.org/art/collection/search/436244",
+      "w": 524,
+      "h": 625
+     },
+     {
+      "id": "aic19559",
+      "mus": "aic",
+      "n": "The Lamentation, from The Large Passion",
+      "dt": "c. 1498–99",
+      "y": 1498,
+      "m": "Woodcut in black on ivory laid paper",
+      "url": "https://www.artic.edu/artworks/19559",
+      "w": 657,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Lucas Cranach the Elder",
+    "life": "1472–1553",
+    "nat": "German",
+    "pl": "Wittenberg",
+    "co": "Germany",
+    "bio": "Court painter in Wittenberg and friend of Martin Luther, known for slender nudes and Reformation portraits.",
+    "works": [
+     {
+      "id": "nga33750",
+      "mus": "nga",
+      "n": "A Prince of Saxony",
+      "dt": "c. 1517",
+      "y": 1517,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.33750.html",
+      "w": 647,
+      "h": 900
+     },
+     {
+      "id": "met436036",
+      "mus": "met",
+      "n": "Johann (1498–1537), Duke of Saxony",
+      "dt": "ca. 1534–37",
+      "y": 1534,
+      "m": "Oil on beech",
+      "url": "https://www.metmuseum.org/art/collection/search/436036",
+      "w": 422,
+      "h": 624
+     },
+     {
+      "id": "aic21668",
+      "mus": "aic",
+      "n": "Eve",
+      "dt": "1533–37",
+      "y": 1533,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/21668",
+      "w": 294,
+      "h": 900
+     },
+     {
+      "id": "nga33751",
+      "mus": "nga",
+      "n": "A Princess of Saxony",
+      "dt": "c. 1517",
+      "y": 1517,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.33751.html",
+      "w": 659,
+      "h": 900
+     },
+     {
+      "id": "met436037",
+      "mus": "met",
+      "n": "The Judgment of Paris",
+      "dt": "ca. 1528",
+      "y": 1523,
+      "m": "Oil on beech",
+      "url": "https://www.metmuseum.org/art/collection/search/436037",
+      "w": 446,
+      "h": 625
+     },
+     {
+      "id": "aic59856",
+      "mus": "aic",
+      "n": "The Crucifixion",
+      "dt": "1538",
+      "y": 1538,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/59856",
+      "w": 612,
+      "h": 900
+     },
+     {
+      "id": "nga42393",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "probably c. 1535 or after",
+      "y": 1535,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.42393.html",
+      "w": 663,
+      "h": 900
+     },
+     {
+      "id": "met436039",
+      "mus": "met",
+      "n": "The Martyrdom of Saint Barbara",
+      "dt": "ca. 1510",
+      "y": 1505,
+      "m": "Oil on linden",
+      "url": "https://www.metmuseum.org/art/collection/search/436039",
+      "w": 562,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Hans Holbein the Younger",
+    "life": "1497–1543",
+    "nat": "German",
+    "pl": "London",
+    "co": "England",
+    "bio": "Painted Henry VIII’s court with photographic precision.",
+    "works": [
+     {
+      "id": "nga71",
+      "mus": "nga",
+      "n": "Edward VI as a Child",
+      "dt": "probably 1538",
+      "y": 1538,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.71.html",
+      "w": 699,
+      "h": 900
+     },
+     {
+      "id": "met459080",
+      "mus": "met",
+      "n": "Erasmus of Rotterdam",
+      "dt": "ca. 1532",
+      "y": 1527,
+      "m": "Oil on linden panel",
+      "url": "https://www.metmuseum.org/art/collection/search/459080",
+      "w": 482,
+      "h": 624
+     },
+     {
+      "id": "aic23614",
+      "mus": "aic",
+      "n": "The Cardinal",
+      "dt": "n.d.",
+      "y": 1517,
+      "m": "Woodcut on paper",
+      "url": "https://www.artic.edu/artworks/23614",
+      "w": 666,
+      "h": 900
+     },
+     {
+      "id": "nga72",
+      "mus": "nga",
+      "n": "Sir Brian Tuke",
+      "dt": "c. 1527/1528 or c. 1532/1534",
+      "y": 1527,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.72.html",
+      "w": 706,
+      "h": 900
+     },
+     {
+      "id": "met436659",
+      "mus": "met",
+      "n": "Derick Berck of Cologne",
+      "dt": "1536",
+      "y": 1536,
+      "m": "Oil on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436659",
+      "w": 494,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Joos van Cleve",
+    "life": "c. 1485–1540",
+    "nat": "Netherlandish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "A leading Antwerp master of polished altarpieces and portraits.",
+    "works": [
+     {
+      "id": "nga46435",
+      "mus": "nga",
+      "n": "Joris Vezeleer",
+      "dt": "probably 1518",
+      "y": 1518,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46435.html",
+      "w": 612,
+      "h": 900
+     },
+     {
+      "id": "met436792",
+      "mus": "met",
+      "n": "The Crucifixion with Saints and a Donor",
+      "dt": "ca. 1520",
+      "y": 1515,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436792",
+      "w": 599,
+      "h": 379
+     },
+     {
+      "id": "aic48532",
+      "mus": "aic",
+      "n": "The Infants Jesus Christ and Saint John the Baptist Embracing",
+      "dt": "1520–25",
+      "y": 1520,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/48532",
+      "w": 690,
+      "h": 900
+     },
+     {
+      "id": "nga46436",
+      "mus": "nga",
+      "n": "Margaretha Boghe",
+      "dt": "probably 1518",
+      "y": 1518,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46436.html",
+      "w": 628,
+      "h": 900
+     },
+     {
+      "id": "met436793",
+      "mus": "met",
+      "n": "The Holy Family",
+      "dt": "ca. 1512–13",
+      "y": 1512,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436793",
+      "w": 462,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Quentin Metsys",
+    "life": "1466–1530",
+    "nat": "Netherlandish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Founder of the Antwerp school, famous for moneylenders and expressive faces.",
+    "works": [
+     {
+      "id": "nga52622",
+      "mus": "nga",
+      "n": "Ill-Matched Lovers",
+      "dt": "c. 1520/1525",
+      "y": 1520,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.52622.html",
+      "w": 900,
+      "h": 606
+     },
+     {
+      "id": "aic864",
+      "mus": "aic",
+      "n": "Portrait of a Man with a Pink",
+      "dt": "1500–10",
+      "y": 1500,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/864",
+      "w": 590,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Pieter Bruegel the Elder",
+    "life": "c. 1525–1569",
+    "nat": "Netherlandish",
+    "pl": "Brussels",
+    "co": "Belgium",
+    "bio": "Painted peasants, seasons and crowded proverbs with sharp humour.",
+    "works": []
+   },
+   {
+    "n": "Joachim Patinir",
+    "life": "c. 1480–1524",
+    "nat": "Netherlandish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Invented the “world landscape”: vast, blue panoramas with tiny saints.",
+    "works": [
+     {
+      "id": "met437261",
+      "mus": "met",
+      "n": "The Penitence of Saint Jerome",
+      "dt": "ca. 1515",
+      "y": 1510,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437261",
+      "w": 599,
+      "h": 443
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "baroque",
+  "id": "italianbaroque",
+  "n": "Italian Baroque",
+  "abbr": "IB",
+  "line": "Caravaggio and the drama of light.",
+  "artists": [
+   {
+    "n": "Caravaggio",
+    "life": "1571–1610",
+    "nat": "Italian",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "Revolutionised painting with street models and stark light, while living a violent, fugitive life.",
+    "works": [
+     {
+      "id": "met910391",
+      "mus": "met",
+      "n": "Christ on the Cross",
+      "dt": "ca. 1615–20",
+      "y": 1610,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/910391",
+      "w": 468,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Artemisia Gentileschi",
+    "life": "1593–c. 1656",
+    "nat": "Italian",
+    "pl": "Naples",
+    "co": "Italy",
+    "bio": "The most celebrated woman painter of her age, known for fierce, powerful heroines.",
+    "works": [
+     {
+      "id": "nga231465",
+      "mus": "nga",
+      "n": "Mary Magdalene in Ecstasy",
+      "dt": "c. 1625",
+      "y": 1625,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.231465.html",
+      "w": 900,
+      "h": 672
+     }
+    ]
+   },
+   {
+    "n": "Orazio Gentileschi",
+    "life": "1563–1639",
+    "nat": "Italian",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "Artemisia’s father: a follower of Caravaggio with cool, luminous colour and silk drapery.",
+    "works": [
+     {
+      "id": "nga46172",
+      "mus": "nga",
+      "n": "Saint Cecilia and an Angel",
+      "dt": "c. 1617/1618 and c. 1621/1627",
+      "y": 1617,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46172.html",
+      "w": 900,
+      "h": 732
+     },
+     {
+      "id": "nga46434",
+      "mus": "nga",
+      "n": "The Lute Player",
+      "dt": "c. 1612/1620",
+      "y": 1612,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46434.html",
+      "w": 785,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Annibale Carracci",
+    "life": "1560–1609",
+    "nat": "Italian",
+    "pl": "Bologna",
+    "co": "Italy",
+    "bio": "Revived classical drawing and painted the great Farnese ceiling in Rome.",
+    "works": [
+     {
+      "id": "nga41673",
+      "mus": "nga",
+      "n": "River Landscape",
+      "dt": "c. 1590",
+      "y": 1590,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41673.html",
+      "w": 900,
+      "h": 529
+     },
+     {
+      "id": "met435853",
+      "mus": "met",
+      "n": "The Coronation of the Virgin",
+      "dt": "after 1595",
+      "y": 1595,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435853",
+      "w": 600,
+      "h": 513
+     },
+     {
+      "id": "aic203330",
+      "mus": "aic",
+      "n": "The Vision of Saint Francis",
+      "dt": "c. 1602",
+      "y": 1597,
+      "m": "Oil on copper",
+      "url": "https://www.artic.edu/artworks/203330",
+      "w": 691,
+      "h": 900
+     },
+     {
+      "id": "nga41674",
+      "mus": "nga",
+      "n": "The Dream of Saint Catherine of Alexandria",
+      "dt": "c. 1593",
+      "y": 1593,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41674.html",
+      "w": 715,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Guido Reni",
+    "life": "1575–1642",
+    "nat": "Italian",
+    "pl": "Bologna",
+    "co": "Italy",
+    "bio": "Bologna’s superstar of idealised beauty and pale, heavenly colour.",
+    "works": [
+     {
+      "id": "met437422",
+      "mus": "met",
+      "n": "Charity",
+      "dt": "ca. 1630",
+      "y": 1625,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437422",
+      "w": 479,
+      "h": 625
+     },
+     {
+      "id": "aic11434",
+      "mus": "aic",
+      "n": "Salome with the Head of Saint John the Baptist",
+      "dt": "c. 1639–42",
+      "y": 1634,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/11434",
+      "w": 623,
+      "h": 900
+     },
+     {
+      "id": "met437423",
+      "mus": "met",
+      "n": "The Immaculate Conception",
+      "dt": "1627",
+      "y": 1627,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437423",
+      "w": 436,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Guercino",
+    "life": "1591–1666",
+    "nat": "Italian",
+    "pl": "Cento",
+    "co": "Italy",
+    "bio": "“The squinter”, a self-taught master of warm, smoky light and lively drawing.",
+    "works": [
+     {
+      "id": "nga46119",
+      "mus": "nga",
+      "n": "Cardinal Francesco Cennini",
+      "dt": "1625",
+      "y": 1625,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46119.html",
+      "w": 743,
+      "h": 900
+     },
+     {
+      "id": "met436604",
+      "mus": "met",
+      "n": "The Vocation of Saint Aloysius (Luigi) Gonzaga",
+      "dt": "ca. 1650",
+      "y": 1645,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436604",
+      "w": 481,
+      "h": 625
+     },
+     {
+      "id": "aic86323",
+      "mus": "aic",
+      "n": "The Entombment",
+      "dt": "1656",
+      "y": 1656,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/86323",
+      "w": 843,
+      "h": 554
+     },
+     {
+      "id": "nga66775",
+      "mus": "nga",
+      "n": "Amnon and Tamar",
+      "dt": "1649-1650",
+      "y": 1649,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.66775.html",
+      "w": 900,
+      "h": 686
+     }
+    ]
+   },
+   {
+    "n": "Bernardo Strozzi",
+    "life": "1581–1644",
+    "nat": "Italian",
+    "pl": "Genoa",
+    "co": "Italy",
+    "bio": "A Capuchin friar who left his order to paint richly textured scenes in Genoa and Venice.",
+    "works": [
+     {
+      "id": "nga46140",
+      "mus": "nga",
+      "n": "Bishop Alvise Grimani",
+      "dt": "1633 or after",
+      "y": 1633,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46140.html",
+      "w": 580,
+      "h": 900
+     },
+     {
+      "id": "met437763",
+      "mus": "met",
+      "n": "Tobias Curing His Father's Blindness",
+      "dt": "1630–35",
+      "y": 1630,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437763",
+      "w": 600,
+      "h": 398
+     },
+     {
+      "id": "aic8104",
+      "mus": "aic",
+      "n": "St. Gerardo Sagredo, Bishop of Csanád",
+      "dt": "1633",
+      "y": 1633,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/8104",
+      "w": 649,
+      "h": 900
+     },
+     {
+      "id": "nga118846",
+      "mus": "nga",
+      "n": "Saint Francis in Prayer",
+      "dt": "c. 1620/1630",
+      "y": 1620,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.118846.html",
+      "w": 656,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Salvator Rosa",
+    "life": "1615–1673",
+    "nat": "Italian",
+    "pl": "Naples",
+    "co": "Italy",
+    "bio": "Poet, actor and painter of wild landscapes and bandits; a hero to later Romantics.",
+    "works": [
+     {
+      "id": "met437508",
+      "mus": "met",
+      "n": "Self-Portrait",
+      "dt": "ca. 1647",
+      "y": 1642,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437508",
+      "w": 500,
+      "h": 624
+     },
+     {
+      "id": "aic44829",
+      "mus": "aic",
+      "n": "Polycrates' Crucifixion",
+      "dt": "1664",
+      "y": 1664,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/44829",
+      "w": 843,
+      "h": 626
+     },
+     {
+      "id": "met437507",
+      "mus": "met",
+      "n": "The Dream of Aeneas",
+      "dt": "1660–65",
+      "y": 1660,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437507",
+      "w": 385,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Giovanni Battista Tiepolo",
+    "life": "1696–1770",
+    "nat": "Italian",
+    "pl": "Venice",
+    "co": "Italy",
+    "bio": "The last great painter of airy, sunlit ceilings, working from Venice to Würzburg and Madrid.",
+    "works": [
+     {
+      "id": "nga241",
+      "mus": "nga",
+      "n": "Study for a Ceiling with the Personification of Counsel",
+      "dt": "before c. 1762",
+      "y": 1762,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.241.html",
+      "w": 900,
+      "h": 510
+     },
+     {
+      "id": "met437803",
+      "mus": "met",
+      "n": "Saint Thecla Praying for the Plague-Stricken",
+      "dt": "1758–59",
+      "y": 1758,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437803",
+      "w": 348,
+      "h": 624
+     },
+     {
+      "id": "aic16488",
+      "mus": "aic",
+      "n": "Armida Encounters the Sleeping Rinaldo",
+      "dt": "c. 1742–45",
+      "y": 1742,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16488",
+      "w": 843,
+      "h": 730
+     },
+     {
+      "id": "nga509",
+      "mus": "nga",
+      "n": "Scene from Ancient History",
+      "dt": "c. 1750",
+      "y": 1750,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.509.html",
+      "w": 715,
+      "h": 900
+     },
+     {
+      "id": "met437793",
+      "mus": "met",
+      "n": "Allegorical Figure Representing Arithmetic",
+      "dt": "1760",
+      "y": 1760,
+      "m": "Fresco, transferred to canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437793",
+      "w": 258,
+      "h": 624
+     },
+     {
+      "id": "aic16495",
+      "mus": "aic",
+      "n": "Rinaldo and the Magus of Ascalon",
+      "dt": "c. 1742–45",
+      "y": 1742,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16495",
+      "w": 843,
+      "h": 887
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "baroque",
+  "id": "flemish",
+  "n": "Flemish Baroque",
+  "abbr": "FB",
+  "line": "Rubens and Antwerp.",
+  "artists": [
+   {
+    "n": "Peter Paul Rubens",
+    "life": "1577–1640",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Painter, diplomat and workshop boss whose energy and colour defined the Baroque north of the Alps.",
+    "works": [
+     {
+      "id": "nga43721",
+      "mus": "nga",
+      "n": "Decius Mus Addressing the Legions",
+      "dt": "probably 1616",
+      "y": 1616,
+      "m": "oil on hardboard, transferred from wood and canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.43721.html",
+      "w": 900,
+      "h": 862
+     },
+     {
+      "id": "met437527",
+      "mus": "met",
+      "n": "The Glorification of the Eucharist",
+      "dt": "ca. 1630–32",
+      "y": 1630,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437527",
+      "w": 433,
+      "h": 625
+     },
+     {
+      "id": "aic27310",
+      "mus": "aic",
+      "n": "The Holy Family with Saints Elizabeth and John the Baptist",
+      "dt": "c. 1615",
+      "y": 1610,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/27310",
+      "w": 717,
+      "h": 900
+     },
+     {
+      "id": "nga45640",
+      "mus": "nga",
+      "n": "The Meeting of Abraham and Melchizedek",
+      "dt": "c. 1626",
+      "y": 1626,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.45640.html",
+      "w": 900,
+      "h": 718
+     },
+     {
+      "id": "met437532",
+      "mus": "met",
+      "n": "Rubens, Helena Fourment (1614–1673), and Their Son Frans (1633–1678)",
+      "dt": "ca. 1635",
+      "y": 1630,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437532",
+      "w": 486,
+      "h": 625
+     },
+     {
+      "id": "aic8953",
+      "mus": "aic",
+      "n": "The Capture of Samson",
+      "dt": "1609–10",
+      "y": 1609,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/8953",
+      "w": 843,
+      "h": 639
+     },
+     {
+      "id": "nga46159",
+      "mus": "nga",
+      "n": "Marchesa Brigida Spinola Doria",
+      "dt": "1606",
+      "y": 1606,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46159.html",
+      "w": 581,
+      "h": 900
+     },
+     {
+      "id": "met437535",
+      "mus": "met",
+      "n": "Venus and Adonis",
+      "dt": "probably mid-1630s",
+      "y": 1634,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437535",
+      "w": 599,
+      "h": 486
+     },
+     {
+      "id": "aic59956",
+      "mus": "aic",
+      "n": "The Wedding of Peleus and Thetis",
+      "dt": "1636",
+      "y": 1636,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/59956",
+      "w": 843,
+      "h": 529
+     },
+     {
+      "id": "nga46473",
+      "mus": "nga",
+      "n": "Agrippina and Germanicus",
+      "dt": "c. 1614",
+      "y": 1614,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.46473.html",
+      "w": 769,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Anthony van Dyck",
+    "life": "1599–1641",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Rubens’s brilliant assistant, later court painter to Charles I, who invented the elegant aristocratic portrait.",
+    "works": [
+     {
+      "id": "nga54",
+      "mus": "nga",
+      "n": "Isabella Brant",
+      "dt": "1621",
+      "y": 1621,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.54.html",
+      "w": 708,
+      "h": 900
+     },
+     {
+      "id": "met436253",
+      "mus": "met",
+      "n": "Lucas van Uffel (died 1637)",
+      "dt": "ca. 1622",
+      "y": 1621,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436253",
+      "w": 518,
+      "h": 625
+     },
+     {
+      "id": "nga55",
+      "mus": "nga",
+      "n": "Susanna Fourment and Her Daughter",
+      "dt": "1621",
+      "y": 1621,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.55.html",
+      "w": 610,
+      "h": 900
+     },
+     {
+      "id": "met436260",
+      "mus": "met",
+      "n": "Study Head of an Old Man with a White Beard",
+      "dt": "ca. 1617–20",
+      "y": 1617,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436260",
+      "w": 495,
+      "h": 624
+     },
+     {
+      "id": "nga56",
+      "mus": "nga",
+      "n": "Marchesa Balbi",
+      "dt": "c. 1623",
+      "y": 1623,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.56.html",
+      "w": 604,
+      "h": 900
+     },
+     {
+      "id": "met436254",
+      "mus": "met",
+      "n": "Portrait of a Man",
+      "dt": "ca. 1618",
+      "y": 1613,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436254",
+      "w": 427,
+      "h": 624
+     },
+     {
+      "id": "nga57",
+      "mus": "nga",
+      "n": "Philip, Lord Wharton",
+      "dt": "1632",
+      "y": 1632,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.57.html",
+      "w": 717,
+      "h": 900
+     },
+     {
+      "id": "met436257",
+      "mus": "met",
+      "n": "Saint Rosalie Interceding for the Plague-stricken of Palermo",
+      "dt": "1624",
+      "y": 1624,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436257",
+      "w": 467,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Jacob Jordaens",
+    "life": "1593–1678",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Painted earthy feasts, proverbs and rowdy family scenes.",
+    "works": [
+     {
+      "id": "met436798",
+      "mus": "met",
+      "n": "The Holy Family with Shepherds",
+      "dt": "1616",
+      "y": 1616,
+      "m": "Oil on canvas, transferred from wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436798",
+      "w": 457,
+      "h": 625
+     },
+     {
+      "id": "aic111613",
+      "mus": "aic",
+      "n": "The Temptation of the Magdalene",
+      "dt": "c. 1616",
+      "y": 1611,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/111613",
+      "w": 690,
+      "h": 900
+     },
+     {
+      "id": "met436799",
+      "mus": "met",
+      "n": "The Holy Family with Saint Anne and the Young Baptist and His Parents",
+      "dt": "early 1620s and 1650s",
+      "y": 1620,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436799",
+      "w": 549,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Frans Snyders",
+    "life": "1579–1657",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Master of overflowing still lifes and hunting scenes, often working with Rubens.",
+    "works": [
+     {
+      "id": "nga134540",
+      "mus": "nga",
+      "n": "Still Life with Grapes and Game",
+      "dt": "c. 1630",
+      "y": 1630,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.134540.html",
+      "w": 900,
+      "h": 717
+     },
+     {
+      "id": "aic62042",
+      "mus": "aic",
+      "n": "Still Life with Dead Game, Fruits, and Vegetables in a Market",
+      "dt": "1614",
+      "y": 1614,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/62042",
+      "w": 843,
+      "h": 552
+     },
+     {
+      "id": "nga220337",
+      "mus": "nga",
+      "n": "Still Life with Flowers, Grapes, and Small Game Birds",
+      "dt": "c. 1615",
+      "y": 1615,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.220337.html",
+      "w": 900,
+      "h": 676
+     }
+    ]
+   },
+   {
+    "n": "Jan Brueghel the Elder",
+    "life": "1568–1625",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "“Velvet” Brueghel, painter of exquisite flowers and tiny, crowded landscapes.",
+    "works": [
+     {
+      "id": "nga76212",
+      "mus": "nga",
+      "n": "Flowers in a Basket and a Vase",
+      "dt": "1615",
+      "y": 1615,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.76212.html",
+      "w": 900,
+      "h": 554
+     },
+     {
+      "id": "met435810",
+      "mus": "met",
+      "n": "A Woodland Road with Travelers",
+      "dt": "1607",
+      "y": 1607,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435810",
+      "w": 599,
+      "h": 346
+     },
+     {
+      "id": "nga111124",
+      "mus": "nga",
+      "n": "River Landscape",
+      "dt": "1607",
+      "y": 1607,
+      "m": "oil on copper",
+      "url": "https://www.nga.gov/collection/art-object-page.111124.html",
+      "w": 900,
+      "h": 578
+     },
+     {
+      "id": "met438465",
+      "mus": "met",
+      "n": "Landscape with Travelers on a Woodland Path",
+      "dt": "ca. 1607",
+      "y": 1602,
+      "m": "Oil on copper",
+      "url": "https://www.metmuseum.org/art/collection/search/438465",
+      "w": 599,
+      "h": 382
+     },
+     {
+      "id": "nga222552",
+      "mus": "nga",
+      "n": "Wooded Landscape with Travelers",
+      "dt": "1610",
+      "y": 1610,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.222552.html",
+      "w": 900,
+      "h": 568
+     }
+    ]
+   },
+   {
+    "n": "David Teniers the Younger",
+    "life": "1610–1690",
+    "nat": "Flemish",
+    "pl": "Antwerp",
+    "co": "Belgium",
+    "bio": "Painted tavern life and the archduke’s picture gallery.",
+    "works": [
+     {
+      "id": "nga52623",
+      "mus": "nga",
+      "n": "Vista from a Grotto",
+      "dt": "early 1630s",
+      "y": 1630,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.52623.html",
+      "w": 900,
+      "h": 878
+     },
+     {
+      "id": "met437780",
+      "mus": "met",
+      "n": "Shepherds and Sheep",
+      "dt": "",
+      "y": 1630,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437780",
+      "w": 600,
+      "h": 449
+     },
+     {
+      "id": "aic867",
+      "mus": "aic",
+      "n": "The Guardhouse",
+      "dt": "c. 1645",
+      "y": 1640,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/867",
+      "w": 688,
+      "h": 900
+     },
+     {
+      "id": "nga53141",
+      "mus": "nga",
+      "n": "Peasants Celebrating Twelfth Night",
+      "dt": "1635",
+      "y": 1635,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.53141.html",
+      "w": 900,
+      "h": 606
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "baroque",
+  "id": "dutch",
+  "n": "Dutch Golden Age",
+  "abbr": "NL",
+  "line": "A merchant republic paints itself.",
+  "artists": [
+   {
+    "n": "Rembrandt van Rijn",
+    "life": "1606–1669",
+    "nat": "Dutch",
+    "pl": "Amsterdam",
+    "co": "Netherlands",
+    "bio": "Amsterdam’s greatest painter, unmatched in light, shadow and the inner life of faces, including his own.",
+    "works": [
+     {
+      "id": "nga82",
+      "mus": "nga",
+      "n": "A Woman Holding a Pink",
+      "dt": "1656",
+      "y": 1656,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.82.html",
+      "w": 757,
+      "h": 900
+     },
+     {
+      "id": "met437386",
+      "mus": "met",
+      "n": "Portrait of a Man, probably a Member of the Van Beresteyn Family",
+      "dt": "1632",
+      "y": 1632,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437386",
+      "w": 498,
+      "h": 625
+     },
+     {
+      "id": "aic95998",
+      "mus": "aic",
+      "n": "Old Man with a Gold Chain",
+      "dt": "1631",
+      "y": 1631,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/95998",
+      "w": 826,
+      "h": 900
+     },
+     {
+      "id": "nga83",
+      "mus": "nga",
+      "n": "Lucretia",
+      "dt": "1664",
+      "y": 1664,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.83.html",
+      "w": 766,
+      "h": 900
+     },
+     {
+      "id": "met437388",
+      "mus": "met",
+      "n": "Portrait of a Woman, probably a Member of the Van Beresteyn Family",
+      "dt": "1632",
+      "y": 1632,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437388",
+      "w": 497,
+      "h": 624
+     },
+     {
+      "id": "nga84",
+      "mus": "nga",
+      "n": "A Young Man Seated at a Table (possibly Govaert Flinck)",
+      "dt": "c. 1660",
+      "y": 1660,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.84.html",
+      "w": 728,
+      "h": 900
+     },
+     {
+      "id": "met437417",
+      "mus": "met",
+      "n": "Lieven Willemsz van Coppenol (born about 1599, died 1671 or later)",
+      "dt": "",
+      "y": 1626,
+      "m": "Oil on oak",
+      "url": "https://www.metmuseum.org/art/collection/search/437417",
+      "w": 495,
+      "h": 624
+     },
+     {
+      "id": "nga85",
+      "mus": "nga",
+      "n": "A Polish Nobleman",
+      "dt": "1637",
+      "y": 1637,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.85.html",
+      "w": 615,
+      "h": 900
+     },
+     {
+      "id": "met437392",
+      "mus": "met",
+      "n": "Herman Doomer (ca. 1595–1650)",
+      "dt": "1640",
+      "y": 1640,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437392",
+      "w": 460,
+      "h": 624
+     },
+     {
+      "id": "nga1094",
+      "mus": "nga",
+      "n": "George Washington",
+      "dt": "c. 1850",
+      "y": 1850,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1094.html",
+      "w": 724,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Johannes Vermeer",
+    "life": "1632–1675",
+    "nat": "Dutch",
+    "pl": "Delft",
+    "co": "Netherlands",
+    "bio": "Painted around 35 quiet interiors in Delft, each one bathed in still, pearly light.",
+    "works": [
+     {
+      "id": "nga60",
+      "mus": "nga",
+      "n": "Girl with the Red Hat",
+      "dt": "c. 1669",
+      "y": 1664,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.60.html",
+      "w": 712,
+      "h": 900
+     },
+     {
+      "id": "met437877",
+      "mus": "met",
+      "n": "Allegory of the Catholic Faith",
+      "dt": "ca. 1670–72",
+      "y": 1670,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437877",
+      "w": 487,
+      "h": 624
+     },
+     {
+      "id": "nga1236",
+      "mus": "nga",
+      "n": "Woman Holding a Balance",
+      "dt": "c. 1664",
+      "y": 1664,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1236.html",
+      "w": 795,
+      "h": 900
+     },
+     {
+      "id": "met437880",
+      "mus": "met",
+      "n": "Young Woman with a Lute",
+      "dt": "ca. 1662–63",
+      "y": 1662,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437880",
+      "w": 544,
+      "h": 624
+     },
+     {
+      "id": "nga46437",
+      "mus": "nga",
+      "n": "A Lady Writing",
+      "dt": "c. 1665",
+      "y": 1665,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46437.html",
+      "w": 788,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Frans Hals",
+    "life": "c. 1582–1666",
+    "nat": "Dutch",
+    "pl": "Haarlem",
+    "co": "Netherlands",
+    "bio": "The Haarlem portraitist whose fast, loose brushwork makes sitters seem caught mid-laugh.",
+    "works": [
+     {
+      "id": "nga74",
+      "mus": "nga",
+      "n": "Portrait of a Woman Aged Sixty",
+      "dt": "1633",
+      "y": 1633,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.74.html",
+      "w": 758,
+      "h": 900
+     },
+     {
+      "id": "met436618",
+      "mus": "met",
+      "n": "Anna van der Aar (born 1576/77, died after 1626)",
+      "dt": "1626",
+      "y": 1626,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436618",
+      "w": 467,
+      "h": 625
+     },
+     {
+      "id": "aic105945",
+      "mus": "aic",
+      "n": "Portrait of a Lady",
+      "dt": "1627",
+      "y": 1627,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/105945",
+      "w": 728,
+      "h": 900
+     },
+     {
+      "id": "nga75",
+      "mus": "nga",
+      "n": "Portrait of a Member of the Haarlem Civic Guard",
+      "dt": "c. 1636/1638",
+      "y": 1636,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.75.html",
+      "w": 720,
+      "h": 900
+     },
+     {
+      "id": "met436619",
+      "mus": "met",
+      "n": "Petrus Scriverius (1576–1660)",
+      "dt": "1626",
+      "y": 1626,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436619",
+      "w": 462,
+      "h": 624
+     },
+     {
+      "id": "nga76",
+      "mus": "nga",
+      "n": "Willem Coymans",
+      "dt": "1645",
+      "y": 1645,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.76.html",
+      "w": 736,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Jan Steen",
+    "life": "1626–1679",
+    "nat": "Dutch",
+    "pl": "Leiden",
+    "co": "Netherlands",
+    "bio": "Painted chaotic, funny households; “a Jan Steen household” still means a mess in Dutch.",
+    "works": [
+     {
+      "id": "nga1220",
+      "mus": "nga",
+      "n": "The Dancing Couple",
+      "dt": "1663",
+      "y": 1663,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1220.html",
+      "w": 900,
+      "h": 639
+     },
+     {
+      "id": "met437749",
+      "mus": "met",
+      "n": "Merry Company on a Terrace",
+      "dt": "ca. 1670",
+      "y": 1665,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437749",
+      "w": 580,
+      "h": 625
+     },
+     {
+      "id": "aic561",
+      "mus": "aic",
+      "n": "The Family Concert",
+      "dt": "1666",
+      "y": 1666,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/561",
+      "w": 843,
+      "h": 725
+     },
+     {
+      "id": "nga133837",
+      "mus": "nga",
+      "n": "Esther and Mordecai",
+      "dt": "1616",
+      "y": 1616,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.133837.html",
+      "w": 587,
+      "h": 900
+     },
+     {
+      "id": "met437748",
+      "mus": "met",
+      "n": "The Lovesick Maiden",
+      "dt": "ca. 1660",
+      "y": 1655,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437748",
+      "w": 600,
+      "h": 521
+     }
+    ]
+   },
+   {
+    "n": "Pieter de Hooch",
+    "life": "1629–1684",
+    "nat": "Dutch",
+    "pl": "Delft",
+    "co": "Netherlands",
+    "bio": "Specialist in sunny courtyards and doorways opening onto other rooms.",
+    "works": [
+     {
+      "id": "nga63",
+      "mus": "nga",
+      "n": "A Dutch Courtyard",
+      "dt": "1658/1660",
+      "y": 1658,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.63.html",
+      "w": 777,
+      "h": 900
+     },
+     {
+      "id": "met459086",
+      "mus": "met",
+      "n": "Leisure Time in an Elegant Setting",
+      "dt": "ca. 1663–65",
+      "y": 1660,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459086",
+      "w": 599,
+      "h": 502
+     },
+     {
+      "id": "nga1172",
+      "mus": "nga",
+      "n": "The Bedroom",
+      "dt": "1658/1660",
+      "y": 1658,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1172.html",
+      "w": 900,
+      "h": 773
+     },
+     {
+      "id": "met436678",
+      "mus": "met",
+      "n": "The Visit",
+      "dt": "ca. 1657",
+      "y": 1652,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436678",
+      "w": 540,
+      "h": 625
+     },
+     {
+      "id": "nga1173",
+      "mus": "nga",
+      "n": "Woman and Child in a Courtyard",
+      "dt": "1658/1660",
+      "y": 1658,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1173.html",
+      "w": 810,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Jacob van Ruisdael",
+    "life": "c. 1628–1682",
+    "nat": "Dutch",
+    "pl": "Haarlem",
+    "co": "Netherlands",
+    "bio": "The greatest Dutch landscape painter: windmills, waterfalls and towering cloudy skies.",
+    "works": [
+     {
+      "id": "nga1219",
+      "mus": "nga",
+      "n": "Forest Scene",
+      "dt": "c. 1655",
+      "y": 1655,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1219.html",
+      "w": 900,
+      "h": 717
+     },
+     {
+      "id": "met437548",
+      "mus": "met",
+      "n": "Mountain Torrent",
+      "dt": "1670s",
+      "y": 1670,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437548",
+      "w": 487,
+      "h": 625
+     },
+     {
+      "id": "aic60755",
+      "mus": "aic",
+      "n": "Landscape with the Ruins of the Castle of Egmond",
+      "dt": "1650–55",
+      "y": 1650,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/60755",
+      "w": 843,
+      "h": 645
+     },
+     {
+      "id": "nga46005",
+      "mus": "nga",
+      "n": "Country House in a Park",
+      "dt": "c. 1675",
+      "y": 1675,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46005.html",
+      "w": 900,
+      "h": 702
+     },
+     {
+      "id": "met437546",
+      "mus": "met",
+      "n": "The Forest Stream",
+      "dt": "ca. 1660",
+      "y": 1655,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437546",
+      "w": 600,
+      "h": 464
+     },
+     {
+      "id": "nga46184",
+      "mus": "nga",
+      "n": "Landscape",
+      "dt": "c. 1670",
+      "y": 1670,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46184.html",
+      "w": 900,
+      "h": 800
+     }
+    ]
+   },
+   {
+    "n": "Meindert Hobbema",
+    "life": "1638–1709",
+    "nat": "Dutch",
+    "pl": "Amsterdam",
+    "co": "Netherlands",
+    "bio": "Ruisdael’s pupil, painter of sunlit woods, watermills and village lanes.",
+    "works": [
+     {
+      "id": "nga67",
+      "mus": "nga",
+      "n": "A Farm in the Sunlight",
+      "dt": "1668",
+      "y": 1668,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.67.html",
+      "w": 733,
+      "h": 900
+     },
+     {
+      "id": "met436652",
+      "mus": "met",
+      "n": "Entrance to a Village",
+      "dt": "ca. 1665",
+      "y": 1660,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436652",
+      "w": 600,
+      "h": 423
+     },
+     {
+      "id": "aic869",
+      "mus": "aic",
+      "n": "The Watermill with the Great Red Roof",
+      "dt": "c. 1665",
+      "y": 1660,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/869",
+      "w": 843,
+      "h": 622
+     },
+     {
+      "id": "nga68",
+      "mus": "nga",
+      "n": "A Wooded Landscape",
+      "dt": "1663",
+      "y": 1663,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.68.html",
+      "w": 900,
+      "h": 648
+     }
+    ]
+   },
+   {
+    "n": "Aelbert Cuyp",
+    "life": "1620–1691",
+    "nat": "Dutch",
+    "pl": "Dordrecht",
+    "co": "Netherlands",
+    "bio": "Bathed cows, rivers and riders in warm, golden evening light.",
+    "works": [
+     {
+      "id": "nga66",
+      "mus": "nga",
+      "n": "Herdsmen Tending Cattle",
+      "dt": "1655/1660",
+      "y": 1655,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.66.html",
+      "w": 900,
+      "h": 681
+     },
+     {
+      "id": "met436062",
+      "mus": "met",
+      "n": "Piping Shepherds",
+      "dt": "ca. 1643–44",
+      "y": 1643,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436062",
+      "w": 599,
+      "h": 453
+     },
+     {
+      "id": "aic181702",
+      "mus": "aic",
+      "n": "A View of Vianen with a Herdsman and Cattle by a River",
+      "dt": "c. 1643–c. 1645",
+      "y": 1638,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/181702",
+      "w": 843,
+      "h": 614
+     },
+     {
+      "id": "nga576",
+      "mus": "nga",
+      "n": "The Maas at Dordrecht",
+      "dt": "c. 1650",
+      "y": 1650,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.576.html",
+      "w": 900,
+      "h": 607
+     },
+     {
+      "id": "met436061",
+      "mus": "met",
+      "n": "Landscape with the Flight into Egypt",
+      "dt": "ca. 1650",
+      "y": 1645,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436061",
+      "w": 599,
+      "h": 472
+     }
+    ]
+   },
+   {
+    "n": "Gerard ter Borch",
+    "life": "1617–1681",
+    "nat": "Dutch",
+    "pl": "Deventer",
+    "co": "Netherlands",
+    "bio": "Famous for shimmering satin dresses and quiet moments of letters and music.",
+    "works": [
+     {
+      "id": "nga65",
+      "mus": "nga",
+      "n": "The Suitor's Visit",
+      "dt": "c. 1658",
+      "y": 1658,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.65.html",
+      "w": 848,
+      "h": 900
+     },
+     {
+      "id": "met459083",
+      "mus": "met",
+      "n": "Burgomaster Jan van Duren (1613–1687)",
+      "dt": "ca. 1666–67",
+      "y": 1663,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459083",
+      "w": 505,
+      "h": 625
+     },
+     {
+      "id": "aic512",
+      "mus": "aic",
+      "n": "The Music Lesson",
+      "dt": "c. 1670",
+      "y": 1665,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/512",
+      "w": 712,
+      "h": 900
+     },
+     {
+      "id": "nga178986",
+      "mus": "nga",
+      "n": "Maria van Suchtelen",
+      "dt": "c. 1666",
+      "y": 1666,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.178986.html",
+      "w": 714,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Judith Leyster",
+    "life": "1609–1660",
+    "nat": "Dutch",
+    "pl": "Haarlem",
+    "co": "Netherlands",
+    "bio": "One of the first women in the Haarlem painters’ guild, with lively, laughing figures.",
+    "works": [
+     {
+      "id": "nga37003",
+      "mus": "nga",
+      "n": "Self-Portrait",
+      "dt": "c. 1630",
+      "y": 1630,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.37003.html",
+      "w": 788,
+      "h": 900
+     },
+     {
+      "id": "nga142346",
+      "mus": "nga",
+      "n": "Young Boy in Profile",
+      "dt": "c. 1630",
+      "y": 1625,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.142346.html",
+      "w": 888,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Rachel Ruysch",
+    "life": "1664–1750",
+    "nat": "Dutch",
+    "pl": "Amsterdam",
+    "co": "Netherlands",
+    "bio": "The finest flower painter of her time, active for nearly seventy years.",
+    "works": [
+     {
+      "id": "met875634",
+      "mus": "met",
+      "n": "Rachel Ruysch (1664–1750)",
+      "dt": "1692",
+      "y": 1692,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/875634",
+      "w": 527,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Willem Claesz Heda",
+    "life": "c. 1594–1680",
+    "nat": "Dutch",
+    "pl": "Haarlem",
+    "co": "Netherlands",
+    "bio": "Master of the “breakfast piece”: silver, glass and half-peeled lemons in grey light.",
+    "works": [
+     {
+      "id": "nga65827",
+      "mus": "nga",
+      "n": "Still Life with Ham",
+      "dt": "1650",
+      "y": 1650,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.65827.html",
+      "w": 762,
+      "h": 900
+     },
+     {
+      "id": "met438376",
+      "mus": "met",
+      "n": "Still Life with Oysters, a Silver Tazza, and Glassware",
+      "dt": "1635",
+      "y": 1635,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/438376",
+      "w": 600,
+      "h": 371
+     },
+     {
+      "id": "aic257286",
+      "mus": "aic",
+      "n": "Breakfast Still Life",
+      "dt": "1647",
+      "y": 1647,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/257286",
+      "w": 843,
+      "h": 543
+     },
+     {
+      "id": "nga72869",
+      "mus": "nga",
+      "n": "Banquet Piece with Mince Pie",
+      "dt": "1635",
+      "y": 1635,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.72869.html",
+      "w": 900,
+      "h": 869
+     }
+    ]
+   },
+   {
+    "n": "Gerrit Dou",
+    "life": "1613–1675",
+    "nat": "Dutch",
+    "pl": "Leiden",
+    "co": "Netherlands",
+    "bio": "Rembrandt’s first pupil, famed for tiny, mirror-smooth “fine painting”.",
+    "works": [
+     {
+      "id": "nga1179",
+      "mus": "nga",
+      "n": "The Dead Toreador",
+      "dt": "probably 1864",
+      "y": 1864,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1179.html",
+      "w": 900,
+      "h": 436
+     },
+     {
+      "id": "met436210",
+      "mus": "met",
+      "n": "Self-Portrait",
+      "dt": "ca. 1665",
+      "y": 1660,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436210",
+      "w": 499,
+      "h": 624
+     },
+     {
+      "id": "nga1180",
+      "mus": "nga",
+      "n": "At the Races",
+      "dt": "c. 1875",
+      "y": 1875,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.1180.html",
+      "w": 900,
+      "h": 519
+     },
+     {
+      "id": "met436209",
+      "mus": "met",
+      "n": "An Evening School",
+      "dt": "ca. 1655–57",
+      "y": 1655,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436209",
+      "w": 563,
+      "h": 625
+     }
+    ]
+   },
+   {
+    "n": "Jan van Goyen",
+    "life": "1596–1656",
+    "nat": "Dutch",
+    "pl": "The Hague",
+    "co": "Netherlands",
+    "bio": "Painted low, misty rivers in almost monochrome browns and greys.",
+    "works": [
+     {
+      "id": "nga56597",
+      "mus": "nga",
+      "n": "View of Dordrecht from the Dordtse Kil",
+      "dt": "1644",
+      "y": 1644,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.56597.html",
+      "w": 900,
+      "h": 605
+     },
+     {
+      "id": "met436556",
+      "mus": "met",
+      "n": "Country House near the Water",
+      "dt": "1646",
+      "y": 1646,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436556",
+      "w": 566,
+      "h": 624
+     },
+     {
+      "id": "aic16370",
+      "mus": "aic",
+      "n": "Fishing Boats off an Estuary",
+      "dt": "1633",
+      "y": 1633,
+      "m": "Oil on panel",
+      "url": "https://www.artic.edu/artworks/16370",
+      "w": 843,
+      "h": 513
+     },
+     {
+      "id": "nga139354",
+      "mus": "nga",
+      "n": "View of Rhenen",
+      "dt": "1646",
+      "y": 1646,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.139354.html",
+      "w": 900,
+      "h": 673
+     },
+     {
+      "id": "met436555",
+      "mus": "met",
+      "n": "Sandy Road with a Farmhouse",
+      "dt": "1627",
+      "y": 1627,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436555",
+      "w": 600,
+      "h": 448
+     }
+    ]
+   },
+   {
+    "n": "Willem van de Velde the Younger",
+    "life": "1633–1707",
+    "nat": "Dutch",
+    "pl": "Amsterdam",
+    "co": "Netherlands",
+    "bio": "The great painter of ships and calm seas, later working for the English king.",
+    "works": [
+     {
+      "id": "nga90155",
+      "mus": "nga",
+      "n": "Dutch Ships near the Coast",
+      "dt": "early 1650s",
+      "y": 1650,
+      "m": "oil and ink on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.90155.html",
+      "w": 900,
+      "h": 640
+     },
+     {
+      "id": "met437876",
+      "mus": "met",
+      "n": "Entrance to a Dutch Port",
+      "dt": "ca. 1665",
+      "y": 1660,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437876",
+      "w": 599,
+      "h": 508
+     },
+     {
+      "id": "aic863",
+      "mus": "aic",
+      "n": "Pastoral Landscape with Ruins",
+      "dt": "1664",
+      "y": 1664,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/863",
+      "w": 843,
+      "h": 714
+     },
+     {
+      "id": "nga112264",
+      "mus": "nga",
+      "n": "Ships in a Gale",
+      "dt": "1660",
+      "y": 1660,
+      "m": "oil on panel",
+      "url": "https://www.nga.gov/collection/art-object-page.112264.html",
+      "w": 900,
+      "h": 607
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "baroque",
+  "id": "spanish",
+  "n": "Spanish Golden Age",
+  "abbr": "ES",
+  "line": "Court painters and visionaries.",
+  "artists": [
+   {
+    "n": "El Greco",
+    "life": "1541–1614",
+    "nat": "Greek-Spanish",
+    "pl": "Toledo",
+    "co": "Spain",
+    "bio": "A Cretan who settled in Toledo, painting elongated, flickering figures and stormy skies.",
+    "works": [
+     {
+      "id": "nga90",
+      "mus": "nga",
+      "n": "Saint Ildefonso",
+      "dt": "c. 1603/1614",
+      "y": 1603,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.90.html",
+      "w": 523,
+      "h": 900
+     },
+     {
+      "id": "met436572",
+      "mus": "met",
+      "n": "Christ Healing the Blind",
+      "dt": "ca. 1570",
+      "y": 1565,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436572",
+      "w": 599,
+      "h": 498
+     },
+     {
+      "id": "aic87479",
+      "mus": "aic",
+      "n": "The Assumption of the Virgin",
+      "dt": "1577–79",
+      "y": 1577,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/87479",
+      "w": 471,
+      "h": 900
+     },
+     {
+      "id": "nga1164",
+      "mus": "nga",
+      "n": "Saint Martin and the Beggar",
+      "dt": "1597/1599",
+      "y": 1597,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1164.html",
+      "w": 479,
+      "h": 900
+     },
+     {
+      "id": "met436570",
+      "mus": "met",
+      "n": "The Adoration of the Shepherds",
+      "dt": "ca. 1605–10",
+      "y": 1605,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436570",
+      "w": 407,
+      "h": 624
+     },
+     {
+      "id": "aic21907",
+      "mus": "aic",
+      "n": "Saint Francis Kneeling in Meditation",
+      "dt": "c. 1595–c. 1600",
+      "y": 1590,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/21907",
+      "w": 719,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Diego Velázquez",
+    "life": "1599–1660",
+    "nat": "Spanish",
+    "pl": "Madrid",
+    "co": "Spain",
+    "bio": "Court painter to Philip IV, whose loose, truthful brushwork amazed later painters from Manet onward.",
+    "works": [
+     {
+      "id": "nga88",
+      "mus": "nga",
+      "n": "The Needlewoman",
+      "dt": "c. 1640/1650",
+      "y": 1640,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.88.html",
+      "w": 740,
+      "h": 900
+     },
+     {
+      "id": "met437873",
+      "mus": "met",
+      "n": "Philip IV (1605–1665), King of Spain",
+      "dt": "probably 1624",
+      "y": 1624,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437873",
+      "w": 322,
+      "h": 624
+     },
+     {
+      "id": "aic21934",
+      "mus": "aic",
+      "n": "Kitchen Scene",
+      "dt": "1618–20",
+      "y": 1618,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/21934",
+      "w": 843,
+      "h": 436
+     },
+     {
+      "id": "met437871",
+      "mus": "met",
+      "n": "The Supper at Emmaus",
+      "dt": "1622–23",
+      "y": 1622,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437871",
+      "w": 600,
+      "h": 560
+     },
+     {
+      "id": "aic6831",
+      "mus": "aic",
+      "n": "Saint John the Baptist in the Wilderness",
+      "dt": "c. 1622",
+      "y": 1617,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/6831",
+      "w": 805,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Francisco de Zurbarán",
+    "life": "1598–1664",
+    "nat": "Spanish",
+    "pl": "Seville",
+    "co": "Spain",
+    "bio": "Painted monks and still lifes of startling stillness against dark grounds.",
+    "works": [
+     {
+      "id": "nga12209",
+      "mus": "nga",
+      "n": "Saint Lucy",
+      "dt": "c. 1625/1630",
+      "y": 1625,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.12209.html",
+      "w": 666,
+      "h": 900
+     },
+     {
+      "id": "met437970",
+      "mus": "met",
+      "n": "Saint Benedict",
+      "dt": "ca. 1640–45",
+      "y": 1640,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437970",
+      "w": 363,
+      "h": 625
+     },
+     {
+      "id": "aic80084",
+      "mus": "aic",
+      "n": "The Crucifixion",
+      "dt": "1627",
+      "y": 1627,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/80084",
+      "w": 510,
+      "h": 900
+     },
+     {
+      "id": "met437969",
+      "mus": "met",
+      "n": "Battle between Christians and Muslims at El Sotillo",
+      "dt": "ca. 1637–39",
+      "y": 1637,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437969",
+      "w": 363,
+      "h": 625
+     },
+     {
+      "id": "aic61665",
+      "mus": "aic",
+      "n": "Saint Romanus of Antioch and Saint Barulas",
+      "dt": "1638",
+      "y": 1638,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/61665",
+      "w": 673,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Bartolomé Esteban Murillo",
+    "life": "1617–1682",
+    "nat": "Spanish",
+    "pl": "Seville",
+    "co": "Spain",
+    "bio": "Seville’s favourite painter of soft Madonnas and ragged street children.",
+    "works": [
+     {
+      "id": "nga1185",
+      "mus": "nga",
+      "n": "Two Women at a Window",
+      "dt": "c. 1655/1660",
+      "y": 1655,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1185.html",
+      "w": 750,
+      "h": 900
+     },
+     {
+      "id": "met437173",
+      "mus": "met",
+      "n": "Don Andrés de Andrade y la Cal",
+      "dt": "ca. 1665–72",
+      "y": 1665,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437173",
+      "w": 384,
+      "h": 625
+     },
+     {
+      "id": "aic11392",
+      "mus": "aic",
+      "n": "Ecce Agnus Dei",
+      "dt": "c. 1655",
+      "y": 1650,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/11392",
+      "w": 611,
+      "h": 900
+     },
+     {
+      "id": "nga34956",
+      "mus": "nga",
+      "n": "The Return of the Prodigal Son",
+      "dt": "1667/1670",
+      "y": 1667,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.34956.html",
+      "w": 900,
+      "h": 816
+     },
+     {
+      "id": "met437172",
+      "mus": "met",
+      "n": "The Crucifixion",
+      "dt": "ca. 1675",
+      "y": 1670,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437172",
+      "w": 406,
+      "h": 624
+     }
+    ]
+   },
+   {
+    "n": "Jusepe de Ribera",
+    "life": "1591–1652",
+    "nat": "Spanish",
+    "pl": "Naples",
+    "co": "Italy",
+    "bio": "A Spaniard in Naples who painted saints and philosophers with brutal realism.",
+    "works": [
+     {
+      "id": "nga72037",
+      "mus": "nga",
+      "n": "The Martyrdom of Saint Bartholomew",
+      "dt": "1634",
+      "y": 1634,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.72037.html",
+      "w": 900,
+      "h": 836
+     },
+     {
+      "id": "met437455",
+      "mus": "met",
+      "n": "The Holy Family with Saints Anne and Catherine of Alexandria",
+      "dt": "1648",
+      "y": 1648,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437455",
+      "w": 463,
+      "h": 624
+     },
+     {
+      "id": "aic120172",
+      "mus": "aic",
+      "n": "Penitent Saint Peter",
+      "dt": "c. 1630",
+      "y": 1628,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/120172",
+      "w": 693,
+      "h": 900
+     },
+     {
+      "id": "nga195109",
+      "mus": "nga",
+      "n": "The Café Singer",
+      "dt": "1876",
+      "y": 1876,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.195109.html",
+      "w": 900,
+      "h": 661
+     },
+     {
+      "id": "met441971",
+      "mus": "met",
+      "n": "The Tears of Saint Peter",
+      "dt": "ca. 1612–13",
+      "y": 1612,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/441971",
+      "w": 438,
+      "h": 624
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "baroque",
+  "id": "frenchbaroque",
+  "n": "French Baroque",
+  "abbr": "FR",
+  "line": "Reason, order and the ideal landscape.",
+  "artists": [
+   {
+    "n": "Nicolas Poussin",
+    "life": "1594–1665",
+    "nat": "French",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "A French painter in Rome whose calm, reasoned compositions became the model for French art.",
+    "works": [
+     {
+      "id": "nga32692",
+      "mus": "nga",
+      "n": "The Baptism of Christ",
+      "dt": "1641/1642",
+      "y": 1641,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.32692.html",
+      "w": 900,
+      "h": 708
+     },
+     {
+      "id": "met437329",
+      "mus": "met",
+      "n": "The Abduction of the Sabine Women",
+      "dt": "probably 1633–34",
+      "y": 1633,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437329",
+      "w": 599,
+      "h": 445
+     },
+     {
+      "id": "aic5848",
+      "mus": "aic",
+      "n": "Landscape with Saint John on Patmos",
+      "dt": "1640",
+      "y": 1640,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/5848",
+      "w": 843,
+      "h": 624
+     },
+     {
+      "id": "nga46470",
+      "mus": "nga",
+      "n": "The Assumption of the Virgin",
+      "dt": "c. 1630/1632",
+      "y": 1630,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46470.html",
+      "w": 657,
+      "h": 900
+     },
+     {
+      "id": "met437327",
+      "mus": "met",
+      "n": "The Companions of Rinaldo",
+      "dt": "ca. 1633",
+      "y": 1628,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437327",
+      "w": 539,
+      "h": 625
+     },
+     {
+      "id": "met437326",
+      "mus": "met",
+      "n": "Blind Orion Searching for the Rising Sun",
+      "dt": "1658",
+      "y": 1658,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437326",
+      "w": 600,
+      "h": 392
+     }
+    ]
+   },
+   {
+    "n": "Claude Lorrain",
+    "life": "1600–1682",
+    "nat": "French",
+    "pl": "Rome",
+    "co": "Italy",
+    "bio": "Invented the dreamy, golden ideal landscape, with harbours and sunsets.",
+    "works": [
+     {
+      "id": "nga41657",
+      "mus": "nga",
+      "n": "Landscape with Merchants",
+      "dt": "c. 1629",
+      "y": 1629,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41657.html",
+      "w": 900,
+      "h": 600
+     },
+     {
+      "id": "met435908",
+      "mus": "met",
+      "n": "The Trojan Women Setting Fire to Their Fleet",
+      "dt": "ca. 1643",
+      "y": 1643,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435908",
+      "w": 599,
+      "h": 416
+     },
+     {
+      "id": "aic43145",
+      "mus": "aic",
+      "n": "View of Delphi with a Procession",
+      "dt": "1673",
+      "y": 1673,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/43145",
+      "w": 843,
+      "h": 659
+     },
+     {
+      "id": "nga51095",
+      "mus": "nga",
+      "n": "The Judgment of Paris",
+      "dt": "1645/1646",
+      "y": 1645,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.51095.html",
+      "w": 900,
+      "h": 675
+     },
+     {
+      "id": "met435905",
+      "mus": "met",
+      "n": "The Ford",
+      "dt": "possibly 1636",
+      "y": 1636,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435905",
+      "w": 599,
+      "h": 440
+     },
+     {
+      "id": "met435909",
+      "mus": "met",
+      "n": "View of La Crescenza",
+      "dt": "1648–50",
+      "y": 1648,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435909",
+      "w": 599,
+      "h": 428
+     }
+    ]
+   },
+   {
+    "n": "Georges de La Tour",
+    "life": "1593–1652",
+    "nat": "French",
+    "pl": "Lunéville",
+    "co": "France",
+    "bio": "Painter of candlelit stillness, forgotten for centuries and rediscovered in 1915.",
+    "works": [
+     {
+      "id": "nga54386",
+      "mus": "nga",
+      "n": "The Repentant Magdalen",
+      "dt": "c. 1635/1640",
+      "y": 1635,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.54386.html",
+      "w": 764,
+      "h": 900
+     },
+     {
+      "id": "met436839",
+      "mus": "met",
+      "n": "The Penitent Magdalen",
+      "dt": "ca. 1640",
+      "y": 1635,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436839",
+      "w": 460,
+      "h": 624
+     },
+     {
+      "id": "met436838",
+      "mus": "met",
+      "n": "The Fortune-Teller",
+      "dt": "probably 1630s",
+      "y": 1630,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436838",
+      "w": 600,
+      "h": 496
+     }
+    ]
+   },
+   {
+    "n": "Simon Vouet",
+    "life": "1590–1649",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Brought Roman Baroque home to Paris and trained a generation of French painters.",
+    "works": [
+     {
+      "id": "nga46151",
+      "mus": "nga",
+      "n": "Saint Jerome and the Angel",
+      "dt": "c. 1622/1625",
+      "y": 1622,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46151.html",
+      "w": 900,
+      "h": 715
+     },
+     {
+      "id": "met890822",
+      "mus": "met",
+      "n": "Diana Leaving for the Hunt",
+      "dt": "ca. 1640",
+      "y": 1635,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/890822",
+      "w": 497,
+      "h": 625
+     },
+     {
+      "id": "nga206070",
+      "mus": "nga",
+      "n": "Madonna and Child",
+      "dt": "1633",
+      "y": 1633,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.206070.html",
+      "w": 740,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Philippe de Champaigne",
+    "life": "1602–1674",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Painted Cardinal Richelieu and austere, deeply serious religious scenes.",
+    "works": [
+     {
+      "id": "nga41647",
+      "mus": "nga",
+      "n": "Omer Talon",
+      "dt": "1649",
+      "y": 1649,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.41647.html",
+      "w": 643,
+      "h": 900
+     },
+     {
+      "id": "met438724",
+      "mus": "met",
+      "n": "The Annunciation",
+      "dt": "ca. 1644",
+      "y": 1639,
+      "m": "Oil on oak",
+      "url": "https://www.metmuseum.org/art/collection/search/438724",
+      "w": 599,
+      "h": 586
+     },
+     {
+      "id": "nga106362",
+      "mus": "nga",
+      "n": "The Martyrdom of Saint Lawrence",
+      "dt": "c. 1660",
+      "y": 1660,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.106362.html",
+      "w": 754,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Laurent de La Hyre",
+    "life": "1606–1656",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "A Parisian painter of clear light and elegant, classical figures.",
+    "works": [
+     {
+      "id": "met436836",
+      "mus": "met",
+      "n": "Allegory of Music",
+      "dt": "1649",
+      "y": 1649,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436836",
+      "w": 600,
+      "h": 442
+     },
+     {
+      "id": "aic111418",
+      "mus": "aic",
+      "n": "Panthea, Cyrus, and Araspas",
+      "dt": "1631-34",
+      "y": 1631,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/111418",
+      "w": 629,
+      "h": 900
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "c19",
+  "id": "impressionism",
+  "n": "Impressionism",
+  "abbr": "IM",
+  "line": "Light, leisure and the open air.",
+  "artists": [
+   {
+    "n": "Claude Monet",
+    "life": "1840–1926",
+    "nat": "French",
+    "pl": "Giverny",
+    "co": "France",
+    "bio": "The leader of Impressionism, painting the same haystacks, cathedrals and water lilies in changing light.",
+    "works": [
+     {
+      "id": "nga45872",
+      "mus": "nga",
+      "n": "Morning Haze",
+      "dt": "1888",
+      "y": 1888,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45872.html",
+      "w": 900,
+      "h": 716
+     },
+     {
+      "id": "aic16568",
+      "mus": "aic",
+      "n": "Water Lilies",
+      "dt": "1906",
+      "y": 1906,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16568",
+      "w": 843,
+      "h": 809
+     },
+     {
+      "id": "nga46523",
+      "mus": "nga",
+      "n": "The Houses of Parliament, Sunset",
+      "dt": "1903",
+      "y": 1903,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46523.html",
+      "w": 900,
+      "h": 795
+     },
+     {
+      "id": "aic16571",
+      "mus": "aic",
+      "n": "Arrival of the Normandy Train, Gare Saint-Lazare",
+      "dt": "1877",
+      "y": 1877,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16571",
+      "w": 843,
+      "h": 632
+     },
+     {
+      "id": "nga46524",
+      "mus": "nga",
+      "n": "Rouen Cathedral, West Façade",
+      "dt": "1894",
+      "y": 1894,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46524.html",
+      "w": 582,
+      "h": 900
+     },
+     {
+      "id": "aic64818",
+      "mus": "aic",
+      "n": "Stacks of Wheat (End of Summer)",
+      "dt": "1890–91",
+      "y": 1890,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/64818",
+      "w": 843,
+      "h": 498
+     },
+     {
+      "id": "nga46652",
+      "mus": "nga",
+      "n": "Banks of the Seine, Vétheuil",
+      "dt": "1880",
+      "y": 1880,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46652.html",
+      "w": 900,
+      "h": 656
+     },
+     {
+      "id": "aic14620",
+      "mus": "aic",
+      "n": "Cliff Walk at Pourville",
+      "dt": "1882",
+      "y": 1882,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14620",
+      "w": 843,
+      "h": 675
+     },
+     {
+      "id": "nga46653",
+      "mus": "nga",
+      "n": "Woman Seated under the Willows",
+      "dt": "1880",
+      "y": 1880,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46653.html",
+      "w": 666,
+      "h": 900
+     },
+     {
+      "id": "aic87088",
+      "mus": "aic",
+      "n": "Water Lily Pond",
+      "dt": "1900",
+      "y": 1900,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/87088",
+      "w": 843,
+      "h": 750
+     },
+     {
+      "id": "nga46654",
+      "mus": "nga",
+      "n": "Rouen Cathedral, West Façade, Sunlight",
+      "dt": "1894",
+      "y": 1894,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46654.html",
+      "w": 590,
+      "h": 900
+     },
+     {
+      "id": "aic14598",
+      "mus": "aic",
+      "n": "The Beach at Sainte-Adresse",
+      "dt": "1867",
+      "y": 1867,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14598",
+      "w": 843,
+      "h": 623
+     },
+     {
+      "id": "nga46655",
+      "mus": "nga",
+      "n": "The Seine at Giverny",
+      "dt": "1897",
+      "y": 1897,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46655.html",
+      "w": 900,
+      "h": 726
+     },
+     {
+      "id": "aic81537",
+      "mus": "aic",
+      "n": "Bordighera",
+      "dt": "1884",
+      "y": 1884,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/81537",
+      "w": 843,
+      "h": 678
+     }
+    ]
+   },
+   {
+    "n": "Pierre-Auguste Renoir",
+    "life": "1841–1919",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Painter of dances, cafés and friends in dappled sunlight, with a warm, feathery touch.",
+    "works": [
+     {
+      "id": "nga1211",
+      "mus": "nga",
+      "n": "The Dancer",
+      "dt": "1874",
+      "y": 1874,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1211.html",
+      "w": 595,
+      "h": 900
+     },
+     {
+      "id": "met459110",
+      "mus": "met",
+      "n": "Young Girl Bathing",
+      "dt": "1892",
+      "y": 1892,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459110",
+      "w": 500,
+      "h": 625
+     },
+     {
+      "id": "aic14655",
+      "mus": "aic",
+      "n": "Two Sisters (On the Terrace)",
+      "dt": "1881",
+      "y": 1881,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14655",
+      "w": 725,
+      "h": 900
+     },
+     {
+      "id": "nga35083",
+      "mus": "nga",
+      "n": "Head of a Young Girl",
+      "dt": "c. 1890",
+      "y": 1890,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.35083.html",
+      "w": 689,
+      "h": 900
+     },
+     {
+      "id": "met437428",
+      "mus": "met",
+      "n": "Still Life with Peaches and Grapes",
+      "dt": "1881",
+      "y": 1881,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437428",
+      "w": 599,
+      "h": 502
+     },
+     {
+      "id": "aic81558",
+      "mus": "aic",
+      "n": "Acrobats at the Cirque Fernando (Francisca and Angelina Wartenberg)",
+      "dt": "1879",
+      "y": 1879,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/81558",
+      "w": 673,
+      "h": 900
+     },
+     {
+      "id": "nga37637",
+      "mus": "nga",
+      "n": "Woman with a Cat",
+      "dt": "c. 1875",
+      "y": 1875,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.37637.html",
+      "w": 759,
+      "h": 900
+     },
+     {
+      "id": "met437424",
+      "mus": "met",
+      "n": "Madame Édouard Bernier (Marie-Octavie-Stéphanie Laurens, 1838–1920)",
+      "dt": "1871",
+      "y": 1871,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437424",
+      "w": 504,
+      "h": 625
+     },
+     {
+      "id": "aic25825",
+      "mus": "aic",
+      "n": "Woman at the Piano",
+      "dt": "1875–76",
+      "y": 1875,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/25825",
+      "w": 723,
+      "h": 900
+     },
+     {
+      "id": "nga39759",
+      "mus": "nga",
+      "n": "Oarsmen at Chatou",
+      "dt": "1879",
+      "y": 1879,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.39759.html",
+      "w": 900,
+      "h": 732
+     }
+    ]
+   },
+   {
+    "n": "Edgar Degas",
+    "life": "1834–1917",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Called himself a realist, but painted dancers, racehorses and laundresses from startling angles.",
+    "works": [
+     {
+      "id": "nga1157",
+      "mus": "nga",
+      "n": "The Races",
+      "dt": "1871-1872",
+      "y": 1871,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.1157.html",
+      "w": 900,
+      "h": 679
+     },
+     {
+      "id": "met436123",
+      "mus": "met",
+      "n": "The Ballet from \"Robert le Diable\"",
+      "dt": "1871",
+      "y": 1871,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436123",
+      "w": 516,
+      "h": 624
+     },
+     {
+      "id": "aic14572",
+      "mus": "aic",
+      "n": "The Millinery Shop",
+      "dt": "1879-86",
+      "y": 1879,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14572",
+      "w": 843,
+      "h": 765
+     },
+     {
+      "id": "nga1158",
+      "mus": "nga",
+      "n": "Before the Ballet",
+      "dt": "1890/1892",
+      "y": 1890,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1158.html",
+      "w": 900,
+      "h": 391
+     },
+     {
+      "id": "met437994",
+      "mus": "met",
+      "n": "Race Horses",
+      "dt": "ca. 1885–88",
+      "y": 1885,
+      "m": "Pastel on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/437994",
+      "w": 599,
+      "h": 470
+     },
+     {
+      "id": "aic13487",
+      "mus": "aic",
+      "n": "Young Spartan Girls Challenging Boys",
+      "dt": "c. 1860",
+      "y": 1855,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/13487",
+      "w": 843,
+      "h": 629
+     },
+     {
+      "id": "nga46492",
+      "mus": "nga",
+      "n": "Girl in Red",
+      "dt": "c. 1866",
+      "y": 1866,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46492.html",
+      "w": 738,
+      "h": 900
+     },
+     {
+      "id": "met436168",
+      "mus": "met",
+      "n": "Two Men",
+      "dt": "ca. 1865–69",
+      "y": 1865,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/436168",
+      "w": 486,
+      "h": 624
+     },
+     {
+      "id": "aic18951",
+      "mus": "aic",
+      "n": "Yellow Dancers (In the Wings)",
+      "dt": "1874–76",
+      "y": 1874,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/18951",
+      "w": 726,
+      "h": 900
+     },
+     {
+      "id": "nga46493",
+      "mus": "nga",
+      "n": "Mademoiselle Malot",
+      "dt": "c. 1877",
+      "y": 1877,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46493.html",
+      "w": 724,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Édouard Manet",
+    "life": "1832–1883",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "The bridge to modern painting, scandalising Paris with flat, frank pictures of modern life.",
+    "works": [
+     {
+      "id": "nga1179",
+      "mus": "nga",
+      "n": "The Dead Toreador",
+      "dt": "probably 1864",
+      "y": 1864,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.1179.html",
+      "w": 900,
+      "h": 436
+     },
+     {
+      "id": "met436957",
+      "mus": "met",
+      "n": "Madame Edouard Manet (Suzanne Leenhoff, 1829–1906)",
+      "dt": "ca. 1873",
+      "y": 1870,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436957",
+      "w": 491,
+      "h": 624
+     },
+     {
+      "id": "aic81533",
+      "mus": "aic",
+      "n": "The Races at Longchamp",
+      "dt": "1866",
+      "y": 1866,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/81533",
+      "w": 843,
+      "h": 439
+     },
+     {
+      "id": "nga1180",
+      "mus": "nga",
+      "n": "At the Races",
+      "dt": "c. 1875",
+      "y": 1875,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.1180.html",
+      "w": 900,
+      "h": 519
+     },
+     {
+      "id": "met438002",
+      "mus": "met",
+      "n": "Madame Manet (Suzanne Leenhoff, 1829–1906) at Bellevue",
+      "dt": "1880",
+      "y": 1880,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/438002",
+      "w": 497,
+      "h": 625
+     },
+     {
+      "id": "aic16499",
+      "mus": "aic",
+      "n": "Jesus Mocked by the Soldiers",
+      "dt": "1865",
+      "y": 1865,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16499",
+      "w": 701,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Camille Pissarro",
+    "life": "1830–1903",
+    "nat": "French",
+    "pl": "Éragny",
+    "co": "France",
+    "bio": "The generous father figure of Impressionism, painting villages, fields and Paris boulevards.",
+    "works": [
+     {
+      "id": "nga46529",
+      "mus": "nga",
+      "n": "The Bather",
+      "dt": "1895",
+      "y": 1895,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46529.html",
+      "w": 695,
+      "h": 900
+     },
+     {
+      "id": "met459108",
+      "mus": "met",
+      "n": "The Harvest, Pontoise (La Récolte, Pontoise)",
+      "dt": "1881",
+      "y": 1881,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459108",
+      "w": 599,
+      "h": 498
+     },
+     {
+      "id": "aic153799",
+      "mus": "aic",
+      "n": "Woman Bathing Her Feet in a Brook",
+      "dt": "1895",
+      "y": 1894,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/153799",
+      "w": 843,
+      "h": 659
+     },
+     {
+      "id": "nga46673",
+      "mus": "nga",
+      "n": "Boulevard des Italiens, Morning, Sunlight",
+      "dt": "1897",
+      "y": 1897,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46673.html",
+      "w": 900,
+      "h": 720
+     },
+     {
+      "id": "met437307",
+      "mus": "met",
+      "n": "Poplars, Eragny",
+      "dt": "1895",
+      "y": 1895,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437307",
+      "w": 445,
+      "h": 624
+     },
+     {
+      "id": "aic81551",
+      "mus": "aic",
+      "n": "The Place du Havre, Paris",
+      "dt": "1893",
+      "y": 1893,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/81551",
+      "w": 843,
+      "h": 687
+     },
+     {
+      "id": "nga46674",
+      "mus": "nga",
+      "n": "Peasant Woman",
+      "dt": "1880",
+      "y": 1880,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46674.html",
+      "w": 731,
+      "h": 900
+     },
+     {
+      "id": "met437302",
+      "mus": "met",
+      "n": "Barges at Pontoise",
+      "dt": "1876",
+      "y": 1876,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437302",
+      "w": 599,
+      "h": 497
+     },
+     {
+      "id": "aic110541",
+      "mus": "aic",
+      "n": "The Crystal Palace",
+      "dt": "1871",
+      "y": 1871,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/110541",
+      "w": 843,
+      "h": 535
+     },
+     {
+      "id": "nga52195",
+      "mus": "nga",
+      "n": "Orchard in Bloom, Louveciennes",
+      "dt": "1872",
+      "y": 1872,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.52195.html",
+      "w": 900,
+      "h": 737
+     }
+    ]
+   },
+   {
+    "n": "Alfred Sisley",
+    "life": "1839–1899",
+    "nat": "British-French",
+    "pl": "Moret-sur-Loing",
+    "co": "France",
+    "bio": "The purest landscape Impressionist: rivers, floods and soft skies around Paris.",
+    "works": [
+     {
+      "id": "nga46689",
+      "mus": "nga",
+      "n": "The Banks of the Oise",
+      "dt": "1877/1878",
+      "y": 1877,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46689.html",
+      "w": 900,
+      "h": 746
+     },
+     {
+      "id": "met459121",
+      "mus": "met",
+      "n": "Allée of Chestnut Trees",
+      "dt": "1878",
+      "y": 1878,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459121",
+      "w": 600,
+      "h": 495
+     },
+     {
+      "id": "aic96559",
+      "mus": "aic",
+      "n": "A Turn in the Road",
+      "dt": "1873",
+      "y": 1873,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/96559",
+      "w": 843,
+      "h": 672
+     },
+     {
+      "id": "nga46690",
+      "mus": "nga",
+      "n": "The Road in the Woods",
+      "dt": "1879",
+      "y": 1879,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46690.html",
+      "w": 900,
+      "h": 749
+     },
+     {
+      "id": "met437683",
+      "mus": "met",
+      "n": "Sahurs Meadows in Morning Sun",
+      "dt": "1894",
+      "y": 1894,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437683",
+      "w": 599,
+      "h": 477
+     },
+     {
+      "id": "aic16633",
+      "mus": "aic",
+      "n": "The Seine at Port-Marly, Piles of Sand",
+      "dt": "1875",
+      "y": 1875,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16633",
+      "w": 843,
+      "h": 602
+     }
+    ]
+   },
+   {
+    "n": "Berthe Morisot",
+    "life": "1841–1895",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "A founding Impressionist known for quick, airy brushwork and intimate scenes of women’s lives.",
+    "works": [
+     {
+      "id": "nga42285",
+      "mus": "nga",
+      "n": "The Sisters",
+      "dt": "1869",
+      "y": 1869,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.42285.html",
+      "w": 900,
+      "h": 571
+     },
+     {
+      "id": "met438009",
+      "mus": "met",
+      "n": "The Pink Dress (Albertie-Marguerite Carré, later Madame Ferdinand-Henri Himmes, 1854–1935)",
+      "dt": "ca. 1870",
+      "y": 1865,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/438009",
+      "w": 599,
+      "h": 487
+     },
+     {
+      "id": "aic11723",
+      "mus": "aic",
+      "n": "Woman at Her Toilette",
+      "dt": "1875–80",
+      "y": 1870,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/11723",
+      "w": 843,
+      "h": 631
+     },
+     {
+      "id": "nga46525",
+      "mus": "nga",
+      "n": "The Artist's Daughter with a Parakeet",
+      "dt": "1890",
+      "y": 1890,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46525.html",
+      "w": 708,
+      "h": 900
+     },
+     {
+      "id": "met437159",
+      "mus": "met",
+      "n": "Young Woman Knitting",
+      "dt": "ca. 1883",
+      "y": 1878,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437159",
+      "w": 599,
+      "h": 501
+     },
+     {
+      "id": "aic153798",
+      "mus": "aic",
+      "n": "Woman in a Garden",
+      "dt": "1882–83",
+      "y": 1882,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/153798",
+      "w": 673,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Mary Cassatt",
+    "life": "1844–1926",
+    "nat": "American",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "An American in Paris invited by Degas to show with the Impressionists; famous for mothers and children.",
+    "works": [
+     {
+      "id": "nga46482",
+      "mus": "nga",
+      "n": "Portrait of a Lady",
+      "dt": "c. 1887",
+      "y": 1887,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46482.html",
+      "w": 737,
+      "h": 900
+     },
+     {
+      "id": "aic111442",
+      "mus": "aic",
+      "n": "The Child's Bath",
+      "dt": "1893",
+      "y": 1893,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/111442",
+      "w": 593,
+      "h": 900
+     },
+     {
+      "id": "nga46569",
+      "mus": "nga",
+      "n": "The Boating Party",
+      "dt": "1893/1894",
+      "y": 1893,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46569.html",
+      "w": 900,
+      "h": 689
+     },
+     {
+      "id": "aic26650",
+      "mus": "aic",
+      "n": "On a Balcony",
+      "dt": "1878–79",
+      "y": 1878,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/26650",
+      "w": 692,
+      "h": 900
+     },
+     {
+      "id": "nga46570",
+      "mus": "nga",
+      "n": "Woman with a Fan",
+      "dt": "c. 1878/1879",
+      "y": 1878,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46570.html",
+      "w": 684,
+      "h": 900
+     },
+     {
+      "id": "aic31816",
+      "mus": "aic",
+      "n": "After the Bullfight",
+      "dt": "1873",
+      "y": 1873,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/31816",
+      "w": 705,
+      "h": 900
+     },
+     {
+      "id": "nga46571",
+      "mus": "nga",
+      "n": "The Loge",
+      "dt": "c. 1878-1880",
+      "y": 1878,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46571.html",
+      "w": 713,
+      "h": 900
+     },
+     {
+      "id": "aic81527",
+      "mus": "aic",
+      "n": "Mother's Goodnight Kiss",
+      "dt": "1888",
+      "y": 1888,
+      "m": "Pastel on blue-gray wove paper (faded to tan), mounted on canvas, on a strainer",
+      "url": "https://www.artic.edu/artworks/81527",
+      "w": 729,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Gustave Caillebotte",
+    "life": "1848–1894",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Painter of new Paris streets and rowers, and a wealthy patron who bought his friends’ work.",
+    "works": [
+     {
+      "id": "nga66404",
+      "mus": "nga",
+      "n": "Skiffs",
+      "dt": "1877",
+      "y": 1877,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.66404.html",
+      "w": 900,
+      "h": 687
+     },
+     {
+      "id": "met671456",
+      "mus": "met",
+      "n": "Chrysanthemums in the Garden at Petit-Gennevilliers",
+      "dt": "1893",
+      "y": 1893,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/671456",
+      "w": 386,
+      "h": 625
+     },
+     {
+      "id": "aic20684",
+      "mus": "aic",
+      "n": "Paris Street; Rainy Day",
+      "dt": "1877",
+      "y": 1877,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/20684",
+      "w": 843,
+      "h": 655
+     },
+     {
+      "id": "nga110067",
+      "mus": "nga",
+      "n": "Dahlias, Garden at Petit Gennevilliers",
+      "dt": "1893",
+      "y": 1893,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.110067.html",
+      "w": 645,
+      "h": 900
+     },
+     {
+      "id": "aic154121",
+      "mus": "aic",
+      "n": "Calf's Head and Ox Tongue",
+      "dt": "c. 1882",
+      "y": 1877,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/154121",
+      "w": 665,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Frédéric Bazille",
+    "life": "1841–1870",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "A promising early Impressionist killed in the Franco-Prussian War at 28.",
+    "works": [
+     {
+      "id": "nga46556",
+      "mus": "nga",
+      "n": "Edouard Blau",
+      "dt": "probably 1869",
+      "y": 1869,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46556.html",
+      "w": 655,
+      "h": 900
+     },
+     {
+      "id": "met435626",
+      "mus": "met",
+      "n": "Porte de la Reine at Aigues-Mortes",
+      "dt": "1867",
+      "y": 1867,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435626",
+      "w": 599,
+      "h": 488
+     },
+     {
+      "id": "aic110661",
+      "mus": "aic",
+      "n": "Self-Portrait",
+      "dt": "1865–66",
+      "y": 1865,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/110661",
+      "w": 601,
+      "h": 900
+     }
+    ]
+   },
+   {
+    "n": "Armand Guillaumin",
+    "life": "1841–1927",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Painted industrial Paris and the Creuse valley in ever brighter colour.",
+    "works": [
+     {
+      "id": "nga46630",
+      "mus": "nga",
+      "n": "The Bridge of Louis Philippe",
+      "dt": "1875",
+      "y": 1875,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46630.html",
+      "w": 900,
+      "h": 678
+     },
+     {
+      "id": "aic33212",
+      "mus": "aic",
+      "n": "The Arcueil Aqueduct at Sceaux Railroad Crossing",
+      "dt": "1874",
+      "y": 1869,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/33212",
+      "w": 843,
+      "h": 651
+     },
+     {
+      "id": "aic16502",
+      "mus": "aic",
+      "n": "Mill of Pont Maupuit",
+      "dt": "c. 1900",
+      "y": 1895,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16502",
+      "w": 843,
+      "h": 676
+     }
+    ]
+   },
+   {
+    "n": "Eugène Boudin",
+    "life": "1824–1898",
+    "nat": "French",
+    "pl": "Honfleur",
+    "co": "France",
+    "bio": "“King of skies”, who painted beaches and harbours outdoors and taught the young Monet.",
+    "works": [
+     {
+      "id": "nga46479",
+      "mus": "nga",
+      "n": "The Beach at Villerville",
+      "dt": "1864",
+      "y": 1864,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46479.html",
+      "w": 900,
+      "h": 534
+     },
+     {
+      "id": "met435751",
+      "mus": "met",
+      "n": "Village by a River",
+      "dt": "probably 1867",
+      "y": 1867,
+      "m": "Oil on wood",
+      "url": "https://www.metmuseum.org/art/collection/search/435751",
+      "w": 599,
+      "h": 379
+     },
+     {
+      "id": "aic27764",
+      "mus": "aic",
+      "n": "Approaching Storm",
+      "dt": "1864",
+      "y": 1864,
+      "m": "Oil on cradled panel",
+      "url": "https://www.artic.edu/artworks/27764",
+      "w": 843,
+      "h": 531
+     },
+     {
+      "id": "nga46480",
+      "mus": "nga",
+      "n": "On the Beach, Trouville",
+      "dt": "1887",
+      "y": 1887,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.46480.html",
+      "w": 900,
+      "h": 504
+     },
+     {
+      "id": "met435750",
+      "mus": "met",
+      "n": "Beaulieu: The Bay of Fourmis",
+      "dt": "1892",
+      "y": 1892,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435750",
+      "w": 599,
+      "h": 369
+     },
+     {
+      "id": "aic59823",
+      "mus": "aic",
+      "n": "La Touques near Deauville",
+      "dt": "1883",
+      "y": 1883,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/59823",
+      "w": 843,
+      "h": 620
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "era": "c19",
+  "id": "postimp",
+  "n": "Post-Impressionism",
+  "abbr": "PI",
+  "line": "Colour and structure after Impressionism.",
+  "artists": [
+   {
+    "n": "Vincent van Gogh",
+    "life": "1853–1890",
+    "nat": "Dutch",
+    "pl": "Arles",
+    "co": "France",
+    "bio": "Made around 860 paintings in ten years, with thick, rhythmic strokes and burning colour.",
+    "works": [
+     {
+      "id": "nga46505",
+      "mus": "nga",
+      "n": "Girl in White",
+      "dt": "1890",
+      "y": 1890,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46505.html",
+      "w": 610,
+      "h": 900
+     },
+     {
+      "id": "met436531",
+      "mus": "met",
+      "n": "Peasant Woman Cooking by a Fireplace",
+      "dt": "1885",
+      "y": 1885,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436531",
+      "w": 545,
+      "h": 625
+     },
+     {
+      "id": "aic28560",
+      "mus": "aic",
+      "n": "The Bedroom",
+      "dt": "1889",
+      "y": 1889,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/28560",
+      "w": 843,
+      "h": 660
+     },
+     {
+      "id": "nga46506",
+      "mus": "nga",
+      "n": "Roulin's Baby",
+      "dt": "1888",
+      "y": 1888,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46506.html",
+      "w": 610,
+      "h": 900
+     },
+     {
+      "id": "met438722",
+      "mus": "met",
+      "n": "The Potato Peeler (reverse: Self-Portrait with a Straw Hat)",
+      "dt": "1885",
+      "y": 1885,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/438722",
+      "w": 487,
+      "h": 625
+     },
+     {
+      "id": "aic80607",
+      "mus": "aic",
+      "n": "Self-Portrait",
+      "dt": "1887",
+      "y": 1887,
+      "m": "Oil on artist's board, mounted on cradled panel",
+      "url": "https://www.artic.edu/artworks/80607",
+      "w": 706,
+      "h": 900
+     },
+     {
+      "id": "nga46626",
+      "mus": "nga",
+      "n": "La Mousmé",
+      "dt": "1888",
+      "y": 1888,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46626.html",
+      "w": 736,
+      "h": 900
+     },
+     {
+      "id": "met459123",
+      "mus": "met",
+      "n": "Madame Roulin and Her Baby",
+      "dt": "1888",
+      "y": 1888,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459123",
+      "w": 501,
+      "h": 624
+     },
+     {
+      "id": "aic14586",
+      "mus": "aic",
+      "n": "The Poet's Garden",
+      "dt": "1888",
+      "y": 1888,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14586",
+      "w": 844,
+      "h": 665
+     },
+     {
+      "id": "nga46627",
+      "mus": "nga",
+      "n": "The Olive Orchard",
+      "dt": "1889",
+      "y": 1889,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.46627.html",
+      "w": 900,
+      "h": 710
+     }
+    ]
+   },
+   {
+    "n": "Paul Cézanne",
+    "life": "1839–1906",
+    "nat": "French",
+    "pl": "Aix-en-Provence",
+    "co": "France",
+    "bio": "Rebuilt painting from patches of colour; Picasso called him “the father of us all”.",
+    "works": [
+     {
+      "id": "nga45866",
+      "mus": "nga",
+      "n": "Château Noir",
+      "dt": "1900/1904",
+      "y": 1900,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45866.html",
+      "w": 900,
+      "h": 688
+     },
+     {
+      "id": "met435876",
+      "mus": "met",
+      "n": "Madame Cézanne (Hortense Fiquet, 1850–1922) in a Red Dress",
+      "dt": "1888–90",
+      "y": 1888,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435876",
+      "w": 479,
+      "h": 624
+     },
+     {
+      "id": "aic111436",
+      "mus": "aic",
+      "n": "The Basket of Apples",
+      "dt": "c. 1893",
+      "y": 1887,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/111436",
+      "w": 843,
+      "h": 673
+     },
+     {
+      "id": "nga45867",
+      "mus": "nga",
+      "n": "Vase of Flowers",
+      "dt": "1900/1903",
+      "y": 1900,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45867.html",
+      "w": 728,
+      "h": 900
+     },
+     {
+      "id": "met435875",
+      "mus": "met",
+      "n": "Madame Cézanne (Hortense Fiquet, 1850–1922) in the Conservatory",
+      "dt": "1891",
+      "y": 1891,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/435875",
+      "w": 497,
+      "h": 624
+     },
+     {
+      "id": "aic16487",
+      "mus": "aic",
+      "n": "The Bay of Marseille, Seen from L'Estaque",
+      "dt": "c. 1885",
+      "y": 1880,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16487",
+      "w": 843,
+      "h": 676
+     },
+     {
+      "id": "nga45877",
+      "mus": "nga",
+      "n": "The Gardener Vallier",
+      "dt": "1906",
+      "y": 1906,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45877.html",
+      "w": 615,
+      "h": 900
+     },
+     {
+      "id": "met459092",
+      "mus": "met",
+      "n": "Trees and Houses Near the Jas de Bouffan",
+      "dt": "1885–86",
+      "y": 1885,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/459092",
+      "w": 599,
+      "h": 450
+     },
+     {
+      "id": "aic14556",
+      "mus": "aic",
+      "n": "Auvers, Panoramic View",
+      "dt": "1873–75",
+      "y": 1873,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/14556",
+      "w": 843,
+      "h": 669
+     },
+     {
+      "id": "nga45986",
+      "mus": "nga",
+      "n": "Still Life with Apples and Peaches",
+      "dt": "c. 1905",
+      "y": 1905,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.45986.html",
+      "w": 900,
+      "h": 721
+     }
+    ]
+   },
+   {
+    "n": "Paul Gauguin",
+    "life": "1848–1903",
+    "nat": "French",
+    "pl": "Tahiti",
+    "co": "French Polynesia",
+    "bio": "Left Paris for Brittany and then Tahiti in search of flat, vivid colour and myth.",
+    "works": [
+     {
+      "id": "nga39758",
+      "mus": "nga",
+      "n": "The Bathers",
+      "dt": "1897",
+      "y": 1897,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.39758.html",
+      "w": 900,
+      "h": 576
+     },
+     {
+      "id": "met436451",
+      "mus": "met",
+      "n": "Tahitian Landscape",
+      "dt": "1892",
+      "y": 1892,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/436451",
+      "w": 462,
+      "h": 624
+     },
+     {
+      "id": "aic27943",
+      "mus": "aic",
+      "n": "Mahana no atua (Day of the God)",
+      "dt": "1894",
+      "y": 1894,
+      "m": "Oil on linen canvas",
+      "url": "https://www.artic.edu/artworks/27943",
+      "w": 843,
+      "h": 629
+     },
+     {
+      "id": "nga46502",
+      "mus": "nga",
+      "n": "Madame Alexandre Kohler",
+      "dt": "1887/1888",
+      "y": 1887,
+      "m": "oil on linen",
+      "url": "https://www.nga.gov/collection/art-object-page.46502.html",
+      "w": 712,
+      "h": 900
+     },
+     {
+      "id": "met438001",
+      "mus": "met",
+      "n": "Two Women",
+      "dt": "1901 or 1902",
+      "y": 1901,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/438001",
+      "w": 599,
+      "h": 476
+     },
+     {
+      "id": "aic19339",
+      "mus": "aic",
+      "n": "Arlésiennes (Mistral)",
+      "dt": "1888",
+      "y": 1888,
+      "m": "Oil on jute canvas",
+      "url": "https://www.artic.edu/artworks/19339",
+      "w": 843,
+      "h": 667
+     }
+    ]
+   },
+   {
+    "n": "Georges Seurat",
+    "life": "1859–1891",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Invented pointillism, building pictures from tiny dots of pure colour.",
+    "works": [
+     {
+      "id": "nga52225",
+      "mus": "nga",
+      "n": "Study for \"La Grande Jatte\"",
+      "dt": "1884/1885",
+      "y": 1884,
+      "m": "oil on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.52225.html",
+      "w": 900,
+      "h": 563
+     },
+     {
+      "id": "met437655",
+      "mus": "met",
+      "n": "The Forest at Pontaubert",
+      "dt": "1881",
+      "y": 1881,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437655",
+      "w": 499,
+      "h": 625
+     },
+     {
+      "id": "aic27992",
+      "mus": "aic",
+      "n": "A Sunday on La Grande Jatte — 1884",
+      "dt": "1884–86, border added 1888–89",
+      "y": 1884,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/27992",
+      "w": 843,
+      "h": 565
+     },
+     {
+      "id": "nga53139",
+      "mus": "nga",
+      "n": "Seascape at Port-en-Bessin, Normandy",
+      "dt": "1888",
+      "y": 1888,
+      "m": "oil on canvas",
+      "url": "https://www.nga.gov/collection/art-object-page.53139.html",
+      "w": 900,
+      "h": 724
+     }
+    ]
+   },
+   {
+    "n": "Henri de Toulouse-Lautrec",
+    "life": "1864–1901",
+    "nat": "French",
+    "pl": "Paris",
+    "co": "France",
+    "bio": "Painter and poster designer of Montmartre’s cabarets, dancers and night life.",
+    "works": [
+     {
+      "id": "nga46542",
+      "mus": "nga",
+      "n": "A Corner of the Moulin de la Galette",
+      "dt": "1892",
+      "y": 1892,
+      "m": "oil on cardboard",
+      "url": "https://www.nga.gov/collection/art-object-page.46542.html",
+      "w": 798,
+      "h": 900
+     },
+     {
+      "id": "met438017",
+      "mus": "met",
+      "n": "Henri-Gabriel Ibels (1867–1936)",
+      "dt": "1892–93",
+      "y": 1892,
+      "m": "Oil on cardboard",
+      "url": "https://www.metmuseum.org/art/collection/search/438017",
+      "w": 483,
+      "h": 625
+     },
+     {
+      "id": "aic61128",
+      "mus": "aic",
+      "n": "At the Moulin Rouge",
+      "dt": "1892–95",
+      "y": 1892,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/61128",
+      "w": 843,
+      "h": 736
+     },
+     {
+      "id": "nga46544",
+      "mus": "nga",
+      "n": "Rue des Moulins, 1894",
+      "dt": "1894",
+      "y": 1894,
+      "m": "oil on cardboard on wood",
+      "url": "https://www.nga.gov/collection/art-object-page.46544.html",
+      "w": 658,
+      "h": 900
+     },
+     {
+      "id": "met437838",
+      "mus": "met",
+      "n": "Woman in the Garden of Monsieur Forest",
+      "dt": "1889–91",
+      "y": 1889,
+      "m": "Oil on canvas",
+      "url": "https://www.metmuseum.org/art/collection/search/437838",
+      "w": 528,
+      "h": 624
+     },
+     {
+      "id": "aic16146",
+      "mus": "aic",
+      "n": "Equestrienne (At the Cirque Fernando)",
+      "dt": "1887–88",
+      "y": 1887,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/16146",
+      "w": 843,
+      "h": 530
+     }
+    ]
+   },
+   {
+    "n": "Paul Signac",
+    "life": "1863–1935",
+    "nat": "French",
+    "pl": "Saint-Tropez",
+    "co": "France",
+    "bio": "Seurat’s partner in pointillism, painting Mediterranean harbours in mosaic-like strokes.",
+    "works": [
+     {
+      "id": "aic122130",
+      "mus": "aic",
+      "n": "Les Andelys, Côte d'Aval",
+      "dt": "1886",
+      "y": 1886,
+      "m": "Oil on canvas",
+      "url": "https://www.artic.edu/artworks/122130",
+      "w": 843,
+      "h": 551
+     }
+    ]
+   }
+  ]
+ }
+]

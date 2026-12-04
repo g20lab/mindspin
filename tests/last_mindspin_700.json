@@ -1,0 +1,147 @@
+[
+ [
+  "no script errors at load",
+  true,
+  "[]"
+ ],
+ [
+  "opens on home, outer ring on ArtSpin",
+  true,
+  "{'frame': 'home', 'focus': 0, 'big': False, 'shuffle': False, 'clicks': 0, 'modes': ['idle', 'idle', 'idle'], 'n': [12, 14, 5], 'sel': ['art', 'c19', 'postimp']}"
+ ],
+ [
+  "master wheel has 12 portals (one per outer detent)",
+  true,
+  "[12, 14, 5]"
+ ],
+ [
+  "middle ring previews ArtSpin areas",
+  true,
+  "['art', 'c19', 'postimp']"
+ ],
+ [
+  "screen, wheel, Back, Screen and cross fit (normal)",
+  true,
+  ""
+ ],
+ [
+  "only Back and Screen on the left; no Shuffle button there",
+  true,
+  ""
+ ],
+ [
+  "cross centre is Shuffle",
+  true,
+  ""
+ ],
+ [
+  "outer ring turns to MusicSpin",
+  true,
+  "['music', 'music.jazz', 'music.jazz.louis-armstrong']"
+ ],
+ [
+  "middle ring shows MusicSpin sections (Jazz first)",
+  true,
+  "['music', 'music.jazz', 'music.jazz.louis-armstrong']"
+ ],
+ [
+  "Select on a not-yet-open portal stays home and says it opens soon",
+  true,
+  "MusicSpin opens soon. Spin to ArtSpin or FidgetSpin to go in."
+ ],
+ [
+  "cross Prev steps back to ArtSpin",
+  true,
+  "['art', 'c19', 'postimp']"
+ ],
+ [
+  "one more Prev wraps to FidgetSpin",
+  true,
+  "['fidget', 'bead0.0', 'bead1.0']"
+ ],
+ [
+  "Select enters FidgetSpin",
+  true,
+  "{'frame': 'fidget', 'focus': 0, 'big': False, 'shuffle': False, 'clicks': 0, 'modes': ['idle', 'idle', 'idle'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
+ ],
+ [
+  "spinning a ring counts clicks",
+  true,
+  "(0, 3)"
+ ],
+ [
+  "Select flings all three rings",
+  true,
+  "['coast', 'coast', 'coast']"
+ ],
+ [
+  "fling keeps counting",
+  true,
+  "(25, 71)"
+ ],
+ [
+  "Back from FidgetSpin returns home on FidgetSpin",
+  true,
+  "{'frame': 'home', 'focus': 0, 'big': False, 'shuffle': False, 'clicks': 105, 'modes': ['idle', 'idle', 'idle'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.0', 'bead1.0']}"
+ ],
+ [
+  "Select enters ArtSpin with its v0.2.0 collection",
+  true,
+  "['c19', 'postimp', 'vangogh']"
+ ],
+ [
+  "cross centre Shuffle jumps to a random artwork",
+  true,
+  "{'frame': 'goya_a', 'focus': 0, 'big': False, 'shuffle': True, 'clicks': 105, 'modes': ['snap', 'snap', 'snap'], 'n': [1, 5, 5], 'sel': ['redboy', 'redboy~story', 'mezzetin']}"
+ ],
+ [
+  "holding Back jumps home",
+  true,
+  "{'frame': 'home', 'focus': 0, 'big': False, 'shuffle': False, 'clicks': 105, 'modes': ['idle', 'idle', 'idle'], 'n': [12, 14, 5], 'sel': ['art', 'c19', 'postimp']}"
+ ],
+ [
+  "Screen button switches to big",
+  true,
+  ""
+ ],
+ [
+  "big screen is about double (231 \u2192 428 px)",
+  true,
+  "(231, 428)"
+ ],
+ [
+  "wheel stays usable (243 \u2192 182 px)",
+  true,
+  "182"
+ ],
+ [
+  "everything still fits (big)",
+  true,
+  ""
+ ],
+ [
+  "wheel overlaps no button",
+  true,
+  ""
+ ],
+ [
+  "screen sits above the wheel",
+  true,
+  "([12, 50, 378, 478], [75, 498, 257, 680])"
+ ],
+ [
+  "wheel still turns in big mode",
+  true,
+  "['music', 'music.jazz', 'music.jazz.louis-armstrong']"
+ ],
+ [
+  "Screen button switches back to normal",
+  true,
+  ""
+ ],
+ [
+  "no script errors overall",
+  true,
+  "[]"
+ ]
+]
