@@ -11,6 +11,33 @@ const IMG = window.ART_IMAGES || {};   // workId -> relative image path (filled 
 
 /* ================= content graph ================= */
 PORTALS.find(p => p.id === 'art').c = ART.ERAS;   // ArtSpin carries the full v0.2.0 collection
+/* The Whole Met: every open-access object, loaded live from the Met's Collection API as you spin (hosted site only).
+   ArtSpin › The Whole Met › department › time period (or Highlights) › objects. */
+const LIVE = window.LIVE_MET === true, MET = 'https://collectionapi.metmuseum.org/public/collection/v1';
+const MDEPTS = [
+  [10, 'Egyptian Art', 'EG', [[-6000, -3100, 'Predynastic'], [-3100, -2150, 'Early & Old Kingdom'], [-2150, -1550, 'Middle Kingdom'], [-1550, -1070, 'New Kingdom'], [-1070, -332, 'Late Period'], [-332, 400, 'Ptolemaic & Roman']]],
+  [13, 'Greek and Roman Art', 'GR', [[-3200, -1100, 'Bronze Age'], [-1100, -480, 'Geometric & Archaic'], [-480, -323, 'Classical'], [-323, -31, 'Hellenistic'], [-31, 400, 'Roman Empire']]],
+  [3, 'Ancient West Asian Art', 'WA', [[-8000, -3000, 'Before 3000 BCE'], [-3000, -2000], [-2000, -1000], [-1000, -500], [-500, 650, '500 BCE – 650 CE']]],
+  [6, 'Asian Art', 'AS', [[-5000, 0, 'Before 0'], [0, 600], [600, 1000], [1000, 1400], [1400, 1700], [1700, 1900], [1900, 2000]]],
+  [14, 'Islamic Art', 'IS', [[600, 900], [900, 1200], [1200, 1400], [1400, 1600], [1600, 1800], [1800, 1950]]],
+  [5, 'Africa, Oceania and the Americas', 'AO', [[-3000, 500, 'Before 500'], [500, 1000], [1000, 1500], [1500, 1800], [1800, 1900], [1900, 2000]]],
+  [17, 'Medieval Art', 'ME', [[300, 600], [600, 900], [900, 1100], [1100, 1300], [1300, 1550]]],
+  [7, 'The Cloisters', 'CL', [[800, 1100], [1100, 1200], [1200, 1300], [1300, 1400], [1400, 1550]]],
+  [11, 'European Paintings', 'EP', [[1250, 1400], [1400, 1500], [1500, 1550], [1550, 1600], [1600, 1650], [1650, 1700], [1700, 1800], [1800, 1850], [1850, 1900], [1900, 1950]]],
+  [12, 'European Sculpture and Decorative Arts', 'ES', [[1400, 1600], [1600, 1700], [1700, 1750], [1750, 1800], [1800, 1850], [1850, 1900], [1900, 1950]]],
+  [15, 'The Robert Lehman Collection', 'RL', [[1300, 1500], [1500, 1700], [1700, 1800], [1800, 1900], [1900, 1950]]],
+  [9, 'Drawings and Prints', 'DP', [[1400, 1500], [1500, 1600], [1600, 1700], [1700, 1800], [1800, 1850], [1850, 1900], [1900, 1950]]],
+  [1, 'American Decorative Arts', 'AD', [[1600, 1700], [1700, 1750], [1750, 1800], [1800, 1850], [1850, 1900], [1900, 1950]]],
+  [4, 'Arms and Armor', 'AA', [[-3000, 1400, 'Before 1400'], [1400, 1500], [1500, 1600], [1600, 1700], [1700, 1800], [1800, 1950]]],
+  [18, 'Musical Instruments', 'MI', [[-3000, 1600, 'Before 1600'], [1600, 1700], [1700, 1800], [1800, 1900], [1900, 2000]]],
+  [19, 'Photographs', 'PH', [[1839, 1860], [1860, 1880], [1880, 1900], [1900, 1920], [1920, 1950], [1950, 2000]]],
+  [8, 'The Costume Institute', 'CO', [[1700, 1800], [1800, 1850], [1850, 1900], [1900, 1930], [1930, 1960], [1960, 2020]]],
+  [21, 'Modern and Contemporary Art', 'MO', [[1900, 1930], [1930, 1960], [1960, 1990], [1990, 2025]]],
+  [16, 'The Libraries', 'LI', [[1400, 1700], [1700, 1850], [1850, 1950]]]];
+const fy = y => y < 0 ? -y + ' BCE' : String(y), span = (b, e) => b < 0 && e > 0 ? fy(b) + ' – ' + e + ' CE' : b < 0 ? fy(b).replace(' BCE', '') + ' – ' + fy(e) : b + ' – ' + e;
+if (LIVE) ART.ERAS.unshift({ id: 'metroot', kind: 'era', n: 'The Whole Met', ic: 'column', range: 'About 490,000 open-access objects', dept: 'All departments', line: 'Every department, live from the Met.', c:
+  MDEPTS.map(([dep, n, abbr, sl]) => ({ id: 'md' + dep, kind: 'move', n, abbr, line: 'The Met · ' + n, dep, intro: 'Spin through ' + n + ' at The Metropolitan Museum of Art: start with the Highlights, or pick a period. Every object loads live from the Met\'s open collection.',
+    c: [{ id: 'ms' + dep + 'h', kind: 'slice', n: 'Highlights', ic: 'i:star', dep, hi: true }].concat(sl.map(([b, e, lab]) => ({ id: 'ms' + dep + '_' + b, kind: 'slice', n: lab ? lab + (/\d/.test(lab) ? '' : ' · ' + span(b, e)) : span(b, e), ic: 'i:clock', dep, b, e }))) })) });
 /* Harvested works (Met, Art Institute of Chicago, National Gallery of Art): merged into periods → movements → artists. */
 (function mergeHarvest() {
   const H = window.HARVEST || [], slug = s => s.normalize('NFKD').replace(/[^\w]/g, '').toLowerCase(), MUSNAME = { met: 'The Metropolitan Museum of Art', aic: 'the Art Institute of Chicago', nga: 'the National Gallery of Art in Washington' };
@@ -118,13 +145,64 @@ function kidsOfNode(n) {
   if (n.ref) return kidsOfNode(NODES[n.ref]);
   if (n.id === 'fidget') return BEADS[0];
   if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
-  if (n.kind === 'work') return facets(n);
+  if (n.kind === 'slice') return sliceKids(n);
+  if (n.kind === 'work') { if (n.live && !n.ok) { ensureObj(n); return []; } return facets(n); }
   if (n.c && n.c.length) return n.c;
   if (n.relIds) return relCache[n.id] || (relCache[n.id] = n.relIds.filter(id => NODES[id]).map(id => portal(n.id, id)));
   return [];
 }
 const tgt = it => it && it.ref ? NODES[it.ref] : it;
-const hasKids = t => t && (t.kind === 'work' || t.kind === 'home' || t.id === 'fidget' || (t.c && t.c.length));
+/* ---- live Met loading ---- */
+const OBJ = new Map(), QUEUE = []; let inflight = 0;
+function sliceKids(n) {
+  if (!n.c) { loadSlice(n); const ld = n.id + '~load'; NODES[ld] = NODES[ld] || { id: ld, kind: 'note', n: 'Loading from the Met…', ic: 'i:clock', parent: n.id }; return [NODES[ld]]; }
+  return n.c;
+}
+function loadSlice(n, more) {
+  if (n.busy || (more && n.c && n.c.length >= n.total)) return; n.busy = true;
+  const q = new URLSearchParams({ q: '*', hasImages: 'true', departmentId: n.dep, limit: 600, offset: more ? n.c.length : 0 });
+  if (n.hi) q.set('isHighlight', 'true'); else { q.set('dateBegin', n.b); q.set('dateEnd', n.e); }
+  fetch(MET + '.1/search?' + q).then(r => r.json()).then(d => {
+    n.total = d.total || 0; const nodes = (d.objectIDs || []).map(oid => liveNode(oid, n));
+    n.c = (more ? n.c : []).concat(nodes);
+    if (!n.c.length) { const em = n.id + '~empty'; NODES[em] = { id: em, kind: 'note', n: 'Nothing with an open image here yet', ic: 'i:clock', parent: n.id }; n.c = [NODES[em]]; }
+    n.busy = false; refreshLive(n.id);
+  }).catch(() => { n.busy = false; toast('Couldn’t reach the Met. Check your connection and spin again.'); });
+}
+function liveNode(oid, slice) {
+  const id = 'mo' + oid; if (NODES[id]) return NODES[id];
+  const dept = NODES['md' + slice.dep];
+  return NODES[id] = { id, kind: 'work', live: true, oid, n: 'Loading…', parent: slice.id, era: NODES.metroot, move: dept, artist: null, y: slice.b || 0, dt: '', m: '', pl: '', co: '',
+    pal: ['#cfc6b4', '#8f8573', '#4f4738', '#1c1915'], sh: 'port', fr: 'none', s: '', lk: '', auto: true, hdr: 'About this object' };
+}
+const NUDE = /\bnude|nudes\b|nudity|erotic/i;
+function ensureObj(w) {
+  if (w.ok || w.q) return w.p; w.q = true;
+  w.p = new Promise(res => { QUEUE.push(() => fetch(MET + '/objects/' + w.oid).then(r => r.json()).then(o => { applyObj(w, o); res(w); }).catch(() => { w.q = false; res(w); })); pump(); });
+  return w.p;
+}
+function pump() { while (inflight < 6 && QUEUE.length) { const job = QUEUE.pop(); inflight++; job().finally(() => { inflight--; pump(); }); } }
+function applyObj(w, o) {
+  OBJ.set(w.oid, o); w.ok = true; w.tags = (o.tags || []).map(t => t.term).join(' ');
+  w.n = o.title || 'Untitled'; w.dt = o.objectDate || ''; w.y = o.objectBeginDate || w.y; w.m = o.medium || ''; w.by = o.artistDisplayName || o.culture || o.dynasty || o.period || '';
+  w.pl = o.city || o.region || o.country || o.culture || ''; w.co = o.country || '';
+  w.fr = o.classification === 'Paintings' ? 'gilt' : 'none';
+  w.s = [o.objectName, o.culture, o.period || o.dynasty].filter(Boolean).join(' · ') + (o.artistDisplayName ? '. By ' + o.artistDisplayName + (o.artistDisplayBio ? ' (' + o.artistDisplayBio + ')' : '') : '') + '. ' + (o.creditLine || '');
+  if (o.isPublicDomain && o.primaryImageSmall) IMG[w.id] = o.primaryImageSmall; else w.noimg = true;
+  (window.ART_META = window.ART_META || {})[w.id] = { url: o.objectURL, oid: o.objectID, lic: o.isPublicDomain ? 'CC0 (Met Open Access)' : 'Image not open access', mus: 'The Met', museum: 'The Metropolitan Museum of Art' };
+  kidsCheck(w); delete FAC[w.id]; refreshLive(w.id, w);
+}
+function kidsCheck(w) { w.hidden = S.kids && NUDE.test(w.tags || ''); if (w.hidden) { w.real = w.real || { n: w.n }; w.n = 'Hidden by the kids filter'; } else if (w.real) { w.n = w.real.n; w.real = null; } }
+const liveImg = w => !w.live ? null : (w.hidden || w.noimg) ? Study.make(w) : null;
+let rlT = 0; const rlSet = new Set();
+function refreshLive(id) { rlSet.add(id); clearTimeout(rlT); rlT = setTimeout(() => {
+  const ids = new Set(rlSet); rlSet.clear();
+  RG.forEach((r, i) => { if (ids.has(r.key)) fillRings(i, RG.map(x => Math.round(x.mode === 'snap' ? x.target : x.pos)));
+    else { r.els.forEach(e => { if (e._k && ids.has(e._k)) e._k = null; }); renderRing(i, true); } });
+  const f = focusItem(); if (f && ids.has(tgt(f).id)) { S.viewId = null; commitView(true); }
+  RG.forEach((r, i) => { if (i < 2 && ids.has((sel(i) || {}).id) && RG[i + 1].key !== (sel(i) || {}).id) fillRings(i + 1); });
+}, 60); }
+const hasKids = t => t && (t.kind === 'work' || t.kind === 'home' || t.kind === 'slice' || t.id === 'fidget' || (t.c && t.c.length));
 function chain(n) { const out = []; while (n) { out.unshift(n); n = n.parent ? NODES[n.parent] : null; } return out; }
 /* Images arrive in bundles (p/NN.jpg): fetched on first need, cut into blob URLs; a colour study shows for the moment it takes. */
 const BLOB = {}, PACK = {};
@@ -138,7 +216,7 @@ function loadPack(n) {
 function refreshImages() {
   try { S.viewId = null; commitView(true); RG.forEach((r, i) => { r.els.forEach(e => e._k = null); renderRing(i, true); }); if (S.art) showArticle(S.art); } catch (e) {}
 }
-function imgURL(w, size) { const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
+function imgURL(w, size) { if (w.live) { if (!w.ok) ensureObj(w); const li = liveImg(w); if (li) return Study.make(w, size); } const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
 const imgOf = w => imgURL(w);
 const thumbOf = w => imgURL(w, 72);
 
@@ -355,7 +433,7 @@ function egg(k, msg) {
 }
 
 /* ================= state + wheel ================= */
-const S = { frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
+const S = { kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
 const RG = [
   { name: 'Outer', col: '#e8ecf0', r0: 142, r1: 178, rc: 160, slots: 12, ir: 15.5 },
   { name: 'Middle', col: '#9fc7ff', r0: 101, r1: 139, rc: 120, slots: 10, ir: 14.5 },
@@ -496,6 +574,7 @@ function jumpMark(i) {
 }
 function scheduleSettle(i) { const r = RG[i]; clearTimeout(r.st); r.st = setTimeout(() => settle(i), 110); }
 function settle(i) { const r = RG[i]; if (r.mode !== 'idle') return; const s = sel(i);
+  const kn = NODES[r.key]; if (kn && kn.kind === 'slice' && kn.c && kn.total > kn.c.length && mod(Math.round(r.pos), r.list.length) > r.list.length - 40) loadSlice(kn, true);
   if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length);
   const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); }
   commitView(); liveOffSoon(); }
@@ -579,7 +658,7 @@ function screenHTML(it) {
   if (t.fidget || t.soon) return portalCard(t);
   if (t.kind === 'work') {
     const fr = t.fr, shape = (t.sh === 'land' || t.sh === 'sea' || t.sh === 'room') ? 'land' : 'port';
-    const by = t.artist ? t.artist.n : (t.move ? t.move.n : '');
+    const by = t.by || (t.artist ? t.artist.n : (t.move ? t.move.n : ''));
     const fw = shape === 'land' ? 52 : null;
     return `<div class="wall"><div class="spot"></div><div class="frame ${fr} ${shape}"><img class="kb" src="${imgOf(t)}" alt=""></div>
       <div class="label" style="left:${shape === 'land' ? 'calc(52% + 28px)' : 'calc(43% + 10px)'}">${S.shuffle ? '<span class="pill" style="background:#2a7fe0;border-color:#2a7fe0">Shuffle</span>' : ''}<h3>${esc(t.n)}</h3><div class="a">${esc(by)}</div><div class="t">${esc(t.dt)} · ${esc(t.m)}</div>${imgNote(t)}</div></div>`;
@@ -688,14 +767,14 @@ function live(i) {
   clearTimeout(liveT); liveRing = i; const r = RG[i], N = r.list.length, it = selAt(i, r.lastDet), t = tgt(it);
   $('strip').classList.add('live'); $('stripD').style.background = r.col;
   $('stripN').textContent = t ? (it.portal ? '→ ' : '') + t.n : 'Nothing deeper here';
-  $('stripC').textContent = N ? (mod(r.lastDet, N) + 1) + ' of ' + N : '';
+  const T = (NODES[r.key] || {}).total || N; $('stripC').textContent = N ? (mod(r.lastDet, N) + 1).toLocaleString('en-US') + ' of ' + T.toLocaleString('en-US') : '';
   if (S.list) renderList();
 }
 function idleStrip() {
   if (liveRing >= 0) return; const r = RG[S.focus], it = sel(S.focus), t = tgt(it), N = r.list.length;
   $('strip').classList.remove('live'); $('stripD').style.background = r.col;
   $('stripN').textContent = t ? r.name + ' ring · ' + t.n : r.name + ' ring';
-  $('stripC').textContent = N ? (mod(Math.round(r.pos), N) + 1) + ' of ' + N : '';
+  const T2 = (NODES[r.key] || {}).total || N; $('stripC').textContent = N ? (mod(Math.round(r.pos), N) + 1).toLocaleString('en-US') + ' of ' + T2.toLocaleString('en-US') : '';
 }
 function liveOffSoon() { clearTimeout(liveT); liveT = setTimeout(() => { if (G.size) return liveOffSoon(); liveRing = -1; idleStrip(); }, 1000); }
 function setList(on) { S.list = on; $('list').classList.toggle('on', on); $('dUp').classList.toggle('on', on); if (on) renderList(); }
@@ -715,7 +794,8 @@ function chipsFor(items) { return `<div class="chips">${items.map(it => { const 
 function showArticle(id) {
   const t = NODES[id]; S.art = id; let html = '';
   if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') {
-    const w = t.work || t, f = facets(w), by = w.artist ? w.artist.n + ' (' + w.artist.nat + ', ' + w.artist.life + ')' : (w.move ? w.move.n : '');
+    const w = t.work || t; if (w.live && !w.ok) { ensureObj(w).then(() => showArticle(id)); return; }
+    const f = facets(w), by = w.by ? w.by : w.artist ? w.artist.n + ' (' + w.artist.nat + ', ' + w.artist.life + ')' : (w.move ? w.move.n : '');
     const nearF = f.find(x => x.fk === 'era'), artF = f.find(x => x.fk === 'artist'), placeF = f.find(x => x.fk === 'place');
     html = `<div class="hero"><img class="bg" src="${imgOf(w)}" alt=""><img class="full ${w.fr === 'gilt' ? 'gilt' : ''}" src="${imgOf(w)}" alt="${esc(w.n)}"></div>
       <div class="body"><div class="k">${esc(w.era.n)} · ${esc(w.move ? w.move.n : '')}</div><h1>${esc(w.n)}</h1><p class="meta">${esc(by)}<br>${esc(w.dt)} · ${esc(w.m)} · ${esc(w.pl)}, ${esc(w.co)}</p>
@@ -748,12 +828,14 @@ function settingsSheet() {
     <h3>Clicks while browsing</h3><div class="opts">${['Off', 'Soft', 'On'].map((n, i) => `<button data-n="${i}" class="${S.nav === i ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h3>FidgetSpin sounds</h3><div class="opts"><button data-fs="1" class="${S.fsnd ? 'on' : ''}">On</button><button data-fs="0" class="${S.fsnd ? '' : 'on'}">Off</button></div>
     <p class="note">FidgetSpin has its own sounds: a ratchet on the outer ring, notes on the middle, pops on the inner. Try every button on the cross. If you hear nothing on iPhone, check Silent mode.</p>
+    <h3>Kids-safe filter</h3><div class="opts"><button data-k="1" class="${S.kids ? 'on' : ''}">On</button><button data-k="0" class="${S.kids ? '' : 'on'}">Off</button></div><p class="note">Hides objects the Met tags as nudes in The Whole Met.</p>
     <h3>Resistance</h3><div class="opts">${FRIC.map((f, i) => `<button data-f="${i}" class="${i === S.fric ? 'on' : ''}">${f.n}</button>`).join('')}</div>
     <h3>Controls</h3><p class="note">Home: straight back to the master wheel. Screen: normal → big with a ghost wheel → big with the wheel hidden (it still works by feel) → normal. Cross: ◀ Back one step, ▶ Forward (same as Select), ▲ List, ▼ Open, centre Shuffle. In FidgetSpin the cross arms become a drum pad: kick, snare, hi-hat, crash. Turn the rings to move; Select goes in.</p>
     <h3>About ${VERSION}</h3><p class="note">MindSpin master wheel: ${PORTALS.length} portals. ArtSpin holds ${WORKS.length} works from The Met’s collection; until open-access images are loaded, each shows a labelled colour study. FidgetSpin is fully working; the other portals open later. Texts are AI-drafted summaries to fact-check. Not affiliated with or endorsed by The Met.</p>`);
   $('sheet').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setVariant(b.dataset.v); settingsSheet(); });
   $('sheet').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nav = +b.dataset.n; store.set('nav', S.nav); audioInit(); click(1, true); settingsSheet(); });
   $('sheet').querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fsnd = b.dataset.fs === '1'; store.set('fsnd', S.fsnd); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.kids = b.dataset.k === '1'; store.set('kids', S.kids); Object.values(NODES).forEach(n => { if (n.live && n.ok) { kidsCheck(n); refreshLive(n.id); } }); settingsSheet(); });
   $('sheet').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.fric = +b.dataset.f; store.set('fric', S.fric); settingsSheet(); });
 }
 function setVariant(v) { S.variant = v; store.set('variant', v); setFocus(S.focus); toast(v + ' · ' + VAR[v][0] + ': ' + VAR[v][1], 4000); }
@@ -813,5 +895,5 @@ buildWheel(); setScr(S.scr, true);
 // opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
 S.mem.home = 0; S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, ensureObj, OBJ, PACKS, RES, L, loopBtn, VERSION };
 }

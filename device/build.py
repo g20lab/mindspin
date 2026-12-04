@@ -22,7 +22,7 @@ if (here.parent / 'artspin' / 'broad.json').exists():
 order = sorted(imgs, key=lambda k: (group.get(k, '~orig'), k))
 packs, cur, size, last = [], [], 0, None
 for k in order:
-    b = (here.parent / 'artspin' / 'images' / imgs[k]['file']).stat().st_size
+    b = 0 if WEB else (here.parent / 'artspin' / 'images' / imgs[k]['file']).stat().st_size
     if cur and (size + b > 3_500_000 or (group.get(k, '~orig') != last and size > 1_200_000)): packs.append(cur); cur, size = [], 0
     cur.append(k); size += b; last = group.get(k, '~orig')
 if cur: packs.append(cur)
@@ -48,6 +48,7 @@ if bf.exists():
         m['works'] = [{k: w[k] for k in ('id', 'n', 'dt', 'y', 'm', 'artist', 'life', 'culture', 'pl', 'co', 'w', 'h')} for w in m['works']]
     js += 'window.BROAD=' + json.dumps(bd, ensure_ascii=False, separators=(',', ':')) + ';\n'
 js += 'window.HARVEST=' + (hv.read_text() if hv.exists() else '[]') + ';\n'
+js += 'window.LIVE_MET=' + ('true' if WEB else 'false') + ';\n'
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js', 'engine.js'))
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
 (out / 'index.html').write_text(html)
