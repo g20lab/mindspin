@@ -7679,8 +7679,9 @@ function facets(w) {
 }
 const relCache = {};
 /* FidgetSpin: plain beads on every ring, no content behind them */
-const BEADS = [12, 10, 8].map((k, i) => Array.from({ length: k }, (_, j) => ({ id: 'bead' + i + '.' + j, kind: 'bead', n: 'Spin', ic: 'i:dot', ring: i })));
+const BEADS = [12, 10, 9, 7].map((k, i) => Array.from({ length: k }, (_, j) => ({ id: 'bead' + i + '.' + j, kind: 'bead', n: 'Spin', ic: 'i:dot', ring: i })));
 const inFidget = () => S.frame === 'fidget';
+const RI = () => inFidget() ? [0, 1, 2, 3] : [0, 1, 2];
 function kidsOfNode(n) {
   if (!n) return [];
   if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home') return kidsRaw(n);
@@ -7701,7 +7702,7 @@ function kidsRaw(n) {
   if (!n) return [];
   if (n.ref) return kidsOfNode(NODES[n.ref]);
   if (n.id === 'fidget') return BEADS[0];
-  if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
+  if (n.kind === 'bead') return n.ring < 3 ? BEADS[n.ring + 1] : [];
   if (n.kind === 'slice') return sliceKids(n);
   if (n.kind === 'wiki') return wikiKids(n);
   if (n.kind === 'pick' && LIVE) { n.q = n.q || n.n; n.ctx = n.ctx || (NODES[n.parent] || {}).n; return wikiKids(n); }
@@ -7979,39 +7980,71 @@ function hiss(type, f0, f1, dur, gain, at, q) {         // filtered noise with a
   src.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + dur + .02);
 }
-/* FidgetSpin sound packs: each is one consistent family; the three rings are low, middle and high voices of it */
+/* FidgetSpin sound packs: the same 18 packs as SpinDeck (deck/audio.js). Each is one family; the four rings are its voices, low (outer) to high (inner).
+   The adapters let the shared pack code run on this engine's synth helpers. */
+const T = (type, f0, f1, dur, gain, at, o, glide) => tone(type, f0, f1, dur, gain, at, glide);
+const H = (type, f0, f1, dur, gain, at, q, o) => hiss(type, f0, f1, dur, gain, at, q);
+function PL(f, dur, gain, o, type, open) {
+  const t = AC.currentTime + AT0, os = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain();
+  os.type = type || 'sawtooth'; os.frequency.value = f; lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(Math.min(16000, f * (open || 8)), t); lp.frequency.exponentialRampToValueAtTime(Math.max(60, f * 1.1), t + dur * .6);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  os.connect(lp); lp.connect(g); g.connect(dest()); VOICES++; os.onended = () => VOICES--; os.start(t); os.stop(t + dur + .03);
+}
+const PACKS = (() => {
 const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
-const PACKS = [
-  { id: 'bubbles', c: '#4ea1ff', n: 'Bubbles', play(ring, det, amp) {   // musical bubble pops: a note that blips upward
-      const f = PENTA[((det % 10) + 10) % 10] * [1, 2, 4][ring]; tone('sine', f * .7, f, .05, .34 * amp); tone('sine', f, null, .14, .16 * amp, .02); } },
-  { id: 'synth', c: '#b46cff', n: 'Electronic', play(ring, det, amp) {  // synth blips on a minor-pentatonic arpeggio
-      const MIN = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33], f = MIN[((det % 8) + 8) % 8] * [1, 2, 3][ring];
-      tone(ring === 1 ? 'sawtooth' : 'square', f, ring === 2 ? f * 1.5 : null, ring === 0 ? .09 : .06, .1 * amp); } },
-  { id: 'drums', c: '#ff9a3c', n: 'Clicks & drums', play(ring, det, amp) {  // outer kick, middle snare, inner hi-hat; every 4th a little accent
-      const acc = ((det % 4) + 4) % 4 === 0 ? 1.35 : 1;
-      if (ring === 0) { tone('sine', 150, 45, .14, .9 * amp * acc); hiss('lowpass', 2500, 400, .02, .5 * amp); }
-      else if (ring === 1) { hiss('bandpass', 1900, 900, .1, 1.3 * amp * acc, 0, .8); tone('triangle', 210, 160, .06, .2 * amp); }
-      else hiss('highpass', 7000, null, .035, .7 * amp * acc); } },
-  { id: 'chimes', c: '#6fe3d0', n: 'Wind chimes', gap: .07, play(ring, det, amp) {   // tuned metal tubes: inharmonic overtones, long ring
-      const TUBES = [523.25, 587.33, 659.25, 783.99, 880], f = TUBES[(((det * 3 + ring) % 5) + 5) % 5] * [.5, 1, 2][ring], j = Math.random() * .03;
-      [[1, .22, 3.2], [2.76, .09, 1.8], [5.4, .045, 1], [8.93, .02, .6]].forEach(([r, g, d]) => tone('sine', f * r, null, d, g * amp, j)); } },
-  { id: 'piano', c: '#f4f4f4', n: 'Piano', gap: .06, play(ring, det, amp) {   // walks through scales; the key changes as you keep spinning
-      const sc = SCALES[Math.floor(F.clicks / 48) % SCALES.length], st = sc.steps, i = ((det % st.length) + st.length) % st.length;
-      const f = 261.63 * Math.pow(2, (sc.root + st[i]) / 12) * [.25, 1, 2][ring];
-      [[1, .3, 1.8], [2, .12, 1.1], [3, .05, .7], [4, .025, .45], [5, .012, .3]].forEach(([n, g, d]) => tone(n === 1 ? 'triangle' : 'sine', f * n * Math.sqrt(1 + .0004 * n * n), null, d * (ring === 0 ? 1.4 : ring === 2 ? .7 : 1), g * amp)); } },
-  { id: 'kalimba', c: '#ffd166', n: 'Kalimba', gap: .05, play(ring, det, amp) {   // thumb piano: soft pluck, quick metallic shimmer
-      const K = [392, 440, 493.88, 587.33, 659.25, 783.99, 880], f = K[((det % 7) + 7) % 7] * [.5, 1, 2][ring];
-      tone('sine', f, null, 1.1, .3 * amp); tone('sine', f * 5.95, null, .12, .05 * amp); tone('triangle', f * 2, null, .25, .04 * amp); } }];
-const SCALES = [{ n: 'C major', root: 0, steps: [0, 2, 4, 5, 7, 9, 11] }, { n: 'A minor', root: -3, steps: [0, 2, 3, 5, 7, 8, 10] },
-  { n: 'F Lydian', root: 5, steps: [0, 2, 4, 6, 7, 9, 11] }, { n: 'D Dorian', root: 2, steps: [0, 2, 3, 5, 7, 9, 10] },
-  { n: 'G Mixolydian', root: 7, steps: [0, 2, 4, 5, 7, 9, 10] }, { n: 'E Phrygian', root: 4, steps: [0, 1, 3, 5, 7, 8, 10] }];
+const MINP = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+const OCT = [.5, 1, 2, 4];
+const pick = (arr, d) => arr[mod(d, arr.length)];
+const SCALES = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 3, 5, 7, 9, 10], [0, 2, 4, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10]];
+const ROOTS = [0, -3, 5, 2, 7, 4];
+let pianoStep = 0;
+return [
+  { id: 'bubbles', n: 'Bubbles', c: '#4ea1ff', play(r, d, a, o) { const f = pick(PENTA, d) * OCT[r]; T('sine', f * .7, f, .05, .34 * a, 0, o); T('sine', f, null, .14, .16 * a, .02, o); } },
+  { id: 'synth', n: 'Electronic', c: '#b46cff', play(r, d, a, o) { const f = pick(MINP, d) * [.5, 1, 2, 3][r]; T(r === 1 ? 'sawtooth' : 'square', f, r === 3 ? f * 1.5 : null, r === 0 ? .14 : .06, .1 * a, 0, o); } },
+  { id: 'drums', n: 'Clicks & drums', c: '#ff9a3c', play(r, d, a, o) { const acc = mod(d, 4) === 0 ? 1.35 : 1;
+      if (r === 0) { T('sine', 150, 45, .16, .9 * a * acc, 0, o); H('lowpass', 2500, 400, .02, .5 * a, 0, 1, o); }
+      else if (r === 1) { H('bandpass', 1900, 900, .1, 1.3 * a * acc, 0, .8, o); T('triangle', 210, 160, .06, .2 * a, 0, o); }
+      else if (r === 2) H('highpass', 7000, null, .035, .7 * a * acc, 0, 1, o);
+      else { T('square', 800, null, .025, .07 * a, 0, o); H('bandpass', 3200, null, .03, .6 * a, 0, 4, o); } } },
+  { id: 'chimes', n: 'Wind chimes', c: '#6fe3d0', gap: .07, play(r, d, a, o) { const f = pick([523.25, 587.33, 659.25, 783.99, 880], d * 3 + r) * [.5, 1, 2, 3][r], j = Math.random() * .03;
+      [[1, .2, 3], [2.76, .08, 1.7], [5.4, .04, 1], [8.93, .02, .6]].forEach(([m, g, du]) => T('sine', f * m, null, du, g * a, j, o)); } },
+  { id: 'piano', n: 'Piano', c: '#f4f4f4', gap: .06, play(r, d, a, o) { pianoStep++; const k = Math.floor(pianoStep / 64) % SCALES.length, st = SCALES[k];
+      const f = 261.63 * Math.pow(2, (ROOTS[k] + st[mod(d, st.length)]) / 12) * [.25, .5, 1, 2][r];
+      [[1, .28, 1.8], [2, .11, 1.1], [3, .05, .7], [4, .025, .45]].forEach(([m, g, du]) => T(m === 1 ? 'triangle' : 'sine', f * m, null, du * (r === 0 ? 1.4 : 1), g * a, 0, o)); } },
+  { id: 'kalimba', n: 'Kalimba', c: '#ffd166', gap: .05, play(r, d, a, o) { const f = pick([392, 440, 493.88, 587.33, 659.25, 783.99, 880], d) * OCT[r];
+      T('sine', f, null, 1.1, .3 * a, 0, o); T('sine', f * 5.95, null, .12, .05 * a, 0, o); T('triangle', f * 2, null, .25, .04 * a, 0, o); } },
+  { id: 'marimba', n: 'Marimba', c: '#e07a5f', gap: .04, play(r, d, a, o) { const f = pick([261.63, 293.66, 329.63, 392, 440], d) * OCT[r];
+      T('sine', f, null, .5, .32 * a, 0, o); T('sine', f * 4, null, .06, .08 * a, 0, o); T('sine', f * 10, null, .02, .03 * a, 0, o); } },
+  { id: 'steel', n: 'Steel drum', c: '#f2c14e', gap: .05, play(r, d, a, o) { const f = pick([293.66, 329.63, 369.99, 440, 493.88, 587.33], d) * [.5, 1, 1.5, 2][r];
+      [[1, .24, .9], [2, .12, .6], [3, .06, .4], [4.1, .03, .25]].forEach(([m, g, du]) => T('sine', f * m, null, du, g * a, 0, o)); } },
+  { id: 'glass', n: 'Glass', c: '#a8e6ff', gap: .05, play(r, d, a, o) { const f = pick(PENTA, d) * [1, 2, 3, 4][r];
+      T('sine', f, null, 1.4, .12 * a, 0, o); T('sine', f * 2.41, null, .7, .04 * a, 0, o); T('sine', f * 5.19, null, .25, .02 * a, 0, o); } },
+  { id: '808', n: '808', c: '#ff4d6d', gap: .04, play(r, d, a, o) {
+      if (r === 0) { const f = pick([43.65, 49, 55, 65.41], d); T('sine', f * 2.2, f, .6, .95 * a, 0, o); }
+      else if (r === 1) [0, .012, .024].forEach(t => H('bandpass', 1300, 900, .06, 1.2 * a, t, 1.2, o));
+      else if (r === 2) H('highpass', 8000, null, mod(d, 4) === 2 ? .18 : .04, .8 * a, 0, 1, o);
+      else { T('square', 540, null, .05, .06 * a, 0, o); T('square', 800, null, .05, .06 * a, 0, o); } } },
+  { id: 'chip', n: 'Arcade', c: '#7cff6b', gap: .035, play(r, d, a, o) { const f = pick([261.63, 329.63, 392, 523.25, 659.25, 783.99], d) * OCT[r]; T('square', f, f * (mod(d, 2) ? 1.5 : 2), .08, .07 * a, 0, o, 'lin'); } },
+  { id: 'pluck', n: 'Plucked strings', c: '#d4a373', gap: .04, play(r, d, a, o) { PL(pick([196, 220, 246.94, 293.66, 329.63, 392], d) * OCT[r], .9, .26 * a, o); } },
+  { id: 'bass', n: 'Bass synth', c: '#9d4edd', gap: .05, play(r, d, a, o) { PL(pick([55, 65.41, 73.42, 82.41, 98], d) * [1, 2, 4, 8][r], r ? .35 : .6, .34 * a, o, 'sawtooth', 3); } },
+  { id: 'drops', n: 'Water drops', c: '#48cae4', gap: .03, play(r, d, a, o) { const f = pick(PENTA, d) * [.5, 1, 2, 3][r]; T('sine', f * .6, f * 1.9, .07, .3 * a, 0, o); } },
+  { id: 'tabla', n: 'Tabla', c: '#c77d4a', gap: .04, play(r, d, a, o) {
+      if (r === 0) T('sine', 110, 70, .45, .7 * a, 0, o);
+      else { const f = [0, 330, 420, 520][r] * (1 + mod(d, 3) * .06); T('sine', f * 1.08, f, .22, .35 * a, 0, o); H('bandpass', f * 3, null, .02, .4 * a, 0, 6, o); } } },
+  { id: 'scratch', n: 'Turntable', c: '#ff70a6', gap: .02, play(r, d, a, o, dir) { const f = [500, 900, 1500, 2400][r]; H('bandpass', dir < 0 ? f * 1.8 : f * .6, dir < 0 ? f * .6 : f * 1.8, .06, 1.6 * a, 0, 5, o); } },
+  { id: 'bells', n: 'Bells', c: '#ffe5a0', gap: .07, play(r, d, a, o) { const f = pick([523.25, 587.33, 659.25, 783.99, 880], d) * [.5, 1, 1, 2][r];
+      [[1, .16, 2.4], [2, .07, 1.6], [3.01, .045, 1.1], [4.16, .03, .8], [5.43, .02, .5]].forEach(([m, g, du]) => T('sine', f * m, null, du, g * a, 0, o)); } },
+  { id: 'lofi', n: 'Lo-fi keys', c: '#cdb4db', gap: .06, play(r, d, a, o) { const CH = [[0, 4, 7, 11], [2, 5, 9, 12], [4, 7, 11, 14], [5, 9, 12, 16]], f = 220 * Math.pow(2, pick(CH, d)[r] / 12);
+      T('triangle', f, null, .9, .12 * a, 0, o); T('triangle', f * 1.004, null, .9, .06 * a, .008, o); } }];
+})();
 const RES = [{ n: 'Light', k: .16, c: .5, drag: 1.15, rel: 1.6 }, { n: 'Medium', k: .32, c: 1.2, drag: 1, rel: 2.6 }, { n: 'Heavy', k: .85, c: 3.2, drag: .72, rel: 5 }];
-const ringLast = [0, 0, 0];
-const rp = ring => (S.rpack || [S.pack, S.pack, S.pack])[ring];   // each ring can have its own sound pack
-const RTG = ['All rings', 'Outer', 'Middle', 'Inner'];
+const ringLast = [0, 0, 0, 0];
+const rp = ring => { const v = (S.rpack || [])[ring]; return v == null || !PACKS[v] ? (PACKS[S.pack] ? S.pack : 0) : v; };   // each ring can have its own sound pack
+const RTG = ['All rings', 'Outer', 'Second', 'Third', 'Inner'];
 function fidClick(ring) {
   const P = PACKS[rp(ring)], t = AC.currentTime; if (t - ringLast[ring] < (P.gap || .028) || VOICES > 90) return; ringLast[ring] = t;
-  const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; P.play(ring, det, amp); loopRec({ p: rp(ring), r: ring, d: det, a: amp });
+  const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; const dir = Math.sign(RG[ring].vel) || 1; P.play(ring, det, amp, null, dir); loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
 }
 function click(ring, strong) {
   const fid = inFidget(), lvl = fid ? (S.fsnd ? 2 : 0) : S.nav;   // nav: 0 off, 1 soft, 2 on
@@ -8045,7 +8078,7 @@ function loopRec(e) {
 }
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
-  if (e.k) KIT[e.k](); else PACKS[e.p].play(e.r, e.d, e.a);
+  if (e.k) KIT[e.k](); else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1);
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;
@@ -8080,7 +8113,7 @@ function loopBtn(which) {
     if (L.st === 'empty') L.st = 'armed';
     else if (L.st === 'armed') L.st = 'empty';
     else if (L.st === 'rec') { const len = now_() - L.t0; if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.layer = 2; L.st = 'dub'; loopPlay(); } }   // loop closes and layer 2 starts recording straight away
-    else if (L.st === 'play') { L.layer++; L.st = 'dub'; }
+    else if (L.st === 'play') { if (L.layer >= 8) { toast('That’s all 8 layers. Undo one to add more.'); return loopUI(); } L.layer++; L.st = 'dub'; }
     else if (L.st === 'dub') { dropEmpty(); L.st = 'play'; }
     else if (L.st === 'stopped') { L.st = 'play'; loopPlay(); }
   } else if (which === 'stop') {
@@ -8122,9 +8155,16 @@ const S = { kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.g
 const RG = [
   { name: 'Outer', col: '#e8ecf0', r0: 142, r1: 178, rc: 160, slots: 12, ir: 15.5 },
   { name: 'Middle', col: '#9fc7ff', r0: 101, r1: 139, rc: 120, slots: 10, ir: 14.5 },
-  { name: 'Inner', col: '#ffd58a', r0: 58, r1: 98, rc: 78, slots: 8, ir: 13.5 }];
+  { name: 'Inner', col: '#ffd58a', r0: 58, r1: 98, rc: 78, slots: 8, ir: 13.5 },
+  { name: 'Inner', col: '#ff9fd0', r0: 58, r1: 82, rc: 70, slots: 7, ir: 10.5, fidOnly: true }];
+/* FidgetSpin gets a fourth ring: the same wheel, re-divided into four thinner rings. Every other portal keeps three. */
+const GEO = { nav: [[142, 178, 160, 12, 15.5], [101, 139, 120, 10, 14.5], [58, 98, 78, 8, 13.5]],
+  fid: [[149, 178, 163.5, 12, 13], [117, 146, 131.5, 10, 12], [86, 114, 100, 9, 11], [58, 83, 70.5, 7, 10]] };
+const ZBS = { nav: [57, 99.5, 140], fid: [57, 84.5, 115.5, 147.5] };
+let GMODE = 'nav';
+const NR = () => GMODE === 'fid' ? 4 : 3;
 RG.forEach(r => Object.assign(r, { step: 360 / r.slots, pos: 0, vel: 0, mode: 'idle', target: 0, list: [], key: null, lastDet: 0, els: [], committed: null, st: 0, drawn: null }));
-const ZB = [57, 99.5, 140], ZMAX = 244, CENTER_R = 54;
+let ZB = ZBS.nav; const ZMAX = 244, CENTER_R = 54;
 const FRIC = [{ n: 'Light', k: 2.3, a: .2 }, { n: 'Medium', k: 3.6, a: .34 }, { n: 'Firm', k: 5.6, a: .5 }];
 const ann = (a, b) => `M${b} 0A${b} ${b} 0 1 0 ${-b} 0A${b} ${b} 0 1 0 ${b} 0ZM${a} 0A${a} ${a} 0 1 1 ${-a} 0A${a} ${a} 0 1 1 ${a} 0Z`;
 function buildWheel() {
@@ -8133,6 +8173,7 @@ function buildWheel() {
     <linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5e64"/><stop offset="1" stop-color="#2c2e32"/></linearGradient>
     <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c5056"/><stop offset="1" stop-color="#26282c"/></linearGradient>
     <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55595f"/><stop offset="1" stop-color="#2a2c30"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4e54"/><stop offset="1" stop-color="#242629"/></linearGradient>
     <radialGradient id="gIcon" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3c4046"/><stop offset="1" stop-color="#1c1e21"/></radialGradient>
     <radialGradient id="gC" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#eef0f2"/><stop offset=".5" stop-color="#b9bec4"/><stop offset="1" stop-color="#6d7279"/></radialGradient>
     <linearGradient id="gGl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
@@ -8142,6 +8183,7 @@ function buildWheel() {
     if (i === 0) for (let k = 0; k < 7; k++) tex += `<circle r="${r.r0 + 4 + k * 4.6}" fill="none" stroke="${k % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.06)'}" stroke-width="1"/>`;
     if (i === 0) for (let k = 0; k < 36; k++) tex += `<rect x="-.6" y="${-r.r1 + 1}" width="1.2" height="4" transform="rotate(${k * 10})" fill="rgba(255,255,255,.14)"/>`;
     if (i === 1) for (let k = 0; k < 48; k++) { const a = k * 7.5; tex += `<g transform="rotate(${a})"><circle cy="${-r.r0 - 5}" r="1.8" fill="#16171a"/><circle cy="${-r.r0 - 5.6}" r="1" fill="#fff" opacity=".16"/><circle cy="${-r.r1 + 5}" r="1.8" fill="#16171a"/><circle cy="${-r.r1 + 4.4}" r="1" fill="#fff" opacity=".16"/></g>`; }
+    if (i === 3) for (let k = 0; k < 40; k++) tex += `<circle transform="rotate(${k * 9})" cy="${-(r.r0 + r.r1) / 2}" r=".9" fill="rgba(255,255,255,.12)"/>`;
     if (i === 2) for (let k = 0; k < 60; k++) tex += `<path transform="rotate(${k * 6})" d="M0 ${-r.r0 - 1.5}v-5M0 ${-r.r1 + 1.5}v5" stroke="rgba(0,0,0,.45)" stroke-width="1.6"/><path transform="rotate(${k * 6 + 1.4})" d="M0 ${-r.r0 - 1.5}v-5M0 ${-r.r1 + 1.5}v5" stroke="rgba(255,255,255,.10)" stroke-width=".8"/>`;
     h += `<g class="ring" id="ring${i}"><path class="band" fill-rule="evenodd" d="${ann(r.r0, r.r1)}" fill="url(#g${i})"/>
       <circle r="${r.r1 - .6}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1"/><circle r="${r.r0 + .6}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="1.6"/><circle r="${r.r1 + 1.2}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="2.4"/>
@@ -8156,6 +8198,7 @@ function buildWheel() {
   $('wheel').innerHTML = h;
   RG.forEach((r, i) => { r.g = $('ring' + i); r.tex = r.g.querySelector('.tex'); const ic = r.g.querySelector('.icons');
     for (let j = 0; j <= r.slots; j++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ic.appendChild(e); r.els.push(e); } });
+  RG[3].g.style.display = GMODE === 'fid' ? '' : 'none';
 }
 function dispPos(r) { const a = FRIC[S.fric].a; return r.pos - a * Math.sin(2 * Math.PI * r.pos) / (2 * Math.PI); }
 function renderRing(i, force) {
@@ -8176,11 +8219,19 @@ function renderRing(i, force) {
 }
 const selAt = (i, p) => { const r = RG[i]; return r.list.length ? r.list[mod(Math.round(p == null ? r.pos : p), r.list.length)] : null; };
 const sel = i => selAt(i);
+function syncGeo() {
+  const want = inFidget() ? 'fid' : 'nav'; if (want === GMODE) return; GMODE = want; ZB = ZBS[want];
+  GEO[want].forEach(([r0, r1, rc, slots, ir], i) => Object.assign(RG[i], { r0, r1, rc, slots, ir, step: 360 / slots }));
+  RG.forEach(r => { r.els = []; r.drawn = null; }); buildWheel();
+  RG[3].g.style.display = want === 'fid' ? '' : 'none'; if (want === 'nav') { RG[3].list = []; RG[3].key = null; RG[3].mode = 'idle'; RG[3].vel = 0; if (S.focus > 2) S.focus = 2; }
+  setFocus(S.focus);
+}
 function fillRings(from, positions) {
-  for (let i = from; i <= 2; i++) {
-    const r = RG[i], par = i === 0 ? NODES[S.frame] : sel(i - 1);
+  if (from === 0) syncGeo();
+  for (let i = from; i < RG.length; i++) {
+    const r = RG[i], par = i >= NR() ? null : i === 0 ? NODES[S.frame] : sel(i - 1);
     r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null;
-    const p = positions ? positions[i] : (S.mem[r.key] || 0);
+    const p = positions && positions[i] != null ? positions[i] : (S.mem[r.key] || 0);
     r.pos = p; r.target = p; r.mode = 'idle'; r.vel = 0; r.lastDet = Math.round(p);
     if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(p), r.list.length);
     r.committed = (sel(i) || {}).id || null; r.drawn = null;
@@ -8192,8 +8243,8 @@ function fillRings(from, positions) {
 const pad = $('pad'), G = new Map(); let geo = { cx: 0, cy: 0, s: 1 };
 function measure() { const b = $('wheel').getBoundingClientRect(); geo = { cx: b.left + b.width / 2, cy: b.top + b.height / 2, s: b.width / 380 }; }
 function polar(e) { const x = (e.clientX - geo.cx) / geo.s, y = (e.clientY - geo.cy) / geo.s; return { x, y, r: Math.hypot(x, y), a: Math.atan2(x, -y) * 180 / Math.PI }; }
-function zone(r) { if (r < ZB[0]) return 'c'; if (r < ZB[1]) return 2; if (r < ZB[2]) return 1; if (r < ZMAX) return 0; return null; }
-const nearZone = r => { const z = zone(r); return z === 'c' ? 2 : z == null ? 0 : z; };
+function zone(r) { if (r < ZB[0]) return 'c'; for (let k = 1; k < ZB.length; k++) if (r < ZB[k]) return ZB.length - k; return r < ZMAX ? 0 : null; }
+const nearZone = r => { const z = zone(r); return z === 'c' ? NR() - 1 : z == null ? 0 : z; };
 pad.addEventListener('pointerdown', e => {
   audioInit(); measure(); const p = polar(e), z = zone(p.r); if (z === null) return;
   e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {}
@@ -8373,29 +8424,29 @@ function fidgetHTML() {
   return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></div>
     <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
-    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
+    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div></div>
     <div class="fMsg">Spin or drum to play. Select flings the rings; catch them all.</div></div>`;
 }
 function fidgetSet(k) {
   if (k === 'pack') { S.pack = (S.pack + 1) % PACKS.length; store.set('pack', S.pack); } else { S.res = (S.res + 1) % RES.length; store.set('res', S.res); }
   document.querySelectorAll('.fRes').forEach(b => b.innerHTML = '<small>Resistance</small>' + esc(RES[S.res].n));
-  audioInit(); hap(); if (k === 'pack' && live_() && S.fsnd) [0, 1, 2].forEach((r, i) => setTimeout(() => PACKS[S.pack].play(r, i * 2, 1), i * 110));
+  audioInit(); hap(); if (k === 'pack' && live_() && S.fsnd) RI().forEach((r, i) => setTimeout(() => PACKS[S.pack].play(r, i * 2, 1), i * 110));
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fx]'); if (b) { e.stopPropagation(); fidgetSet(b.dataset.fx); } });
 function packUI() {
   document.querySelectorAll('.rtg').forEach(b => { b.innerHTML = '<small>Ring</small>' + RTG[S.rtgt]; b.dataset.t = S.rtgt; });
-  document.querySelectorAll('.pk').forEach(x => { const i = +x.dataset.pk, use = [0, 1, 2].map(r => rp(r) === i);
+  document.querySelectorAll('.pk').forEach(x => { const i = +x.dataset.pk, use = [0, 1, 2, 3].map(r => rp(r) === i);
     x.classList.toggle('on', S.rtgt ? rp(S.rtgt - 1) === i : use.every(Boolean)); x.classList.toggle('some', use.some(Boolean));
     x.querySelectorAll('.rd i').forEach((d, r) => d.classList.toggle('on', use[r])); });
   if (inFidget()) RG.forEach((r, k) => r.g.classList.toggle('focus', S.rtgt ? k === S.rtgt - 1 : false));
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rt]'); if (!b) return; e.stopPropagation(); S.rtgt = (S.rtgt + 1) % 4; hap(); packUI(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rt]'); if (!b) return; e.stopPropagation(); S.rtgt = (S.rtgt + 1) % 5; hap(); packUI(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pk]'); if (!b) return; e.stopPropagation();
-  const i = +b.dataset.pk, cur = (S.rpack || [S.pack, S.pack, S.pack]).slice();
-  if (S.rtgt) cur[S.rtgt - 1] = i; else { cur[0] = cur[1] = cur[2] = i; S.pack = i; store.set('pack', i); }
+  const i = +b.dataset.pk, cur = [0, 1, 2, 3].map(rp);
+  if (S.rtgt) cur[S.rtgt - 1] = i; else { cur[0] = cur[1] = cur[2] = cur[3] = i; S.pack = i; store.set('pack', i); }
   S.rpack = cur; store.set('rpack', cur); packUI();
   b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); audioInit(); hap();
-  if (live_() && S.fsnd) (S.rtgt ? [S.rtgt - 1] : [0, 1, 2]).forEach((r, k) => setTimeout(() => PACKS[i].play(r, k * 2, 1), k * 110)); });
+  if (live_() && S.fsnd) (S.rtgt ? [S.rtgt - 1] : [0, 1, 2, 3]).forEach((r, k) => setTimeout(() => PACKS[i].play(r, k * 2, 1), k * 110)); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lp]'); if (b) { e.stopPropagation(); loopBtn(b.dataset.lp); } });
 function fidgetTick() {
   const now = performance.now(); F.clicks++; F.times.push(now); while (F.times.length && now - F.times[0] > 1000) F.times.shift();
@@ -8410,19 +8461,19 @@ function fidgetTick() {
 const launch = (i, v) => { const r = RG[i]; clearTimeout(r.st); r.mode = 'coast'; r.vel = clamp(v * RES[S.res].drag, -70, 70); r.limit = r.pos + Math.sign(r.vel) * 1e6; kick(); };
 const rdir = () => Math.random() < .5 ? -1 : 1, rv = (a, b) => a + Math.random() * (b - a);
 const FLINGS = [
-  { n: 'Whoosh', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, d * rv(40, 64))); snd(() => hiss('bandpass', 300, 3200, .6, 1.3, 0, 2)); } },
-  { n: 'Counter-spin', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, (i % 2 ? -d : d) * rv(36, 58))); snd(() => { tone('sawtooth', 200, 1600, .35, .08); tone('sawtooth', 1600, 200, .35, .08); }); } },
-  { n: 'Cascade', go() { const d = rdir(); [0, 1, 2].forEach(i => setTimeout(() => { launch(i, d * rv(34, 54)); snd(() => tone('triangle', [392, 523, 659][i], null, .3, .3)); }, i * 260)); } },
-  { n: 'Reverse', go() { [0, 1, 2].forEach(i => { const v = RG[i].vel; launch(i, Math.abs(v) > 2 ? -v * 1.25 : rdir() * rv(30, 50)); }); snd(() => { hiss('bandpass', 2400, 400, .25, 1.4, 0, 3); tone('square', 600, 120, .2, .08); }); } },
-  { n: 'Gentle push', go() { const d = rdir(); [0, 1, 2].forEach(i => launch(i, d * rv(9, 15))); snd(() => tone('sine', 880, null, 1.2, .2)); } },
+  { n: 'Whoosh', go() { const d = rdir(); RI().forEach(i => launch(i, d * rv(40, 64))); snd(() => hiss('bandpass', 300, 3200, .6, 1.3, 0, 2)); } },
+  { n: 'Counter-spin', go() { const d = rdir(); RI().forEach(i => launch(i, (i % 2 ? -d : d) * rv(36, 58))); snd(() => { tone('sawtooth', 200, 1600, .35, .08); tone('sawtooth', 1600, 200, .35, .08); }); } },
+  { n: 'Cascade', go() { const d = rdir(); RI().forEach(i => setTimeout(() => { launch(i, d * rv(34, 54)); snd(() => tone('triangle', [392, 523, 659, 784][i], null, .3, .3)); }, i * 260)); } },
+  { n: 'Reverse', go() { RI().forEach(i => { const v = RG[i].vel; launch(i, Math.abs(v) > 2 ? -v * 1.25 : rdir() * rv(30, 50)); }); snd(() => { hiss('bandpass', 2400, 400, .25, 1.4, 0, 3); tone('square', 600, 120, .2, .08); }); } },
+  { n: 'Gentle push', go() { const d = rdir(); RI().forEach(i => launch(i, d * rv(9, 15))); snd(() => tone('sine', 880, null, 1.2, .2)); } },
   { n: 'Lone spinner', go() { const i = (Math.random() * 3) | 0; launch(i, rdir() * 70); snd(() => tone('sine', 300, 1200, .4, .3)); } },
-  { n: 'Earthquake', go() { [0, 1, 2].forEach(i => launch(i, rdir() * rv(20, 70))); snd(() => { tone('sine', 70, 40, .8, .7); hiss('lowpass', 400, 80, .8, 1); }); } }];
+  { n: 'Earthquake', go() { RI().forEach(i => launch(i, rdir() * rv(20, 70))); snd(() => { tone('sine', 70, 40, .8, .7); hiss('lowpass', 400, 80, .8, 1); }); } }];
 function snd(f) { if (S.fsnd && live_()) f(); }
 function fidgetFling() {
   let k; do { k = (Math.random() * FLINGS.length) | 0; } while (k === F.lastFling); F.lastFling = k;
   const fl = FLINGS[k]; fl.go(); hap();
-  const moving = [0, 1, 2].filter(i => RG[i].mode === 'coast');
-  F.game = { t0: performance.now(), need: k === 2 ? [0, 1, 2] : moving, caught: [] };
+  const moving = RI().filter(i => RG[i].mode === 'coast');
+  F.game = { t0: performance.now(), need: k === 2 ? RI() : moving, caught: [] };
   fmsg(fl.n + ' · catch ' + (F.game.need.length === 1 ? 'it' : 'all ' + F.game.need.length) + ' before they stop');
   const l = $('lcd'); l.classList.remove('whoosh'); void l.offsetWidth; l.classList.add('whoosh');
 }
