@@ -48,6 +48,26 @@ if bf.exists():
         m['works'] = [{k: w[k] for k in ('id', 'n', 'dt', 'y', 'm', 'artist', 'life', 'culture', 'pl', 'co', 'w', 'h')} for w in m['works']]
     js += 'window.BROAD=' + json.dumps(bd, ensure_ascii=False, separators=(',', ':')) + ';\n'
 js += 'window.HARVEST=' + (hv.read_text() if hv.exists() else '[]') + ';\n'
+# ArtSpin canon: per-era files are served beside the page (loaded on demand); a small index is baked in
+import hashlib, urllib.parse
+canon_dir = here.parent / 'artspin' / 'canon'; CIDX = {}
+def _thumb(f, w):
+    f = f.replace(' ', '_'); h = hashlib.md5(f.encode()).hexdigest(); q = urllib.parse.quote(f); ext = f.rsplit('.', 1)[-1].lower()
+    return f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/{w}px-{q}' + ('.jpg' if ext in ('tif', 'tiff') else '')
+if WEB and canon_dir.exists():
+    for fp in sorted(canon_dir.glob('*.json')):
+        if fp.name == 'report.json': continue
+        mvs = json.loads(fp.read_text())
+        for m in mvs:
+            for a in m['artists']:
+                for w in a['works']:
+                    w['t'] = _thumb(w['f'], 500); w['b'] = 'https://commons.wikimedia.org/wiki/Special:FilePath/' + urllib.parse.quote(w['f'].replace(' ', '_')) + '?width=2000'
+                    w.pop('sl', None)
+        CIDX[fp.stem] = [[m['id'], m['n'], m['abbr'], m['line'], m['intro'], len(m['artists']), sum(len(a['works']) for a in m['artists'])] for m in mvs]
+        for sub in (['', 'preview'] if True else ['']):
+            d = here.parent / 'docs' / sub / 'art'; d.mkdir(parents=True, exist_ok=True)
+            (d / fp.name).write_text(json.dumps(mvs, ensure_ascii=False, separators=(',', ':')))
+js += 'window.CANON_INDEX=' + json.dumps(CIDX, ensure_ascii=False, separators=(',', ':')) + ';\n'
 js += 'window.LIVE_MET=' + ('true' if WEB else 'false') + ';\n'
 js += 'window.DIR_PREVIEW=' + ('true' if '--preview' in sys.argv else 'false') + ';\n'
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js', 'engine.js'))

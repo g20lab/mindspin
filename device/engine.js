@@ -78,6 +78,15 @@ if (LIVE) ART.ERAS.unshift({ id: 'metroot', kind: 'era', n: 'The Whole Met', ic:
   });
 })();
 /* Within each movement, artists are listed A–Z by the name people look them up under (works without a named artist come first). */
+/* ArtSpin canon: every movement's full roster (artists chosen the way an art-history survey covers the period; works and images from
+   Wikidata / Wikimedia Commons). Shells and counts are baked in; each era's artists load the first time you open one of its movements. */
+const CANON = window.CANON_INDEX || {}, CANON_LOADED = {};
+(function canonShells() {
+  Object.entries(CANON).forEach(([eraId, mvs]) => { const era = ART.ERAS.find(e => e.id === eraId); if (!era) return;
+    mvs.forEach(([id, n, abbr, line, intro, na, nw]) => { let mv = era.c.find(x => x.id === id);
+      if (!mv) { mv = { id, kind: 'move', n, abbr, line, c: [] }; era.c.push(mv); } else { mv.n = n; mv.line = line || mv.line; }
+      if (intro) mv.intro = intro; mv.canon = eraId; mv.cn = [na, nw]; }); });
+})();
 const SORTKEY = { 'Rembrandt van Rijn': 'Rembrandt', 'Pieter Bruegel the Elder': 'Bruegel', 'Workshop of Robert Campin': 'Campin', 'Duccio di Buoninsegna': 'Duccio',
   'Élisabeth Vigée Le Brun': 'Vigée Le Brun', 'Katsushika Hokusai': 'Hokusai', 'Utagawa Hiroshige': 'Hiroshige', 'Han Gan': 'Han Gan', 'Guo Xi': 'Guo Xi', 'Sultan Muhammad': 'Sultan Muhammad' };
 const sortKey = n => SORTKEY[n] || n.split(' ').slice(-1)[0];
@@ -231,6 +240,7 @@ function kidsRaw(n) {
   if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
   if (n.mine) return WHEEL.map(id => portal('mine', id));
   if (n.kind === 'cart') return n.c;
+  if (n.kind === 'move' && n.canon && LIVE && !CANON_LOADED[n.canon]) loadCanon(n.canon);
   if (n.kind === 'slice') return sliceKids(n);
   if (n.kind === 'wiki') return wikiKids(n);
   if (n.kind === 'pick' && LIVE) { n.q = n.q || n.n; n.ctx = n.ctx || (NODES[n.parent] || {}).n; return wikiKids(n); }
@@ -358,6 +368,46 @@ function chapterHTML(n, i) {
     <details><summary>Read the full chapter · ${Math.max(1, Math.round(pg.words / 230))} min</summary>${wikiBody(rest)}</details>
     <p class="credit">From Wikipedia's article <a href="${pg.url}" target="_blank" rel="noopener">${esc(pg.title)}</a>, CC BY-SA 4.0. <button class="chip" data-go="${n.id}">Spin its ${(n.kidsW || []).length} connections</button></p>`;
 }
+/* ---- ArtSpin canon loading ---- */
+const slugA = s => String(s).normalize('NFKD').replace(/[^\w]/g, '').toLowerCase();
+function loadCanon(era) {
+  if (CANON_LOADED[era]) return CANON_LOADED[era];
+  CANON_LOADED[era] = fetch('art/' + era + '.json').then(r => r.json()).then(d => { mergeCanon(era, d); return true; })
+    .catch(() => { delete CANON_LOADED[era]; toast('Couldn’t load this period yet. Check your connection and try again.'); });
+  return CANON_LOADED[era];
+}
+function regKid(n, parent) { NODES[n.id] = n; n.parent = parent.id; n.pt = parent.pt;
+  if (n.kind === 'work') { n.era = parent.era || (NODES[parent.parent] || {}).era; n.move = parent.move; n.artist = parent.kind === 'artist' ? parent : null; WORKS.push(n); } }
+function mergeCanon(eraId, mvs) {
+  const era = NODES[eraId]; if (!window.ART_META) window.ART_META = {};
+  mvs.forEach(m => {
+    const mv = NODES[m.id]; if (!mv) return; mv.era = era; mv.move = mv;
+    const keepMem = (mv.c[mod(S.mem[m.id] || 0, mv.c.length || 1)] || {}).id, keepRing = RG.map(r => r.key === m.id && r.list.length ? (r.list[mod(Math.round(r.mode === 'snap' ? r.target : r.pos), r.list.length)] || {}).id : null);
+    m.artists.forEach(a => {
+      let ar = mv.c.find(x => x.kind === 'artist' && slugA(x.n) === slugA(a.n));
+      if (!ar) { ar = { id: 'ca' + a.q + '-' + m.id, kind: 'artist', n: a.n, life: a.life, nat: a.nat, line: a.pl, c: [],
+          ini: a.n.split(' ').filter(w => /^[A-ZÀ-Ý]/.test(w)).map(w => w[0]).join('').slice(0, 2) || a.n.slice(0, 2) };
+        mv.c.push(ar); regKid(ar, mv); ar.era = era; ar.move = mv; }
+      ar.bio = ar.bio || a.bio; ar.wp = a.wp; ar.life = ar.life || a.life;
+      const have = new Set(ar.c.map(w => slugA(w.n)));
+      a.works.forEach(w => { if (have.has(slugA(w.n))) return; have.add(slugA(w.n));
+        const id = w.id + '~' + m.id, paint = /paint|altarpiece|fresco|panel|portrait|triptych|diptych|still life|landscape/i.test(w.m || 'painting');
+        const node = { id, kind: 'work', n: w.n, y: w.y, dt: w.dt || (w.y ? (w.y < 0 ? -w.y + ' BCE' : String(w.y)) : ''), m: w.m ? w.m[0].toUpperCase() + w.m.slice(1) : '', pl: a.pl, co: a.nat,
+          pal: ['#d9cdb4', '#a88f62', '#5c4a33', '#211b14'], sh: 'port', fr: paint ? 'gilt' : 'none', auto: true, by: a.n,
+          s: (a.bio ? a.bio.split(/(?<=\.)\s/)[0] + ' ' : '') + (w.col ? 'This work is in the collection of ' + w.col + '.' : ''), lk: '', big: w.b };
+        ar.c.push(node); regKid(node, ar); node.era = era; node.move = mv; node.artist = ar; IMG[id] = w.t;
+        window.ART_META[id] = { url: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(w.f.replace(/ /g, '_')), src: 'Wikimedia Commons',
+          lic: 'Public-domain photograph of the artwork, via Wikimedia Commons', mus: w.col || 'Wikimedia Commons', museum: w.col || 'see Wikimedia Commons' }; });
+      ar.c.sort((p, q) => (p.y || 9999) - (q.y || 9999));
+    });
+    mv.c.sort((a, b) => (a.kind === 'artist') - (b.kind === 'artist') || (a.kind === 'artist' && b.kind === 'artist' ? sortKey(a.n).localeCompare(sortKey(b.n), 'en', { sensitivity: 'base' }) : 0));
+    const at = id => mv.c.findIndex(x => x.id === id);   // stay on the same artist when the list grows
+    if (keepMem && at(keepMem) >= 0) S.mem[m.id] = at(keepMem);
+    RG.forEach((r, i) => { const id = keepRing[i]; if (id && at(id) >= 0) { PIN[m.id] = at(id); S.mem[m.id] = at(id); } });
+    Object.keys(FAC).forEach(k => delete FAC[k]); refreshLive(m.id);
+  });
+  refreshLive(eraId);
+}
 /* ---- live Met loading ---- */
 const OBJ = new Map(), QUEUE = []; let inflight = 0;
 function liveNeighbours(w) {   // while a Met object loads, its neighbours in the same department and period show at once
@@ -406,6 +456,7 @@ function applyObj(w, o) {
 function kidsCheck(w) { w.hidden = S.kids && NUDE.test(w.tags || ''); if (w.hidden) { w.real = w.real || { n: w.n }; w.n = 'Hidden by the kids filter'; } else if (w.real) { w.n = w.real.n; w.real = null; } }
 const liveImg = w => !w.live ? null : (w.hidden || w.noimg) ? Study.make(w) : null;
 let rlT = 0; const rlSet = new Set();
+const PIN = {};   // after a list grows, the artist to stay on (applied by the next refresh)
 function refreshLive(id) { rlSet.add(id); clearTimeout(rlT); rlT = setTimeout(() => {
   const ids = new Set(rlSet); rlSet.clear();
   RG.forEach((r, i) => { if (ids.has(r.key)) fillRings(i, RG.map(x => Math.round(x.mode === 'snap' ? x.target : x.pos)));
@@ -816,7 +867,8 @@ function fillRings(from, positions) {
   for (let i = from; i <= 2; i++) {
     const r = RG[i], par = i === 0 ? NODES[S.frame] : DIRMODE ? tgt(sel(i - 1)) : sel(i - 1);
     r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null;
-    const p = positions && positions[i] != null ? positions[i] : (S.mem[r.key] || 0);
+    let p = positions && positions[i] != null ? positions[i] : (S.mem[r.key] || 0);
+    if (PIN[r.key] != null) { p = PIN[r.key]; delete PIN[r.key]; }   // a list just grew: stay on the same artist
     r.pos = p; r.target = p; r.mode = 'idle'; r.vel = 0; r.lastDet = Math.round(p);
     if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(p), r.list.length);
     r.committed = (sel(i) || {}).id || null; r.drawn = null;
@@ -976,7 +1028,7 @@ function step(d) { const i = S.focus, r = RG[i]; if (!r.list.length) return; set
 /* ================= screen ================= */
 let paneCur = 'paneA';
 const lvlName = t => ({ home: 'Home', portal: 'Portal', sec: 'Section', pick: 'Pick', root: 'Collection', era: 'Collection area', move: 'Movement', artist: 'Artist', work: 'Artwork', facet: 'Facet', chan: 'Tunnel' }[t.kind] || '');
-function imgNote(w) { return IMG[w.id] ? '<span class="pill">' + esc(((window.ART_META || {})[w.id] || {}).mus || 'The Met') + ' · CC0</span>' : '<span class="pill warn">Colour study · image pending</span>'; }
+function imgNote(w) { const mt = (window.ART_META || {})[w.id] || {}; return IMG[w.id] ? '<span class="pill">' + esc(mt.mus || 'The Met') + (mt.src === 'Wikimedia Commons' ? ' · public domain' : ' · CC0') + '</span>' : '<span class="pill warn">Colour study · image pending</span>'; }
 function screenHTML(it) {
   const t = tgt(it);
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
@@ -999,7 +1051,7 @@ function screenHTML(it) {
     return hero + `<div class="txt"><div class="k">${esc(t.n.split(' · ')[0])} · ${esc(w.n)}</div><p>${esc(body)}</p></div>`;
   }
   const hero = firstWork(t), nW = countWorks(t), nA = countArtists(t);
-  const sub = t.kind === 'move' && t.intro ? t.intro : t.kind === 'portal' ? t.line : t.kind === 'era' ? t.range + ' · ' + t.dept : t.kind === 'artist' ? t.life + ' · ' + t.nat : t.kind === 'move' ? t.line : '5,000 years · ' + ART.OPEN_ACCESS + ' open-access images';
+  const sub = t.kind === 'move' && t.intro ? t.intro : t.kind === 'portal' ? t.line : t.kind === 'era' ? t.range + ' · ' + t.dept : t.kind === 'artist' ? [t.life, t.nat].filter(Boolean).join(' · ') + (t.bio && t.id.startsWith('ca') ? ' — ' + t.bio.split(/(?<=\.)\s/)[0] : '') : t.kind === 'move' ? t.line : '5,000 years · ' + ART.OPEN_ACCESS + ' open-access images';
   return (hero ? `<img class="bgart kb" src="${imgOf(hero)}" alt="">` : '') + `<div class="shadeL"></div><div class="card"><div class="k">${esc(lvlName(t))}${S.shuffle ? ' · Shuffle' : ''}</div><h2>${esc(t.n)}</h2><div class="s">${esc(sub)}</div>
     <div class="m">${t.kind === 'artist' ? `<span class="pill">${esc(t.line)}</span>` : ''}</div></div>`;
 }
@@ -1170,7 +1222,7 @@ function showArticle(id) {
   }
   if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') {
     const w = t.work || t; if (w.live && !w.ok) { ensureObj(w).then(() => showArticle(id)); return; }
-    const f = facets(w), by = w.by ? w.by : w.artist ? w.artist.n + ' (' + w.artist.nat + ', ' + w.artist.life + ')' : (w.move ? w.move.n : '');
+    const f = facets(w), by = w.by ? w.by : w.artist ? w.artist.n + ' (' + [w.artist.nat, w.artist.life].filter(Boolean).join(', ') + ')' : (w.move ? w.move.n : '');
     const nearF = f.find(x => x.fk === 'era'), artF = f.find(x => x.fk === 'artist'), placeF = f.find(x => x.fk === 'place');
     html = `<div class="hero"><img class="bg" src="${imgOf(w)}" alt=""><img class="full ${w.fr === 'gilt' ? 'gilt' : ''}" src="${imgOf(w)}" alt="${esc(w.n)}"></div>
       <div class="body"><div class="k">${esc(w.era.n)} · ${esc(w.move ? w.move.n : '')}</div><h1>${esc(w.n)}</h1><p class="meta">${esc(by)}<br>${esc(w.dt)} · ${esc(w.m)} · ${esc(w.pl)}, ${esc(w.co)}</p>

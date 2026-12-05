@@ -1,0 +1,208 @@
+{
+ "protoren": {
+  "no_images": [
+   "Bartholomew the Apostle"
+  ],
+  "artists": 37,
+  "works": 674
+ },
+ "lategothic": {
+  "not_a_person": [
+   "Limbourg brothers",
+   "Giovanni da Modena",
+   "Lorenzo Salimbeni",
+   "Hermann Schadeberg",
+   "Pol de Limbourg",
+   "Wilton Diptych"
+  ],
+  "artists": 31,
+  "works": 377
+ },
+ "earlyren": {
+  "artists": 62,
+  "works": 1248
+ },
+ "highren": {
+  "no_images": [
+   "Janeane Garofalo"
+  ],
+  "not_a_person": [
+   "Pordenone"
+  ],
+  "artists": 44,
+  "works": 934
+ },
+ "venetian": {
+  "not_a_person": [
+   "Pordenone"
+  ],
+  "artists": 41,
+  "works": 793
+ },
+ "mannerism": {
+  "artists": 44,
+  "works": 883
+ },
+ "northren": {
+  "artists": 60,
+  "works": 1363
+ },
+ "italianbaroque": {
+  "no_images": [
+   "Francesco Borromini"
+  ],
+  "not_a_person": [
+   "Sassoferrato"
+  ],
+  "artists": 49,
+  "works": 1025
+ },
+ "dutch": {
+  "artists": 60,
+  "works": 1432
+ },
+ "flemish": {
+  "artists": 44,
+  "works": 1048
+ },
+ "spanish": {
+  "not_a_person": [
+   "Pedro Núñez de Villavicencio"
+  ],
+  "artists": 41,
+  "works": 699
+ },
+ "frenchbaroque": {
+  "not_a_person": [
+   "Louis Le Nain",
+   "Antoine Le Nain",
+   "Mathieu Le Nain"
+  ],
+  "artists": 37,
+  "works": 778
+ },
+ "rococo": {
+  "not_a_person": [
+   "Jean-Baptiste Lemoyne"
+  ],
+  "artists": 43,
+  "works": 954
+ },
+ "italian18": {
+  "artists": 42,
+  "works": 959
+ },
+ "portraits18": {
+  "artists": 44,
+  "works": 1018
+ },
+ "neoclassic": {
+  "not_a_person": [
+   "Fabre"
+  ],
+  "artists": 38,
+  "works": 770
+ },
+ "goya": {
+  "not_a_person": [
+   "Jose Camarón Boronat",
+   "Joaquín Inza",
+   "Juan Gálvez"
+  ],
+  "no_images": [
+   "Francisco Javier Ramos"
+  ],
+  "artists": 23,
+  "works": 336
+ },
+ "romanticism": {
+  "artists": 45,
+  "works": 991
+ },
+ "barbizon": {
+  "no_images": [
+   "Michel Georges-Michel",
+   "Albert Charpin"
+  ],
+  "not_a_person": [
+   "Louis Cabat"
+  ],
+  "artists": 26,
+  "works": 482
+ },
+ "realism": {
+  "artists": 46,
+  "works": 1043
+ },
+ "academic": {
+  "artists": 42,
+  "works": 883
+ },
+ "prerapha": {
+  "artists": 35,
+  "works": 565
+ },
+ "impressionism": {
+  "artists": 47,
+  "works": 967
+ },
+ "postimp": {
+  "no_images": [
+   "Armand Séguin",
+   "Friedrich Ludwig (painter)"
+  ],
+  "artists": 39,
+  "works": 674
+ },
+ "symbolism": {
+  "no_images": [
+   "Alfred Kubin"
+  ],
+  "artists": 42,
+  "works": 740
+ },
+ "vienna": {
+  "no_images": [
+   "Otto Wagner",
+   "Joseph Maria Olbrich",
+   "Broncia Koller-Pinell",
+   "John Englehart",
+   "Wilhelm List",
+   "Ferdinand Andri",
+   "Adolf Böhm"
+  ],
+  "not_a_person": [
+   "Ludwig Heinrich Jungnickel"
+  ],
+  "artists": 32,
+  "works": 413
+ },
+ "history": {
+  "no_images": [
+   "Robert Blackburn (artist)"
+  ],
+  "not_a_person": [
+   "Chester Harding"
+  ],
+  "artists": 38,
+  "works": 815
+ },
+ "hudson": {
+  "no_images": [
+   "John Chambers (make-up artist)"
+  ],
+  "artists": 38,
+  "works": 764
+ },
+ "gilded": {
+  "artists": 42,
+  "works": 876
+ },
+ "amrealism": {
+  "no_images": [
+   "Eugene Higgins"
+  ],
+  "artists": 36,
+  "works": 708
+ }
+}
