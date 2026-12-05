@@ -853,11 +853,11 @@ function renderRing(i, force) {
     const el = r.els[j], k = base - half + j;
     if (!N) { el.style.display = 'none'; continue; } el.style.display = '';
     const it = r.list[mod(k, N)], key = it.id;
-    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' ? .45 : ''; el.innerHTML = iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : ''); el._k = key; }
+    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' ? .45 : ''; el.innerHTML = '<g class="icn">' + iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : '') + '</g>'; el._k = key; }
     const ang = (dp - k) * r.step;
     el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
-    const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle';   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
-    if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
+    const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle', act = k === base && i === S.focus;   // act: the ring you're turning - its icon fills with colour   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
+    if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (el._act !== act) { el._act = act; el.classList.toggle('act', act); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
     el.style.opacity = clamp((182 - Math.abs(ang)) / 22, 0, 1);
   }
 }
@@ -963,9 +963,15 @@ function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.foc
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
 function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return 'Soon'; if (t.kind === 'note') return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
+function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
+  const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
+  const hue = el ? getComputedStyle(el).getPropertyValue('--h') || '#8fb8ff' : '#8fb8ff';
+  if (el) { el.classList.remove('pop'); void el.getBBox(); el.classList.add('pop'); }
+  if (c) { c.style.setProperty('--h', hue.trim() || '#8fb8ff'); c.classList.remove('flash'); void c.getBBox(); c.classList.add('flash'); }
+}
 function pressCenter(on) { $('cbtn').setAttribute('transform', on ? 'scale(.95)' : ''); }
 function doSelect() {
-  settleNow(); clunk(); setList(false);
+  settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
   const t0 = tgt(it); if (t0 && t0.kind === 'cart') return cartToggle(t0); if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');

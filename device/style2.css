@@ -277,7 +277,7 @@
 /* the selected icon lights up softly in its portal's colour; a little brighter while its ring is spinning */
 #wheel g.lit{filter:drop-shadow(0 0 3px var(--h));transition:filter .25s ease}
 #wheel g.lit.hot{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 9px var(--h))}
-#wheel g.lit > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
+#wheel g.lit .icn > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
 #wheel g.lit text{fill:#fff}
 
 .fid2 .fbtns{display:flex;gap:6px}
@@ -305,3 +305,19 @@
 #favBtn{position:absolute;top:52px;right:12px;z-index:5;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,13,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8ecf0;border-radius:16px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif}
 #favBtn.on{border-color:#ffd58a;color:#ffd58a}
 #favBtn[hidden]{display:none}
+
+/* the ring you're turning: its selected icon fills with the wheel's colour and grows */
+#wheel g .icn{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+#wheel g.act .icn{transform:scale(1.18)}
+#wheel g.act .icn > circle:first-of-type{fill:var(--h);fill-opacity:.9;stroke:#fff;stroke-opacity:.95;stroke-width:1.6}
+#wheel g.act .icn > g{stroke:#fff;color:#fff}
+#wheel g.act text{fill:#fff}
+#wheel g.act{filter:drop-shadow(0 0 5px var(--h)) drop-shadow(0 0 12px var(--h))}
+#wheel g.act.hot{filter:drop-shadow(0 0 7px var(--h)) drop-shadow(0 0 18px var(--h))}
+/* Select: pop */
+#wheel g.pop .icn{animation:selpop .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes selpop{0%{transform:scale(1.18)}35%{transform:scale(1.55)}100%{transform:scale(1.18)}}
+#wheel g.pop{animation:selglow .5s ease-out}
+@keyframes selglow{0%{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 10px var(--h))}30%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px var(--h))}100%{filter:drop-shadow(0 0 5px var(--h)) drop-shadow(0 0 12px var(--h))}}
+#cbtn.flash{animation:cflash .45s ease-out}
+@keyframes cflash{0%{filter:drop-shadow(0 0 0 var(--h))}30%{filter:drop-shadow(0 0 14px var(--h)) brightness(1.15)}100%{filter:none}}

@@ -331,7 +331,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 /* the selected icon lights up softly in its portal's colour; a little brighter while its ring is spinning */
 #wheel g.lit{filter:drop-shadow(0 0 3px var(--h));transition:filter .25s ease}
 #wheel g.lit.hot{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 9px var(--h))}
-#wheel g.lit > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
+#wheel g.lit .icn > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
 #wheel g.lit text{fill:#fff}
 
 .fid2 .fbtns{display:flex;gap:6px}
@@ -359,6 +359,22 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #favBtn{position:absolute;top:52px;right:12px;z-index:5;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,13,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8ecf0;border-radius:16px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif}
 #favBtn.on{border-color:#ffd58a;color:#ffd58a}
 #favBtn[hidden]{display:none}
+
+/* the ring you're turning: its selected icon fills with the wheel's colour and grows */
+#wheel g .icn{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+#wheel g.act .icn{transform:scale(1.18)}
+#wheel g.act .icn > circle:first-of-type{fill:var(--h);fill-opacity:.9;stroke:#fff;stroke-opacity:.95;stroke-width:1.6}
+#wheel g.act .icn > g{stroke:#fff;color:#fff}
+#wheel g.act text{fill:#fff}
+#wheel g.act{filter:drop-shadow(0 0 5px var(--h)) drop-shadow(0 0 12px var(--h))}
+#wheel g.act.hot{filter:drop-shadow(0 0 7px var(--h)) drop-shadow(0 0 18px var(--h))}
+/* Select: pop */
+#wheel g.pop .icn{animation:selpop .42s cubic-bezier(.2,1.6,.4,1)}
+@keyframes selpop{0%{transform:scale(1.18)}35%{transform:scale(1.55)}100%{transform:scale(1.18)}}
+#wheel g.pop{animation:selglow .5s ease-out}
+@keyframes selglow{0%{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 10px var(--h))}30%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px var(--h))}100%{filter:drop-shadow(0 0 5px var(--h)) drop-shadow(0 0 12px var(--h))}}
+#cbtn.flash{animation:cflash .45s ease-out}
+@keyframes cflash{0%{filter:drop-shadow(0 0 0 var(--h))}30%{filter:drop-shadow(0 0 14px var(--h)) brightness(1.15)}100%{filter:none}}
 
 </style>
 </head>
@@ -8421,11 +8437,11 @@ function renderRing(i, force) {
     const el = r.els[j], k = base - half + j;
     if (!N) { el.style.display = 'none'; continue; } el.style.display = '';
     const it = r.list[mod(k, N)], key = it.id;
-    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' ? .45 : ''; el.innerHTML = iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : ''); el._k = key; }
+    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' ? .45 : ''; el.innerHTML = '<g class="icn">' + iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : '') + '</g>'; el._k = key; }
     const ang = (dp - k) * r.step;
     el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
-    const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle';   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
-    if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
+    const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle', act = k === base && i === S.focus;   // act: the ring you're turning - its icon fills with colour   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
+    if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (el._act !== act) { el._act = act; el.classList.toggle('act', act); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
     el.style.opacity = clamp((182 - Math.abs(ang)) / 22, 0, 1);
   }
 }
@@ -8531,9 +8547,15 @@ function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.foc
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
 function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return 'Soon'; if (t.kind === 'note') return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
+function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
+  const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
+  const hue = el ? getComputedStyle(el).getPropertyValue('--h') || '#8fb8ff' : '#8fb8ff';
+  if (el) { el.classList.remove('pop'); void el.getBBox(); el.classList.add('pop'); }
+  if (c) { c.style.setProperty('--h', hue.trim() || '#8fb8ff'); c.classList.remove('flash'); void c.getBBox(); c.classList.add('flash'); }
+}
 function pressCenter(on) { $('cbtn').setAttribute('transform', on ? 'scale(.95)' : ''); }
 function doSelect() {
-  settleNow(); clunk(); setList(false);
+  settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
   const t0 = tgt(it); if (t0 && t0.kind === 'cart') return cartToggle(t0); if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');

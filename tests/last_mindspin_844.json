@@ -147,7 +147,7 @@
  [
   "a flung ring keeps counting",
   true,
-  "(76, 246)"
+  "(75, 248)"
  ],
  [
   "on-screen Sound and Resistance buttons switch packs and resistance",
@@ -222,7 +222,7 @@
  [
   "Select moves through beat patterns (4 in 4 presses)",
   true,
-  "{'Reggaeton', 'Boom-bap', 'Hip-hop', 'Trap'}"
+  "{'Trap', 'Reggaeton', 'Boom-bap', 'Hip-hop'}"
  ],
  [
   "hold Select stops the beat",
@@ -242,7 +242,7 @@
  [
   "Home leaves FidgetSpin",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.8', 'bead1.0']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.9', 'bead1.0']}"
  ],
  [
   "cross Forward enters ArtSpin",
@@ -262,12 +262,12 @@
  [
   "cross centre Shuffle jumps to a random artwork",
   true,
-  "{'frame': 'lingo.japanese', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['snap', 'idle', 'idle'], 'n': [3, 56, 160], 'sel': ['lingo.japanese.politeness', 'wk2023', 'wk2170']}"
+  "{'frame': 'wisdom.greeks', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['idle', 'idle', 'idle'], 'n': [3, 7, 160], 'sel': ['wisdom.greeks.aristotle', 'wisdom.greeks.socrates', 'wk2183']}"
  ],
  [
-  "Shuffle reaches many portals, not just ArtSpin (9 in 14 presses)",
+  "Shuffle reaches many portals, not just ArtSpin (8 in 14 presses)",
   true,
-  "['art', 'astro', 'blown', 'food', 'history', 'lingo', 'music', 'nature', 'travel']"
+  "['art', 'astro', 'blown', 'lingo', 'lit', 'music', 'nature', 'wisdom']"
  ],
  [
   "no script errors after shuffling",
