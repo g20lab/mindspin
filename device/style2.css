@@ -273,3 +273,9 @@
 #article .chips{display:flex;flex-wrap:wrap;gap:6px}
 #article .credit a{color:#9cc2ff}
 #article button.chip{margin-left:6px;padding:5px 11px;border-radius:14px;border:1px solid rgba(127,178,255,.5);background:rgba(78,161,255,.12);color:#cfe1ff;font:600 12px Inter,system-ui,sans-serif}
+
+/* the selected icon lights up softly in its portal's colour; a little brighter while its ring is spinning */
+#wheel g.lit{filter:drop-shadow(0 0 3px var(--h));transition:filter .25s ease}
+#wheel g.lit.hot{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 9px var(--h))}
+#wheel g.lit > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
+#wheel g.lit text{fill:#fff}

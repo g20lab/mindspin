@@ -386,6 +386,7 @@ const P = {
   down: '<path d="M6 9l6 6 6-6"/>',
   leaf: '<path d="M5 19c0-9 5-14 15-15-1 10-6 15-15 15zM5 19l8-8"/>', fork: '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 3c-2 1-3 4-3 7h3v11"/>',
   rocket: '<path d="M12 2.5c3.5 2.5 5 6.5 4.5 11.5h-9C7 9 8.5 5 12 2.5zM7.5 14L5 18l3.5-1M16.5 14l2.5 4-3.5-1M10 18h4l-2 3.5z"/><circle cx="12" cy="9" r="1.6"/>',
+  yogi: '<circle cx="12" cy="4.6" r="2.1"/><path d="M12 7v6.2M12 9.2c-1.6 1.2-3.3 2.6-4.6 4.4l-2.3.5M12 9.2c1.6 1.2 3.3 2.6 4.6 4.4l2.3.5M3.8 19.2c2.7-2.2 5.6-2.6 8.2-1.4 2.6-1.2 5.5-.8 8.2 1.4M6.4 19.4c2.4 1.6 8.8 1.6 11.2 0"/>',
   chat: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', lamp: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   burst: '<path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"/><circle cx="12" cy="12" r="2.6"/>',
   spinner: '<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.8"/><circle cx="6" cy="15.5" r="2.8"/><circle cx="18" cy="15.5" r="2.8"/><path d="M12 7.8v2M10.2 13.1l-2 1.2M13.8 13.1l2 1.2"/>',
@@ -628,6 +629,8 @@ function renderRing(i, force) {
     if (el._k !== key) { el.innerHTML = iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : ''); el._k = key; }
     const ang = (dp - k) * r.step;
     el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
+    const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle';   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
+    if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
     el.style.opacity = clamp((182 - Math.abs(ang)) / 22, 0, 1);
   }
 }
@@ -717,7 +720,7 @@ function jumpMark(i) {
   const el = $('jump'); el.textContent = k.toUpperCase(); el.classList.add('on'); clearTimeout(jmT); jmT = setTimeout(() => el.classList.remove('on'), 450);
 }
 function scheduleSettle(i) { const r = RG[i]; clearTimeout(r.st); r.st = setTimeout(() => settle(i), 110); }
-function settle(i) { const r = RG[i]; if (r.mode !== 'idle') return; const s = sel(i);
+function settle(i) { const r = RG[i]; if (r.mode !== 'idle') return; renderRing(i, true); const s = sel(i);
   const kn = NODES[r.key]; if (kn && kn.kind === 'slice' && kn.c && kn.total > kn.c.length && mod(Math.round(r.pos), r.list.length) > r.list.length - 40) loadSlice(kn, true);
   if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length);
   const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); }
@@ -727,7 +730,7 @@ function settleNow() {
   RG.forEach((r, i) => { const s = sel(i); if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length); const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); } }); }
 
 /* ================= navigation ================= */
-function setFocus(i) { S.focus = i; RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
+function setFocus(i) { const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
 function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (inFidget()) return 'Fling'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }

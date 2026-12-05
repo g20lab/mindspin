@@ -56,7 +56,7 @@ const PORTALS = (() => {
       ['French', ['Greetings', 'At the café', 'Sayings']],
       ['Japanese', ['Greetings', 'Politeness', 'Seasons']],
       ['Word origins', ['Borrowed words', 'Odd etymologies']]]),
-    P('wisdom', 'WisdomSpin', 'lamp', '#b9a03c', 'Old ideas that still work.', 'Public-domain quotations', [
+    P('wisdom', 'WisdomSpin', 'yogi', '#b9a03c', 'Old ideas that still work.', 'Public-domain quotations', [
       ['Stoics', ['Marcus Aurelius', 'Seneca', 'Epictetus']],
       ['East', ['Confucius', 'Laozi', 'The Buddha']],
       ['Greeks', ['Socrates', 'Plato', 'Aristotle']],
