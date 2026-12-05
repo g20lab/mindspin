@@ -1,3 +1,4 @@
+import sys
 #!/usr/bin/env python3
 """MindSpin device tests (v0.3.0): headless Chrome with emulated touch (CDP). Not a real-iPhone test.
 Usage: python3 tests/run_mindspin.py [height] [width]"""
@@ -16,6 +17,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=2, is_mobile=True, has_touch=True)
     page = ctx.new_page(); errs = []
+    try:   # this test machine's shared connection is throttled by Wikipedia; a patient local relay stands in for a normal phone's connection
+        sys.path.insert(0, '/tmp'); import wroute; wroute.attach(page)
+    except Exception: pass
     page.on('pageerror', lambda e: errs.append(str(e)))
     page.on('console', lambda m: m.type == 'error' and not any(k in m.text for k in ('net::', 'ERR_')) and errs.append(m.text))
     page.add_init_script("try{localStorage.clear()}catch(e){}")
@@ -79,7 +83,8 @@ with sync_playwright() as p:
         arc(160, -10, 22); settle(); s2 = st()
         check(f'{name}: Select enters it and the outer ring spins through its own sections', s['frame'] == name and s2['frame'] == name and s2['sel'][0].startswith(name + '.'), (s['frame'], s2['sel']))
     tap(120, 0); settle(); tap(20, 0); settle()
-    check('Select on a pick with no content yet says it opens soon', 'opens soon' in page.inner_text('#toast'), page.inner_text('#toast'))
+    page.wait_for_timeout(2500); s3 = page.evaluate("()=>({f:__as.NODES[__as.S.frame].kind, n:__as.RG.map(r=>r.list.length)})")
+    check('Select on a pick goes in and the rings never run out', s3['f'] == 'pick' and all(x > 0 for x in s3['n']), s3)
     page.evaluate("()=>__as.goHome()"); settle(); page.evaluate("()=>{__as.jumpTo('music',true)}"); settle()
     arc(160, 10, -22); settle(); arc(160, 10, -22); settle(); s = st()
     check('turning back two detents returns to FidgetSpin', s['sel'][0] == 'fidget', s['sel'])

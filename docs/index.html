@@ -304,6 +304,30 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .card .s{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .frame.port{height:auto;width:42%;max-height:86%}
 
+/* full screen artwork */
+#zoom{position:fixed;inset:0;z-index:200;background:#000;display:none;align-items:center;justify-content:center;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+#zoom.on{display:flex}
+#zoom .zi{max-width:100vw;max-height:100vh;object-fit:contain;transform-origin:center;will-change:transform;pointer-events:none}
+#zoom .zcap{position:absolute;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));color:#e8e8e8;font:13px/1.4 Inter,system-ui,sans-serif;pointer-events:none}
+#zoom .zcap span{display:block;opacity:.55;font-size:11px;margin-top:3px}
+#zoom .zx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:20px;border:0;background:rgba(40,40,44,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+#zoom .zx svg{width:22px;height:22px}
+#screen .frame img,#screen img.bgart,#article .hero img.full,#article img.chimg{cursor:zoom-in}
+/* encyclopedia screen + deep dive */
+.card.wiki p.lead{margin:8px 0 6px;font:13px/1.45 Inter,system-ui,sans-serif;color:#cfd3d8;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#article h2.chh{font:700 22px/1.2 Georgia,serif;margin:34px 0 4px;padding-top:18px;border-top:1px solid #2a2c30}
+#article h3.ch{font:600 21px/1.25 Georgia,serif;margin:28px 0 6px}
+#article h3.ch span{display:block;font:600 11px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#c8943e;margin-bottom:5px}
+#article img.chimg{max-width:100%;max-height:240px;border-radius:6px;display:block;margin:8px 0}
+#article details{margin:10px 0}
+#article details summary{cursor:pointer;color:#7fb2ff;font-weight:600;padding:8px 0;list-style:none}
+#article details summary::-webkit-details-marker{display:none}
+#article details[open] summary{color:#9aa0a8}
+#article h5{font:600 14px/1.3 Inter,system-ui,sans-serif;margin:16px 0 4px;color:#d9dce0}
+#article .chips{display:flex;flex-wrap:wrap;gap:6px}
+#article .credit a{color:#9cc2ff}
+#article button.chip{margin-left:6px;padding:5px 11px;border-radius:14px;border:1px solid rgba(127,178,255,.5);background:rgba(78,161,255,.12);color:#cfe1ff;font:600 12px Inter,system-ui,sans-serif}
+
 </style>
 </head>
 <body>
@@ -7642,6 +7666,7 @@ function facets(w) {
     mk('era', (Math.abs(near[near.length - 1].y - w.y) <= 30 ? 'Same era · ' : 'Closest in time · ') + near.length, 'i:clock', { c: near.map(o => portal(w.id + 'e', o.id)) }),
     mk('place', 'Made in ' + w.pl, 'i:pin', { c: chans.concat(samePlace.map(o => portal(w.id + 'p', o.id))) }),
     mk('make', 'Medium & making', 'i:brush', { relIds: sameFam.map(o => o.id) })];
+  if (LIVE) { const th = mk('threads', 'Follow the threads', 'i:link', {}); th.c = threadsOf(w, th); if (th.c.length) list.push(th); }
   if (byArtist.length) list.push(mk('artist', 'More by ' + w.artist.n.split(' ').slice(-1)[0], 'i:user', { c: byArtist.map(o => portal(w.id + 'a', o.id)) }));
   list.forEach(f => { (f.c || []).forEach(x => { if (x.kind === 'chan') { x.parent = f.id; NODES[x.id] = x; } }); });
   return (FAC[w.id] = list);
@@ -7652,18 +7677,158 @@ const BEADS = [12, 10, 8].map((k, i) => Array.from({ length: k }, (_, j) => ({ i
 const inFidget = () => S.frame === 'fidget';
 function kidsOfNode(n) {
   if (!n) return [];
+  if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home') return kidsRaw(n);
+  const k = kidsRaw(n); return k && k.length ? k : fallbackKids(n);
+}
+/* Nothing is ever a dead end: when a node has nothing of its own underneath, the ring fills with its nearest neighbours
+   (same section, then the level above), and finally the portals themselves. */
+function fallbackKids(n) {
+  const out = [], seen = new Set([n.id]);
+  for (let a = NODES[n.parent]; a && out.length < 6; a = NODES[a.parent]) {
+    (a.kidsW || a.c || []).forEach(x => { const id = x.ref || x.id; if (seen.has(id) || x.kind === 'note' || x.id === n.id) return; seen.add(id); out.push(portal(n.id + 'f', id)); });
+    if (a.kind === 'portal' || a.kind === 'home') break;
+  }
+  if (out.length < 6) PORTALS.forEach(P => { if (!seen.has(P.id)) out.push(portal(n.id + 'f', P.id)); });
+  return out;
+}
+function kidsRaw(n) {
+  if (!n) return [];
   if (n.ref) return kidsOfNode(NODES[n.ref]);
   if (n.id === 'fidget') return BEADS[0];
   if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
   if (n.kind === 'slice') return sliceKids(n);
-  if (n.kind === 'work') { if (n.live && !n.ok) { ensureObj(n); return []; } return facets(n); }
+  if (n.kind === 'wiki') return wikiKids(n);
+  if (n.kind === 'pick' && LIVE) { n.q = n.q || n.n; n.ctx = n.ctx || (NODES[n.parent] || {}).n; return wikiKids(n); }
+  if (n.kind === 'work') { if (n.live && !n.ok) { ensureObj(n); return liveNeighbours(n); } return facets(n); }
   if (n.c && n.c.length) return n.c;
   if (n.relIds) return relCache[n.id] || (relCache[n.id] = n.relIds.filter(id => NODES[id]).map(id => portal(n.id, id)));
   return [];
 }
 const tgt = it => it && it.ref ? NODES[it.ref] : it;
+/* ---- Wikipedia: deep reading and endless connections (hosted site only). Text is CC BY-SA, credited and linked wherever shown. ---- */
+const WP = 'https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&';
+const WCACHE = new Map(), TCACHE = new Map(), META = new Map(), WKEY = new Map(); let WN = 0;
+const jget = (u, tries = 3) => fetch(u).then(r => {   // waits and retries if Wikipedia asks us to slow down
+  if (r.ok) return r.json();
+  if ((r.status === 429 || r.status >= 500) && tries > 1) { const w = Math.min(8, +(r.headers.get('retry-after') || 2)) * 1000 + Math.random() * 600; return new Promise(res => setTimeout(res, w)).then(() => jget(u, tries - 1)); }
+  return Promise.reject(r.status); });
+const wURL = t => 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_'));
+function wTitle(q, ctx) {   // the exact page when it exists and isn't a disambiguation page, otherwise the best search hit
+  const k = q + '|' + (ctx || ''); if (TCACHE.has(k)) return TCACHE.get(k);
+  const p = jget(WP + 'action=query&redirects=1&prop=pageprops&ppprop=disambiguation&titles=' + encodeURIComponent(q)).then(d => {
+    const pg = ((d.query || {}).pages || [])[0];
+    if (pg && !pg.missing && !pg.invalid && !(pg.pageprops && 'disambiguation' in pg.pageprops)) return pg.title;
+    return jget(WP + 'action=query&list=search&srlimit=1&srsearch=' + encodeURIComponent(q + (ctx ? ' ' + ctx : ''))).then(r => ((r.query || {}).search[0] || {}).title || null);
+  }).catch(() => null);
+  TCACHE.set(k, p); return p;
+}
+function wFromWikidata(url) {
+  const q = (url || '').split('/').pop(); if (!/^Q\d+$/.test(q)) return Promise.resolve(null);
+  if (TCACHE.has(q)) return TCACHE.get(q);
+  const p = jget('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks&sitefilter=enwiki&ids=' + q)
+    .then(d => (((d.entities || {})[q] || {}).sitelinks || {}).enwiki ? d.entities[q].sitelinks.enwiki.title : null).catch(() => null);
+  TCACHE.set(q, p); return p;
+}
+const STOPH = /^(see also|references|notes|further reading|external links|bibliography|sources|citations|footnotes|gallery|works cited|explanatory notes|selected works|list of works|discography|filmography)$/i;
+const JUNK = '.reference,.reflist,.references,.navbox,.vertical-navbox,.hatnote,.mw-editsection,.sistersitebox,.metadata,.ambox,.noprint,.mw-empty-elt,.shortdescription,style,.infobox,.thumb,figure,table,.gallery,.mw-references-wrap,sup';
+function wPage(title) {
+  if (WCACHE.has(title)) return WCACHE.get(title);
+  const p = jget(WP + 'action=parse&redirects=1&prop=text&disabletoc=1&disableeditsection=1&page=' + encodeURIComponent(title)).then(d => {
+    const doc = new DOMParser().parseFromString(d.parse.text, 'text/html'), root = doc.querySelector('.mw-parser-output') || doc.body;
+    const seen = new Set([d.parse.title]), links = [];
+    root.querySelectorAll('a[href^="/wiki/"]').forEach(a => {
+      if (a.closest('.reference,.reflist,.references,.navbox,.vertical-navbox,.hatnote,.sistersitebox,.metadata,.ambox,.mw-references-wrap')) return;
+      let t; try { t = decodeURIComponent(a.getAttribute('href').slice(6).split('#')[0]).replace(/_/g, ' '); } catch (e) { return; }
+      if (!t || t.includes(':') || seen.has(t) || /^(\d{1,4}s?( BC| AD| BCE| CE)?|\d{1,2}(st|nd|rd|th) century( BC)?|List of .*|ISBN)$/i.test(t) || /^(January|February|March|April|May|June|July|August|September|October|November|December) \d/.test(t)) return;
+      seen.add(t); links.push(t);
+    });
+    let stop = false; for (const h of root.querySelectorAll('h2')) if (STOPH.test(h.textContent.trim())) { const box = h.closest('.mw-heading') || h; let x = box; while (x) { const nx = x.nextElementSibling; x.remove(); x = nx; } break; }
+    root.querySelectorAll(JUNK).forEach(e => e.remove());
+    const secs = [{ h: '', ps: [] }]; let words = 0;
+    root.querySelectorAll('h2,h3,p,li,blockquote').forEach(el => {
+      if (el.tagName === 'LI' && el.querySelector('ul,ol')) return;
+      const tx = el.textContent.replace(/\[(\d+|[a-z]|citation needed|note \d+)\]/g, '').replace(/\s+/g, ' ').trim(); if (!tx) return;
+      if (/^H[23]$/.test(el.tagName)) { secs.push({ h: tx, sub: el.tagName === 'H3', ps: [] }); return; }
+      if (el.closest('li') && el.tagName !== 'LI') return;
+      secs[secs.length - 1].ps.push(el.tagName === 'LI' ? '• ' + tx : tx); words += tx.split(' ').length;
+    });
+    return { title: d.parse.title, url: wURL(d.parse.title), secs: secs.filter(x => x.ps.length), links: links.slice(0, 160), words };
+  });
+  p.catch(() => WCACHE.delete(title)); WCACHE.set(title, p); return p;
+}
+function wMeta(nodes) {   // short descriptions and pictures for a batch of connections
+  const need = nodes.filter(n => n.title && !META.has(n.title)); const out = [];
+  for (let i = 0; i < need.length; i += 50) out.push(need.slice(i, i + 50));
+  return out.reduce((pr, batch, bi) => pr.then(() => bi ? new Promise(r => setTimeout(r, 1200)) : 0).then(() => jget(WP + 'action=query&redirects=1&prop=pageimages|description&piprop=thumbnail|original&pithumbsize=320&titles=' + encodeURIComponent(batch.map(n => n.title).join('|'))).then(d => {
+    const red = {}; ((d.query || {}).redirects || []).forEach(r => red[r.to] = (red[r.to] || []).concat(r.from)); ((d.query || {}).normalized || []).forEach(r => red[r.to] = (red[r.to] || []).concat(r.from));
+    ((d.query || {}).pages || []).forEach(pg => { const m = { d: pg.description || '', th: (pg.thumbnail || {}).source || '', big: (pg.original || {}).source || '', miss: !!pg.missing }; [pg.title].concat(red[pg.title] || []).forEach(t => META.set(t, m)); });
+    batch.forEach(n => { applyMeta(n); refreshLive(n.id); });
+  }).catch(() => {})), Promise.resolve());
+}
+function applyMeta(n) { const m = META.get(n.title); if (!m) return; n.desc = m.d; if (m.th) { IMG[n.id] = m.th; n.big = m.big; } }
+function wNode(parent, title, opt) {   // one connection: a Wikipedia page hanging off `parent` in the wheel
+  const key = parent.id + '|' + (title || (opt && (opt.wd || opt.q))); if (WKEY.has(key)) return NODES[WKEY.get(key)];
+  const id = 'wk' + (++WN), n = Object.assign({ id, kind: 'wiki', title, n: title, parent: parent.id, pt: parent.pt, ic: 'i:link' }, opt || {});
+  NODES[id] = n; WKEY.set(key, id); if (title) applyMeta(n); return n;
+}
+const wordsOf = s => (s || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(x => x.length > 2 && !/^(the|and|with|from|for|his|her)$/.test(x));
+function wLoad(n) {
+  if (n.page || n.nowiki) return Promise.resolve(n); if (n.busy) return n.busy;
+  const find = n.title ? Promise.resolve(n.title) : (n.wd ? wFromWikidata(n.wd) : Promise.resolve(null)).then(t => t || (n.q ? wTitle(n.q, n.ctx) : null));
+  n.busy = find.then(t => {
+    if (t && n.strict) { const a = wordsOf(t), b = wordsOf(n.strict); if (!b.length || b.filter(x => a.includes(x)).length / b.length < .6) t = null; }
+    if (!t) { n.nowiki = true; n.busy = null; refreshLive(n.id); return n; }
+    n.title = t; if (n.lab) n.n = n.lab + ' · ' + t; else n.n = t;
+    return wPage(t).then(pg => {
+      n.page = pg; n.title = pg.title; const kids = pg.links.map(l => wNode(n, l)); n.kidsW = kids.length ? kids : null; n.busy = null;
+      refreshLive(n.id); wMeta([n].concat(kids)); return n;
+    });
+  }).catch(() => { n.busy = null; return n; });
+  return n.busy;
+}
+function wikiKids(n) { if (n.kidsW) return n.kidsW; if (!n.nowiki) wLoad(n); return fallbackKids(n); }
+/* The threads out of a work: the work itself, its artist, its time, its place. Each one opens a whole web of further connections. */
+function threadsOf(w, at) {
+  if (!LIVE) return [];
+  const sur = w.artist ? w.artist.n.split(' ').slice(-1)[0] : (w.artName || '').split(' ').slice(-1)[0];
+  const out = [];
+  if (w.live ? w.wdObj : w.artist) out.push(wNode(at, null, { lab: 'The work', n: 'The work · ' + w.n, wd: w.wdObj, q: w.live ? null : w.n + ' ' + sur + ' painting', strict: w.live ? null : w.n }));
+  const an = w.artist ? w.artist.n : w.artName;
+  if (an || w.wdArt) out.push(wNode(at, null, { lab: 'The artist', n: 'The artist · ' + (an || 'loading'), wd: w.wdArt, q: an || null }));
+  const cent = y => { const c = Math.floor(Math.abs(y) / 100) + 1, sf = c % 100 > 10 && c % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[c % 10] || 'th'); return c + sf + '-century' + (y < 0 ? ' BC' : ''); };
+  const tq = w.live ? (w.per || w.cult || (w.y ? cent(w.y) + ' ' + (w.nat || '') + ' ' + (w.cls || 'art').toLowerCase() : '')).trim() : (w.move ? w.move.n : ''), tctx = w.live ? (w.move ? w.move.n : '') : 'art';
+  if (tq) out.push(wNode(at, null, { lab: 'The time', n: 'The time · ' + tq, q: tq, ctx: tctx }));
+  const pq = (w.live ? (w.city || w.pl) : w.pl || '').split(',')[0].trim();
+  if (pq) out.push(wNode(at, null, { lab: 'The place', n: 'The place · ' + pq, q: pq, ctx: w.co && w.co !== pq ? w.co : '' }));
+  return out;
+}
+function wikiScreen(t) {
+  if (!t.page && !t.nowiki) wLoad(t);
+  const pg = t.page, lead = pg ? (pg.secs[0] || { ps: [] }).ps.join(' ') : '', p = t.pt || {}, nk = (t.kidsW || []).length;
+  const pic = IMG[t.id];
+  return (pic ? `<img class="bgart kb" src="${esc(pic)}" alt="">` : `<div class="stub" style="--h:${p.hue || '#5b6b8a'}"><div class="glyph">${svgI('link')}</div></div>`) +
+    `<div class="shadeL"></div><div class="card wiki"><div class="k">${esc(p.n || 'MindSpin')}${t.lab ? ' · ' + esc(t.lab) : ''}</div><h2>${esc(t.title || t.n)}</h2>${t.desc ? `<div class="s">${esc(t.desc)}</div>` : ''}
+    <p class="lead">${t.nowiki ? 'No encyclopedia page found for this one. Its neighbours are on the ring.' : pg ? esc(lead.slice(0, 340)) + (lead.length > 340 ? '…' : '') : 'Finding connections…'}</p>
+    <div class="m">${pg ? `<span class="pill ready">${nk} connections · Select</span><span class="pill">Open · read ${Math.max(1, Math.round(pg.words / 230))} min</span>` : ''}</div>
+    ${pg ? `<div class="src">From Wikipedia · CC BY-SA</div>` : ''}</div>`;
+}
+function wikiBody(pg, all) {   // all sections, as readable chapters
+  return pg.secs.map((sc, i) => (i && sc.h ? `<h${sc.sub ? 5 : 4}>${esc(sc.h)}</h${sc.sub ? 5 : 4}>` : '') + sc.ps.map(x => `<p>${esc(x)}</p>`).join('')).join('');
+}
+function chapterHTML(n, i) {
+  const pg = n.page; if (!pg) return '';
+  const lead = (pg.secs[0] || { ps: [] }).ps, rest = { ...pg, secs: [{ h: '', ps: lead.slice(2) }].concat(pg.secs.slice(1)) };
+  return `<h3 class="ch"><span>${esc(n.lab || '')}</span>${esc(pg.title)}</h3>${IMG[n.id] ? `<img class="chimg" src="${esc(IMG[n.id])}" alt="" data-zoom="${n.id}">` : ''}${n.desc ? `<p class="meta">${esc(n.desc)}</p>` : ''}
+    ${lead.slice(0, 2).map(x => `<p>${esc(x)}</p>`).join('')}
+    <details><summary>Read the full chapter · ${Math.max(1, Math.round(pg.words / 230))} min</summary>${wikiBody(rest)}</details>
+    <p class="credit">From Wikipedia's article <a href="${pg.url}" target="_blank" rel="noopener">${esc(pg.title)}</a>, CC BY-SA 4.0. <button class="chip" data-go="${n.id}">Spin its ${(n.kidsW || []).length} connections</button></p>`;
+}
 /* ---- live Met loading ---- */
 const OBJ = new Map(), QUEUE = []; let inflight = 0;
+function liveNeighbours(w) {   // while a Met object loads, its neighbours in the same department and period show at once
+  const sl = NODES[w.parent], list = (sl && sl.c) || [], i = list.indexOf(w);
+  return list.slice(Math.max(0, i - 8), i + 9).filter(x => x !== w && x.kind === 'work').map(x => portal(w.id + 'n', x.id));
+}
 function sliceKids(n) {
   if (!n.c) { loadSlice(n); const ld = n.id + '~load'; NODES[ld] = NODES[ld] || { id: ld, kind: 'note', n: 'Loading from the Met…', ic: 'i:clock', parent: n.id }; return [NODES[ld]]; }
   return n.c;
@@ -7698,7 +7863,8 @@ function applyObj(w, o) {
   w.pl = o.city || o.region || o.country || o.culture || ''; w.co = o.country || '';
   w.fr = o.classification === 'Paintings' ? 'gilt' : 'none';
   w.s = [o.objectName, o.culture, o.period || o.dynasty].filter(Boolean).join(' · ') + (o.artistDisplayName ? '. By ' + o.artistDisplayName + (o.artistDisplayBio ? ' (' + o.artistDisplayBio + ')' : '') : '') + '. ' + (o.creditLine || '');
-  if (o.isPublicDomain && o.primaryImageSmall) IMG[w.id] = o.primaryImageSmall; else w.noimg = true;
+  w.wdObj = o.objectWikidata_URL || ''; w.wdArt = o.artistWikidata_URL || ''; w.artName = o.artistDisplayName || ''; w.per = o.period || o.dynasty || o.reign || ''; w.cult = o.culture || ''; w.city = o.city || ''; w.nat = o.artistNationality || ''; w.cls = o.classification || '';
+  if (o.isPublicDomain && o.primaryImageSmall) { IMG[w.id] = o.primaryImageSmall; w.big = o.primaryImage || ''; } else w.noimg = true;
   (window.ART_META = window.ART_META || {})[w.id] = { url: o.objectURL, oid: o.objectID, lic: o.isPublicDomain ? 'CC0 (Met Open Access)' : 'Image not open access', mus: 'The Met', museum: 'The Metropolitan Museum of Art' };
   kidsCheck(w); delete FAC[w.id]; refreshLive(w.id, w);
 }
@@ -7712,7 +7878,7 @@ function refreshLive(id) { rlSet.add(id); clearTimeout(rlT); rlT = setTimeout(()
   const f = focusItem(); if (f && ids.has(tgt(f).id)) { S.viewId = null; commitView(true); }
   RG.forEach((r, i) => { if (i < 2 && ids.has((sel(i) || {}).id) && RG[i + 1].key !== (sel(i) || {}).id) fillRings(i + 1); });
 }, 60); }
-const hasKids = t => t && (t.kind === 'work' || t.kind === 'home' || t.kind === 'slice' || t.id === 'fidget' || (t.c && t.c.length));
+const hasKids = t => !!t && t.kind !== 'note';   // every node leads somewhere (see fallbackKids)
 function chain(n) { const out = []; while (n) { out.unshift(n); n = n.parent ? NODES[n.parent] : null; } return out; }
 /* Images arrive in bundles (p/NN.jpg): fetched on first need, cut into blob URLs; a colour study shows for the moment it takes. */
 const BLOB = {}, PACK = {};
@@ -7726,8 +7892,9 @@ function loadPack(n) {
 function refreshImages() {
   try { S.viewId = null; commitView(true); RG.forEach((r, i) => { r.els.forEach(e => e._k = null); renderRing(i, true); }); if (S.art) showArticle(S.art); } catch (e) {}
 }
-function imgURL(w, size) { if (w.live) { if (!w.ok) ensureObj(w); const li = liveImg(w); if (li) return Study.make(w, size); } const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
+function imgURL(w, size) { if (w.kind === 'wiki') return IMG[w.id] || ''; if (w.live) { if (!w.ok) ensureObj(w); const li = liveImg(w); if (li) return Study.make(w, size); } const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
 const imgOf = w => imgURL(w);
+const bigOf = w => w.big || String(imgOf(w)).replace('/web-large/', '/original/').replace('!900,900', '!2400,2400').replace(/\/1280px-/, '/2560px-');
 const thumbOf = w => imgURL(w, 72);
 
 /* ================= icons ================= */
@@ -7743,6 +7910,7 @@ const P = {
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', book: '<path d="M4 4.5h6.5a2 2 0 0 1 1.5 1v14a2.5 2.5 0 0 0-1.5-.8H4zM20 4.5h-6.5a2 2 0 0 0-1.5 1v14a2.5 2.5 0 0 1 1.5-.8H20z"/>',
   look: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5M10.5 8v5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   pin: '<path d="M12 21s-6-6.4-6-11a6 6 0 0 1 12 0c0 4.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>', brush: '<path d="M14.5 4.5l5 5-8 8-5-5zM6.5 12.5c-2 .5-3 2.3-3 4.5 0 1.6-.8 2.5-1.5 3 3.5.5 7-.5 7.5-4.5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', plane: '<path d="M2.5 13.5l8-2 4-7.5 2 .5-2 7.5 6 1.5v2l-6-.5-2 5.5-2-.5.5-5.5-8 .5z"/>',
   back: '<path d="M10 6l-6 6 6 6M4 12h16"/>', shuffle: '<path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3.1-1.6 4.2-3.5M13.3 9.5C14.4 8 15.6 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
   list: '<path d="M4 6h16M4 12h16M4 18h16"/>', open: '<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
@@ -7759,7 +7927,7 @@ const P = {
 const svgI = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
 let clipN = 0;
 function specOf(it) { const t = tgt(it); if (!t) return 'i:book';
-  if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
+  if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'wiki') { if (IMG[t.id]) return 'img:' + t.id; const w = (t.title || t.n).replace(/^The (work|artist|time|place) · /, '').replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '··').slice(0, 2)).toUpperCase()); } if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
 function iconSVG(spec, r, rc) {
   const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
   if (kind === 'img') {
@@ -8165,6 +8333,7 @@ function screenHTML(it) {
   const t = tgt(it);
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
+  if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
   if (t.fidget || t.soon) return portalCard(t);
   if (t.kind === 'work') {
     const fr = t.fr, shape = (t.sh === 'land' || t.sh === 'sea' || t.sh === 'room') ? 'land' : 'port';
@@ -8303,6 +8472,19 @@ function renderList() {
 function chipsFor(items) { return `<div class="chips">${items.map(it => { const t = tgt(it); return `<button data-go="${esc(t.id)}"><svg viewBox="-17 -17 34 34">${iconSVG(specOf(it), 15.5, '#9aa0a8')}</svg>${esc(t.n)}</button>`; }).join('')}</div>`; }
 function showArticle(id) {
   const t = NODES[id]; S.art = id; let html = '';
+  if (t.kind === 'wiki' || t.kind === 'pick') {
+    if (!t.page) { if (t.nowiki || !LIVE) { S.art = null; return toast('No reading for this one yet. Select to follow its neighbours.'); } toast('Loading the reading…'); wLoad(t).then(() => { if (t.page) showArticle(id); }); S.art = null; return; }
+    const pg = t.page, pic = IMG[t.id];
+    html = `<div class="hero">${pic ? `<img class="bg" src="${esc(pic)}" alt=""><img class="full" src="${esc(pic)}" alt="" data-zoom="${t.id}">` : ''}</div>
+      <div class="body"><div class="k">${esc((t.pt || {}).n || 'MindSpin')}${t.lab ? ' · ' + esc(t.lab) : ''}</div><h1>${esc(pg.title)}</h1>${t.desc ? `<p class="meta">${esc(t.desc)}</p>` : ''}
+      <p class="meta">${Math.max(1, Math.round(pg.words / 230))} min read</p>${wikiBody(pg)}
+      <h4>Connections</h4><div class="chips">${(t.kidsW || []).slice(0, 18).map(k => `<button class="chip" data-go="${k.id}">${esc(k.title)}</button>`).join('')}</div>
+      <p class="credit">From Wikipedia's article <a href="${pg.url}" target="_blank" rel="noopener">${esc(pg.title)}</a>, CC BY-SA 4.0. Pictures from Wikimedia Commons.</p></div>`;
+    $('article').innerHTML = `<button class="ib close" id="aClose" aria-label="Close">${svgI('down')}</button>` + html;
+    $('article').scrollTop = 0; $('article').classList.add('on'); $('aClose').onclick = back;
+    $('article').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
+    return;
+  }
   if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') {
     const w = t.work || t; if (w.live && !w.ok) { ensureObj(w).then(() => showArticle(id)); return; }
     const f = facets(w), by = w.by ? w.by : w.artist ? w.artist.n + ' (' + w.artist.nat + ', ' + w.artist.life + ')' : (w.move ? w.move.n : '');
@@ -8312,15 +8494,23 @@ function showArticle(id) {
       <h4>${esc(w.hdr || (w.auto ? 'About the artist' : 'Story'))}</h4><p>${esc(w.s)}</p>${w.lk ? '<h4>Look closer</h4><p>' + esc(w.lk) + '</p>' : ''}<h4>Medium & making</h4><p>${esc(TECH[famOf(w.m)])}</p>
       ${artF ? '<h4>More by this artist</h4>' + chipsFor(artF.c) : ''}<h4>Same era, across the collection</h4>${chipsFor(nearF.c.slice(0, 6))}
       <h4>Made in ${esc(w.pl)}</h4>${chipsFor(placeF.c.filter(x => x.ref).slice(0, 6))}<p class="credit">TravelSpin tunnel to ${esc(w.pl)}: channel coming later.</p>
+      ${LIVE ? '<div id="chapters"><h2 class="chh">Deep dive</h2><p class="meta" id="chLoad">Gathering the chapters…</p></div>' : ''}
       <p class="credit">Collection: ${esc(((window.ART_META || {})[w.id] || {}).museum || 'The Metropolitan Museum of Art')}${w.auto ? '' : ' (' + esc(w.era.dept) + ')'}. ${IMG[w.id] ? (() => { const m = (window.ART_META || {})[w.id] || {}; return 'Image: ' + esc(m.lic || 'CC0 (Met Open Access)') + (m.oid ? ', object ' + esc(m.oid) : '') + (m.url ? '. <a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + (m.src ? 'View on ' + esc(m.src) : 'View at The Met') + '</a>.' : '.'); })() : 'Image shown is an ArtSpin colour study, not the artwork. The Met’s open-access photograph will replace it.'} Text: ${w.auto ? 'museum record; artist note by ArtSpin, to be fact-checked' : 'ArtSpin editorial summary, to be fact-checked before publication'}.</p></div>`;
   }
   $('article').innerHTML = `<button class="ib close" id="aClose" aria-label="Close">${svgI('down')}</button>` + html;
   $('article').scrollTop = 0; $('article').classList.add('on'); $('aClose').onclick = back;
   $('article').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
+  if (LIVE && $('chapters')) { const w = t.work || t, th = (facets(w).find(x => x.fk === 'threads') || {}).c || [];
+    const slots = th.map((n, i) => { const d = document.createElement('section'); d.className = 'chap'; $('chapters').appendChild(d); return d; });
+    let left = th.length; if (!left) $('chLoad').remove();
+    th.forEach((n, i) => wLoad(n).then(() => { if (S.art !== id) return; slots[i].innerHTML = chapterHTML(n, i);
+      slots[i].querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
+      if (--left === 0 && $('chLoad')) { $('chLoad').remove(); if (!$('chapters').querySelector('.ch')) $('chapters').remove(); } })); }
 }
 function hideArticle() { S.art = null; $('article').classList.remove('on'); }
 function openArticle(id) {
   const t = NODES[id];
+  if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) { pushHist(); showArticle(id); return; }
   if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { pushHist(); showArticle(id); return; }
   // levels above a work: Open shows the list on the screen instead of a page
   setList(true); toast('Turn the ring or tap a row. Select to go in.');
@@ -8330,6 +8520,45 @@ function openArticle(id) {
 function openSheet(h) { $('sheet').innerHTML = '<div class="grab"></div>' + h; $('sheet').classList.add('on'); $('scrim').classList.add('on'); }
 function closeSheet() { $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
 $('scrim').onclick = closeSheet;
+/* Full screen: tap any artwork. Pinch or double-tap to zoom, drag to look around, tap or swipe down to close. */
+function zoomOpen(t) {
+  if (!t) return; const w = t.work || t, lo = w.kind === 'wiki' ? IMG[w.id] : imgOf(w), hi = w.kind === 'wiki' ? (w.big || lo) : bigOf(w);
+  if (!lo || w.hidden) return;
+  let z = $('zoom'); if (!z) { z = document.createElement('div'); z.id = 'zoom'; document.body.appendChild(z); }
+  const by = w.by || (w.artist ? w.artist.n : '');
+  z.innerHTML = `<img class="zi" src="${esc(lo)}" alt="${esc(w.n || w.title || '')}" draggable="false"><div class="zcap"><b>${esc(w.kind === 'wiki' ? (w.title || w.n) : w.n)}</b>${by ? ' · ' + esc(by) : ''}${w.dt ? ' · ' + esc(w.dt) : ''}<span>Pinch or double-tap to zoom · tap to close</span></div><button class="zx" aria-label="Close">${svgI('down')}</button>`;
+  const im = z.querySelector('.zi'); if (hi !== lo) { const pre = new Image(); pre.onload = () => { if (im.isConnected) im.src = hi; }; pre.src = hi; }
+  z.classList.add('on'); S.zoom = true;
+  let s = 1, x = 0, y = 0, pts = new Map(), g = null, lastTap = 0, tapT = 0, dy = 0;
+  const lim = () => { const W = innerWidth, H = innerHeight, mx = Math.max(0, (s - 1) * W / 2), my = Math.max(0, (s - 1) * H / 2); x = clamp(x, -mx, mx); y = clamp(y, -my, my); };
+  const put = (anim) => { im.style.transition = anim ? 'transform .22s ease' : 'none'; im.style.transform = `translate(${x}px,${y + (s === 1 ? dy : 0)}px) scale(${s})`; z.style.background = `rgba(0,0,0,${s === 1 ? Math.max(.35, 1 - Math.abs(dy) / 400) : 1})`; };
+  const close = () => { z.classList.remove('on'); S.zoom = false; setTimeout(() => { if (!z.classList.contains('on')) z.innerHTML = ''; }, 250); };
+  const zoomAt = (cx, cy, ns) => { const px = cx - innerWidth / 2 - x, py = cy - innerHeight / 2 - y; x -= px * (ns / s - 1); y -= py * (ns / s - 1); s = ns; if (s <= 1.01) { s = 1; x = 0; y = 0; } lim(); };
+  z.querySelector('.zx').onclick = e => { e.stopPropagation(); close(); };
+  z.onpointerdown = e => { z.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const a = [...pts.values()]; g = a.length === 2 ? { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), s, cx: (a[0].x + a[1].x) / 2, cy: (a[0].y + a[1].y) / 2, moved: true } : { x0: e.clientX, y0: e.clientY, px: x, py: y, t: performance.now(), moved: false }; };
+  z.onpointermove = e => { if (!pts.has(e.pointerId) || !g) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const a = [...pts.values()];
+    if (a.length === 2 && g.d) { const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); zoomAt(g.cx, g.cy, clamp(g.s * d / g.d, 1, 6)); put(); return; }
+    const mx = e.clientX - g.x0, my = e.clientY - g.y0; if (Math.abs(mx) + Math.abs(my) > 8) g.moved = true;
+    if (s > 1) { x = g.px + mx; y = g.py + my; lim(); } else dy = my; put(); };
+  z.onpointerup = z.onpointercancel = e => { pts.delete(e.pointerId); if (!g) return;
+    if (pts.size) { const r = [...pts.values()][0]; g = { x0: r.x, y0: r.y, px: x, py: y, t: performance.now(), moved: true }; return; }
+    const was = g; g = null;
+    if (s === 1 && Math.abs(dy) > 110) { dy = 0; return close(); } dy = 0; put(true);
+    if (was.moved || performance.now() - was.t > 300) return;
+    const now = performance.now(); if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; zoomAt(e.clientX, e.clientY, s > 1 ? 1 : 2.6); put(true); return; }
+    lastTap = now; tapT = setTimeout(() => { if (s === 1) close(); }, 300); };
+  z.onwheel = e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, clamp(s * Math.exp(-e.deltaY * .002), 1, 6)); put(); };
+  put();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.zoom) { const z = $('zoom'); z.classList.remove('on'); S.zoom = false; } }, true);
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('#screen .frame img, #screen img.bgart, #article .hero img.full, #article img.chimg');
+  if (!el || S.zoom) return;
+  if (el.dataset.zoom) return zoomOpen(NODES[el.dataset.zoom]);
+  if (el.closest('#article')) return zoomOpen(NODES[S.art]);
+  const t = tgt(focusItem()); if (t && (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan' || t.kind === 'wiki' || t.kind === 'pick')) { e.stopPropagation(); zoomOpen(t); }
+});
 const VAR = { A: ['Radial zones', 'Touch the ring you want and turn it. Zones reach past the visible edges; a touch near a boundary waits for your movement before choosing.'],
   B: ['Focus + lock', 'Tap a ring to focus it, then turn from anywhere on the wheel.'],
   C: ['Short stroke', 'Touch a ring’s zone and slide a short way; every ring clicks once per 30 px.'] };
@@ -8405,7 +8634,7 @@ buildWheel(); setScr(S.scr, true);
 // opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
 S.mem.home = 0; S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, ensureObj, OBJ, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
 
 </script>
