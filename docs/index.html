@@ -336,6 +336,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 .fid2 .fbtns{display:flex;gap:6px}
 .dk.ct .kitic{display:none}.dk.ct.kit .kitic{display:block}.dk.ct.kit .shic{display:none}.dk.ct.kit{color:#ffd58a}
+#cbtn{transform-box:fill-box;transform-origin:center;transition:transform .09s ease-out,filter .09s}#cbtn.beat{animation:cbeat .16s ease-out}#cbtn.beat.down{animation:cbeatd .2s ease-out}
+@keyframes cbeat{0%{transform:scale(1.035);filter:brightness(1.12)}100%{transform:none;filter:none}}@keyframes cbeatd{0%{transform:scale(1.06);filter:brightness(1.25) drop-shadow(0 0 8px #ffd58a)}100%{transform:none;filter:none}}
 
 </style>
 </head>
@@ -7972,16 +7974,17 @@ function hap() { const t = performance.now(); if (!HAP || t - hapLast < 32) retu
 const live_ = () => AC && AC.state === 'running';
 let NOISE2 = null;
 function noiseBuf() { if (!NOISE2) { const n = Math.floor(AC.sampleRate * 1.6); NOISE2 = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE2.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return NOISE2; }
+let GM = 1;   // gain multiplier: the backing beat plays a touch under your own hits
 function tone(type, f0, f1, dur, gain, at, glide) {   // one synthesised note with a pitch sweep
   const t = AC.currentTime + AT0 + (at || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type;
   o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency[glide === 'lin' ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](f1, t + dur);
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, gain * GM), t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(dest()); VOICES++; o.onended = () => VOICES--; o.start(t); o.stop(t + dur + .02); return o;
 }
 function hiss(type, f0, f1, dur, gain, at, q) {         // filtered noise with a sweep
   const t = AC.currentTime + AT0 + (at || 0), src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   src.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + dur + .02);
+  g.gain.setValueAtTime(Math.max(.0002, gain * GM), t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + dur + .02);
 }
 /* FidgetSpin sound packs: the same 18 packs as SpinDeck (deck/audio.js). Each is one family; the four rings are its voices, low (outer) to high (inner).
    The adapters let the shared pack code run on this engine's synth helpers. */
@@ -8087,12 +8090,55 @@ const KITS = [
   { n: 'Acoustic', p: { dUp: ['ride', 'Ride'], dLt: ['asnare', 'Snare'], dRt: ['tom', 'Tom'], dDn: ['akick', 'Kick'] } },
   { n: 'Percussion', p: { dUp: ['shaker', 'Shaker'], dLt: ['rim', 'Rim'], dRt: ['bongo', 'Bongo'], dDn: ['conga', 'Conga'] } }];
 function drum(k) { if (KITS[S.kit || 0].p[k]) k = KITS[S.kit || 0].p[k][0]; loopRec({ k }); if (S.fsnd) { audioInit(); if (live_()) KIT[k](); } hap(); const l = $('lcd'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
+/* Backing beat (FidgetSpin): Select starts a basic beat on the chosen drum kit; each press moves to the next pattern, then off.
+   Hold Select to stop it. A fling of the outer ring sets the tempo (until a loop is recorded, which locks it).
+   With a beat running, loops snap to whole bars so everything stays in time. The beat is its own track, never recorded into the loop. */
+const BEATS = [
+  { n: 'Four on the floor', sw: 0, k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.' },
+  { n: 'Boom-bap', sw: .14, k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+  { n: 'Hip-hop', sw: .1, k: 'x..x...x..x.....', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.x.' },
+  { n: 'Trap', sw: 0, k: 'x......x..x.....', s: '........x.......', h: 'x.x.x.xxx.x.x.xx' },
+  { n: 'Reggaeton', sw: 0, k: 'x...x...x...x...', s: '...x..x....x..x.', h: 'x.x.x.x.x.x.x.x.' },
+  { n: 'Breakbeat', sw: .06, k: 'x.x.......xx....', s: '....x..x.x..x..x', h: 'x.x.x.x.x.x.x.x.' },
+  { n: 'Half-time', sw: .08, k: 'x.........x.....', s: '........x.......', h: 'x...x...x...x...' }];
+const BK = [{ k: 'kick', s: 'snare', h: 'hat', o: 'crash' }, { k: 'k808', s: 'clap', h: 'hat', o: 'open' }, { k: 'akick', s: 'asnare', h: 'ride', o: 'crash' }, { k: 'conga', s: 'rim', h: 'shaker', o: 'bongo' }];
+const B = { on: false, i: -1, bpm: store.get('bpm', 92), start: 0, from: 0, timer: 0 };
+const s16 = () => 60 / B.bpm / 4, barLen = () => 240 / B.bpm;
+function beatTick() {
+  if (!B.on || !live_()) return; const end = AC.currentTime + .12, d = s16(), P = BEATS[B.i], K = BK[S.kit || 0];
+  const hit = (nm, g) => { GM = g; KIT[nm](); GM = 1; };
+  for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
+    const at = B.start + n * d + (mod(n, 2) ? P.sw * d : 0); if (at < B.from || at >= end) continue;
+    const st = mod(n, 16), bar = Math.floor(n / 16); AT0 = Math.max(0, at - AC.currentTime);
+    if (S.fsnd) { if (P.k[st] === 'x') hit(K.k, .95); if (P.s[st] === 'x') hit(K.s, .8); if (P.h[st] === 'x') hit(K.h, st % 4 === 0 ? .42 : .28); if (st === 0 && mod(bar, 4) === 0) hit(K.o, .4); }
+    AT0 = 0; if (st % 4 === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
+  }
+  B.from = end;
+}
+function beatPulse(down) { const c = $('cbtn'); if (!c || !inFidget()) return; c.classList.remove('beat', 'down'); void c.getBBox(); c.classList.add('beat'); if (down) c.classList.add('down'); }
+function beatSay() { if (!B.on) return fmsg('Beat off. Press Select to start one.'); fmsg(`${BEATS[B.i].n} · ${Math.round(B.bpm)} BPM · ${KITS[S.kit || 0].n} kit · Select: next · hold: stop`); }
+function beatNext() {
+  audioInit(); hap();
+  if (!B.on) {
+    B.on = true; B.i = 0;
+    if (L.len && (L.st === 'play' || L.st === 'dub')) { const n = Math.max(1, Math.round(L.len / barLen())); B.bpm = n * 240 / L.len; B.start = L.start; }   // fit the beat to the loop you already have
+    else B.start = now_() + .06;
+    B.from = now_(); clearInterval(B.timer); B.timer = setInterval(beatTick, 25); beatTick();
+  } else if (++B.i >= BEATS.length) return beatStop();
+  beatSay(); updateVerb();
+}
+function beatStop() { B.on = false; B.i = -1; clearInterval(B.timer); B.timer = 0; beatSay(); updateVerb(); }
+function beatTempo(v) {   // a fling of the outer ring sets the tempo, keeping the beat in phase
+  if (!B.on || L.len) return; const bpm = Math.round(70 + (clamp(Math.abs(v), 4, 40) - 4) / 36 * 70), t = now_(), beats = (t - B.start) / (60 / B.bpm);
+  B.bpm = bpm; B.start = t - beats * 60 / bpm; store.set('bpm', bpm); fmsg(`Tempo ${bpm} BPM · set by your spin`);
+}
+const snapGrid = t => B.on ? B.start + Math.round((t - B.start) / s16()) * s16() : t;
 /* Loop pedal (FidgetSpin): record ring clicks and drum hits, then overdub layers on top.
    States: empty → armed (starts at your first sound) → rec → play ⇄ dub; Stop → stopped; Stop again clears. */
 const L = { st: 'empty', ev: [], len: 0, t0: 0, start: 0, layer: 0, from: 0, timer: 0, raf: 0 };
 const now_ = () => AC ? AC.currentTime : performance.now() / 1000;
 function loopRec(e) {
-  if (L.st === 'armed') { L.st = 'rec'; L.t0 = now_(); L.layer = 1; loopUI(); loopHead(); }
+  if (L.st === 'armed') { L.st = 'rec'; L.t0 = snapGrid(now_()); L.layer = 1; loopUI(); loopHead(); }
   if (L.st === 'rec') L.ev.push({ ...e, t: now_() - L.t0, l: L.layer });
   else if (L.st === 'dub') L.ev.push({ ...e, t: (now_() - L.start) % L.len, l: L.layer });
 }
@@ -8106,7 +8152,7 @@ function loopTick() {   // look-ahead scheduler: places every hit precisely on t
     for (const e of L.ev) { const at = L.start + k * L.len + e.t; if (at >= L.from && at < end) { AT0 = Math.max(0, at - AC.currentTime); loopFire(e); AT0 = 0; } }
   L.from = end;
 }
-function loopPlay() { audioInit(); L.start = now_() + .05; L.from = L.start; clearInterval(L.timer); L.timer = setInterval(loopTick, 25); loopTick(); loopHead(); }
+function loopPlay(at) { audioInit(); L.start = at != null ? at : now_() + .05; L.from = Math.max(now_(), L.start); clearInterval(L.timer); L.timer = setInterval(loopTick, 25); loopTick(); loopHead(); }
 function loopHalt() { clearInterval(L.timer); L.timer = 0; cancelAnimationFrame(L.raf); }
 function loopHead() { cancelAnimationFrame(L.raf); (function f() { drawLanes(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') L.raf = requestAnimationFrame(f); })(); }
 const DRUMC = { kick: '#ff6b6b', snare: '#ff9fb0', hat: '#ffe08a', crash: '#fff3c4' };
@@ -8132,10 +8178,12 @@ function loopBtn(which) {
   if (which === 'rec') {
     if (L.st === 'empty') L.st = 'armed';
     else if (L.st === 'armed') L.st = 'empty';
-    else if (L.st === 'rec') { const len = now_() - L.t0; if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.layer = 2; L.st = 'dub'; loopPlay(); } }   // loop closes and layer 2 starts recording straight away
+    else if (L.st === 'rec') {   // with a beat on, the loop is whole bars; a first hit just before the grid wraps to the end
+      let len = now_() - L.t0; if (B.on) len = Math.max(barLen(), Math.round(len / barLen()) * barLen());
+      if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.ev = L.ev.map(e => e.t < 0 ? { ...e, t: e.t + len } : e).filter(e => e.t < len); L.layer = 2; L.st = 'dub'; loopPlay(B.on ? L.t0 + len : null); } }   // loop closes and layer 2 starts recording straight away
     else if (L.st === 'play') { if (L.layer >= 8) { toast('That’s all 8 layers. Undo one to add more.'); return loopUI(); } L.layer++; L.st = 'dub'; }
     else if (L.st === 'dub') { dropEmpty(); L.st = 'play'; }
-    else if (L.st === 'stopped') { L.st = 'play'; loopPlay(); }
+    else if (L.st === 'stopped') { L.st = 'play'; loopPlay(B.on ? B.start + Math.ceil((now_() + .05 - B.start) / barLen()) * barLen() : null); }
   } else if (which === 'stop') {
     if (L.st === 'play' || L.st === 'dub') { dropEmpty(); L.st = 'stopped'; loopHalt(); }
     else { L.st = 'empty'; L.ev = []; L.len = 0; L.layer = 0; loopHalt(); }
@@ -8269,6 +8317,7 @@ pad.addEventListener('pointermove', e => {
 });
 function endPointer(e) { const g = G.get(e.pointerId); if (!g) return; G.delete(e.pointerId); if (g.z === 'c') pressCenter(false);
   const dt = performance.now() - g.t0;
+  if (!g.moved && g.z === 'c' && inFidget() && dt >= 450 && e.type === 'pointerup') { if (B.on) beatStop(); return; }
   if (!g.moved) { if (dt < 650 && e.type === 'pointerup') tap(g); else if (g.ring != null) snapTo(g.ring); return; }
   if (g.ring != null) release(g.ring, g.samples); }
 pad.addEventListener('pointerup', endPointer); pad.addEventListener('pointercancel', endPointer); pad.addEventListener('contextmenu', e => e.preventDefault());
@@ -8285,7 +8334,7 @@ function snapTo(i, t) { const r = RG[i]; r.mode = 'snap'; r.target = t == null ?
 function animateTo(i, k, sk) { const r = RG[i]; clearTimeout(r.st); r.mode = 'snap'; r.target = k; r.sk = sk || 10; kick(); }
 function release(i, sm) { const r = RG[i], now = performance.now(); let v = 0;
   if (sm.length >= 2 && now - sm[sm.length - 1].t < 70) { const a = sm[0], b = sm[sm.length - 1]; if (b.t - a.t > 8) v = (b.pos - a.pos) / ((b.t - a.t) / 1000); }
-  const fid = inFidget(); if (Math.abs(v) > (fid ? RES[S.res].rel : 2.6)) { const K = FRIC[S.fric].k; r.mode = 'coast'; r.vel = fid ? clamp(v * RES[S.res].drag, -70, 70) : clamp(v, -32, 32); const N = r.list.length, far = clamp(Math.round(N / 4), 6, 80), mult = N > 24 ? 1 + N / 40 : 1; if (mult > 1) r.vel = clamp(v * mult, -90, 90);
+  const fid = inFidget(); if (fid && i === 0 && Math.abs(v) > RES[S.res].rel) beatTempo(v); if (Math.abs(v) > (fid ? RES[S.res].rel : 2.6)) { const K = FRIC[S.fric].k; r.mode = 'coast'; r.vel = fid ? clamp(v * RES[S.res].drag, -70, 70) : clamp(v, -32, 32); const N = r.list.length, far = clamp(Math.round(N / 4), 6, 80), mult = N > 24 ? 1 + N / 40 : 1; if (mult > 1) r.vel = clamp(v * mult, -90, 90);
     r.limit = inFidget() ? r.pos + Math.sign(r.vel) * 1e6 : r.pos + clamp(r.vel / K, -far, far); } else snapTo(i);
   liveOffSoon(); kick(); }
 let raf = 0, lastT = 0;
@@ -8326,12 +8375,12 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (inFidget()) return 'Fling'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function pressCenter(on) { $('cbtn').setAttribute('transform', on ? 'scale(.95)' : ''); }
 function doSelect() {
   settleNow(); clunk(); setList(false);
-  if (inFidget()) return fidgetFling();
+  if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) return jumpTo(it.ref, true);
@@ -8429,10 +8478,10 @@ function fidgetHTML() {
     <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
-    <div class="fMsg">Spin or drum to play. Select flings the rings; catch them all.</div></div>`;
+    <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
-  if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
+  if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); if (B.on) beatSay(); else fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
     ['dLt', 'dUp', 'dRt', 'dDn'].forEach(id => { const el = $(id); el.lastChild.textContent = KITS[S.kit].p[id][1]; });
     audioInit(); hap(); if (live_() && S.fsnd) ['dDn', 'dLt', 'dRt', 'dUp'].forEach((id, i) => setTimeout(() => KIT[KITS[S.kit].p[id][0]](), i * 170)); return; }
   if (k === 'pack') { S.pack = (S.pack + 1) % PACKS.length; store.set('pack', S.pack); } else { S.res = (S.res + 1) % RES.length; store.set('res', S.res); }
@@ -8702,7 +8751,7 @@ buildWheel(); setScr(S.scr, true);
 // opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
 S.mem.home = 0; S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
 
 </script>
