@@ -7,12 +7,12 @@
  [
   "opens on home, outer ring on FidgetSpin at 12 o'clock",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 0, 'modes': ['idle', 'idle', 'idle', 'idle'], 'n': [12, 12, 10, 0], 'sel': ['fidget', 'bead0.0', 'bead1.0']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 0, 'modes': ['idle', 'idle', 'idle'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.0', 'bead1.0']}"
  ],
  [
   "master wheel has 12 portals (one per outer detent)",
   true,
-  "[12, 12, 10, 0]"
+  "[12, 12, 10]"
  ],
  [
   "one detent on is ArtSpin; middle ring previews its areas",
@@ -92,32 +92,32 @@
  [
   "Forward enters MusicSpin: outer ring becomes its sections",
   true,
-  "['music.jazz', 'music.jazz.louis-armstrong', 'music.jazz.louis-armstrong']"
+  "['music.jazz', 'music.jazz.louis-armstrong', 'wk1']"
  ],
  [
   "spinning inside MusicSpin stays in MusicSpin",
   true,
-  "['music.classic-rock', 'music.classic-rock.the-beatles', 'wk481']"
+  "['music.classic-rock', 'music.classic-rock.the-beatles', 'wk321']"
  ],
  [
   "blown: Select enters it and the outer ring spins through its own sections",
   true,
-  "('blown', ['blown.animals', 'blown.animals.animal-superpowers', 'wk769'])"
+  "('blown', ['blown.animals', 'blown.animals.animal-superpowers', 'blown.animals.strange-senses'])"
  ],
  [
   "history: Select enters it and the outer ring spins through its own sections",
   true,
-  "('history', ['history.medieval', 'history.medieval.byzantium', 'wk1217'])"
+  "('history', ['history.medieval', 'history.medieval.byzantium', 'wk957'])"
  ],
  [
   "travel: Select enters it and the outer ring spins through its own sections",
   true,
-  "('travel', ['travel.asia', 'travel.asia.kyoto', 'wk1650'])"
+  "('travel', ['travel.asia', 'travel.asia.kyoto', 'wk1390'])"
  ],
  [
   "Select on a pick goes in and the rings never run out",
   true,
-  "{'f': 'pick', 'n': [160, 128, 160, 0]}"
+  "{'f': 'pick', 'n': [160, 128, 160]}"
  ],
  [
   "turning back two detents returns to FidgetSpin",
@@ -132,22 +132,22 @@
  [
   "Select enters FidgetSpin",
   true,
-  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 21, 'modes': ['snap', 'snap', 'snap', 'snap'], 'n': [12, 10, 9, 7], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
+  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 15, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
  ],
  [
   "spinning a ring counts clicks",
   true,
-  "(21, 24)"
+  "(15, 18)"
  ],
  [
   "Select flings the rings",
   true,
-  "['coast', 'coast', 'coast', 'coast']"
+  "['coast', 'coast', 'coast']"
  ],
  [
   "fling keeps counting",
   true,
-  "(95, 307)"
+  "(69, 224)"
  ],
  [
   "on-screen Sound and Resistance buttons switch packs and resistance",
@@ -157,12 +157,12 @@
  [
   "Light resistance: a fling is still spinning after 8 seconds (roulette)",
   true,
-  "['coast', 'coast', 'coast', 'coast']"
+  "['idle', 'idle', 'coast']"
  ],
  [
   "Heavy resistance: a fling has stopped within 8 seconds",
   true,
-  "['idle', 'idle', 'idle', 'idle']"
+  "['idle', 'idle', 'idle']"
  ],
  [
   "in FidgetSpin the cross is a drum pad (Kick, Snare, Hat, Crash)",
@@ -177,52 +177,52 @@
  [
   "per-ring packs: Ring button picks Outer then Middle, each gets its own sound",
   true,
-  "[[2, 4, 1, 1], 2]"
+  "[[2, 4, 1], 2]"
  ],
  [
-  "Ring: All sets every ring at once (all four in FidgetSpin)",
+  "Ring: All sets every ring at once",
   true,
-  "[1, 1, 1, 1]"
+  "[1, 1, 1]"
  ],
  [
   "loop: Record arms, first sound starts it; tap again loops it and goes straight to recording layer 2",
   true,
-  "({'st': 'armed', 'n': 0, 'len': 0, 'layer': 0}, {'st': 'dub', 'n': 4, 'len': 0.8910657596371863, 'layer': 2})"
+  "({'st': 'armed', 'n': 0, 'len': 0, 'layer': 0}, {'st': 'dub', 'n': 4, 'len': 0.8707482993197289, 'layer': 2})"
  ],
  [
   "loop: tap keeps layer 2 and plays (green)",
   true,
-  "{'st': 'play', 'n': 5, 'len': 0.8910657596371863, 'layer': 2}"
+  "{'st': 'play', 'n': 5, 'len': 0.8707482993197289, 'layer': 2}"
  ],
  [
   "loop: a layer you play nothing on is dropped",
   true,
-  "{'st': 'play', 'n': 5, 'len': 0.8910657596371863, 'layer': 2}"
+  "{'st': 'play', 'n': 5, 'len': 0.8707482993197289, 'layer': 2}"
  ],
  [
   "loop lanes draw the recorded hits",
   true,
-  "1218"
+  "970"
  ],
  [
   "loop: Undo removes the last layer",
   true,
-  "{'st': 'play', 'n': 4, 'len': 0.8910657596371863, 'layer': 1}"
+  "{'st': 'play', 'n': 4, 'len': 0.8707482993197289, 'layer': 1}"
  ],
  [
   "loop: Stop stops, Stop again clears",
   true,
-  "({'st': 'stopped', 'n': 4, 'len': 0.8910657596371863, 'layer': 1}, {'st': 'empty', 'n': 0, 'len': 0, 'layer': 0})"
+  "({'st': 'stopped', 'n': 4, 'len': 0.8707482993197289, 'layer': 1}, {'st': 'empty', 'n': 0, 'len': 0, 'layer': 0})"
  ],
  [
-  "Select gives a different fling each time (3 kinds in 4 presses)",
+  "Select gives a different fling each time (4 kinds in 4 presses)",
   true,
-  "{'Reverse', 'Counter-spin', 'Lone spinner'}"
+  "{'Cascade', 'Lone spinner', 'Whoosh', 'Earthquake'}"
  ],
  [
   "catch game: stopping the rings by thumb is timed",
   true,
-  "Caught all 4 in 0.8 s \u00b7 new best!"
+  "Caught it in 0.3 s \u00b7 new best!"
  ],
  [
   "cross labels return to List/Back/Fwd/Open outside FidgetSpin",
@@ -232,7 +232,7 @@
  [
   "Home leaves FidgetSpin",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1663, 'modes': ['snap', 'snap', 'snap', 'snap'], 'n': [12, 12, 10, 0], 'sel': ['fidget', 'bead0.6', 'bead1.0']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 847, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.1', 'bead1.0']}"
  ],
  [
   "cross Forward enters ArtSpin",
@@ -252,12 +252,12 @@
  [
   "cross centre Shuffle jumps to a random artwork",
   true,
-  "{'frame': 'history.exploration', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1663, 'modes': ['snap', 'snap', 'snap', 'idle'], 'n': [3, 7, 7, 0], 'sel': ['history.exploration.mapping-the-world', 'history.exploration.age-of-sail', 'history.exploration.polar-expeditions']}"
+  "{'frame': 'astro.rockets', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 847, 'modes': ['idle', 'idle', 'idle'], 'n': [3, 160, 159], 'sel': ['astro.rockets.saturn-v', 'wk1923', 'wk1924']}"
  ],
  [
   "Shuffle reaches many portals, not just ArtSpin (8 in 14 presses)",
   true,
-  "['art', 'blown', 'food', 'lingo', 'lit', 'music', 'nature', 'travel']"
+  "['astro', 'blown', 'fidget', 'lingo', 'lit', 'music', 'nature', 'wisdom']"
  ],
  [
   "no script errors after shuffling",
@@ -267,7 +267,7 @@
  [
   "Home jumps straight to the master wheel",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1663, 'modes': ['snap', 'snap', 'snap', 'snap'], 'n': [12, 16, 7, 0], 'sel': ['art', 'c19', 'postimp']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 929, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 16, 7], 'sel': ['art', 'c19', 'postimp']}"
  ],
  [
   "gear opens settings: A/B/C, browsing clicks Off/Soft/On, FidgetSpin sounds, resistance",
@@ -292,7 +292,7 @@
  [
   "ghost wheel still turns",
   true,
-  "['music', 'music.classic-rock', 'music.classic-rock.the-beatles']"
+  "['music', 'music.classic-rock', 'music.classic-rock.led-zeppelin']"
  ],
  [
   "Screen again \u2192 wheel hidden",

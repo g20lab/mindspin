@@ -279,3 +279,5 @@
 #wheel g.lit.hot{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 9px var(--h))}
 #wheel g.lit > circle:first-of-type{stroke:var(--h);stroke-opacity:.9;stroke-width:1.6}
 #wheel g.lit text{fill:#fff}
+
+.fid2 .fbtns{display:flex;gap:6px}
