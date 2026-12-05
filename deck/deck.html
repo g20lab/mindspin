@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e0f11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SpinDeck · MindSpin</title>
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="head">
+    <a class="back" href="../" aria-label="Back to MindSpin">‹ MindSpin</a>
+    <div class="title">SpinDeck <span class="pro"><span class="lg">PRO PREVIEW</span><span class="sh">PRO</span></span></div>
+    <button id="gear" class="ib" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  </header>
+  <p id="rot">Turn your phone sideways for the full deck</p>
+
+  <section class="deck" id="deckA">
+    <div class="dtop"><button class="dname" id="nameA"></button><div class="fx"><button id="filtA">Filter</button><button id="echoA">Echo</button></div></div>
+    <div class="wbox"><canvas id="wheelA" aria-label="Deck A wheel"></canvas></div>
+  </section>
+
+  <section id="mid">
+    <div id="tracks">
+      <div class="thead"><span id="lInfo">Loop</span><button id="expand" class="ib sm" aria-label="Enlarge tracks">⤢</button></div>
+      <div id="lanes"></div>
+    </div>
+    <div id="transport">
+      <button id="lUndo" class="tb" aria-label="Undo last layer"><b>↶</b><small>Undo</small></button>
+      <button id="lRec" class="rec"></button>
+      <button id="lStop" class="tb"></button>
+    </div>
+    <div id="tempo">
+      <button id="snap" class="chip">Snap</button>
+      <button id="metro" class="chip">Click</button>
+      <div class="bpm"><button id="bpmDn">−</button><span><b id="bpm">96</b> BPM</span><button id="bpmUp">+</button></div>
+    </div>
+    <div id="pads"></div>
+    <div id="mixer"><span>A</span><input id="xf" type="range" min="0" max="100" value="50" aria-label="Crossfader"><span>B</span></div>
+  </section>
+
+  <section class="deck" id="deckB">
+    <div class="dtop"><button class="dname" id="nameB"></button><div class="fx"><button id="filtB">Filter</button><button id="echoB">Echo</button></div></div>
+    <div class="wbox"><canvas id="wheelB" aria-label="Deck B wheel"></canvas></div>
+  </section>
+</div>
+<div id="scrim"></div><div id="sheet"></div><div id="toast"></div>
+<script>/*JS*/</script>
+</body>
+</html>
