@@ -338,6 +338,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .dk.ct .kitic{display:none}.dk.ct.kit .kitic{display:block}.dk.ct.kit .shic{display:none}.dk.ct.kit{color:#ffd58a}
 #cbtn{transform-box:fill-box;transform-origin:center;transition:transform .09s ease-out,filter .09s}#cbtn.beat{animation:cbeat .16s ease-out}#cbtn.beat.down{animation:cbeatd .2s ease-out}
 @keyframes cbeat{0%{transform:scale(1.035);filter:brightness(1.12)}100%{transform:none;filter:none}}@keyframes cbeatd{0%{transform:scale(1.06);filter:brightness(1.25) drop-shadow(0 0 8px #ffd58a)}100%{transform:none;filter:none}}
+.stub .glyph .ini{font:700 64px/1 Georgia,serif;color:var(--h);opacity:.9}
 
 </style>
 </head>
@@ -7005,6 +7006,7 @@ window.HARVEST=[
  }
 ];
 window.LIVE_MET=true;
+window.DIR_PREVIEW=false;
 /* ArtSpin content graph — a tour through The Met's open-access collection. v0.2.0
    Every work listed is in The Metropolitan Museum of Art's collection (to the best of background knowledge, mid-2026).
    Text is ArtSpin editorial (AI-drafted summaries) and should be fact-checked before publication.
@@ -7628,7 +7630,74 @@ const SORTKEY = { 'Rembrandt van Rijn': 'Rembrandt', 'Pieter Bruegel the Elder':
 const sortKey = n => SORTKEY[n] || n.split(' ').slice(-1)[0];
 (function sortArtists(n) { if (n.kind === 'move' && n.c) n.c.sort((a, b) => (a.kind === 'artist') - (b.kind === 'artist') || (a.kind === 'artist' && b.kind === 'artist' ? sortKey(a.n).localeCompare(sortKey(b.n), 'en', { sensitivity: 'base' }) : a.kind === 'work' && b.kind === 'work' ? (a.y || 0) - (b.y || 0) : 0));
   (n.c || []).forEach(sortArtists); })({ c: ART.ERAS });
-const ROOT = { id: 'home', kind: 'home', n: 'MindSpin', c: PORTALS };
+/* ---- Directory (preview build): six shelves of cartridges. Live cartridges can be slotted onto the home wheel or parked;
+   the rest are previews of what's coming. Outer ring = shelves, middle = that shelf's cartridges, inner = a few sample subjects. ---- */
+const DIRMODE = window.DIR_PREVIEW === true;
+const SHELVES = [
+  ['animals', 'Animals', 'paw', '#d08b4c', 'Creatures, their homelands and their stories with people.', [
+    ['g:pets', 'Pets & companions', 'dog', 'The animals that live with us.', [
+      ['dogs', 'DogSpin', 'dog', 'Every breed, the jobs they were bred for, and the dogs that changed history.', ['Corgi', 'Shiba Inu', 'Border Collie', 'Dachshund', 'Saint Bernard', 'Greyhound']],
+      ['cats', 'CatSpin', 'cat', 'Breeds, wild cousins, and the sacred cats of Egypt.', ['Maine Coon', 'Egyptian Mau', 'Siamese', 'Sphynx']],
+      ['horses', 'HorseSpin', null, 'Breeds and the horses that changed farming, travel and war.', ['Arabian', 'Clydesdale', 'Mustang', 'Shetland pony']],
+      ['smallpets', 'PetSpin', null, 'Hamsters, rabbits, guinea pigs, parrots and fish.', ['Hamster', 'Rabbit', 'Goldfish', 'Budgie']]]],
+    ['g:farm', 'Farm animals', null, 'Cows, pigs, sheep, goats and chickens, and how they shaped our food.', [
+      ['farm', 'FarmSpin', null, 'The farm animals of the world and the breeds behind them.', ['Highland cattle', 'Merino sheep', 'Pot-bellied pig', 'Silkie chicken']]]],
+    ['g:wild', 'Wild mammals', null, 'Big and small mammals of every continent.', [
+      ['nature', null], ['wild', 'WildSpin', null, 'Elephants, wolves, bears, apes and big cats.', ['African elephant', 'Grey wolf', 'Polar bear', 'Snow leopard']]]],
+    ['g:reptiles', 'Reptiles & amphibians', null, 'Snakes, lizards, turtles, crocodiles and frogs.', [
+      ['reptiles', 'ReptileSpin', null, 'Cold-blooded survivors, some older than the dinosaurs.', ['Komodo dragon', 'King cobra', 'Galápagos tortoise', 'Poison dart frog']]]],
+    ['g:birds', 'Birds', 'bird', 'Feathers, flight and song.', [
+      ['birds', 'BirdSpin', 'bird', 'Families, migration, birdsong and feathers.', ['Arctic tern', 'Snowy owl', 'Hummingbird', 'Emperor penguin']]]],
+    ['g:sea', 'Ocean life', 'fish', 'Sharks, whales, octopuses and the deep.', [
+      ['sharks', 'SharkSpin', 'fish', 'Species, senses, ocean zones and sharks in legend.', ['Great white', 'Hammerhead', 'Whale shark', 'Greenland shark']],
+      ['ocean', 'OceanSpin', null, 'Whales, octopuses, reefs and the deep sea.', ['Blue whale', 'Octopus', 'Great Barrier Reef', 'Anglerfish']]]],
+    ['g:bugs', 'Insects & spiders', null, 'Swarms, silk, honey and webs.', [
+      ['bugs', 'BugSpin', null, 'Insects and spiders, and what they do for us.', ['Honeybee', 'Monarch butterfly', 'Silkworm', 'Tarantula']]]],
+    ['g:prehistoric', 'Prehistoric', 'dino', 'Dinosaurs and the giants of the Ice Age.', [
+      ['dinos', 'DinoSpin', 'dino', 'Dinosaurs by era, the fossil hunters, and how we know what they looked like.', ['T. rex', 'Triceratops', 'Stegosaurus', 'Spinosaurus']],
+      ['iceage', 'IceAgeSpin', null, 'Mammoths, sabre-tooth cats and giant sloths.', ['Woolly mammoth', 'Smilodon', 'Giant sloth']]]]]],
+  ['plants', 'Plants', 'leaf', '#5fa55a', 'Trees, flowers and the plants that changed history.', [
+    ['g:trees', 'Trees', 'leaf', 'The oldest, tallest and most useful trees.', [
+      ['trees', 'TreeSpin', 'leaf', 'Giants, ancients and the trees people built with.', ['Giant sequoia', 'Baobab', 'Oak', 'Bristlecone pine']]]],
+    ['g:flowers', 'Flowers', null, 'Blooms, their meanings and the manias they caused.', [
+      ['flowers', 'FlowerSpin', null, 'Flowers, what they mean, and who grew them.', ['Tulip', 'Lotus', 'Rose', 'Cherry blossom']]]],
+    ['g:crops', 'Food plants', null, 'The crops that fed empires and started wars.', [
+      ['crops', 'CropSpin', null, 'Coffee, tea, cacao, spices, rice and wheat.', ['Coffee', 'Cacao', 'Black pepper', 'Rice']]]],
+    ['g:garden', 'Garden & houseplants', null, 'What grows at home and how.', [
+      ['garden', 'GardenSpin', null, 'Houseplants, kitchen gardens and how to keep them alive.', ['Monstera', 'Basil', 'Succulents', 'Bonsai']]]],
+    ['g:fungi', 'Fungi', null, 'Mushrooms, moulds and the networks under the forest.', [
+      ['fungi', 'FungiSpin', null, 'Mushrooms, moulds and the wood-wide web.', ['Fly agaric', 'Truffle', 'Penicillium']]]]]],
+  ['arts', 'Arts & Culture', 'palette', '#c8943e', 'Real works, real makers, and the story behind each.', [
+    ['art', null], ['music', null], ['lit', null],
+    ['film', 'FilmSpin', 'film', 'Film from silent to today: directors, genres, how films are made.', ['Charlie Chaplin', 'Film noir', 'Animation', 'Bollywood']],
+    ['arch', 'ArchSpin', 'column', 'Buildings and the people who built them.', ['The pyramids', 'Gothic cathedrals', 'Skyscrapers']],
+    ['myth', 'MythSpin', 'mask', 'Gods and monsters of every culture, side by side.', ['Thor', 'Anansi', 'Medusa', 'Quetzalcoatl']]]],
+  ['science', 'Science & Space', 'flask', '#5b8def', 'Discoveries, the people behind them, and the universe.', [
+    ['astro', null], ['science', 'ScienceSpin', 'flask', 'Big discoveries and the people who made them.', ['Penicillin', 'Gravity', 'DNA', 'Electricity']],
+    ['earth', 'EarthSpin', null, 'Volcanoes, earthquakes, weather, rocks and gems.', ['Vesuvius', 'Tornadoes', 'Diamonds']],
+    ['body', 'BodySpin', null, 'How the body works, for curious kids.', ['The heart', 'The brain', 'Bones']],
+    ['invent', 'InventSpin', null, 'Inventions and inventors, from the wheel to the phone.', ['Printing press', 'Telephone', 'Light bulb']]]],
+  ['places', 'Places & People', 'globe', '#3aa37a', 'Where things come from, and who was there.', [
+    ['travel', null], ['history', null], ['food', null], ['lingo', null],
+    ['cities', 'CitySpin', null, 'Single great cities, explored deep.', ['New York', 'Rome', 'Tokyo', 'Cairo']],
+    ['people', 'PeopleSpin', 'user', 'Lives that changed things, and everywhere they touched.', ['Frida Kahlo', 'Nelson Mandela', 'Marie Curie']]]],
+  ['mind', 'Mind & Wonder', 'yogi', '#9b7bd8', 'Bigger questions, calmer pace.', [
+    ['wisdom', null], ['blown', null], ['yoga', 'YogaSpin', 'yogi', 'Poses, breath, meditation, meaning and history.', ['Lotus pose', 'Sun salutation', 'Breathwork', 'Patanjali']],
+    ['puzzles', 'PuzzleSpin', null, 'Riddles, codes and puzzles, with their history.', ['Enigma machine', 'Sudoku', 'Rubik’s Cube']]]],
+  ['play', 'Play', 'spinner', '#8a9099', 'The wheel as an instrument or a toy.', [
+    ['fidget', null], ['quiz', 'QuizSpin', null, 'Questions drawn from the cartridges you’ve explored. For kids mode.', ['Animals quiz', 'Art quiz']],
+    ['story', 'StorySpin', null, 'Each ring picks a character, a place and a problem.', ['A dragon', 'In Venice', 'Lost key']]]]];
+function mkCart([cid, cn, cic, cl, samples], hue) { const P = PORTALS.find(x => x.id === cid);
+  if (cid.startsWith('g:')) return { id: 'grp-' + cid.slice(2), kind: 'group', n: cn, ic: cic ? 'i:' + cic : null, hue, line: cl, c: samples.map(x => mkCart(x, hue)) };
+  return P ? { id: 'cart-' + cid, kind: 'cart', live: cid, n: P.n, ic: P.ic, hue: P.hue, line: P.line, c: [] }
+    : { id: 'cart-' + cid, kind: 'cart', live: null, n: cn, ic: cic ? 'i:' + cic : null, hue, line: cl, c: (samples || []).map(sn => ({ id: 'cart-' + cid + '.' + sn.toLowerCase().replace(/[^a-z0-9]+/g, '-'), kind: 'note', n: sn })) }; }
+const DIR = { id: 'dir', kind: 'portal', dir: true, n: 'Directory', ic: 'i:grid', hue: '#7d8590', line: 'Choose which wheels sit on your home wheel.', src: '',
+  c: SHELVES.map(([id, n, ic, hue, line, carts]) => ({ id: 'sh-' + id, kind: 'shelf', n, ic: 'i:' + ic, hue, line, c: carts.map(x => mkCart(x, hue)) })) };
+const cartsIn = n => n.kind === 'cart' ? [n] : (n.c || []).flatMap(cartsIn);
+const ALLP = PORTALS.map(p => p.id);
+let WHEEL = (store.get('wheel', null) || ALLP).filter(id => ALLP.includes(id));
+const homeKids = () => DIRMODE ? PORTALS.filter(p => WHEEL.includes(p.id)).concat([DIR]) : PORTALS;
+const ROOT = { id: 'home', kind: 'home', n: 'MindSpin', c: DIRMODE ? PORTALS.concat([DIR]) : PORTALS };
 const NODES = { home: ROOT }, WORKS = [];
 (function reg(n, p, ctx) {
   NODES[n.id] = n; if (p) n.parent = p.id;
@@ -7638,6 +7707,7 @@ const NODES = { home: ROOT }, WORKS = [];
   if (n.kind === 'work') { n.era = ctx.era; n.move = ctx.move; n.artist = ctx.artist; WORKS.push(n); }
   (n.c || []).forEach(ch => reg(ch, n, c2));
 })(ROOT, null, {});
+if (DIRMODE) ROOT.c = homeKids();
 const countWorks = n => n.kind === 'work' ? 1 : (n.c || []).reduce((a, c) => a + countWorks(c), 0);
 const countArtists = n => n.kind === 'artist' ? 1 : (n.c || []).reduce((a, c) => a + countArtists(c), 0);
 const firstWork = n => n.kind === 'work' ? n : (n.c || []).map(firstWork).find(Boolean);
@@ -7689,7 +7759,7 @@ const inFidget = () => S.frame === 'fidget';
 const RI = () => [0, 1, 2];
 function kidsOfNode(n) {
   if (!n) return [];
-  if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home') return kidsRaw(n);
+  if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home' || (n.kind === 'note' && String(n.id).startsWith('cart-'))) return kidsRaw(n);
   const k = kidsRaw(n); return k && k.length ? k : fallbackKids(n);
 }
 /* Nothing is ever a dead end: when a node has nothing of its own underneath, the ring fills with its nearest neighbours
@@ -7708,6 +7778,8 @@ function kidsRaw(n) {
   if (n.ref) return kidsOfNode(NODES[n.ref]);
   if (n.id === 'fidget') return BEADS[0];
   if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
+  if (n.kind === 'cart' && n.live) return (NODES[n.live].c || []).slice(0, 24).map(x => portal(n.id + 'v', x.id));
+  if (n.kind === 'cart') return n.c;
   if (n.kind === 'slice') return sliceKids(n);
   if (n.kind === 'wiki') return wikiKids(n);
   if (n.kind === 'pick' && LIVE) { n.q = n.q || n.n; n.ctx = n.ctx || (NODES[n.parent] || {}).n; return wikiKids(n); }
@@ -7922,6 +7994,16 @@ const P = {
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', book: '<path d="M4 4.5h6.5a2 2 0 0 1 1.5 1v14a2.5 2.5 0 0 0-1.5-.8H4zM20 4.5h-6.5a2 2 0 0 0-1.5 1v14a2.5 2.5 0 0 1 1.5-.8H20z"/>',
   look: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5M10.5 8v5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   pin: '<path d="M12 21s-6-6.4-6-11a6 6 0 0 1 12 0c0 4.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>', brush: '<path d="M14.5 4.5l5 5-8 8-5-5zM6.5 12.5c-2 .5-3 2.3-3 4.5 0 1.6-.8 2.5-1.5 3 3.5.5 7-.5 7.5-4.5"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  paw: '<ellipse cx="12" cy="15.5" rx="4.2" ry="3.6"/><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/><circle cx="9.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/>',
+  dog: '<path d="M7 9c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5v4.5c0 3-2.2 5.5-5 5.5s-5-2.5-5-5.5z"/><path d="M7.2 8.5 4 12.5l2.6 1.5M16.8 8.5l3.2 4-2.6 1.5"/><circle cx="10" cy="11" r=".7"/><circle cx="14" cy="11" r=".7"/><path d="M11 14.5h2l-1 1.2z"/>',
+  cat: '<path d="M6 19v-8l-1-6 4.5 3h5L19 5l-1 6v8z"/><circle cx="9.8" cy="12.5" r=".7"/><circle cx="14.2" cy="12.5" r=".7"/><path d="M11 15h2l-1 1zM3.5 14.5l4 .6M20.5 14.5l-4 .6"/>',
+  dino: '<path d="M3 18c3 0 4-3 6-3h4c2 0 3 1 3 3M9 15V9.5C9 7 10.5 5 13 5h2.5c1.5 0 2.5 1 2.5 2.5S17 10 15.5 10H13v5M11 18v2M15 18v2"/><circle cx="15.5" cy="7.2" r=".6"/>',
+  fish: '<path d="M2.5 13c3-3.5 7-5 11.5-4.5l1.5-3.5 1.2 4.5c1.9.8 3.4 2 4.8 3.5-3.3 3-7.2 4.3-11.8 3.5L7 19l.8-3.5C5.7 15 3.9 14.2 2.5 13z"/><circle cx="17.5" cy="12" r=".6"/>',
+  bird: '<path d="M4 14c2.5 0 4.5-1.5 6-4 1.2-2 2.8-3.5 5-3.5 1.6 0 2.8.8 3.5 2l2 .5-2 1c0 4-3.2 7-7.5 7H6.5z"/><circle cx="16" cy="8.8" r=".6"/>',
+  flask: '<path d="M9.5 3.5h5M10.5 3.5v6L5 18.5c-.6 1 .1 2 1.2 2h11.6c1.1 0 1.8-1 1.2-2l-5.5-9v-6"/><path d="M7.5 14.5h9"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+  film: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M7.5 5.5v13M16.5 5.5v13M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4"/>',
   link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', plane: '<path d="M2.5 13.5l8-2 4-7.5 2 .5-2 7.5 6 1.5v2l-6-.5-2 5.5-2-.5.5-5.5-8 .5z"/>',
   back: '<path d="M10 6l-6 6 6 6M4 12h16"/>', shuffle: '<path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3.1-1.6 4.2-3.5M13.3 9.5C14.4 8 15.6 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
@@ -7940,6 +8022,7 @@ const P = {
 const svgI = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
 let clipN = 0;
 function specOf(it) { const t = tgt(it); if (!t) return 'i:book';
+  if (((t.kind === 'cart' || t.kind === 'group') && !t.ic) || t.kind === 'note') return 'tx:' + t.n.replace('Spin', '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
   if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'wiki') { if (IMG[t.id]) return 'img:' + t.id; const w = (t.title || t.n).replace(/^The (work|artist|time|place) · /, '').replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '··').slice(0, 2)).toUpperCase()); } if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
 function iconSVG(spec, r, rc) {
   const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
@@ -8375,13 +8458,14 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (t.kind === 'cart') return !t.live ? 'Soon' : WHEEL.includes(t.live) ? 'Park' : 'Slot in'; if (t.kind === 'note') return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function pressCenter(on) { $('cbtn').setAttribute('transform', on ? 'scale(.95)' : ''); }
 function doSelect() {
   settleNow(); clunk(); setList(false);
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
+  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return cartToggle(t0); if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) return jumpTo(it.ref, true);
   if (hasKids(t)) return enter(t);
@@ -8447,6 +8531,8 @@ function screenHTML(it) {
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
+  if (t.kind === 'shelf' || t.kind === 'group' || t.kind === 'cart' || t.dir) return dirCard(t);
+  if (t.kind === 'note') return `<div class="stub" style="--h:${(NODES[t.parent] || {}).hue || '#555'}"><div class="glyph"><b class="ini">${esc(t.n.slice(0, 2))}</b></div></div><div class="card"><div class="k">${esc(NODES[t.parent].n)} · coming</div><h2>${esc(t.n)}</h2><div class="s">One of the first subjects planned for ${esc(NODES[t.parent].n)}.</div></div>`;
   if (t.fidget || t.soon) return portalCard(t);
   if (t.kind === 'work') {
     const fr = t.fr, shape = (t.sh === 'land' || t.sh === 'sea' || t.sh === 'room') ? 'land' : 'port';
@@ -8465,6 +8551,29 @@ function screenHTML(it) {
   const sub = t.kind === 'move' && t.intro ? t.intro : t.kind === 'portal' ? t.line : t.kind === 'era' ? t.range + ' · ' + t.dept : t.kind === 'artist' ? t.life + ' · ' + t.nat : t.kind === 'move' ? t.line : '5,000 years · ' + ART.OPEN_ACCESS + ' open-access images';
   return (hero ? `<img class="bgart kb" src="${imgOf(hero)}" alt="">` : '') + `<div class="shadeL"></div><div class="card"><div class="k">${esc(lvlName(t))}${S.shuffle ? ' · Shuffle' : ''}</div><h2>${esc(t.n)}</h2><div class="s">${esc(sub)}</div>
     <div class="m">${t.kind === 'artist' ? `<span class="pill">${esc(t.line)}</span>` : ''}</div></div>`;
+}
+function cartToggle(t) {
+  if (!t.live) return toast(t.n + ' is coming. ' + t.line, 3200);
+  const on = WHEEL.includes(t.live);
+  if (on && WHEEL.length <= 3) return toast('Keep at least three wheels on your home wheel.');
+  if (!on && WHEEL.length >= 14) return toast('Your home wheel is full (14). Park one first.');
+  WHEEL = on ? WHEEL.filter(x => x !== t.live) : WHEEL.concat([t.live]); store.set('wheel', WHEEL); ROOT.c = homeKids();
+  hap(); toast(on ? t.n + ' parked in the Directory.' : t.n + ' slotted onto your home wheel.');
+  S.viewId = null; commitView(true); updateVerb();
+}
+function dirCard(t) {
+  const glyph = t.ic ? svgI(t.ic.slice(2)) : `<b class="ini">${esc(t.n.replace('Spin', '').slice(0, 2))}</b>`;
+  if (t.kind === 'shelf' || t.kind === 'group') { const all = cartsIn(t), live = all.filter(c => c.live), on = live.filter(c => WHEEL.includes(c.live)).length, gs = t.c.filter(c => c.kind === 'group').length;
+    return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${t.kind === 'group' ? esc(NODES[t.parent].n) : 'Directory'}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
+      <div class="m">${gs ? `<span class="pill">${gs} groups</span>` : ''}${on ? `<span class="pill ready">${on} on your wheel</span>` : ''}${all.length - live.length ? `<span class="pill soon">${all.length - live.length} coming</span>` : ''}</div></div>`; }
+  if (t.kind === 'cart') { const on = t.live && WHEEL.includes(t.live), shelf = NODES[t.parent];
+    const pill = !t.live ? '<span class="pill soon">Coming soon</span>' : on ? '<span class="pill ready">On your wheel · Select to park</span>' : '<span class="pill">Parked · Select to slot in</span>';
+    const kids = t.live ? (NODES[t.live].c || []).slice(0, 3) : t.c.slice(0, 3);
+    return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${esc(shelf.n)}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
+      <div class="m">${pill}${kids.map(k => `<span class="pill">${esc(k.n)}</span>`).join('')}</div></div>`; }
+  if (t.dir) return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">MindSpin</div><h2>Directory</h2><div class="s">${esc(t.line)}</div>
+      <div class="m"><span class="pill ready">${WHEEL.length} on your wheel</span><span class="pill">${DIR.c.length} shelves</span></div></div>`;
+  return '';
 }
 function portalCard(t) {
   const p = t.pt || t, kids = (t.kind === 'pick' ? [] : (t.c || [])).slice(0, 4), sub = t.kind === 'pick' ? NODES[t.parent].n : t.kind === 'sec' ? p.n : '';

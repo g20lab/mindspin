@@ -27,7 +27,7 @@ for k in order:
     cur.append(k); size += b; last = group.get(k, '~orig')
 if cur: packs.append(cur)
 import shutil
-if WEB: out = here.parent / 'docs'; out.mkdir(exist_ok=True)
+if WEB: out = here.parent / 'docs' / ('preview' if '--preview' in sys.argv else ''); out.mkdir(exist_ok=True)
 shutil.rmtree(out / 'p', ignore_errors=True); shutil.rmtree(out / 'b', ignore_errors=True)
 if not WEB: (out / 'b').mkdir(parents=True)
 idx = {}
@@ -49,6 +49,7 @@ if bf.exists():
     js += 'window.BROAD=' + json.dumps(bd, ensure_ascii=False, separators=(',', ':')) + ';\n'
 js += 'window.HARVEST=' + (hv.read_text() if hv.exists() else '[]') + ';\n'
 js += 'window.LIVE_MET=' + ('true' if WEB else 'false') + ';\n'
+js += 'window.DIR_PREVIEW=' + ('true' if '--preview' in sys.argv else 'false') + ';\n'
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js', 'engine.js'))
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
 (out / 'index.html').write_text(html)

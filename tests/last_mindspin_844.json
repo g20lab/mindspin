@@ -132,12 +132,12 @@
  [
   "Select enters FidgetSpin",
   true,
-  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 15, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
+  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 13, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
  ],
  [
   "spinning a ring counts clicks",
   true,
-  "(15, 18)"
+  "(13, 16)"
  ],
  [
   "Select starts a backing beat (centre now says Next beat)",
@@ -147,7 +147,7 @@
  [
   "a flung ring keeps counting",
   true,
-  "(76, 244)"
+  "(69, 242)"
  ],
  [
   "on-screen Sound and Resistance buttons switch packs and resistance",
@@ -222,7 +222,7 @@
  [
   "Select moves through beat patterns (4 in 4 presses)",
   true,
-  "{'Reggaeton', 'Boom-bap', 'Hip-hop', 'Trap'}"
+  "{'Boom-bap', 'Hip-hop', 'Reggaeton', 'Trap'}"
  ],
  [
   "hold Select stops the beat",
@@ -242,7 +242,7 @@
  [
   "Home leaves FidgetSpin",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.10', 'bead1.0']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1190, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.10', 'bead1.0']}"
  ],
  [
   "cross Forward enters ArtSpin",
@@ -262,12 +262,12 @@
  [
   "cross centre Shuffle jumps to a random artwork",
   true,
-  "{'frame': 'lit.novels', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['idle', 'idle', 'idle'], 'n': [3, 7, 160], 'sel': ['lit.novels.pride-and-prejudice', 'lit.novels.don-quixote', 'wk2183']}"
+  "{'frame': 'food.mexico', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1190, 'modes': ['idle', 'idle', 'idle'], 'n': [3, 89, 160], 'sel': ['food.mexico.tacos', 'wk2157', 'wk2428']}"
  ],
  [
-  "Shuffle reaches many portals, not just ArtSpin (10 in 14 presses)",
+  "Shuffle reaches many portals, not just ArtSpin (9 in 14 presses)",
   true,
-  "['art', 'astro', 'food', 'history', 'lingo', 'lit', 'music', 'nature', 'travel', 'wisdom']"
+  "['art', 'blown', 'food', 'history', 'lingo', 'music', 'nature', 'travel', 'wisdom']"
  ],
  [
   "no script errors after shuffling",
@@ -277,7 +277,7 @@
  [
   "Home jumps straight to the master wheel",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 16, 7], 'sel': ['art', 'c19', 'postimp']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1190, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 16, 7], 'sel': ['art', 'c19', 'postimp']}"
  ],
  [
   "gear opens settings: A/B/C, browsing clicks Off/Soft/On, FidgetSpin sounds, resistance",
@@ -302,7 +302,7 @@
  [
   "ghost wheel still turns",
   true,
-  "['music', 'music.classic-rock', 'music.classic-rock.pink-floyd']"
+  "['music', 'music.classic-rock', 'music.classic-rock.led-zeppelin']"
  ],
  [
   "Screen again \u2192 wheel hidden",
