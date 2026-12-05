@@ -285,3 +285,22 @@
 #cbtn{transform-box:fill-box;transform-origin:center;transition:transform .09s ease-out,filter .09s}#cbtn.beat{animation:cbeat .16s ease-out}#cbtn.beat.down{animation:cbeatd .2s ease-out}
 @keyframes cbeat{0%{transform:scale(1.035);filter:brightness(1.12)}100%{transform:none;filter:none}}@keyframes cbeatd{0%{transform:scale(1.06);filter:brightness(1.25) drop-shadow(0 0 8px #ffd58a)}100%{transform:none;filter:none}}
 .stub .glyph .ini{font:700 64px/1 Georgia,serif;color:var(--h);opacity:.9}
+
+/* ---- preview: one ring at a time ---- */
+#app.simple:not(.infid) #ring1,#app.simple:not(.infid) #ring2{opacity:.5;transition:opacity .25s}
+#app.simple:not(.infid) #ring1 .hl,#app.simple:not(.infid) #ring2 .hl{display:none}
+.card .hint{margin-top:10px;font-size:14px;color:#cfd6de;display:flex;align-items:center;gap:8px}
+.card .hint::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);flex:none}
+#app.simple .stub .glyph{opacity:.35;transform:scale(1.25)}
+#app.simple #screen{cursor:pointer}
+/* ---- shell colours ---- */
+#app[data-skin]{background:radial-gradient(120% 60% at 30% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,rgba(0,0,0,.025) 1px 2px,rgba(255,255,255,0) 2px 3px),linear-gradient(180deg,var(--s0) 0%,var(--s1) 45%,var(--s2) 100%)}
+#app[data-skin]:not(.ghost) .pb{background:linear-gradient(180deg,var(--b0),var(--b1));color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.15)}
+#app[data-skin]:not(.ghost) .dk{color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+#app[data-skin]:not(.ghost) .dk.ct:not(.kit){background:radial-gradient(circle at 50% 60%,var(--b0),var(--b1) 80%);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+#app[data-skin]:not(.ghost) #dpad .cross{filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+#app[data-skin] #topbar{background:transparent}
+.skins{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 14px}
+.skins button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:#cfd6de;font-size:11px;padding:0}
+.skins i{width:38px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.15)}
+.skins button.on i{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 2px #0b0c0d,0 0 0 4px var(--blue)}

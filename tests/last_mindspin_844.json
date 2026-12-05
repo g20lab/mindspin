@@ -147,7 +147,7 @@
  [
   "a flung ring keeps counting",
   true,
-  "(69, 242)"
+  "(73, 247)"
  ],
  [
   "on-screen Sound and Resistance buttons switch packs and resistance",
@@ -207,7 +207,7 @@
  [
   "loop lanes draw the recorded hits",
   true,
-  "630"
+  "840"
  ],
  [
   "loop: Undo removes the last layer",
@@ -222,7 +222,7 @@
  [
   "Select moves through beat patterns (4 in 4 presses)",
   true,
-  "{'Boom-bap', 'Hip-hop', 'Reggaeton', 'Trap'}"
+  "{'Boom-bap', 'Trap', 'Hip-hop', 'Reggaeton'}"
  ],
  [
   "hold Select stops the beat",
@@ -242,7 +242,7 @@
  [
   "Home leaves FidgetSpin",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1190, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.10', 'bead1.0']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 12, 10], 'sel': ['fidget', 'bead0.10', 'bead1.0']}"
  ],
  [
   "cross Forward enters ArtSpin",
@@ -262,12 +262,12 @@
  [
   "cross centre Shuffle jumps to a random artwork",
   true,
-  "{'frame': 'food.mexico', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1190, 'modes': ['idle', 'idle', 'idle'], 'n': [3, 89, 160], 'sel': ['food.mexico.tacos', 'wk2157', 'wk2428']}"
+  "{'frame': 'nature.animals', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['idle', 'idle', 'idle'], 'n': [4, 71, 70], 'sel': ['nature.animals.big-cats', 'wk2023', 'wk2024']}"
  ],
  [
-  "Shuffle reaches many portals, not just ArtSpin (9 in 14 presses)",
+  "Shuffle reaches many portals, not just ArtSpin (10 in 14 presses)",
   true,
-  "['art', 'blown', 'food', 'history', 'lingo', 'music', 'nature', 'travel', 'wisdom']"
+  "['art', 'astro', 'blown', 'food', 'history', 'lingo', 'lit', 'music', 'nature', 'wisdom']"
  ],
  [
   "no script errors after shuffling",
@@ -277,7 +277,7 @@
  [
   "Home jumps straight to the master wheel",
   true,
-  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1190, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 16, 7], 'sel': ['art', 'c19', 'postimp']}"
+  "{'frame': 'home', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 1194, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 16, 7], 'sel': ['art', 'c19', 'postimp']}"
  ],
  [
   "gear opens settings: A/B/C, browsing clicks Off/Soft/On, FidgetSpin sounds, resistance",
@@ -302,7 +302,7 @@
  [
   "ghost wheel still turns",
   true,
-  "['music', 'music.classic-rock', 'music.classic-rock.led-zeppelin']"
+  "['music', 'music.classic-rock', 'music.classic-rock.the-beatles']"
  ],
  [
   "Screen again \u2192 wheel hidden",

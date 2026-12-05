@@ -85,7 +85,7 @@ const sortKey = n => SORTKEY[n] || n.split(' ').slice(-1)[0];
   (n.c || []).forEach(sortArtists); })({ c: ART.ERAS });
 /* ---- Directory (preview build): six shelves of cartridges. Live cartridges can be slotted onto the home wheel or parked;
    the rest are previews of what's coming. Outer ring = shelves, middle = that shelf's cartridges, inner = a few sample subjects. ---- */
-const DIRMODE = window.DIR_PREVIEW === true;
+const DIRMODE = window.DIR_PREVIEW === true, SIMPLE = DIRMODE;   // SIMPLE: iPod-style, only the outer ring scrolls (FidgetSpin keeps all three)
 const SHELVES = [
   ['animals', 'Animals', 'paw', '#d08b4c', 'Creatures, their homelands and their stories with people.', [
     ['g:pets', 'Pets & companions', 'dog', 'The animals that live with us.', [
@@ -755,7 +755,7 @@ function egg(k, msg) {
 }
 
 /* ================= state + wheel ================= */
-const S = { kit: store.get('kit', 0), kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
+const S = { skin: store.get('skin', 'Graphite'), kit: store.get('kit', 0), kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
 const RG = [
   { name: 'Outer', col: '#e8ecf0', r0: 142, r1: 178, rc: 160, slots: 12, ir: 15.5 },
   { name: 'Middle', col: '#9fc7ff', r0: 101, r1: 139, rc: 120, slots: 10, ir: 14.5 },
@@ -836,7 +836,7 @@ pad.addEventListener('pointerdown', e => {
   audioInit(); measure(); const p = polar(e), z = zone(p.r); if (z === null) return;
   e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (_) {}
   const g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), p0: p, lastA: p.a, lx: e.clientX, ly: e.clientY, z, ring: null, pending: false, moved: false, samples: [] };
-  if (S.variant === 'B') g.ring = S.focus; else if (z !== 'c') { if (ZB.some(b => Math.abs(p.r - b) < 9)) g.pending = true; else g.ring = z; }
+  if (SIMPLE && !inFidget()) { if (z !== 'c') g.ring = 0; } else if (S.variant === 'B') g.ring = S.focus; else if (z !== 'c') { if (ZB.some(b => Math.abs(p.r - b) < 9)) g.pending = true; else g.ring = z; }
   if (g.ring != null) grab(g.ring); if (z === 'c') pressCenter(true); G.set(e.pointerId, g);
 });
 pad.addEventListener('pointermove', e => {
@@ -859,8 +859,8 @@ function endPointer(e) { const g = G.get(e.pointerId); if (!g) return; G.delete(
 pad.addEventListener('pointerup', endPointer); pad.addEventListener('pointercancel', endPointer); pad.addEventListener('contextmenu', e => e.preventDefault());
 function tap(g) {
   if (g.z === 'c') { if (g.ring != null) snapTo(g.ring); doSelect(); return; }
-  const z = g.pending ? nearZone(g.p0.r) : g.z;
-  if (S.variant === 'B') { if (g.ring != null) snapTo(g.ring); setFocus(z); live(z); liveOffSoon(); commitView(); return; }
+  const z = SIMPLE && !inFidget() ? 0 : g.pending ? nearZone(g.p0.r) : g.z;
+  if (S.variant === 'B' && !(SIMPLE && !inFidget())) { if (g.ring != null) snapTo(g.ring); setFocus(z); live(z); liveOffSoon(); commitView(); return; }
   setFocus(z); const r = RG[z], k = Math.round(dispPos(r) - g.p0.a / r.step);
   if (r.list.length && k !== Math.round(r.pos) && Math.abs(g.p0.a) > r.step * .5) { S.shuffle = false; animateTo(z, k, 11); } else snapTo(z);
   live(z); liveOffSoon(); commitView();
@@ -909,7 +909,7 @@ function settleNow() {
   RG.forEach((r, i) => { const s = sel(i); if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length); const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); } }); }
 
 /* ================= navigation ================= */
-function setFocus(i) { const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
+function setFocus(i) { if (SIMPLE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
 function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (t.kind === 'cart') return !t.live ? 'Soon' : WHEEL.includes(t.live) ? 'Park' : 'Slot in'; if (t.kind === 'note') return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
@@ -1014,24 +1014,25 @@ function cartToggle(t) {
   hap(); toast(on ? t.n + ' parked in the Directory.' : t.n + ' slotted onto your home wheel.');
   S.viewId = null; commitView(true); updateVerb();
 }
+const hintL = h => `<div class="hint">${h}</div>`;
 function dirCard(t) {
   const glyph = t.ic ? svgI(t.ic.slice(2)) : `<b class="ini">${esc(t.n.replace('Spin', '').slice(0, 2))}</b>`;
   if (t.kind === 'shelf' || t.kind === 'group') { const all = cartsIn(t), live = all.filter(c => c.live), on = live.filter(c => WHEEL.includes(c.live)).length, gs = t.c.filter(c => c.kind === 'group').length;
     return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${t.kind === 'group' ? esc(NODES[t.parent].n) : 'Directory'}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
-      <div class="m">${gs ? `<span class="pill">${gs} groups</span>` : ''}${on ? `<span class="pill ready">${on} on your wheel</span>` : ''}${all.length - live.length ? `<span class="pill soon">${all.length - live.length} coming</span>` : ''}</div></div>`; }
+      ${hintL(`${gs ? gs + ' groups' : all.length + (all.length === 1 ? ' wheel' : ' wheels')} inside. Press Select to open.`)}</div>`; }
   if (t.kind === 'cart') { const on = t.live && WHEEL.includes(t.live), shelf = NODES[t.parent];
     const pill = !t.live ? '<span class="pill soon">Coming soon</span>' : on ? '<span class="pill ready">On your wheel · Select to park</span>' : '<span class="pill">Parked · Select to slot in</span>';
     const kids = t.live ? (NODES[t.live].c || []).slice(0, 3) : t.c.slice(0, 3);
     return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${esc(shelf.n)}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
-      <div class="m">${pill}${kids.map(k => `<span class="pill">${esc(k.n)}</span>`).join('')}</div></div>`; }
+      ${hintL(!t.live ? 'Coming soon. First up: ' + kids.map(k => esc(k.n)).join(', ') + '.' : on ? 'On your home wheel. Press Select to park it.' : 'Parked. Press Select to put it on your home wheel.')}</div>`; }
   if (t.dir) return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">MindSpin</div><h2>Directory</h2><div class="s">${esc(t.line)}</div>
-      <div class="m"><span class="pill ready">${WHEEL.length} on your wheel</span><span class="pill">${DIR.c.length} shelves</span></div></div>`;
+      ${hintL('Press Select to open the Directory.')}</div>`;
   return '';
 }
 function portalCard(t) {
   const p = t.pt || t, kids = (t.kind === 'pick' ? [] : (t.c || [])).slice(0, 4), sub = t.kind === 'pick' ? NODES[t.parent].n : t.kind === 'sec' ? p.n : '';
   return `<div class="stub" style="--h:${p.hue}"><div class="glyph">${svgI(p.ic.slice(2))}</div></div><div class="card"><div class="k">${esc(p.n)}${sub && sub !== p.n ? ' · ' + esc(sub) : ''}</div><h2>${esc(t.n)}</h2><div class="s">${esc(p.line)}</div>
-    <div class="m">${p.fidget ? '<span class="pill ready">Ready · press Select</span>' : '<span class="pill soon">Opening soon</span>'}${kids.map(k => `<span class="pill">${esc(k.n)}</span>`).join('')}</div><div class="src">${esc(p.src)}</div></div>`;
+    ${SIMPLE ? hintL(p.fidget ? 'Press Select to play.' : 'Press Select to open ' + esc(t.n) + '.') : `<div class="m">${p.fidget ? '<span class="pill ready">Ready · press Select</span>' : '<span class="pill soon">Opening soon</span>'}${kids.map(k => `<span class="pill">${esc(k.n)}</span>`).join('')}</div>`}<div class="src">${esc(p.src)}</div></div>`;
 }
 const F = { clicks: 0, times: [], best: store.get('fbest', 0), next: 0 };
 const MILES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
@@ -1105,7 +1106,7 @@ function caught(i) {
 }
 function crossLabels() { const fid = inFidget(); if (crossLabels.f === fid) return; crossLabels.f = fid;
   if (!fid && (L.st === 'play' || L.st === 'dub')) { L.st = 'stopped'; loopHalt(); } if (!fid && (L.st === 'armed' || L.st === 'rec')) { L.st = L.len ? 'stopped' : 'empty'; if (!L.len) L.ev = []; }
-  $('dCt').classList.toggle('kit', fid); $('dCt').setAttribute('aria-label', fid ? 'Next drum kit' : 'Shuffle');
+  $('dCt').classList.toggle('kit', fid); $('app').classList.toggle('infid', fid); $('dCt').setAttribute('aria-label', fid ? 'Next drum kit' : 'Shuffle');
   [['dUp', 'List'], ['dLt', 'Back'], ['dRt', 'Fwd'], ['dDn', 'Open']].forEach(([id, a]) => { const el = $(id), b = KITS[S.kit || 0].p[id][1]; el.lastChild.textContent = fid ? b : a; el.classList.toggle('pad', fid); }); }
 function commitView(force) {
   crossLabels();
@@ -1131,7 +1132,7 @@ function live(i) {
 function idleStrip() {
   if (liveRing >= 0) return; const r = RG[S.focus], it = sel(S.focus), t = tgt(it), N = r.list.length;
   $('strip').classList.remove('live'); $('stripD').style.background = r.col;
-  $('stripN').textContent = t ? r.name + ' ring · ' + t.n : r.name + ' ring';
+  $('stripN').textContent = SIMPLE && !inFidget() ? (t ? t.n : '') : t ? r.name + ' ring · ' + t.n : r.name + ' ring';
   const T2 = (NODES[r.key] || {}).total || N; $('stripC').textContent = N ? (mod(Math.round(r.pos), N) + 1).toLocaleString('en-US') + ' of ' + T2.toLocaleString('en-US') : '';
 }
 function liveOffSoon() { clearTimeout(liveT); liveT = setTimeout(() => { if (G.size) return liveOffSoon(); liveRing = -1; idleStrip(); }, 1000); }
@@ -1199,6 +1200,11 @@ function openArticle(id) {
 function openSheet(h) { $('sheet').innerHTML = '<div class="grab"></div>' + h; $('sheet').classList.add('on'); $('scrim').classList.add('on'); }
 function closeSheet() { $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
 $('scrim').onclick = closeSheet;
+$('screen').addEventListener('click', e => {   // the screen opens what it shows, just like Select
+  if (!SIMPLE || inFidget() || S.zoom || S.art) return;
+  if (e.target.closest('button, a, input, img.bgart, .frame img, [data-fx], [data-pk], [data-lp], #list, .lst')) return;
+  doSelect();
+});
 /* Full screen: tap any artwork. Pinch or double-tap to zoom, drag to look around, tap or swipe down to close. */
 function zoomOpen(t) {
   if (!t) return; const w = t.work || t, lo = w.kind === 'wiki' ? IMG[w.id] : imgOf(w), hi = w.kind === 'wiki' ? (w.big || lo) : bigOf(w);
@@ -1241,8 +1247,19 @@ document.addEventListener('click', e => {
 const VAR = { A: ['Radial zones', 'Touch the ring you want and turn it. Zones reach past the visible edges; a touch near a boundary waits for your movement before choosing.'],
   B: ['Focus + lock', 'Tap a ring to focus it, then turn from anywhere on the wheel.'],
   C: ['Short stroke', 'Touch a ring’s zone and slide a short way; every ring clicks once per 30 px.'] };
+/* Shell colours: like coloured iPods and iMacs. Only the body and its buttons change; the wheel and the screen stay as they are. */
+const SKINS = [['Graphite', null], ['Silver', '#e4e6e9,#c9ccd1,#a9adb3,#f2f3f5,#c7cad0,#33363b'], ['White', '#fbfbfc,#eef0f2,#dfe2e6,#ffffff,#e4e7ea,#4a4e54'],
+  ['Pink', '#ffd3e1,#f7a8c4,#e985a8,#ffe3ec,#f2a7c1,#6e2440'], ['Blue', '#a9d4ff,#6fb1f2,#4a8fd8,#c9e4ff,#79b5ee,#12345a'], ['Red', '#e8545a,#c9343c,#9f2229,#f06b71,#bd333a,#fff4f4'],
+  ['Mint', '#d7f5e8,#b4e8d1,#91d6b8,#e6faf1,#aee3cb,#1f5240'], ['Lavender', '#e7defc,#cdbdf5,#b29ee8,#f1ebff,#c9b8f2,#3d2f70'], ['Peach', '#ffe3cf,#ffc9a5,#f5aa7f,#fff0e5,#fcc49f,#6e3515'], ['Lemon', '#fff6c7,#f8e58c,#ecd060,#fffbe2,#f3df7e,#5e4a08']];
+function applySkin() {
+  const a = $('app'), sk = SKINS.find(x => x[0] === S.skin) || SKINS[0], st = document.querySelectorAll('#gX stop');
+  if (!sk[1]) { a.removeAttribute('data-skin'); ['--s0', '--s1', '--s2', '--b0', '--b1', '--ink'].forEach(v => a.style.removeProperty(v)); if (st.length) { st[0].setAttribute('stop-color', '#464a50'); st[1].setAttribute('stop-color', '#2a2c30'); } return; }
+  const [s0, s1, s2, b0, b1, ink] = sk[1].split(','); a.dataset.skin = sk[0];
+  Object.entries({ '--s0': s0, '--s1': s1, '--s2': s2, '--b0': b0, '--b1': b1, '--ink': ink }).forEach(([k, v]) => a.style.setProperty(k, v));
+  if (st.length) { st[0].setAttribute('stop-color', b0); st[1].setAttribute('stop-color', b1); }
+}
 function settingsSheet() {
-  openSheet(`<h2>Instrument</h2><h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}
+  openSheet(`${SIMPLE ? `<h2>Shell colour</h2><div class="skins">${SKINS.map(([n, c]) => `<button data-skin="${n}" class="${(S.skin || 'Graphite') === n ? 'on' : ''}" style="--c:${c ? c.split(',')[1] : '#2b2d31'}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div>` : ''}<h2>Instrument</h2>${SIMPLE ? '' : `<h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}`}
     <h3>Clicks while browsing</h3><div class="opts">${['Off', 'Soft', 'On'].map((n, i) => `<button data-n="${i}" class="${S.nav === i ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h3>FidgetSpin sounds</h3><div class="opts"><button data-fs="1" class="${S.fsnd ? 'on' : ''}">On</button><button data-fs="0" class="${S.fsnd ? '' : 'on'}">Off</button></div>
     <p class="note">FidgetSpin has its own sounds: a ratchet on the outer ring, notes on the middle, pops on the inner. Try every button on the cross. If you hear nothing on iPhone, check Silent mode.</p>
@@ -1250,6 +1267,7 @@ function settingsSheet() {
     <h3>Resistance</h3><div class="opts">${FRIC.map((f, i) => `<button data-f="${i}" class="${i === S.fric ? 'on' : ''}">${f.n}</button>`).join('')}</div>
     <h3>Controls</h3><p class="note">Home: straight back to the master wheel. Screen: normal → big with a ghost wheel → big with the wheel hidden (it still works by feel) → normal. Cross: ◀ Back one step, ▶ Forward (same as Select), ▲ List, ▼ Open, centre Shuffle. In FidgetSpin the cross arms become a drum pad: kick, snare, hi-hat, crash. Turn the rings to move; Select goes in.</p>
     <h3>About ${VERSION}</h3><p class="note">MindSpin master wheel: ${PORTALS.length} portals. ArtSpin holds ${WORKS.length} works from The Met’s collection; until open-access images are loaded, each shows a labelled colour study. FidgetSpin is fully working; the other portals open later. Texts are AI-drafted summaries to fact-check. Not affiliated with or endorsed by The Met.</p>`);
+  $('sheet').querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { S.skin = b.dataset.skin; store.set('skin', S.skin); applySkin(); hap(); settingsSheet(); });
   $('sheet').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setVariant(b.dataset.v); settingsSheet(); });
   $('sheet').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nav = +b.dataset.n; store.set('nav', S.nav); audioInit(); click(1, true); settingsSheet(); });
   $('sheet').querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fsnd = b.dataset.fs === '1'; store.set('fsnd', S.fsnd); settingsSheet(); });
@@ -1311,7 +1329,8 @@ window.addEventListener('keydown', e => {
 });
 buildWheel(); setScr(S.scr, true);
 // opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
-S.mem.home = DIRMODE ? ROOT.c.indexOf(DIR) : 0;   // the preview opens on the Directory S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
+S.mem.home = DIRMODE ? ROOT.c.indexOf(DIR) : 0;
+if (SIMPLE) { $('app').classList.add('simple'); applySkin(); } S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
 window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
