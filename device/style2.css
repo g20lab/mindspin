@@ -287,8 +287,6 @@
 .stub .glyph .ini{font:700 64px/1 Georgia,serif;color:var(--h);opacity:.9}
 
 /* ---- preview: one ring at a time ---- */
-#app.simple:not(.infid) #ring1,#app.simple:not(.infid) #ring2{opacity:.5;transition:opacity .25s}
-#app.simple:not(.infid) #ring1 .hl,#app.simple:not(.infid) #ring2 .hl{display:none}
 .card .hint{margin-top:10px;font-size:14px;color:#cfd6de;display:flex;align-items:center;gap:8px}
 .card .hint::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);flex:none}
 #app.simple .stub .glyph{opacity:.35;transform:scale(1.25)}
@@ -304,3 +302,6 @@
 .skins button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:#cfd6de;font-size:11px;padding:0}
 .skins i{width:38px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.15)}
 .skins button.on i{box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 0 0 2px #0b0c0d,0 0 0 4px var(--blue)}
+#favBtn{position:absolute;top:52px;right:12px;z-index:5;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,13,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8ecf0;border-radius:16px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif}
+#favBtn.on{border-color:#ffd58a;color:#ffd58a}
+#favBtn[hidden]{display:none}

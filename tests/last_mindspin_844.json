@@ -132,12 +132,12 @@
  [
   "Select enters FidgetSpin",
   true,
-  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 13, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
+  "{'frame': 'fidget', 'focus': 0, 'scr': 0, 'shuffle': False, 'clicks': 15, 'modes': ['snap', 'snap', 'snap'], 'n': [12, 10, 8], 'sel': ['bead0.0', 'bead1.0', 'bead2.0']}"
  ],
  [
   "spinning a ring counts clicks",
   true,
-  "(13, 16)"
+  "(15, 18)"
  ],
  [
   "Select starts a backing beat (centre now says Next beat)",
@@ -147,7 +147,7 @@
  [
   "a flung ring keeps counting",
   true,
-  "(73, 247)"
+  "(75, 243)"
  ],
  [
   "on-screen Sound and Resistance buttons switch packs and resistance",
@@ -222,7 +222,7 @@
  [
   "Select moves through beat patterns (4 in 4 presses)",
   true,
-  "{'Boom-bap', 'Trap', 'Hip-hop', 'Reggaeton'}"
+  "{'Trap', 'Boom-bap', 'Hip-hop', 'Reggaeton'}"
  ],
  [
   "hold Select stops the beat",
@@ -262,12 +262,12 @@
  [
   "cross centre Shuffle jumps to a random artwork",
   true,
-  "{'frame': 'nature.animals', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['idle', 'idle', 'idle'], 'n': [4, 71, 70], 'sel': ['nature.animals.big-cats', 'wk2023', 'wk2024']}"
+  "{'frame': 'music.blues', 'focus': 0, 'scr': 0, 'shuffle': True, 'clicks': 1194, 'modes': ['snap', 'idle', 'idle'], 'n': [3, 160, 127], 'sel': ['music.blues.muddy-waters', 'wk2183', 'wk2503']}"
  ],
  [
-  "Shuffle reaches many portals, not just ArtSpin (10 in 14 presses)",
+  "Shuffle reaches many portals, not just ArtSpin (8 in 14 presses)",
   true,
-  "['art', 'astro', 'blown', 'food', 'history', 'lingo', 'lit', 'music', 'nature', 'wisdom']"
+  "['art', 'blown', 'food', 'history', 'lingo', 'music', 'nature', 'travel']"
  ],
  [
   "no script errors after shuffling",
