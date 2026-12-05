@@ -821,7 +821,8 @@ function shuffle() {
   settleNow(); setList(false);
   // any portal, equally likely (never the same portal twice in a row), then a random spot inside it
   const rnd = arr => arr[(Math.random() * arr.length) | 0], curP = (chain(NODES[S.frame])[1] || {}).id;
-  let P = rnd(PORTALS); for (let t = 0; t < 10 && (P.id === S.lastShufP || P.id === curP); t++) P = rnd(PORTALS);
+  const POOL = PORTALS.filter(x => !x.fidget);   // Shuffle explores content; FidgetSpin's centre button is its drum-kit switch
+  let P = rnd(POOL); for (let t = 0; t < 10 && (P.id === S.lastShufP || P.id === curP); t++) P = rnd(POOL);
   S.lastShufP = P.id;
   if (P.fidget) { pushHist(); clunk(); S.frame = 'fidget'; S.shuffle = true; fillRings(0); setFocus(0); commitView(true); flashBtn('dCt'); return fidgetFling(); }
   let pl = null;
@@ -881,14 +882,14 @@ function portalCard(t) {
 const F = { clicks: 0, times: [], best: store.get('fbest', 0), next: 0 };
 const MILES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
 function fidgetHTML() {
-  return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><span class="fbtns"><button class="fchip fKit" data-fx="kit"><small>Drum kit</small>${esc(KITS[S.kit || 0].n)}</button><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></span></div>
+  return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></div>
     <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
     <div class="fMsg">Spin or drum to play. Select flings the rings; catch them all.</div></div>`;
 }
 function fidgetSet(k) {
-  if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); document.querySelectorAll('.fKit').forEach(b => b.innerHTML = '<small>Drum kit</small>' + esc(KITS[S.kit].n));
+  if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
     ['dLt', 'dUp', 'dRt', 'dDn'].forEach(id => { const el = $(id); el.lastChild.textContent = KITS[S.kit].p[id][1]; });
     audioInit(); hap(); if (live_() && S.fsnd) ['dDn', 'dLt', 'dRt', 'dUp'].forEach((id, i) => setTimeout(() => KIT[KITS[S.kit].p[id][0]](), i * 170)); return; }
   if (k === 'pack') { S.pack = (S.pack + 1) % PACKS.length; store.set('pack', S.pack); } else { S.res = (S.res + 1) % RES.length; store.set('res', S.res); }
@@ -950,6 +951,7 @@ function caught(i) {
 }
 function crossLabels() { const fid = inFidget(); if (crossLabels.f === fid) return; crossLabels.f = fid;
   if (!fid && (L.st === 'play' || L.st === 'dub')) { L.st = 'stopped'; loopHalt(); } if (!fid && (L.st === 'armed' || L.st === 'rec')) { L.st = L.len ? 'stopped' : 'empty'; if (!L.len) L.ev = []; }
+  $('dCt').classList.toggle('kit', fid); $('dCt').setAttribute('aria-label', fid ? 'Next drum kit' : 'Shuffle');
   [['dUp', 'List'], ['dLt', 'Back'], ['dRt', 'Fwd'], ['dDn', 'Open']].forEach(([id, a]) => { const el = $(id), b = KITS[S.kit || 0].p[id][1]; el.lastChild.textContent = fid ? b : a; el.classList.toggle('pad', fid); }); }
 function commitView(force) {
   crossLabels();
@@ -1141,7 +1143,7 @@ window.addEventListener('resize', layout); window.addEventListener('orientationc
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 $('bHome').onclick = () => { if (S.frame === 'home' && !S.hist.length && !S.art) return toast('You’re home.'); goHome(); };
 $('bSize').onclick = () => setScr((S.scr + 1) % 3);
-$('dCt').onclick = () => { if (S.art) return; shuffle(); };
+$('dCt').onclick = () => { if (S.art) return; if (inFidget()) { fidgetSet('kit'); flashBtn('dCt'); return; } shuffle(); };   // in FidgetSpin the centre switches drum kits
 const PADS = { dUp: 'crash', dLt: 'snare', dRt: 'hat', dDn: 'kick' };
 Object.keys(PADS).forEach(id => $(id).addEventListener('pointerdown', e => { if (inFidget()) { e.preventDefault(); drum(id); } }));
 $('dUp').onclick = () => { if (!inFidget()) setList(!S.list); }; $('dLt').onclick = () => { if (!inFidget()) back(); }; $('dRt').onclick = () => { if (inFidget()) return; if (!S.art) doSelect(); };
