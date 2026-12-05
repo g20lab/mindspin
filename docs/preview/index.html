@@ -8858,7 +8858,7 @@ window.addEventListener('keydown', e => {
 });
 buildWheel(); setScr(S.scr, true);
 // opening position: home, outer ring on FidgetSpin (12 o'clock); ArtSpin itself remembers 19th-Century Europe › Post-Impressionism
-S.mem.home = 0; S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
+S.mem.home = DIRMODE ? ROOT.c.indexOf(DIR) : 0;   // the preview opens on the Directory S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
 window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
