@@ -8942,7 +8942,7 @@ function doSelect() {
   settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
-  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return cartToggle(t0); if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');
+  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (hasKids(t)) return enter(t);
