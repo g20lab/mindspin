@@ -66,7 +66,7 @@ for r in merged:
                 'club': a.get('club'), 'clubU': a.get('clubUrl'), 'tests': a.get('healthTests'), 'temp': a.get('temperament'), 'traits': {t: v for t, v in (a.get('traits') or {}).items() if v}, 'size': a.get('size'),
                 'hd': a.get('height_display'), 'wd': a.get('weight_display'), 'nick': a.get('nicknames'), 'related': a.get('related')} if a else None,
         'kc': {'g': kc['group'], 'u': kc['url'], 'imp': kc.get('imported')} if kc else None, 'ukc': {'g': u['group'], 'u': u['url']} if u else None,
-        'hcm': hcm, 'wkg': wkg, 'hm': hm, 'wm': wm, 'life': lf, 'ph': ph, 'var': [v_['name'] for v_ in r.get('varieties', [])], 'rec': r['recognisedBy']}.items() if v not in (None, [], {})}
+        'hcm': hcm, 'wkg': wkg, 'hm': hm, 'wm': wm, 'life': lf, 'ph': ph, 'var': sorted({re.sub(r'\s*\((Imp)\)$', '', v_['name']) for v_ in r.get('varieties', [])} | ({r['akc']['name']} if r.get('varieties') and r.get('akc') else set())), 'rec': r['recognisedBy']}.items() if v not in (None, [], {})}
 # related breeds (AKC lists them by name) -> ids
 byname = {}
 for r in merged:

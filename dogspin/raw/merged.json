@@ -32030,6 +32030,10 @@
     "name": "Poodle (Standard)"
    },
    {
+    "reg": "akc",
+    "name": "Poodle (Toy)"
+   },
+   {
     "reg": "kc",
     "name": "Poodle (Standard)"
    },
@@ -32061,114 +32065,12 @@
    "image": "http://commons.wikimedia.org/wiki/Special:FilePath/Miniature%20poodle.jpg",
    "countries": []
   },
-  "name": "Poodle (Miniature)",
+  "name": "Poodle",
   "recognisedBy": [
    "fci",
    "akc",
    "kc",
    "ukc"
-  ]
- },
- {
-  "id": "Q11831662",
-  "qid": "Q11831662",
-  "names": [
-   "Poodle (Toy)"
-  ],
-  "fci": null,
-  "akc": {
-   "slug": "poodle-toy",
-   "name": "Poodle (Toy)",
-   "url": "https://www.akc.org/dog-breeds/poodle-toy/",
-   "akcCode": "701",
-   "group": "Toy",
-   "recognised": 1887,
-   "origin": "Germany",
-   "nicknames": "Toy",
-   "life": "10-18 years",
-   "popularity": {
-    "2015": 8,
-    "2016": 7,
-    "2017": 7,
-    "2018": 7
-   },
-   "related": [
-    "Poodle (Standard)",
-    "Papillon",
-    "Bichon Frise",
-    "Pomeranian",
-    "Manchester Terrier (Toy)"
-   ],
-   "temperament": "intelligent / agile / self-confident",
-   "traits": {
-    "adaptability_level": 4,
-    "affectionate_with_family": 5,
-    "barking_level": 4,
-    "coat_grooming_frequency": 4,
-    "good_with_young_children": 5,
-    "coat_length": 0,
-    "coat_type": 0,
-    "drooling_level": 1,
-    "energy_level": 4,
-    "good_with_other_dogs": 3,
-    "mental_stimulation_needs": 5,
-    "openness_to_strangers": 5,
-    "playfulness_level": 5,
-    "shedding_level": 1,
-    "trainability_level": 5,
-    "watchdogprotective_nature": 3
-   },
-   "size": "XSmall",
-   "height_in": [
-    10.0,
-    10.0
-   ],
-   "weight_lb": [
-    4.0,
-    6.0
-   ],
-   "height_display": "No more than 10 inches",
-   "weight_display": "4-6 pounds",
-   "standardPdf": "http://images.akc.org/pdf/breeds/standards/Poodle.pdf",
-   "standardSections": [
-    "General Appearance",
-    "Head",
-    "Body",
-    "Forequarters",
-    "Coat",
-    "Hindquarters"
-   ],
-   "colors": [],
-   "markings": [],
-   "healthTests": [
-    "Patella Evaluation",
-    "Ophthalmologist Evaluation",
-    "Progressive Retinal Atrophy, PRCD (PRA-prcd, PRCD) - DNA Test"
-   ],
-   "healthStatement": "nhttps://s3.amazonaws.com/cdn-origin-etr.akc.org/wp-content/uploads/2025/01/24125806/Poodle-Health-Statement-Final.pdf",
-   "club": "Poodle Club of America, Inc.",
-   "clubUrl": "www.poodleclubofamerica.org"
-  },
-  "kc": null,
-  "ukc": null,
-  "wd": {
-   "qid": "Q11831662",
-   "label": "Toy Poodle",
-   "links": 4,
-   "enwiki": null,
-   "fci": [],
-   "akc": [
-    "poodle-toy"
-   ],
-   "aliases": [],
-   "image": "http://commons.wikimedia.org/wiki/Special:FilePath/Did%20you%20call%20me.jpg",
-   "countries": [
-    "France"
-   ]
-  },
-  "name": "Poodle (Toy)",
-  "recognisedBy": [
-   "akc"
   ]
  },
  {

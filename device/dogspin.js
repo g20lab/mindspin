@@ -103,3 +103,13 @@ document.addEventListener('click', e => {
   const id = el.closest('#article') ? S.art : (tgt(focusItem()) || {}).id; if (!id || !NODES[id] || NODES[id].kind !== 'breed') return;
   e.stopPropagation(); e.preventDefault(); dogZoom(id, +(el.dataset.dgz || 0));
 }, true);
+
+/* New-version check (preview): an open tab keeps running the page it loaded. When a newer build is published, say so, one tap reloads. */
+(function updateCheck() {
+  const mine = window.BUILD_ID; if (!mine) return; let shown = false;
+  const look = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+    v = v.trim(); if (!v || v === mine || shown) return; shown = true;
+    const b = document.createElement('button'); b.id = 'updBar'; b.textContent = 'New version ready · tap to update'; b.onclick = () => location.reload();
+    document.body.appendChild(b); }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); setInterval(look, 120000); setTimeout(look, 8000);
+})();

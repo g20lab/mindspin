@@ -480,7 +480,7 @@ function loadPack(n) {
 function refreshImages() {
   try { S.viewId = null; commitView(true); RG.forEach((r, i) => { r.els.forEach(e => e._k = null); renderRing(i, true); }); if (S.art) showArticle(S.art); } catch (e) {}
 }
-function imgURL(w, size) { if (w.kind === 'wiki') return IMG[w.id] || ''; if (w.live) { if (!w.ok) ensureObj(w); const li = liveImg(w); if (li) return Study.make(w, size); } const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
+function imgURL(w, size) { if (w.kind === 'breed') return (IMG[w.id] || '').replace(/\/\d+px-([^/]+)$/, '/250px-$1'); if (w.kind === 'wiki') return IMG[w.id] || ''; if (w.live) { if (!w.ok) ensureObj(w); const li = liveImg(w); if (li) return Study.make(w, size); } const v = IMG[w.id]; if (!v) return Study.make(w, size); if (typeof v === 'string') return v; if (BLOB[w.id]) return BLOB[w.id]; loadPack(v[0]); return Study.make(w, size); }
 const imgOf = w => imgURL(w);
 const bigOf = w => w.big || String(imgOf(w)).replace('/web-large/', '/original/').replace('!900,900', '!2400,2400').replace(/\/1280px-/, '/2560px-');
 const thumbOf = w => imgURL(w, 72);
@@ -527,6 +527,7 @@ const svgI = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 let clipN = 0;
 function specOf(it) { const t = tgt(it); if (!t) return 'i:book';
   if (((t.kind === 'cart' || t.kind === 'group') && !t.ic) || t.kind === 'note') return 'tx:' + t.n.replace('Spin', '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+  if (t.kind === 'breed' && IMG[t.id]) return 'img:' + t.id;   /* each breed shows its own face on the wheel */
   if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'wiki') { if (IMG[t.id]) return 'img:' + t.id; const w = (t.title || t.n).replace(/^The (work|artist|time|place) · /, '').replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '··').slice(0, 2)).toUpperCase()); } if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
 function iconSVG(spec, r, rc) {
   const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
@@ -579,6 +580,11 @@ let GM = 1;   // gain multiplier: the backing beat plays a touch under your own 
    silent. Every sound registers here; past the budget, the oldest sound that is already playing fades out in ~15 ms to make room.
    New sounds, above all your live spins, always play, and the load on the phone stays bounded however many layers you stack. */
 const VQ = [], VBUDGET = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ? 72 : 140;
+/* Mix (preview): beats go through BEATMIX, which sits lower and ducks out of the way whenever you spin; ring sounds go through RINGMIX,
+   a little louder, so your playing always cuts through the groove (the producer's sidechain trick). */
+let BEATMIX = null, RINGMIX = null; const BEATLVL = .5;
+function buses() { if (!BEATMIX && AC) { BEATMIX = AC.createGain(); BEATMIX.gain.value = BEATLVL; BEATMIX.connect(OUT || AC.destination); RINGMIX = AC.createGain(); RINGMIX.gain.value = 1.6; RINGMIX.connect(OUT || AC.destination); } }
+function duck() { if (!SIMPLE || !BEATMIX) return; const t = AC.currentTime, g = BEATMIX.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(BEATLVL * .35, t, .012); g.setTargetAtTime(BEATLVL, t + .09, .2); }
 function vreg(src, g, t0) {
   VOICES++; const all = [].concat(src), v = { src: all, g, t0 }; VQ.push(v);
   all[0].onended = () => { VOICES--; const i = VQ.indexOf(v); if (i >= 0) VQ.splice(i, 1); };
@@ -661,7 +667,8 @@ const rp = ring => { const v = (S.rpack || [])[ring]; return v == null || !PACKS
 const RTG = ['All rings', 'Outer', 'Middle', 'Inner'];
 function fidClick(ring) {
   const P = PACKS[rp(ring)], t = AC.currentTime; if (t - ringLast[ring] < (P.gap || .028) || VOICES > (SIMPLE ? 900 : 90)) return;   /* preview: your own playing always sounds and records; dense mixes shorten tails instead (tone) */ ringLast[ring] = t;
-  const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; const dir = Math.sign(RG[ring].vel) || 1; P.play(ring, det, amp, null, dir); loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
+  const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; const dir = Math.sign(RG[ring].vel) || 1;
+  if (SIMPLE) { buses(); duck(); DEST = RINGMIX; } try { P.play(ring, det, amp, null, dir); } finally { DEST = null; } loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
 }
 function click(ring, strong) {
   const fid = inFidget(), lvl = fid ? (S.fsnd ? 2 : 0) : S.nav;   // nav: 0 off, 1 soft, 2 on
@@ -752,7 +759,7 @@ function beatTick() {
 /* Preview: the groove engine. Every track of the style plays on its own grid; notes and chords follow the bar's chord. */
 function grooveTick() {
   if (!B.on || !live_()) return; const G = GS(), div = G.div || 4, spb = div * (G.bpb || 4), d = 60 / B.bpm / div, end = AC.currentTime + .12;
-  if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(OUT || AC.destination); }
+  buses(); if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(BEATMIX); }
   const recOn = !!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub';
   for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
     const at = B.start + n * d + (div === 4 && mod(n, 2) ? (G.sw || 0) * d : 0); if (at < B.from || at >= end) continue;
@@ -853,7 +860,8 @@ function loopRec(e) {
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
   const lg = SIMPLE ? Math.min(1, 1.15 / Math.sqrt(Math.max(1, L.layer))) : 1;   /* more layers, each a little lower: the sum stays clear and your live playing stays on top */
-  if (e.k) { GM = (e.g || 1) * lg; try { KIT[e.k](e.m); } catch (er) {} finally { GM = 1; } } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a * lg, null, e.dir || 1);
+  if (SIMPLE) { buses(); DEST = e.b ? BEATMIX : RINGMIX; }
+  try { if (e.k) { GM = (e.g || 1) * lg; KIT[e.k](e.m); } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a * lg, null, e.dir || 1); } catch (er) {} finally { GM = 1; DEST = null; }
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;

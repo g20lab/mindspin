@@ -74,7 +74,8 @@ for reg, f in (('kc', 'kc.json'), ('ukc', 'ukc.json')):
 for k, r in B.items():
     w = WD.get(r['qid']) or {}
     r['wd'] = {kk: (sorted(vv) if isinstance(vv, set) else vv) for kk, vv in w.items()} if w else None
-    r['name'] = (r['akc'] or {}).get('name') or (w.get('label') if w else None) or (r['kc'] or {}).get('name') or (r['ukc'] or {}).get('name') or (r['fci'] or {}).get('en', '').title()
+    base = re.sub(r'\s*\((Miniature|Standard|Toy)\)$', '', (r['akc'] or {}).get('name') or '') if r.get('varieties') else None   # a breed with size varieties is named once
+    r['name'] = base or (r['akc'] or {}).get('name') or (w.get('label') if w else None) or (r['kc'] or {}).get('name') or (r['ukc'] or {}).get('name') or (r['fci'] or {}).get('en', '').title()
     r['names'] = sorted(set(r['names']))
     r['recognisedBy'] = [x for x in ('fci', 'akc', 'kc', 'ukc') if r[x] and not (x == 'fci' and r[x]['status'] != 'definitive') and not (x == 'akc' and r[x]['group'] in ('Foundation Stock Service', 'Miscellaneous Class'))]
 out = sorted(B.values(), key=lambda r: r['name'].lower())

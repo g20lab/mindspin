@@ -79,6 +79,7 @@ if '--preview' in sys.argv:   # DogSpin (preview): its module goes in just befor
     dsk = here.parent / 'dogspin' / 'build'
     js = 'window.DOG_SKEL=' + (dsk / 'skeleton.json').read_text() + ';\n' + js
     (out / 'dogs').mkdir(parents=True, exist_ok=True); (out / 'dogs' / 'breeds.json').write_text((dsk / 'breeds.json').read_text())
+    import time; bid = time.strftime('%Y%m%d%H%M%S'); js = 'window.BUILD_ID=' + json.dumps(bid) + ';\n' + js; (out / 'version.txt').write_text(bid)
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js')) + '\n' + eng
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
 (out / 'index.html').write_text(html)
