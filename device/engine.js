@@ -1474,6 +1474,7 @@ $('screen').addEventListener('click', e => {   // the screen opens what it shows
   /* a tap opens what you're reading (an article, a breed, a work, a game action) but never steps into a new wheel: the wheel and Select do that */
   settleNow(); const t = tgt(sel(S.focus)); if (!t) return;
   if (t.kind === 'gact' && !/^(hist|top)$/.test(t.act)) return doSelect();
+  if (t.kind === 'kpage') return doSelect();   /* Stories: tap the page to read or pause */
   if (/^(wiki|work|facet|chan|breed)$/.test(t.kind) || (t.kind === 'pick' && LIVE)) return $('dDn').onclick();
   if (!S.tapHint) { S.tapHint = 1; toast('Press Select (the centre) to go into ' + t.n + '.', 2200); }
 });
@@ -1584,7 +1585,9 @@ function layout() {
   const x0 = W - 16 - C, cTop = Math.max(D / 2 + edge(Math.max(0, x0 + A - cx)), D / 2 + edge(Math.max(0, x0 - cx)) - A);
   const bTop = D / 2 + edge(Math.max(0, cx - 14 - BW));
   const span = Math.max(cTop + C, bTop + BH, D);              // wheel top → lowest control
-  const WT = Math.round(H - 18 - span), SH = WT - 16;
+  let WT = Math.round(H - 18 - span), SH = WT - 16;
+  const IM = KM && window.__immerse; $('app').classList.toggle('immerse', !!IM);   /* Kids Mode story being read: the picture takes over, the wheel's top still peeks out */
+  if (IM) { SH = Math.round(H - 128); WT = SH + 34; }
   const app = $('app'); app.classList.toggle('big', scr > 0); app.classList.toggle('ghost', scr === 1); app.classList.toggle('hidew', scr === 2);
   de.setProperty('--SH', (scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
   de.setProperty('--CT', Math.round(WT + cTop) + 'px'); de.setProperty('--BT', Math.round(WT + bTop) + 'px'); measure();

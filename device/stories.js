@@ -19,36 +19,47 @@ function card(t) {
   const b = t.bk;
   if (t.kind === 'kbook') return `<div class="kread kcover"><img src="${esc(b.dir + b.pages[0][0])}" alt=""><h2>${esc(b.n)}</h2><p class="kby">by ${esc(b.by)} · ${b.pages.length - 1} pages</p>${hintL('Press Select to open the book.')}</div>`;
   const [im, tx] = b.pages[t.i];
-  return `<div class="kread" data-page="${esc(t.id)}"><div class="krimg"><img src="${esc(b.dir + im)}" alt=""></div><p class="krt">${words(tx)}</p>
-    <div class="krbar"><span>${t.i ? 'Page ' + t.i + ' of ' + (b.pages.length - 1) : 'Cover'}</span><span>${reading ? '❚❚ Select to pause' : '▶ Select to read'} · turn to change page</span></div></div>`;
+  return `<div class="kread" data-page="${esc(t.id)}"><div class="krimg"><img src="${esc(b.dir + im)}" alt=""></div><p class="krt ${tx.length > 300 ? 'l3' : tx.length > 180 ? 'l2' : ''}">${words(tx)}</p>
+    <div class="krbar"><span>${t.i ? 'Page ' + t.i + ' of ' + (b.pages.length - 1) : 'Cover'}</span><span>${reading ? '❚❚ Tap to pause' : '▶ Tap or Select to read'}</span></div></div>`;
 }
 const verb = t => t.kind === 'kpage' ? (reading ? 'Pause' : 'Read') : 'Open';
-/* ---------- reading aloud ---------- */
-let reading = null, tick = 0;
+/* ---------- reading aloud ----------
+   A page is read phrase by phrase (split at punctuation): every phone reliably says when each phrase starts and ends, so
+   the phrase being read always lights up. Inside it, the word lights up from the voice's word timings when the phone
+   gives them, and at an even pace when it doesn't (some iPhone voices don't). */
+let reading = null, tick = 0, run = 0;
 const synth = window.speechSynthesis;
 function voice() { const vs = (synth && synth.getVoices()) || [], en = vs.filter(v => /^en(-|_|$)/i.test(v.lang));
-  const pref = [/premium|enhanced/i, /Samantha|Karen|Moira|Tessa|Daniel|Serena/i, /Google UK English Female|Google US English/i];
-  for (const r of pref) { const v = en.find(x => r.test(x.name)); if (v) return v; } return en.find(v => v.localService) || en[0] || null; }
-function lit(c) { const card = document.querySelector('#screen .kread[data-page="' + (reading && reading.id) + '"]'); if (!card) return;
-  let on = null; card.querySelectorAll('.krt span').forEach(s => { const a = +s.dataset.c; s.classList.toggle('said', a < c); if (a <= c && c < a + +s.dataset.l + 1) on = s; });
-  card.querySelectorAll('.krt span.now').forEach(s => s.classList.remove('now')); if (on) { on.classList.add('now'); on.classList.remove('said'); on.scrollIntoView({ block: 'nearest' }); } }
-function stop(quiet) { reading = null; clearInterval(tick); try { synth && synth.cancel(); } catch (e) {} if (!quiet) { S.viewId = null; commitView(true); } }
+  const pref = [/Samantha|Karen|Moira|Tessa|Daniel|Serena|Kate|Martha/i, /premium|enhanced/i, /Google UK English Female|Google US English/i];
+  for (const r of pref) { const v = en.find(x => r.test(x.name) && x.localService !== false); if (v) return v; } return en.find(v => v.localService) || en[0] || null; }
+const card0 = () => document.querySelector('#screen .kread[data-page="' + (reading && reading.id) + '"]');
+function lit(c, a, b) { const card = card0(); if (!card) return; let on = null;
+  card.querySelectorAll('.krt span').forEach(s => { const x = +s.dataset.c; s.classList.toggle('said', x < a); s.classList.toggle('ph', x >= a && x < b); if (x <= c && c < x + +s.dataset.l + 1) on = s; });
+  card.querySelectorAll('.krt span.now').forEach(s => s !== on && s.classList.remove('now')); if (on && !on.classList.contains('now')) { on.classList.add('now'); const box = on.closest('.krt'); if (box) { const r = on.offsetTop - box.offsetTop; if (r < box.scrollTop || r > box.scrollTop + box.clientHeight - 30) box.scrollTop = r - 20; } } }
+function immerse(v) { if (!!window.__immerse === v) return; window.__immerse = v; try { layout(); } catch (e) {} }
+function stop(quiet) { reading = null; run++; clearInterval(tick); try { synth && synth.cancel(); } catch (e) {} immerse(false); if (!quiet) { S.viewId = null; commitView(true); } }
+function phrases(tx) { const out = []; const re = /[^,;:.!?—]+[,;:.!?—'’"”)]*\s*/g; let m; while ((m = re.exec(tx))) if (m[0].trim()) out.push([m.index, m.index + m[0].length]); return out.length ? out : [[0, tx.length]]; }
 function read(t) {
   if (!synth) { toast('This phone can’t read aloud here.', 2200); return; }
-  const b = t.bk, tx = b.pages[t.i][1], u = new SpeechSynthesisUtterance(tx), v = voice(); if (v) u.voice = v; u.rate = .88; u.pitch = 1.05;
-  stop(true); reading = t; S.viewId = null; commitView(true);
-  let gotB = false, t0 = 0; const n = tx.length;
-  u.onboundary = e => { gotB = true; if (reading === t) lit(e.charIndex); };
-  u.onstart = () => { t0 = performance.now(); };
-  u.onend = () => { if (reading !== t) return; lit(n + 1); clearInterval(tick);
-    const nx = b.pages[t.i + 1] && NODES[pid(b, t.i + 1)];
-    if (!nx) { reading = null; setTimeout(() => { try { chimeUp(); } catch (e) {} toast('The end!', 2200); S.viewId = null; commitView(true); }, 500); return; }
-    setTimeout(() => { if (reading !== t) return; turnTo(t.i + 1); setTimeout(() => { if (reading === t) read(nx); }, 650); }, 700); };
-  /* if the voice gives no word timings, light the words up at an even pace instead; stop if the child turns the page */
-  tick = setInterval(() => { const s = sel(0); if (!s || s.id !== t.id) { if (reading === t) stop(true); return; }
-    if (!gotB && t0) lit(Math.min(n, (performance.now() - t0) / 1000 * 13.5)); }, 120);
-  synth.speak(u);
+  stop(true); reading = t; const my = ++run; immerse(true); S.viewId = null; commitView(true);
+  const b = t.bk, tx = b.pages[t.i][1], PH = phrases(tx), v = voice();
+  let k = 0, a = 0, e0 = PH[0][1], gotB = false, t0 = performance.now(), lastB = 0;
+  tick = setInterval(() => { if (my !== run) return clearInterval(tick); const s = sel(0); if (!s || s.id !== t.id) { stop(true); S.viewId = null; commitView(true); return; }
+    if (!gotB || performance.now() - lastB > 1500) lit(Math.min(e0 - 1, a + (performance.now() - t0) / 1000 * 13), a, e0); }, 110);
+  const next = () => {
+    if (my !== run) return;
+    if (k >= PH.length) { lit(tx.length + 1, tx.length + 1, tx.length + 1); clearInterval(tick); return pageDone(t, my); }
+    [a, e0] = PH[k++]; const u = new SpeechSynthesisUtterance(tx.slice(a, e0)); if (v) u.voice = v; u.rate = .9; u.pitch = 1.05;
+    u.onstart = () => { if (my === run) { t0 = performance.now(); lit(a, a, e0); } };
+    u.onboundary = e => { if (my !== run || e.name === 'sentence') return; gotB = true; lastB = performance.now(); lit(a + e.charIndex, a, e0); };
+    u.onend = () => setTimeout(next, 60); u.onerror = () => setTimeout(next, 60);
+    t0 = performance.now(); synth.speak(u);
+  };
+  next();
 }
+function pageDone(t, my) { const b = t.bk, nx = b.pages[t.i + 1] && NODES[pid(b, t.i + 1)];
+  if (!nx) { stop(true); setTimeout(() => { try { chimeUp(); } catch (e) {} toast('The end!', 2200); S.viewId = null; commitView(true); }, 400); return; }
+  setTimeout(() => { if (my !== run) return; run++; turnTo(t.i + 1); setTimeout(() => { if (sel(0) && sel(0).id === nx.id) read(nx); else stop(); }, 700); }, 700); }
 function turnTo(i) { const r = RG[0]; if (!r) return; const tp = Math.round(r.pos) + 1; animateTo(0, tp, 6); }
 function act(t) { if (t.kind !== 'kpage') return false; audioInit(); hap(); if (reading) { stop(); return true; } read(t); return true; }
 document.addEventListener('visibilitychange', () => { if (document.hidden && reading) stop(true); });

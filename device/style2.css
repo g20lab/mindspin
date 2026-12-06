@@ -476,3 +476,10 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #screen .kread .krt span{border-radius:5px;padding:0 1px;transition:background .12s,color .12s}#screen .kread .krt span.said{color:#8a7a66}#screen .kread .krt span.now{background:#ffd45c;color:#2a1a08}
 #screen .kread .krbar{display:flex;justify-content:space-between;font:700 11px Inter,system-ui,sans-serif;color:#8a7258;padding:2px 2px 0}
 #screen .kcover{align-items:center;justify-content:center;text-align:center}#screen .kcover img{max-height:58%;max-width:90%;object-fit:contain}#screen .kcover h2{font:800 25px Georgia,serif;margin:10px 0 2px}#screen .kcover .kby{margin:0;font-size:15px;color:#8a7258}#screen .kcover .hint{color:#8a7258}
+
+#deck{transition:opacity .3s ease,top .34s ease}
+#app.immerse .lbtns,#app.immerse #dpad{opacity:0;pointer-events:none}
+#screen .kread .krt.l2{font-size:17px}#screen .kread .krt.l3{font-size:15.5px;line-height:1.38}
+#app.immerse #screen .kread .krimg{flex-basis:62%}#app.immerse #screen .kread .krt{max-height:36%;font-size:21px}#app.immerse #screen .kread .krt.l2{font-size:19px}#app.immerse #screen .kread .krt.l3{font-size:17px}
+#screen .kread .krt span.ph{color:#2a1a08}#screen .kread .krt span.now{background:#ffd45c;color:#2a1a08;box-shadow:0 0 0 2px #ffd45c}
+#screen .kread .krt{scroll-behavior:smooth}
