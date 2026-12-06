@@ -1,0 +1,1615 @@
+{
+ "source": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/",
+ "breeds": [
+  {
+   "slug": "affenpinscher",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/affenpinscher/",
+   "name": "Affenpinscher",
+   "imported": false
+  },
+  {
+   "slug": "afghan-hound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/afghan-hound/",
+   "name": "Afghan Hound",
+   "imported": false
+  },
+  {
+   "slug": "airedale-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/airedale-terrier/",
+   "name": "Airedale Terrier",
+   "imported": false
+  },
+  {
+   "slug": "akita",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/akita/",
+   "name": "Akita",
+   "imported": false
+  },
+  {
+   "slug": "alaskan-malamute",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/alaskan-malamute/",
+   "name": "Alaskan Malamute",
+   "imported": false
+  },
+  {
+   "slug": "anatolian-shepherd-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/anatolian-shepherd-dog/",
+   "name": "Anatolian Shepherd Dog",
+   "imported": false
+  },
+  {
+   "slug": "australian-cattle-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/australian-cattle-dog/",
+   "name": "Australian Cattle Dog",
+   "imported": false
+  },
+  {
+   "slug": "australian-shepherd",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/australian-shepherd/",
+   "name": "Australian Shepherd",
+   "imported": false
+  },
+  {
+   "slug": "australian-silky-terrier",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/australian-silky-terrier/",
+   "name": "Australian Silky Terrier",
+   "imported": false
+  },
+  {
+   "slug": "australian-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/australian-terrier/",
+   "name": "Australian Terrier",
+   "imported": false
+  },
+  {
+   "slug": "azawakh-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/azawakh-imp/",
+   "name": "Azawakh (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "barbet-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/barbet-imp/",
+   "name": "Barbet (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "basenji",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basenji/",
+   "name": "Basenji",
+   "imported": false
+  },
+  {
+   "slug": "basset-bleu-de-gascogne-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basset-bleu-de-gascogne-imp/",
+   "name": "Basset Bleu De Gascogne (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "basset-fauve-de-bretagne",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basset-fauve-de-bretagne/",
+   "name": "Basset Fauve De Bretagne",
+   "imported": false
+  },
+  {
+   "slug": "basset-griffon-vendeen-grand",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basset-griffon-vendeen-grand/",
+   "name": "Basset Griffon Vendeen (Grand)",
+   "imported": false
+  },
+  {
+   "slug": "basset-griffon-vendeen-petit",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basset-griffon-vendeen-petit/",
+   "name": "Basset Griffon Vendeen (Petit)",
+   "imported": false
+  },
+  {
+   "slug": "basset-hound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/basset-hound/",
+   "name": "Basset Hound",
+   "imported": false
+  },
+  {
+   "slug": "bavarian-mountain-hound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/bavarian-mountain-hound/",
+   "name": "Bavarian Mountain Hound",
+   "imported": false
+  },
+  {
+   "slug": "beagle",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/beagle/",
+   "name": "Beagle",
+   "imported": false
+  },
+  {
+   "slug": "bearded-collie",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/bearded-collie/",
+   "name": "Bearded Collie",
+   "imported": false
+  },
+  {
+   "slug": "beauceron",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/beauceron/",
+   "name": "Beauceron",
+   "imported": false
+  },
+  {
+   "slug": "bedlington-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/bedlington-terrier/",
+   "name": "Bedlington Terrier",
+   "imported": false
+  },
+  {
+   "slug": "belgian-shepherd-dog-groenendael",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/belgian-shepherd-dog-groenendael/",
+   "name": "Belgian Shepherd Dog (Groenendael)",
+   "imported": false
+  },
+  {
+   "slug": "belgian-shepherd-dog-laekenois",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/belgian-shepherd-dog-laekenois/",
+   "name": "Belgian Shepherd Dog (Laekenois)",
+   "imported": false
+  },
+  {
+   "slug": "belgian-shepherd-dog-malinois",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/belgian-shepherd-dog-malinois/",
+   "name": "Belgian Shepherd Dog (Malinois)",
+   "imported": false
+  },
+  {
+   "slug": "belgian-shepherd-dog-tervueren",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/belgian-shepherd-dog-tervueren/",
+   "name": "Belgian Shepherd Dog (Tervueren)",
+   "imported": false
+  },
+  {
+   "slug": "bergamasco-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/bergamasco-imp/",
+   "name": "Bergamasco (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "bernese-mountain-dog",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/bernese-mountain-dog/",
+   "name": "Bernese Mountain Dog",
+   "imported": false
+  },
+  {
+   "slug": "bichon-frise",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/bichon-frise/",
+   "name": "Bichon Frise",
+   "imported": false
+  },
+  {
+   "slug": "black-tan-coonhound-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/black-tan-coonhound-imp/",
+   "name": "Black & Tan Coonhound (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "bloodhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/bloodhound/",
+   "name": "Bloodhound",
+   "imported": false
+  },
+  {
+   "slug": "bolognese",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/bolognese/",
+   "name": "Bolognese",
+   "imported": false
+  },
+  {
+   "slug": "border-collie",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/border-collie/",
+   "name": "Border Collie",
+   "imported": false
+  },
+  {
+   "slug": "border-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/border-terrier/",
+   "name": "Border Terrier",
+   "imported": false
+  },
+  {
+   "slug": "borzoi",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/borzoi/",
+   "name": "Borzoi",
+   "imported": false
+  },
+  {
+   "slug": "boston-terrier",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/boston-terrier/",
+   "name": "Boston Terrier",
+   "imported": false
+  },
+  {
+   "slug": "bouvier-des-flandres",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/bouvier-des-flandres/",
+   "name": "Bouvier Des Flandres",
+   "imported": false
+  },
+  {
+   "slug": "boxer",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/boxer/",
+   "name": "Boxer",
+   "imported": false
+  },
+  {
+   "slug": "bracco-italiano",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/bracco-italiano/",
+   "name": "Bracco Italiano",
+   "imported": false
+  },
+  {
+   "slug": "braque-d-auvergne-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/braque-d-auvergne-imp/",
+   "name": "Braque D’Auvergne (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "braque-du-bourbonnais-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/braque-du-bourbonnais-imp/",
+   "name": "Braque du Bourbonnais (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "briard",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/briard/",
+   "name": "Briard",
+   "imported": false
+  },
+  {
+   "slug": "brittany",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/brittany/",
+   "name": "Brittany",
+   "imported": false
+  },
+  {
+   "slug": "bull-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/bull-terrier/",
+   "name": "Bull Terrier",
+   "imported": false
+  },
+  {
+   "slug": "bull-terrier-miniature",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/bull-terrier-miniature/",
+   "name": "Bull Terrier (Miniature)",
+   "imported": false
+  },
+  {
+   "slug": "bulldog",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/bulldog/",
+   "name": "Bulldog",
+   "imported": false
+  },
+  {
+   "slug": "bullmastiff",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/bullmastiff/",
+   "name": "Bullmastiff",
+   "imported": false
+  },
+  {
+   "slug": "cairn-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/cairn-terrier/",
+   "name": "Cairn Terrier",
+   "imported": false
+  },
+  {
+   "slug": "canaan-dog",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/canaan-dog/",
+   "name": "Canaan Dog",
+   "imported": false
+  },
+  {
+   "slug": "canadian-eskimo-dog",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/canadian-eskimo-dog/",
+   "name": "Canadian Eskimo Dog",
+   "imported": false
+  },
+  {
+   "slug": "catalan-sheepdog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/catalan-sheepdog/",
+   "name": "Catalan Sheepdog",
+   "imported": false
+  },
+  {
+   "slug": "cavalier-king-charles-spaniel",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/cavalier-king-charles-spaniel/",
+   "name": "Cavalier King Charles Spaniel",
+   "imported": false
+  },
+  {
+   "slug": "cesky-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/cesky-terrier/",
+   "name": "Cesky Terrier",
+   "imported": false
+  },
+  {
+   "slug": "chihuahua-long-coat",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/chihuahua-long-coat/",
+   "name": "Chihuahua (Long Coat)",
+   "imported": false
+  },
+  {
+   "slug": "chihuahua-smooth-coat",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/chihuahua-smooth-coat/",
+   "name": "Chihuahua (Smooth Coat)",
+   "imported": false
+  },
+  {
+   "slug": "chinese-crested",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/chinese-crested/",
+   "name": "Chinese Crested",
+   "imported": false
+  },
+  {
+   "slug": "chow-chow",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/chow-chow/",
+   "name": "Chow Chow",
+   "imported": false
+  },
+  {
+   "slug": "cirneco-delletna",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/cirneco-delletna/",
+   "name": "Cirneco Dell'Etna",
+   "imported": false
+  },
+  {
+   "slug": "collie-rough",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/collie-rough/",
+   "name": "Collie (Rough)",
+   "imported": false
+  },
+  {
+   "slug": "collie-smooth",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/collie-smooth/",
+   "name": "Collie (Smooth)",
+   "imported": false
+  },
+  {
+   "slug": "coton-de-tulear",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/coton-de-tulear/",
+   "name": "Coton De Tulear",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-long-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-long-haired/",
+   "name": "Dachshund (Long Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-miniature-long-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-miniature-long-haired/",
+   "name": "Dachshund (Miniature Long Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-miniature-smooth-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-miniature-smooth-haired/",
+   "name": "Dachshund (Miniature Smooth Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-miniature-wire-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-miniature-wire-haired/",
+   "name": "Dachshund (Miniature Wire Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-smooth-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-smooth-haired/",
+   "name": "Dachshund (Smooth Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dachshund-wire-haired",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/dachshund-wire-haired/",
+   "name": "Dachshund (Wire Haired)",
+   "imported": false
+  },
+  {
+   "slug": "dalmatian",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/dalmatian/",
+   "name": "Dalmatian",
+   "imported": false
+  },
+  {
+   "slug": "dandie-dinmont-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/dandie-dinmont-terrier/",
+   "name": "Dandie Dinmont Terrier",
+   "imported": false
+  },
+  {
+   "slug": "deerhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/deerhound/",
+   "name": "Deerhound",
+   "imported": false
+  },
+  {
+   "slug": "dobermann",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/dobermann/",
+   "name": "Dobermann",
+   "imported": false
+  },
+  {
+   "slug": "dogue-de-bordeaux",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/dogue-de-bordeaux/",
+   "name": "Dogue de Bordeaux",
+   "imported": false
+  },
+  {
+   "slug": "english-setter",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/english-setter/",
+   "name": "English Setter",
+   "imported": false
+  },
+  {
+   "slug": "english-toy-terrier-black-tan",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/english-toy-terrier-black-tan/",
+   "name": "English Toy Terrier (Black & Tan)",
+   "imported": false
+  },
+  {
+   "slug": "entlebucher-mountain-dog-imp",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/entlebucher-mountain-dog-imp/",
+   "name": "Entlebucher Mountain Dog (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "epagneul-francais-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/epagneul-francais-imp/",
+   "name": "Epagneul Français (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "estrela-mountain-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/estrela-mountain-dog/",
+   "name": "Estrela Mountain Dog",
+   "imported": false
+  },
+  {
+   "slug": "eurasier",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/eurasier/",
+   "name": "Eurasier",
+   "imported": false
+  },
+  {
+   "slug": "finnish-lapphund",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/finnish-lapphund/",
+   "name": "Finnish Lapphund",
+   "imported": false
+  },
+  {
+   "slug": "finnish-spitz",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/finnish-spitz/",
+   "name": "Finnish Spitz",
+   "imported": false
+  },
+  {
+   "slug": "fox-terrier-smooth",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/fox-terrier-smooth/",
+   "name": "Fox Terrier (Smooth)",
+   "imported": false
+  },
+  {
+   "slug": "fox-terrier-wire",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/fox-terrier-wire/",
+   "name": "Fox Terrier (Wire)",
+   "imported": false
+  },
+  {
+   "slug": "foxhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/foxhound/",
+   "name": "Foxhound",
+   "imported": false
+  },
+  {
+   "slug": "french-bulldog",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/french-bulldog/",
+   "name": "French Bulldog",
+   "imported": false
+  },
+  {
+   "slug": "german-longhaired-pointer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/german-longhaired-pointer/",
+   "name": "German Longhaired Pointer",
+   "imported": false
+  },
+  {
+   "slug": "german-pinscher",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/german-pinscher/",
+   "name": "German Pinscher",
+   "imported": false
+  },
+  {
+   "slug": "german-shepherd-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/german-shepherd-dog/",
+   "name": "German Shepherd Dog",
+   "imported": false
+  },
+  {
+   "slug": "german-shorthaired-pointer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/german-shorthaired-pointer/",
+   "name": "German Shorthaired Pointer",
+   "imported": false
+  },
+  {
+   "slug": "german-spitz-klein",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/german-spitz-klein/",
+   "name": "German Spitz (Klein)",
+   "imported": false
+  },
+  {
+   "slug": "german-spitz-mittel",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/german-spitz-mittel/",
+   "name": "German Spitz (Mittel)",
+   "imported": false
+  },
+  {
+   "slug": "german-wirehaired-pointer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/german-wirehaired-pointer/",
+   "name": "German Wirehaired Pointer",
+   "imported": false
+  },
+  {
+   "slug": "giant-schnauzer",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/giant-schnauzer/",
+   "name": "Giant Schnauzer",
+   "imported": false
+  },
+  {
+   "slug": "glen-of-imaal-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/glen-of-imaal-terrier/",
+   "name": "Glen Of Imaal Terrier",
+   "imported": false
+  },
+  {
+   "slug": "gordon-setter",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/gordon-setter/",
+   "name": "Gordon Setter",
+   "imported": false
+  },
+  {
+   "slug": "grand-bleu-de-gascogne-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/grand-bleu-de-gascogne-imp/",
+   "name": "Grand Bleu De Gascogne (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "great-dane",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/great-dane/",
+   "name": "Great Dane",
+   "imported": false
+  },
+  {
+   "slug": "great-swiss-mountain-dog",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/great-swiss-mountain-dog/",
+   "name": "Great Swiss Mountain Dog",
+   "imported": false
+  },
+  {
+   "slug": "greenland-dog",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/greenland-dog/",
+   "name": "Greenland Dog",
+   "imported": false
+  },
+  {
+   "slug": "greyhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/greyhound/",
+   "name": "Greyhound",
+   "imported": false
+  },
+  {
+   "slug": "griffon-bruxellois",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/griffon-bruxellois/",
+   "name": "Griffon Bruxellois",
+   "imported": false
+  },
+  {
+   "slug": "griffon-fauve-de-bretagne-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/griffon-fauve-de-bretagne-imp/",
+   "name": "Griffon Fauve De Bretagne (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "hamiltonstovare",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/hamiltonstovare/",
+   "name": "Hamiltonstovare",
+   "imported": false
+  },
+  {
+   "slug": "harrier",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/harrier/",
+   "name": "Harrier",
+   "imported": false
+  },
+  {
+   "slug": "havanese",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/havanese/",
+   "name": "Havanese",
+   "imported": false
+  },
+  {
+   "slug": "hovawart",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/hovawart/",
+   "name": "Hovawart",
+   "imported": false
+  },
+  {
+   "slug": "hungarian-kuvasz-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/hungarian-kuvasz-imp/",
+   "name": "Hungarian Kuvasz (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "hungarian-mudi-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/hungarian-mudi-imp/",
+   "name": "Hungarian Mudi (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "hungarian-puli",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/hungarian-puli/",
+   "name": "Hungarian Puli",
+   "imported": false
+  },
+  {
+   "slug": "hungarian-pumi",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/hungarian-pumi/",
+   "name": "Hungarian Pumi",
+   "imported": false
+  },
+  {
+   "slug": "hungarian-vizsla",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/hungarian-vizsla/",
+   "name": "Hungarian Vizsla",
+   "imported": false
+  },
+  {
+   "slug": "hungarian-wirehaired-vizsla",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/hungarian-wirehaired-vizsla/",
+   "name": "Hungarian Wirehaired Vizsla",
+   "imported": false
+  },
+  {
+   "slug": "ibizan-hound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/ibizan-hound/",
+   "name": "Ibizan Hound",
+   "imported": false
+  },
+  {
+   "slug": "icelandic-sheepdog-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/icelandic-sheepdog-imp/",
+   "name": "Icelandic Sheepdog (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "irish-red-white-setter",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/irish-red-white-setter/",
+   "name": "Irish Red & White Setter",
+   "imported": false
+  },
+  {
+   "slug": "irish-setter",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/irish-setter/",
+   "name": "Irish Setter",
+   "imported": false
+  },
+  {
+   "slug": "irish-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/irish-terrier/",
+   "name": "Irish Terrier",
+   "imported": false
+  },
+  {
+   "slug": "irish-wolfhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/irish-wolfhound/",
+   "name": "Irish Wolfhound",
+   "imported": false
+  },
+  {
+   "slug": "italian-greyhound",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/italian-greyhound/",
+   "name": "Italian Greyhound",
+   "imported": false
+  },
+  {
+   "slug": "italian-spinone",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/italian-spinone/",
+   "name": "Italian Spinone",
+   "imported": false
+  },
+  {
+   "slug": "jack-russell-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/jack-russell-terrier/",
+   "name": "Jack Russell Terrier",
+   "imported": false
+  },
+  {
+   "slug": "japanese-akita-inu",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/japanese-akita-inu/",
+   "name": "Japanese Akita Inu",
+   "imported": false
+  },
+  {
+   "slug": "japanese-chin",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/japanese-chin/",
+   "name": "Japanese Chin",
+   "imported": false
+  },
+  {
+   "slug": "japanese-shiba-inu",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/japanese-shiba-inu/",
+   "name": "Japanese Shiba Inu",
+   "imported": false
+  },
+  {
+   "slug": "japanese-spitz",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/japanese-spitz/",
+   "name": "Japanese Spitz",
+   "imported": false
+  },
+  {
+   "slug": "keeshond",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/keeshond/",
+   "name": "Keeshond",
+   "imported": false
+  },
+  {
+   "slug": "kerry-blue-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/kerry-blue-terrier/",
+   "name": "Kerry Blue Terrier",
+   "imported": false
+  },
+  {
+   "slug": "king-charles-spaniel",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/king-charles-spaniel/",
+   "name": "King Charles Spaniel",
+   "imported": false
+  },
+  {
+   "slug": "komondor",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/komondor/",
+   "name": "Komondor",
+   "imported": false
+  },
+  {
+   "slug": "kooikerhondje",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/kooikerhondje/",
+   "name": "Kooikerhondje",
+   "imported": false
+  },
+  {
+   "slug": "korean-jindo-imp",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/korean-jindo-imp/",
+   "name": "Korean Jindo (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "korthals-griffon-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/korthals-griffon-imp/",
+   "name": "Korthals Griffon (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "lagotto-romagnolo",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/lagotto-romagnolo/",
+   "name": "Lagotto Romagnolo",
+   "imported": false
+  },
+  {
+   "slug": "lakeland-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/lakeland-terrier/",
+   "name": "Lakeland Terrier",
+   "imported": false
+  },
+  {
+   "slug": "lancashire-heeler",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/lancashire-heeler/",
+   "name": "Lancashire Heeler",
+   "imported": false
+  },
+  {
+   "slug": "large-munsterlander",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/large-munsterlander/",
+   "name": "Large Munsterlander",
+   "imported": false
+  },
+  {
+   "slug": "leonberger",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/leonberger/",
+   "name": "Leonberger",
+   "imported": false
+  },
+  {
+   "slug": "lhasa-apso",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/lhasa-apso/",
+   "name": "Lhasa Apso",
+   "imported": false
+  },
+  {
+   "slug": "lowchen-little-lion-dog",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/lowchen-little-lion-dog/",
+   "name": "Lowchen (Little Lion Dog)",
+   "imported": false
+  },
+  {
+   "slug": "maltese",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/maltese/",
+   "name": "Maltese",
+   "imported": false
+  },
+  {
+   "slug": "manchester-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/manchester-terrier/",
+   "name": "Manchester Terrier",
+   "imported": false
+  },
+  {
+   "slug": "maremma-sheepdog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/maremma-sheepdog/",
+   "name": "Maremma Sheepdog",
+   "imported": false
+  },
+  {
+   "slug": "mastiff",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/mastiff/",
+   "name": "Mastiff",
+   "imported": false
+  },
+  {
+   "slug": "miniature-american-shepherd-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/miniature-american-shepherd-imp/",
+   "name": "Miniature American Shepherd (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "miniature-pinscher",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/miniature-pinscher/",
+   "name": "Miniature Pinscher",
+   "imported": false
+  },
+  {
+   "slug": "miniature-schnauzer",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/miniature-schnauzer/",
+   "name": "Miniature Schnauzer",
+   "imported": false
+  },
+  {
+   "slug": "neapolitan-mastiff",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/neapolitan-mastiff/",
+   "name": "Neapolitan Mastiff",
+   "imported": false
+  },
+  {
+   "slug": "newfoundland",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/newfoundland/",
+   "name": "Newfoundland",
+   "imported": false
+  },
+  {
+   "slug": "norfolk-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/norfolk-terrier/",
+   "name": "Norfolk Terrier",
+   "imported": false
+  },
+  {
+   "slug": "norwegian-buhund",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/norwegian-buhund/",
+   "name": "Norwegian Buhund",
+   "imported": false
+  },
+  {
+   "slug": "norwegian-elkhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/norwegian-elkhound/",
+   "name": "Norwegian Elkhound",
+   "imported": false
+  },
+  {
+   "slug": "norwich-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/norwich-terrier/",
+   "name": "Norwich Terrier",
+   "imported": false
+  },
+  {
+   "slug": "old-english-sheepdog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/old-english-sheepdog/",
+   "name": "Old English Sheepdog",
+   "imported": false
+  },
+  {
+   "slug": "otterhound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/otterhound/",
+   "name": "Otterhound",
+   "imported": false
+  },
+  {
+   "slug": "papillon",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/papillon/",
+   "name": "Papillon",
+   "imported": false
+  },
+  {
+   "slug": "parson-russell-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/parson-russell-terrier/",
+   "name": "Parson Russell Terrier",
+   "imported": false
+  },
+  {
+   "slug": "pekingese",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/pekingese/",
+   "name": "Pekingese",
+   "imported": false
+  },
+  {
+   "slug": "pharaoh-hound",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/pharaoh-hound/",
+   "name": "Pharaoh Hound",
+   "imported": false
+  },
+  {
+   "slug": "picardy-sheepdog-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/picardy-sheepdog-imp/",
+   "name": "Picardy Sheepdog (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "pointer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/pointer/",
+   "name": "Pointer",
+   "imported": false
+  },
+  {
+   "slug": "polish-hunting-dog-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/polish-hunting-dog-imp/",
+   "name": "Polish Hunting Dog (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "polish-lowland-sheepdog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/polish-lowland-sheepdog/",
+   "name": "Polish Lowland Sheepdog",
+   "imported": false
+  },
+  {
+   "slug": "pomeranian",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/pomeranian/",
+   "name": "Pomeranian",
+   "imported": false
+  },
+  {
+   "slug": "poodle-miniature",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/poodle-miniature/",
+   "name": "Poodle (Miniature)",
+   "imported": false
+  },
+  {
+   "slug": "poodle-standard",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/poodle-standard/",
+   "name": "Poodle (Standard)",
+   "imported": false
+  },
+  {
+   "slug": "poodle-toy",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/poodle-toy/",
+   "name": "Poodle (Toy)",
+   "imported": false
+  },
+  {
+   "slug": "portuguese-podengo",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/portuguese-podengo/",
+   "name": "Portuguese Podengo",
+   "imported": false
+  },
+  {
+   "slug": "portuguese-pointer-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/portuguese-pointer-imp/",
+   "name": "Portuguese Pointer (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "portuguese-water-dog",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/portuguese-water-dog/",
+   "name": "Portuguese Water Dog",
+   "imported": false
+  },
+  {
+   "slug": "pug",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/pug/",
+   "name": "Pug",
+   "imported": false
+  },
+  {
+   "slug": "pyrenean-mastiff-imp",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/pyrenean-mastiff-imp/",
+   "name": "Pyrenean Mastiff (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "pyrenean-mountain-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/pyrenean-mountain-dog/",
+   "name": "Pyrenean Mountain Dog",
+   "imported": false
+  },
+  {
+   "slug": "pyrenean-sheepdog-long-haired",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/pyrenean-sheepdog-long-haired/",
+   "name": "Pyrenean Sheepdog (Long Haired)",
+   "imported": false
+  },
+  {
+   "slug": "pyrenean-sheepdog-smooth-faced-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/pyrenean-sheepdog-smooth-faced-imp/",
+   "name": "Pyrenean Sheepdog (Smooth Faced) (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "retriever-chesapeake-bay",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-chesapeake-bay/",
+   "name": "Retriever (Chesapeake Bay)",
+   "imported": false
+  },
+  {
+   "slug": "retriever-curly-coated",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-curly-coated/",
+   "name": "Retriever (Curly Coated)",
+   "imported": false
+  },
+  {
+   "slug": "retriever-flat-coated",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-flat-coated/",
+   "name": "Retriever (Flat Coated)",
+   "imported": false
+  },
+  {
+   "slug": "retriever-golden",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-golden/",
+   "name": "Retriever (Golden)",
+   "imported": false
+  },
+  {
+   "slug": "retriever-labrador",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-labrador/",
+   "name": "Retriever (Labrador)",
+   "imported": false
+  },
+  {
+   "slug": "retriever-nova-scotia-duck-tolling",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/retriever-nova-scotia-duck-tolling/",
+   "name": "Retriever (Nova Scotia Duck Tolling)",
+   "imported": false
+  },
+  {
+   "slug": "rhodesian-ridgeback",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/rhodesian-ridgeback/",
+   "name": "Rhodesian Ridgeback",
+   "imported": false
+  },
+  {
+   "slug": "rottweiler",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/rottweiler/",
+   "name": "Rottweiler",
+   "imported": false
+  },
+  {
+   "slug": "russian-black-terrier",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/russian-black-terrier/",
+   "name": "Russian Black Terrier",
+   "imported": false
+  },
+  {
+   "slug": "russian-toy",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/russian-toy/",
+   "name": "Russian Toy",
+   "imported": false
+  },
+  {
+   "slug": "saluki",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/saluki/",
+   "name": "Saluki",
+   "imported": false
+  },
+  {
+   "slug": "samoyed",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/samoyed/",
+   "name": "Samoyed",
+   "imported": false
+  },
+  {
+   "slug": "schipperke",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/schipperke/",
+   "name": "Schipperke",
+   "imported": false
+  },
+  {
+   "slug": "schnauzer",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/schnauzer/",
+   "name": "Schnauzer",
+   "imported": false
+  },
+  {
+   "slug": "scottish-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/scottish-terrier/",
+   "name": "Scottish Terrier",
+   "imported": false
+  },
+  {
+   "slug": "sealyham-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/sealyham-terrier/",
+   "name": "Sealyham Terrier",
+   "imported": false
+  },
+  {
+   "slug": "shar-pei",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/shar-pei/",
+   "name": "Shar Pei",
+   "imported": false
+  },
+  {
+   "slug": "shetland-sheepdog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/shetland-sheepdog/",
+   "name": "Shetland Sheepdog",
+   "imported": false
+  },
+  {
+   "slug": "shih-tzu",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/shih-tzu/",
+   "name": "Shih Tzu",
+   "imported": false
+  },
+  {
+   "slug": "siberian-husky",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/siberian-husky/",
+   "name": "Siberian Husky",
+   "imported": false
+  },
+  {
+   "slug": "silken-windhound-imp",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/silken-windhound-imp/",
+   "name": "Silken Windhound (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "skye-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/skye-terrier/",
+   "name": "Skye Terrier",
+   "imported": false
+  },
+  {
+   "slug": "sloughi",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/sloughi/",
+   "name": "Sloughi",
+   "imported": false
+  },
+  {
+   "slug": "slovakian-rough-haired-pointer-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/slovakian-rough-haired-pointer-imp/",
+   "name": "Slovakian Rough Haired Pointer (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "small-munsterlander-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/small-munsterlander-imp/",
+   "name": "Small Munsterlander (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "soft-coated-wheaten-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/soft-coated-wheaten-terrier/",
+   "name": "Soft Coated Wheaten Terrier",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-american-cocker",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-american-cocker/",
+   "name": "Spaniel (American Cocker)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-american-water-imp",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-american-water-imp/",
+   "name": "Spaniel (American Water) (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "spaniel-clumber",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-clumber/",
+   "name": "Spaniel (Clumber)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-cocker",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-cocker/",
+   "name": "Spaniel (Cocker)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-english-springer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-english-springer/",
+   "name": "Spaniel (English Springer)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-field",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-field/",
+   "name": "Spaniel (Field)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-irish-water",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-irish-water/",
+   "name": "Spaniel (Irish Water)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-sussex",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-sussex/",
+   "name": "Spaniel (Sussex)",
+   "imported": false
+  },
+  {
+   "slug": "spaniel-welsh-springer",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spaniel-welsh-springer/",
+   "name": "Spaniel (Welsh Springer)",
+   "imported": false
+  },
+  {
+   "slug": "spanish-water-dog",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/spanish-water-dog/",
+   "name": "Spanish Water Dog",
+   "imported": false
+  },
+  {
+   "slug": "st-bernard",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/st-bernard/",
+   "name": "St. Bernard",
+   "imported": false
+  },
+  {
+   "slug": "staffordshire-bull-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/staffordshire-bull-terrier/",
+   "name": "Staffordshire Bull Terrier",
+   "imported": false
+  },
+  {
+   "slug": "swedish-lapphund-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/swedish-lapphund-imp/",
+   "name": "Swedish Lapphund (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "swedish-vallhund",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/swedish-vallhund/",
+   "name": "Swedish Vallhund",
+   "imported": false
+  },
+  {
+   "slug": "tibetan-mastiff",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/tibetan-mastiff/",
+   "name": "Tibetan Mastiff",
+   "imported": false
+  },
+  {
+   "slug": "tibetan-spaniel",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/tibetan-spaniel/",
+   "name": "Tibetan Spaniel",
+   "imported": false
+  },
+  {
+   "slug": "tibetan-terrier",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/tibetan-terrier/",
+   "name": "Tibetan Terrier",
+   "imported": false
+  },
+  {
+   "slug": "turkish-kangal-dog",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/turkish-kangal-dog/",
+   "name": "Turkish Kangal Dog",
+   "imported": false
+  },
+  {
+   "slug": "weimaraner",
+   "group": "Gundog",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/gundog/weimaraner/",
+   "name": "Weimaraner",
+   "imported": false
+  },
+  {
+   "slug": "welsh-corgi-cardigan",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/welsh-corgi-cardigan/",
+   "name": "Welsh Corgi (Cardigan)",
+   "imported": false
+  },
+  {
+   "slug": "welsh-corgi-pembroke",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/welsh-corgi-pembroke/",
+   "name": "Welsh Corgi (Pembroke)",
+   "imported": false
+  },
+  {
+   "slug": "welsh-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/welsh-terrier/",
+   "name": "Welsh Terrier",
+   "imported": false
+  },
+  {
+   "slug": "west-highland-white-terrier",
+   "group": "Terrier",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/terrier/west-highland-white-terrier/",
+   "name": "West Highland White Terrier",
+   "imported": false
+  },
+  {
+   "slug": "whippet",
+   "group": "Hound",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/hound/whippet/",
+   "name": "Whippet",
+   "imported": false
+  },
+  {
+   "slug": "white-swiss-shepherd-dog-imp",
+   "group": "Pastoral",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/pastoral/white-swiss-shepherd-dog-imp/",
+   "name": "White Swiss Shepherd Dog (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "xoloitzcuintle-mex-hairless-int-imp",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/xoloitzcuintle-mex-hairless-int-imp/",
+   "name": "Xoloitzcuintle (Mex Hairless) Int (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "xoloitzcuintle-mex-hairless-min-imp",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/xoloitzcuintle-mex-hairless-min-imp/",
+   "name": "Xoloitzcuintle (Mex Hairless) Min (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "xoloitzcuintle-mex-hairless-std-imp",
+   "group": "Utility",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/utility/xoloitzcuintle-mex-hairless-std-imp/",
+   "name": "Xoloitzcuintle (Mex Hairless) Std (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "yakutian-laika-imp",
+   "group": "Working",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/working/yakutian-laika-imp/",
+   "name": "Yakutian Laika (Imp)",
+   "imported": true
+  },
+  {
+   "slug": "yorkshire-terrier",
+   "group": "Toy",
+   "url": "https://www.thekennelclub.org.uk/search/breeds-a-to-z/breeds/toy/yorkshire-terrier/",
+   "name": "Yorkshire Terrier",
+   "imported": false
+  }
+ ]
+}

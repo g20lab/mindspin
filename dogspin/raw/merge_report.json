@@ -1,0 +1,112 @@
+{
+ "fci_collision": [
+  [
+   "PYRENEAN SHEEPDOG - SMOOTH FACED",
+   "LONG-HAIRED PYRENEAN SHEEPDOG"
+  ],
+  [
+   "ARIEGE POINTING DOG",
+   "ARIEGEOIS"
+  ],
+  [
+   "GRIFFON BRUXELLOIS",
+   "GRIFFON BELGE"
+  ],
+  [
+   "PETIT BRABANÇON",
+   "GRIFFON BELGE"
+  ]
+ ],
+ "akc_id_rejected": [
+  [
+   "Bouvier des Flandres",
+   "Boxer"
+  ],
+  [
+   "Boxer",
+   "Boykin Spaniel"
+  ],
+  [
+   "Collie",
+   "Shetland Sheepdog"
+  ],
+  [
+   "Deutscher Wachtelhund",
+   "German Spaniel"
+  ],
+  [
+   "Xoloitzcuintli",
+   "Xoloitzcuintle"
+  ]
+ ],
+ "akc_variety": [
+  [
+   "Poodle (Standard)",
+   "Poodle (Miniature)"
+  ],
+  [
+   "Portuguese Podengo",
+   "Portuguese Podengo Pequeno"
+  ]
+ ],
+ "kc_variety": [
+  [
+   "Chihuahua (Smooth Coat)",
+   "Chihuahua (Long Coat)"
+  ],
+  [
+   "Dachshund (Miniature Smooth Haired)",
+   "Dachshund (Miniature Long Haired)"
+  ],
+  [
+   "Dachshund (Miniature Wire Haired)",
+   "Dachshund (Miniature Long Haired)"
+  ],
+  [
+   "Dachshund (Smooth Haired)",
+   "Dachshund (Miniature Long Haired)"
+  ],
+  [
+   "Poodle (Standard)",
+   "Poodle (Miniature)"
+  ],
+  [
+   "Poodle (Toy)",
+   "Poodle (Miniature)"
+  ],
+  [
+   "Xoloitzcuintle (Mex Hairless) Min",
+   "Xoloitzcuintle (Mex Hairless) Int (Imp)"
+  ],
+  [
+   "Xoloitzcuintle (Mex Hairless) Std",
+   "Xoloitzcuintle (Mex Hairless) Int (Imp)"
+  ]
+ ],
+ "ukc_variety": [
+  [
+   "German Wirehaired Pointer",
+   "German Drahthaar"
+  ],
+  [
+   "Multi-Colored Standard Poodle",
+   "Poodle"
+  ],
+  [
+   "Standard Poodle",
+   "Poodle"
+  ],
+  [
+   "American Exhibition Bully",
+   "American Bully"
+  ],
+  [
+   "Duitsch Herder",
+   "German Shepherd Dog"
+  ],
+  [
+   "Hollandse Herder",
+   "Dutch Shepherd"
+  ]
+ ]
+}

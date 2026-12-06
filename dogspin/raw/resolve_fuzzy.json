@@ -1,0 +1,827 @@
+{
+ "fci:SLOVAKIAN CHUVACH": [
+  [
+   "Q38963",
+   "Slovak Cuvac"
+  ]
+ ],
+ "fci:DUTCH SCHAPENDOES": [
+  [
+   "Q39157",
+   "Schapendoes"
+  ],
+  [
+   "Q38280",
+   "Deutscher Schäferhund"
+  ],
+  [
+   "Q20860",
+   "Dutch Spaniel"
+  ],
+  [
+   "Q29114",
+   "Dutch Shepherd"
+  ]
+ ],
+ "fci:SAARLOOS WOLFHOND": [
+  [
+   "Q39306",
+   "Saarloos wolfdog"
+  ],
+  [
+   "Q38668",
+   "Irish Wolfhound"
+  ],
+  [
+   "Q38668",
+   "Irish wolfhound"
+  ],
+  [
+   "Q37866",
+   "Russian Wolfhound"
+  ]
+ ],
+ "fci:RUSSIAN-EUROPEAN LAIKA": [
+  [
+   "Q39332",
+   "Russo-European Laika"
+  ],
+  [
+   "Q39103",
+   "Russian Spaniel"
+  ],
+  [
+   "Q39435",
+   "West Siberian Laika"
+  ],
+  [
+   "Q37950",
+   "Karelian Bear Laika"
+  ]
+ ],
+ "fci:SHIBA": [
+  [
+   "Q39315",
+   "Shiba Inu"
+  ],
+  [
+   "Q39357",
+   "Xishi"
+  ],
+  [
+   "Q11636366",
+   "Koshi"
+  ]
+ ],
+ "fci:MACEDONIAN SHEPHERD DOG KARAMAN": [
+  [
+   "Q12908317",
+   "Macedonian Shepherd Dog"
+  ],
+  [
+   "Q12908317",
+   "Macedonian Karaman"
+  ],
+  [
+   "Q2410835",
+   "Sardinian Shepherd Dog"
+  ],
+  [
+   "Q37541",
+   "Anatolian Shepherd Dog"
+  ]
+ ],
+ "akc:Nenets Laika": [
+  [
+   "Q3438758",
+   "Nenets Herding Laika"
+  ]
+ ],
+ "akc:Pomeranian": [
+  [
+   "Q124567735",
+   "Pomeranian Wolf-dog"
+  ],
+  [
+   "Q37946",
+   "Eurasian"
+  ],
+  [
+   "Q38358",
+   "Dobermann"
+  ],
+  [
+   "Q39083",
+   "Porcelaine"
+  ]
+ ],
+ "akc:Russell Terrier": [
+  [
+   "Q38287",
+   "Jack Russell Terrier"
+  ],
+  [
+   "Q38737",
+   "Gull Terrier"
+  ],
+  [
+   "Q38322",
+   "Bull Terrier"
+  ],
+  [
+   "Q38510",
+   "Bull-terrier"
+  ]
+ ],
+ "akc:Saarloos Wolfhond": [
+  [
+   "Q39306",
+   "Saarloos wolfdog"
+  ],
+  [
+   "Q38668",
+   "Irish Wolfhound"
+  ],
+  [
+   "Q38668",
+   "Irish wolfhound"
+  ],
+  [
+   "Q37866",
+   "Russian Wolfhound"
+  ]
+ ],
+ "kc:Epagneul Français": [
+  [
+   "Q38156",
+   "Épagneul breton"
+  ],
+  [
+   "Q38156",
+   "Epagneul breton"
+  ],
+  [
+   "Q37728",
+   "Braque français"
+  ],
+  [
+   "Q37728",
+   "Braque Français"
+  ]
+ ],
+ "kc:Hungarian Mudi": [
+  [
+   "Q38819",
+   "Hungarian Vizsla"
+  ],
+  [
+   "Q2503464",
+   "Bulgarian Hound"
+  ],
+  [
+   "Q38675",
+   "Hungarian sheepdog"
+  ],
+  [
+   "Q38865",
+   "Hungarian sheepdog"
+  ]
+ ],
+ "kc:Hungarian Puli": [
+  [
+   "Q38819",
+   "Hungarian Vizsla"
+  ],
+  [
+   "Q38675",
+   "Hungarian sheepdog"
+  ],
+  [
+   "Q38865",
+   "Hungarian sheepdog"
+  ],
+  [
+   "Q2503464",
+   "Bulgarian Hound"
+  ]
+ ],
+ "kc:Hungarian Pumi": [
+  [
+   "Q38819",
+   "Hungarian Vizsla"
+  ],
+  [
+   "Q38675",
+   "Hungarian sheepdog"
+  ],
+  [
+   "Q38865",
+   "Hungarian sheepdog"
+  ],
+  [
+   "Q2503464",
+   "Bulgarian Hound"
+  ]
+ ],
+ "kc:Korthals Griffon": [
+  [
+   "Q38889",
+   "Brussels Griffon"
+  ],
+  [
+   "Q1028186",
+   "griffon"
+  ]
+ ],
+ "kc:Maremma Sheepdog": [
+  [
+   "Q21074",
+   "Abruzzo-Maremma Sheepdog"
+  ],
+  [
+   "Q11312704",
+   "Sparta Sheepdog"
+  ],
+  [
+   "Q11295077",
+   "Kars Sheepdog"
+  ],
+  [
+   "Q65044709",
+   "Faroese Sheepdog"
+  ]
+ ],
+ "ukc:Caucasian Ovcharka": [
+  [
+   "Q38570",
+   "Central Asia Ovcharka"
+  ],
+  [
+   "Q38546",
+   "Ukrainian Vivcharka"
+  ],
+  [
+   "Q38546",
+   "South Russian Ovcharka"
+  ],
+  [
+   "Q55664359",
+   "Tuvinskaya ovcharka"
+  ]
+ ],
+ "ukc:Ciobanesc Romanesc Carpatin": [],
+ "ukc:Danish Broholmer": [
+  [
+   "Q37737",
+   "Broholmer"
+  ]
+ ],
+ "ukc:Owczarek Podhalanski": [
+  [
+   "Q38051",
+   "gończy polski"
+  ]
+ ],
+ "ukc:Saint Bernard": [
+  [
+   "Q38090",
+   "St. Bernard"
+  ],
+  [
+   "Q38090",
+   "St. Bernard dog"
+  ],
+  [
+   "Q21098",
+   "Saint Hubert's dog"
+  ],
+  [
+   "Q1742290",
+   "Bali Berghund"
+  ]
+ ],
+ "ukc:Sarplaninac": [
+  [
+   "Q39408",
+   "Sharplanina"
+  ],
+  [
+   "Q39408",
+   "%C5%A0arplaninac"
+  ],
+  [
+   "Q124567759",
+   "Carolina cur"
+  ],
+  [
+   "Q1990683",
+   "Pandikona"
+  ]
+ ],
+ "ukc:Slovac Cuvac": [
+  [
+   "Q38963",
+   "Slovak Cuvac"
+  ]
+ ],
+ "ukc:Tosa Ken": [
+  [
+   "Q38991",
+   "Tosa Tōken"
+  ],
+  [
+   "Q38991",
+   "Tosa Inu"
+  ],
+  [
+   "Q38991",
+   "Tosa"
+  ],
+  [
+   "Q38342",
+   "Taichi Ken"
+  ]
+ ],
+ "ukc:Epagneul Bleu de Picardie": [
+  [
+   "Q38156",
+   "Épagneul breton"
+  ],
+  [
+   "Q38156",
+   "Epagneul breton"
+  ]
+ ],
+ "ukc:Epagneul de Pont-Audemer": [
+  [
+   "Q38156",
+   "Épagneul breton"
+  ],
+  [
+   "Q38156",
+   "Epagneul breton"
+  ]
+ ],
+ "ukc:Epagneul Picard": [
+  [
+   "Q37635",
+   "Berger Picard"
+  ],
+  [
+   "Q38156",
+   "Épagneul breton"
+  ],
+  [
+   "Q38156",
+   "Epagneul breton"
+  ]
+ ],
+ "ukc:Fresian Water Dog": [
+  [
+   "Q20860",
+   "Frisian Water Dog"
+  ],
+  [
+   "Q39200",
+   "Spanish Water Dog"
+  ],
+  [
+   "Q38910",
+   "Romagna Water Dog"
+  ],
+  [
+   "Q29047",
+   "Cantabrian Water Dog"
+  ]
+ ],
+ "ukc:German Drahthaar": [
+  [
+   "Q38280",
+   "German Shepherd"
+  ],
+  [
+   "Q38084",
+   "German Shorthair Pointer"
+  ],
+  [
+   "Q5414",
+   "German Mastiff"
+  ]
+ ],
+ "ukc:German Long Haired Pointer": [
+  [
+   "Q37834",
+   "German Longhaired Pointer"
+  ],
+  [
+   "Q37773",
+   "German Roughhaired Pointer"
+  ],
+  [
+   "Q38084",
+   "German Shorthaired Pointer"
+  ],
+  [
+   "Q37811",
+   "German Wirehaired Pointer"
+  ]
+ ],
+ "ukc:German Rough Haired Pointer": [
+  [
+   "Q37773",
+   "German Roughhaired Pointer"
+  ],
+  [
+   "Q37834",
+   "German Longhaired Pointer"
+  ],
+  [
+   "Q37811",
+   "German Wirehaired Pointer"
+  ],
+  [
+   "Q38084",
+   "German Shorthaired Pointer"
+  ]
+ ],
+ "ukc:Hungarian Wire-Haired Vizsla": [
+  [
+   "Q39608",
+   "Wirehaired Vizsla"
+  ],
+  [
+   "Q38819",
+   "Hungarian Vizsla"
+  ],
+  [
+   "Q37811",
+   "German Wirehaired Pointer"
+  ],
+  [
+   "Q39210",
+   "Slovakian Wirehaired Pointer"
+  ]
+ ],
+ "ukc:Berger Des Pyrenees": [
+  [
+   "Q37803",
+   "Great Pyrenees"
+  ],
+  [
+   "Q37821",
+   "Berger de Brie"
+  ],
+  [
+   "Q37720",
+   "Berger de Beauce"
+  ],
+  [
+   "Q37741",
+   "Bouvier des Ardennes"
+  ]
+ ],
+ "ukc:Catalonian Sheepdog": [
+  [
+   "Q29058",
+   "Catalan Sheepdog"
+  ],
+  [
+   "Q9053651",
+   "Patagonian Sheepdog"
+  ],
+  [
+   "Q38537",
+   "Croatian Sheepdog"
+  ],
+  [
+   "Q3655285",
+   "Sicilian Sheepdog"
+  ]
+ ],
+ "ukc:Ciobanesc Romanesc Mioritic": [],
+ "ukc:Polski Owczarek Nizinny (Polish Owczarek Nizinny)": [],
+ "ukc:Saarloosewolfdog": [
+  [
+   "Q39306",
+   "Saarloos wolfdog"
+  ],
+  [
+   "Q38280",
+   "Alsatian wolf dog"
+  ]
+ ],
+ "ukc:Stumpy Tail Cattle Dog": [
+  [
+   "Q37503",
+   "Australian Stumpy Tail Cattle Dog"
+  ],
+  [
+   "Q37730",
+   "São Miguel Cattle Dog"
+  ],
+  [
+   "Q37595",
+   "Australian Cattle Dog"
+  ],
+  [
+   "Q326532",
+   "Transmontano Cattle Dog"
+  ]
+ ],
+ "ukc:Lundehund": [
+  [
+   "Q10519107",
+   "Hedehund"
+  ],
+  [
+   "Q38895",
+   "Norwegian Lundehund"
+  ],
+  [
+   "Q37746",
+   "Chodenhund"
+  ]
+ ],
+ "ukc:Norrbottenspetz": [
+  [
+   "Q38925",
+   "Norrbottenspets"
+  ],
+  [
+   "Q38925",
+   "Norbottenspitz"
+  ]
+ ],
+ "ukc:Alpine Drachsbracke": [
+  [
+   "Q37498",
+   "Alpine Dachsbracke"
+  ],
+  [
+   "Q39095",
+   "Westphalian Dachsbracke"
+  ],
+  [
+   "Q37498",
+   "Alpenländische Dachsbracke"
+  ],
+  [
+   "Q37775",
+   "Swedish Dachsbracke"
+  ]
+ ],
+ "ukc:American Black & Tan Coonhound": [
+  [
+   "Q15263587",
+   "American Blue Gascon Hound"
+  ],
+  [
+   "Q11385",
+   "Austrian Black and Tan Hound"
+  ],
+  [
+   "Q37537",
+   "Black and Tan Coonhound"
+  ],
+  [
+   "Q37578",
+   "American English Coonhound"
+  ]
+ ],
+ "ukc:Anglo-Francais de Petite Venerie": [
+  [
+   "Q37482",
+   "Anglo-Fran%C3%A7ais de Petite V%C3%A9nerie"
+  ],
+  [
+   "Q38722",
+   "Grand Anglo-Français Blanc et Noir"
+  ],
+  [
+   "Q38734",
+   "Grand Anglo-Français Blanc et Orange"
+  ],
+  [
+   "Q38724",
+   "Grand Anglo-Français Tricolore"
+  ]
+ ],
+ "ukc:Barak": [
+  [
+   "Q37692",
+   "Barak hound"
+  ]
+ ],
+ "ukc:Black Forest Hound (Slovakian Hound)": [
+  [
+   "Q38520",
+   "Black Slovakian Shepherd"
+  ],
+  [
+   "Q38961",
+   "Black Norwegian Elkhound"
+  ],
+  [
+   "Q124328904",
+   "Black Norrlandshund"
+  ],
+  [
+   "Q37964",
+   "Lucernese Hound"
+  ]
+ ],
+ "ukc:Chien d'Artois": [
+  [
+   "Q810500",
+   "basset d'Artois"
+  ],
+  [
+   "Q107444456",
+   "Chien Blanc du Roi"
+  ],
+  [
+   "Q107337867",
+   "Chilean Dogo"
+  ]
+ ],
+ "ukc:Italian Hound": [
+  [
+   "Q38503",
+   "Italian Greyhound"
+  ],
+  [
+   "Q38901",
+   "Lithuanian Hound"
+  ],
+  [
+   "Q37755",
+   "Ibizan Hound"
+  ],
+  [
+   "Q124567697",
+   "Tibetan Hound"
+  ]
+ ],
+ "ukc:Posavaz Hound": [
+  [
+   "Q39078",
+   "Posavac Hound"
+  ],
+  [
+   "Q107804694",
+   "Sarail hound"
+  ],
+  [
+   "Q107804694",
+   "Sarail Hound"
+  ],
+  [
+   "Q38051",
+   "Polish Hound"
+  ]
+ ],
+ "ukc:Schiller Hound": [
+  [
+   "Q124567710",
+   "Chinese Hound"
+  ],
+  [
+   "Q38280",
+   "Schäferhund"
+  ],
+  [
+   "Q38233",
+   "Hellenic Hound"
+  ],
+  [
+   "Q11308363",
+   "Shilluk Greyhound"
+  ]
+ ],
+ "ukc:Serbian Tricolor Hound": [
+  [
+   "Q37780",
+   "Serbian Tricolour Hound"
+  ],
+  [
+   "Q38475",
+   "French Tricolour Hound"
+  ],
+  [
+   "Q136400687",
+   "Serbian Yellow Hound"
+  ],
+  [
+   "Q37574",
+   "Serbian Hound"
+  ]
+ ],
+ "ukc:Podengo Portugueso": [
+  [
+   "Q39063",
+   "Podengo Português"
+  ],
+  [
+   "Q11860269",
+   "Podengo Galego"
+  ],
+  [
+   "Q123241766",
+   "podenco palmero"
+  ],
+  [
+   "Q11860269",
+   "podenco gallego"
+  ]
+ ],
+ "ukc:American Feist": [
+  [
+   "Q29164",
+   "American Akita"
+  ],
+  [
+   "Q37534",
+   "American Akita"
+  ],
+  [
+   "Q38192",
+   "American Mastiff"
+  ],
+  [
+   "Q37721",
+   "American dingo"
+  ]
+ ],
+ "ukc:American Exhibition Bully": [
+  [
+   "Q5570",
+   "American Bully"
+  ],
+  [
+   "Q18418019",
+   "Mexican Pitbull"
+  ],
+  [
+   "Q37612",
+   "American Pit Bull Terrier"
+  ],
+  [
+   "Q37604",
+   "American Bulldog"
+  ]
+ ],
+ "ukc:Duitsch Herder": [
+  [
+   "Q29114",
+   "Dutch Shepherd"
+  ],
+  [
+   "Q38496",
+   "Deutscher Boxer"
+  ],
+  [
+   "Q5414",
+   "Deutsche Dogge"
+  ],
+  [
+   "Q29114",
+   "Dutch Shepherd Dog"
+  ]
+ ],
+ "ukc:Mechelse Herder": [
+  [
+   "Q29114",
+   "Hollandse Herdershond"
+  ],
+  [
+   "Q38751",
+   "Maltese terrier"
+  ],
+  [
+   "Q38563",
+   "Chilean Terrier"
+  ],
+  [
+   "Q39073",
+   "Alentejo Herder"
+  ]
+ ],
+ "ukc:Russian Salon Dog": [
+  [
+   "Q10657975",
+   "Russian Hound"
+  ],
+  [
+   "Q39026",
+   "African Lion Dog"
+  ],
+  [
+   "Q16830750",
+   "Seskar Seal Dog"
+  ],
+  [
+   "Q39103",
+   "Russian Spaniel"
+  ]
+ ]
+}

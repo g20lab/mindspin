@@ -1,0 +1,2327 @@
+{
+ "source": "https://www.ukcdogs.com/breed-standards",
+ "breeds": [
+  {
+   "slug": "affenpinscher",
+   "name": "Affenpinscher",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/affenpinscher"
+  },
+  {
+   "slug": "american-bully",
+   "name": "American Bully",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/american-bully"
+  },
+  {
+   "slug": "bichon-frise",
+   "name": "Bichon Frise",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/bichon-frise"
+  },
+  {
+   "slug": "biewer-terrier",
+   "name": "Biewer Terrier",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/biewer-terrier"
+  },
+  {
+   "slug": "bolognese",
+   "name": "Bolognese",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/bolognese"
+  },
+  {
+   "slug": "boston-terrier",
+   "name": "Boston Terrier",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/boston-terrier"
+  },
+  {
+   "slug": "brussels-griffon",
+   "name": "Brussels Griffon",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/brussels-griffon"
+  },
+  {
+   "slug": "cavalier-king-charles-spaniel",
+   "name": "Cavalier King Charles Spaniel",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/cavalier-king-charles-spaniel"
+  },
+  {
+   "slug": "chihuahua",
+   "name": "Chihuahua",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/chihuahua"
+  },
+  {
+   "slug": "chinese-crested",
+   "name": "Chinese Crested",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/chinese-crested"
+  },
+  {
+   "slug": "coton-de-tulear",
+   "name": "Coton De Tulear",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/coton-de-tulear"
+  },
+  {
+   "slug": "dalmatian",
+   "name": "Dalmatian",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/dalmatian"
+  },
+  {
+   "slug": "english-bulldog",
+   "name": "English Bulldog",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/english-bulldog"
+  },
+  {
+   "slug": "english-toy-spaniel",
+   "name": "English Toy Spaniel",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/english-toy-spaniel"
+  },
+  {
+   "slug": "french-bulldog",
+   "name": "French Bulldog",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/french-bulldog"
+  },
+  {
+   "slug": "havanese",
+   "name": "Havanese",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/havanese"
+  },
+  {
+   "slug": "italian-greyhound",
+   "name": "Italian Greyhound",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/italian-greyhound"
+  },
+  {
+   "slug": "japanese-chin",
+   "name": "Japanese Chin",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/japanese-chin"
+  },
+  {
+   "slug": "kromfohrlander",
+   "name": "Kromfohrlander",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/kromfohrlander"
+  },
+  {
+   "slug": "lhasa-apso",
+   "name": "Lhasa Apso",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/lhasa-apso"
+  },
+  {
+   "slug": "lowchen",
+   "name": "Lowchen",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/lowchen"
+  },
+  {
+   "slug": "maltese",
+   "name": "Maltese",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/maltese"
+  },
+  {
+   "slug": "mi-ki",
+   "name": "Mi-Ki",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/mi-ki"
+  },
+  {
+   "slug": "miniature-pinscher",
+   "name": "Miniature Pinscher",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/miniature-pinscher"
+  },
+  {
+   "slug": "multi-colored-poodle",
+   "name": "Multi-Colored Poodle",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/multi-colored-poodle"
+  },
+  {
+   "slug": "papillon",
+   "name": "Papillon",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/papillon"
+  },
+  {
+   "slug": "pekingese",
+   "name": "Pekingese",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/pekingese"
+  },
+  {
+   "slug": "pomeranian",
+   "name": "Pomeranian",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/pomeranian"
+  },
+  {
+   "slug": "poodle",
+   "name": "Poodle",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/poodle"
+  },
+  {
+   "slug": "pug",
+   "name": "Pug",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/pug"
+  },
+  {
+   "slug": "russkiy-toy",
+   "name": "Russkiy Toy",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/russkiy-toy"
+  },
+  {
+   "slug": "schipperke",
+   "name": "Schipperke",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/schipperke"
+  },
+  {
+   "slug": "shih-tzu",
+   "name": "Shih Tzu",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/shih-tzu"
+  },
+  {
+   "slug": "tibetan-spaniel",
+   "name": "Tibetan Spaniel",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/tibetan-spaniel"
+  },
+  {
+   "slug": "tibetan-terrier",
+   "name": "Tibetan Terrier",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/tibetan-terrier"
+  },
+  {
+   "slug": "yorkshire-terrier",
+   "name": "Yorkshire Terrier",
+   "group": "Companion Dog",
+   "url": "https://www.ukcdogs.com/yorkshire-terrier"
+  },
+  {
+   "slug": "atlas-mountain-dog",
+   "name": "Aidi (Atlas Mountain Dog)",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/atlas-mountain-dog"
+  },
+  {
+   "slug": "akbash",
+   "name": "Akbash Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/akbash"
+  },
+  {
+   "slug": "alentejo-mastiff",
+   "name": "Alentejo Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/alentejo-mastiff"
+  },
+  {
+   "slug": "american-bulldog",
+   "name": "American Bulldog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/american-bulldog"
+  },
+  {
+   "slug": "anatolian-shepherd",
+   "name": "Anatolian Shepherd",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/anatolian-shepherd"
+  },
+  {
+   "slug": "appenzeller",
+   "name": "Appenzeller",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/appenzeller"
+  },
+  {
+   "slug": "bernese-mountain-dog",
+   "name": "Bernese Mountain Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/bernese-mountain-dog"
+  },
+  {
+   "slug": "black-russian-terrier",
+   "name": "Black Russian Terrier",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/black-russian-terrier"
+  },
+  {
+   "slug": "boxer",
+   "name": "Boxer",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/boxer"
+  },
+  {
+   "slug": "bullmastiff",
+   "name": "Bullmastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/bullmastiff"
+  },
+  {
+   "slug": "cane-corso-italiano",
+   "name": "Cane Corso Italiano",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/cane-corso-italiano"
+  },
+  {
+   "slug": "cao-de-castro-laboreiro",
+   "name": "Cao de Castro Laboreiro",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/cao-de-castro-laboreiro"
+  },
+  {
+   "slug": "caucasian-ovcharka",
+   "name": "Caucasian Ovcharka",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/caucasian-ovcharka"
+  },
+  {
+   "slug": "central-asian-shepherd-dog",
+   "name": "Central Asian Shepherd",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/central-asian-shepherd-dog"
+  },
+  {
+   "slug": "cimarron-uruguayo",
+   "name": "Cimarron Uruguayo",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/cimarron-uruguayo"
+  },
+  {
+   "slug": "romanian-carpathian-shepherd-dog",
+   "name": "Ciobanesc Romanesc Carpatin",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/romanian-carpathian-shepherd-dog"
+  },
+  {
+   "slug": "danish-broholmer",
+   "name": "Danish Broholmer",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/danish-broholmer"
+  },
+  {
+   "slug": "doberman-pinscher",
+   "name": "Doberman Pinscher",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/doberman-pinscher"
+  },
+  {
+   "slug": "dogo-argentino",
+   "name": "Dogo Argentino",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/dogo-argentino"
+  },
+  {
+   "slug": "dogue-de-bordeaux",
+   "name": "Dogue De Bordeaux",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/dogue-de-bordeaux"
+  },
+  {
+   "slug": "entlebucher",
+   "name": "Entlebucher",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/entlebucher"
+  },
+  {
+   "slug": "estrela-mountain-dog",
+   "name": "Estrela Mountain Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/estrela-mountain-dog"
+  },
+  {
+   "slug": "giant-schnauzer",
+   "name": "Giant Schnauzer",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/giant-schnauzer"
+  },
+  {
+   "slug": "great-dane",
+   "name": "Great Dane",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/great-dane"
+  },
+  {
+   "slug": "great-pyrenees",
+   "name": "Great Pyrenees",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/great-pyrenees"
+  },
+  {
+   "slug": "greater-swiss-mountain-dog",
+   "name": "Greater Swiss Mountain Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/greater-swiss-mountain-dog"
+  },
+  {
+   "slug": "hovawart",
+   "name": "Hovawart",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/hovawart"
+  },
+  {
+   "slug": "kangal-dog",
+   "name": "Kangal Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/kangal-dog"
+  },
+  {
+   "slug": "karst-shepherd-dog",
+   "name": "Karst Shepherd Dog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/karst-shepherd-dog"
+  },
+  {
+   "slug": "komondor",
+   "name": "Komondor",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/komondor"
+  },
+  {
+   "slug": "kuvasz",
+   "name": "Kuvasz",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/kuvasz"
+  },
+  {
+   "slug": "leonberger",
+   "name": "Leonberger",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/leonberger"
+  },
+  {
+   "slug": "majorca-mastiff",
+   "name": "Majorca Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/majorca-mastiff"
+  },
+  {
+   "slug": "maremma-sheepdog",
+   "name": "Maremma Sheepdog",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/maremma-sheepdog"
+  },
+  {
+   "slug": "mastiff",
+   "name": "Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/mastiff"
+  },
+  {
+   "slug": "neapolitan-mastiff",
+   "name": "Neapolitan Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/neapolitan-mastiff"
+  },
+  {
+   "slug": "newfoundland",
+   "name": "Newfoundland",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/newfoundland"
+  },
+  {
+   "slug": "olde-english-bulldogge",
+   "name": "Olde English Bulldogge",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/olde-english-bulldogge"
+  },
+  {
+   "slug": "owczarek-podhalanski",
+   "name": "Owczarek Podhalanski",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/owczarek-podhalanski"
+  },
+  {
+   "slug": "perro-de-presa-canario",
+   "name": "Perro De Presa Canario",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/perro-de-presa-canario"
+  },
+  {
+   "slug": "pyrenean-mastiff",
+   "name": "Pyrenean Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/pyrenean-mastiff"
+  },
+  {
+   "slug": "rottweiler",
+   "name": "Rottweiler",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/rottweiler"
+  },
+  {
+   "slug": "saint-bernard",
+   "name": "Saint Bernard",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/saint-bernard"
+  },
+  {
+   "slug": "sarplaninac",
+   "name": "Sarplaninac",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/sarplaninac"
+  },
+  {
+   "slug": "slovac-cuvac",
+   "name": "Slovac Cuvac",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/slovac-cuvac"
+  },
+  {
+   "slug": "south-african-boerboel",
+   "name": "South African Boerboel",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/south-african-boerboel"
+  },
+  {
+   "slug": "spanish-mastiff",
+   "name": "Spanish Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/spanish-mastiff"
+  },
+  {
+   "slug": "standard-schnauzer",
+   "name": "Standard Schnauzer",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/standard-schnauzer"
+  },
+  {
+   "slug": "tibetan-mastiff",
+   "name": "Tibetan Mastiff",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/tibetan-mastiff"
+  },
+  {
+   "slug": "tornjak",
+   "name": "Tornjak",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/tornjak"
+  },
+  {
+   "slug": "tosa-ken",
+   "name": "Tosa Ken",
+   "group": "Guardian Dog",
+   "url": "https://www.ukcdogs.com/tosa-ken"
+  },
+  {
+   "slug": "american-water-spaniel",
+   "name": "American Water Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/american-water-spaniel"
+  },
+  {
+   "slug": "barbet",
+   "name": "Barbet",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/barbet"
+  },
+  {
+   "slug": "boykin-spaniel",
+   "name": "Boykin Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/boykin-spaniel"
+  },
+  {
+   "slug": "bracco-italiano",
+   "name": "Bracco Italiano",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/bracco-italiano"
+  },
+  {
+   "slug": "braque-d-auvergne",
+   "name": "Braque D'Auvergne",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-d-auvergne"
+  },
+  {
+   "slug": "braque-de-l-ariege",
+   "name": "Braque de l'Ariege",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-de-l-ariege"
+  },
+  {
+   "slug": "braque-du-bourbonnais",
+   "name": "Braque Du Bourbonnais",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-du-bourbonnais"
+  },
+  {
+   "slug": "braque-francais-de-grande-taille",
+   "name": "Braque Francais, de Grande Taille",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-francais-de-grande-taille"
+  },
+  {
+   "slug": "braque-francais-de-petite-taille",
+   "name": "Braque Francais, de Petite Taille",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-francais-de-petite-taille"
+  },
+  {
+   "slug": "braque-saint-germain",
+   "name": "Braque Saint Germain",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/braque-saint-germain"
+  },
+  {
+   "slug": "brittany",
+   "name": "Brittany",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/brittany"
+  },
+  {
+   "slug": "cesky-fousek",
+   "name": "Cesky Fousek",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/cesky-fousek"
+  },
+  {
+   "slug": "chesapeake-bay-retriever",
+   "name": "Chesapeake Bay Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/chesapeake-bay-retriever"
+  },
+  {
+   "slug": "clumber-spaniel",
+   "name": "Clumber Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/clumber-spaniel"
+  },
+  {
+   "slug": "cocker-spaniel",
+   "name": "Cocker Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/cocker-spaniel"
+  },
+  {
+   "slug": "curly-coated-retriever",
+   "name": "Curly-Coated Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/curly-coated-retriever"
+  },
+  {
+   "slug": "deutscher-wachtelhund",
+   "name": "Deutscher Wachtelhund (German Spaniel)",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/deutscher-wachtelhund"
+  },
+  {
+   "slug": "drentsche-patrijshond",
+   "name": "Drentse Patrijshond",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/drentsche-patrijshond"
+  },
+  {
+   "slug": "english-cocker-spaniel",
+   "name": "English Cocker Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/english-cocker-spaniel"
+  },
+  {
+   "slug": "english-pointer",
+   "name": "English Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/english-pointer"
+  },
+  {
+   "slug": "english-setter",
+   "name": "English Setter",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/english-setter"
+  },
+  {
+   "slug": "english-springer-spaniel",
+   "name": "English Springer Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/english-springer-spaniel"
+  },
+  {
+   "slug": "epagneul-bleu-de-picardie",
+   "name": "Epagneul Bleu de Picardie",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/epagneul-bleu-de-picardie"
+  },
+  {
+   "slug": "epagneul-breton",
+   "name": "Epagneul Breton",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/epagneul-breton"
+  },
+  {
+   "slug": "epagneul-pont-audemer",
+   "name": "Epagneul de Pont-Audemer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/epagneul-pont-audemer"
+  },
+  {
+   "slug": "epagneul-francais-french-spaniel",
+   "name": "Epagneul Francais (French Spaniel)",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/epagneul-francais-french-spaniel"
+  },
+  {
+   "slug": "epagneul-picard",
+   "name": "Epagneul Picard",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/epagneul-picard"
+  },
+  {
+   "slug": "field-spaniel",
+   "name": "Field Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/field-spaniel"
+  },
+  {
+   "slug": "flat-coated-retriever",
+   "name": "Flat Coated Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/flat-coated-retriever"
+  },
+  {
+   "slug": "fresian-water-dog",
+   "name": "Fresian Water Dog",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/fresian-water-dog"
+  },
+  {
+   "slug": "german-drahthaar",
+   "name": "German Drahthaar",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/german-drahthaar"
+  },
+  {
+   "slug": "german-long-haired-pointer",
+   "name": "German Long Haired Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/german-long-haired-pointer"
+  },
+  {
+   "slug": "german-rough-haired-pointer",
+   "name": "German Rough Haired Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/german-rough-haired-pointer"
+  },
+  {
+   "slug": "german-shorthaired-pointer",
+   "name": "German Shorthaired Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/german-shorthaired-pointer"
+  },
+  {
+   "slug": "german-wirehaired-pointer",
+   "name": "German Wirehaired Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/german-wirehaired-pointer"
+  },
+  {
+   "slug": "golden-retriever",
+   "name": "Golden Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/golden-retriever"
+  },
+  {
+   "slug": "gordon-setter",
+   "name": "Gordon Setter",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/gordon-setter"
+  },
+  {
+   "slug": "hungarian-wire-haired-vizsla",
+   "name": "Hungarian Wire-Haired Vizsla",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/hungarian-wire-haired-vizsla"
+  },
+  {
+   "slug": "irish-red-and-white-setter",
+   "name": "Irish Red and White Setter",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/irish-red-and-white-setter"
+  },
+  {
+   "slug": "irish-setter",
+   "name": "Irish Setter",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/irish-setter"
+  },
+  {
+   "slug": "irish-water-spaniel",
+   "name": "Irish Water Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/irish-water-spaniel"
+  },
+  {
+   "slug": "kooikerhondje",
+   "name": "Kooikerhondje",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/kooikerhondje"
+  },
+  {
+   "slug": "labrador-retriever",
+   "name": "Labrador Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/labrador-retriever"
+  },
+  {
+   "slug": "lagotto-romangnolo",
+   "name": "Lagotto Romagnolo",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/lagotto-romangnolo"
+  },
+  {
+   "slug": "large-munsterlander",
+   "name": "Large Munsterlander",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/large-munsterlander"
+  },
+  {
+   "slug": "llewelin-setter",
+   "name": "Llewellin Setter",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/llewelin-setter"
+  },
+  {
+   "slug": "multi-colored-standard-poodle",
+   "name": "Multi-Colored Standard Poodle",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/multi-colored-standard-poodle"
+  },
+  {
+   "slug": "nova-scotia-duck-tolling-retriever",
+   "name": "Nova Scotia Duck Tolling Retriever",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/nova-scotia-duck-tolling-retriever"
+  },
+  {
+   "slug": "old-danish-pointing-dog",
+   "name": "Old Danish Pointing Dog",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/old-danish-pointing-dog"
+  },
+  {
+   "slug": "perdiguero-de-burgos",
+   "name": "Perdiguero de Burgos",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/perdiguero-de-burgos"
+  },
+  {
+   "slug": "portuguese-pointer",
+   "name": "Portuguese Pointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/portuguese-pointer"
+  },
+  {
+   "slug": "portuguese-water-dog",
+   "name": "Portuguese Water Dog",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/portuguese-water-dog"
+  },
+  {
+   "slug": "pudelpointer",
+   "name": "Pudelpointer",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/pudelpointer"
+  },
+  {
+   "slug": "slovakian-wire-haired-pointed-dog",
+   "name": "Slovakian Wire-Haired Pointing Dog",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/slovakian-wire-haired-pointed-dog"
+  },
+  {
+   "slug": "small-munsterlander",
+   "name": "Small Munsterlander",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/small-munsterlander"
+  },
+  {
+   "slug": "spinone-italiano",
+   "name": "Spinone Italiano",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/spinone-italiano"
+  },
+  {
+   "slug": "stabyhoun",
+   "name": "Stabyhoun",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/stabyhoun"
+  },
+  {
+   "slug": "standard-poodle",
+   "name": "Standard Poodle",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/standard-poodle"
+  },
+  {
+   "slug": "sussex-spaniel",
+   "name": "Sussex Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/sussex-spaniel"
+  },
+  {
+   "slug": "vizsla",
+   "name": "Vizsla",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/vizsla"
+  },
+  {
+   "slug": "weimaraner",
+   "name": "Weimaraner",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/weimaraner"
+  },
+  {
+   "slug": "welsh-springer-spaniel",
+   "name": "Welsh Springer Spaniel",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/welsh-springer-spaniel"
+  },
+  {
+   "slug": "wire-haired-pointing-griffon",
+   "name": "Wirehaired Pointing Griffon",
+   "group": "Gun Dog",
+   "url": "https://www.ukcdogs.com/wire-haired-pointing-griffon"
+  },
+  {
+   "slug": "australian-cattle-dog",
+   "name": "Australian Cattle Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/australian-cattle-dog"
+  },
+  {
+   "slug": "australian-kelpie",
+   "name": "Australian Kelpie",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/australian-kelpie"
+  },
+  {
+   "slug": "australian-shepherd",
+   "name": "Australian Shepherd",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/australian-shepherd"
+  },
+  {
+   "slug": "bearded-collie",
+   "name": "Bearded Collie",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/bearded-collie"
+  },
+  {
+   "slug": "beauceron",
+   "name": "Beauceron",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/beauceron"
+  },
+  {
+   "slug": "belgian-shepherd-dog",
+   "name": "Belgian Shepherd Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/belgian-shepherd-dog"
+  },
+  {
+   "slug": "bergamasco",
+   "name": "Bergamasco",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/bergamasco"
+  },
+  {
+   "slug": "berger-des-pyrenees",
+   "name": "Berger Des Pyrenees",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/berger-des-pyrenees"
+  },
+  {
+   "slug": "berger-picard",
+   "name": "Berger Picard",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/berger-picard"
+  },
+  {
+   "slug": "border-collie",
+   "name": "Border Collie",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/border-collie"
+  },
+  {
+   "slug": "bouvier-des-ardennes",
+   "name": "Bouvier Des Ardennes",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/bouvier-des-ardennes"
+  },
+  {
+   "slug": "bouvier-des-flandres",
+   "name": "Bouvier des Flandres",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/bouvier-des-flandres"
+  },
+  {
+   "slug": "briard",
+   "name": "Briard",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/briard"
+  },
+  {
+   "slug": "ca-de-bestair-majorca-shepherd-dog",
+   "name": "Ca de Bestiar (Majorca Shepherd Dog)",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/ca-de-bestair-majorca-shepherd-dog"
+  },
+  {
+   "slug": "cardigan-welsh-corgi",
+   "name": "Cardigan Welsh Corgi",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/cardigan-welsh-corgi"
+  },
+  {
+   "slug": "catalonian-sheepdog",
+   "name": "Catalonian Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/catalonian-sheepdog"
+  },
+  {
+   "slug": "romanian-mioritic-shepherd-dog",
+   "name": "Ciobanesc Romanesc Mioritic",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/romanian-mioritic-shepherd-dog"
+  },
+  {
+   "slug": "collie",
+   "name": "Collie",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/collie"
+  },
+  {
+   "slug": "croatian-sheepdog",
+   "name": "Croatian Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/croatian-sheepdog"
+  },
+  {
+   "slug": "czechoslovakian-vlcak",
+   "name": "Czechoslovakian Vlcak (Czechoslovakian Wolfdog)",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/czechoslovakian-vlcak"
+  },
+  {
+   "slug": "dutch-shepherd",
+   "name": "Dutch Shepherd",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/dutch-shepherd"
+  },
+  {
+   "slug": "english-shepherd",
+   "name": "English Shepherd",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/english-shepherd"
+  },
+  {
+   "slug": "german-shepherd-dog",
+   "name": "German Shepherd Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/german-shepherd-dog"
+  },
+  {
+   "slug": "icelandic-sheepdog",
+   "name": "Icelandic Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/icelandic-sheepdog"
+  },
+  {
+   "slug": "lanchashire-heeler",
+   "name": "Lancashire Heeler",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/lanchashire-heeler"
+  },
+  {
+   "slug": "lapinporokoira-lapponian-herder",
+   "name": "Lapinporokoira (Lapponian Herder)",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/lapinporokoira-lapponian-herder"
+  },
+  {
+   "slug": "louisiana-catahoula-leopard-dog",
+   "name": "Louisiana Catahoula Leopard Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/louisiana-catahoula-leopard-dog"
+  },
+  {
+   "slug": "miniature-american-shepherd",
+   "name": "Miniature American Shepherd",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/miniature-american-shepherd"
+  },
+  {
+   "slug": "mudi",
+   "name": "Mudi",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/mudi"
+  },
+  {
+   "slug": "old-english-sheepdog",
+   "name": "Old English Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/old-english-sheepdog"
+  },
+  {
+   "slug": "pembroke-welsh-corgi",
+   "name": "Pembroke Welsh Corgi",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/pembroke-welsh-corgi"
+  },
+  {
+   "slug": "polish-owczarek-nizinny-poliski-owczarek-nizinny",
+   "name": "Polski Owczarek Nizinny (Polish Owczarek Nizinny)",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/polish-owczarek-nizinny-poliski-owczarek-nizinny"
+  },
+  {
+   "slug": "portuguese-sheepdog",
+   "name": "Portuguese Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/portuguese-sheepdog"
+  },
+  {
+   "slug": "puli",
+   "name": "Puli",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/puli"
+  },
+  {
+   "slug": "pumi",
+   "name": "Pumi",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/pumi"
+  },
+  {
+   "slug": "saarloosewolfdog",
+   "name": "Saarloosewolfdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/saarloosewolfdog"
+  },
+  {
+   "slug": "schapendoes",
+   "name": "Schapendoes",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/schapendoes"
+  },
+  {
+   "slug": "shetland-sheepdog",
+   "name": "Shetland Sheepdog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/shetland-sheepdog"
+  },
+  {
+   "slug": "south-russian-shepherd-dog",
+   "name": "South Russian Shepherd Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/south-russian-shepherd-dog"
+  },
+  {
+   "slug": "spanish-water-dog",
+   "name": "Spanish Water Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/spanish-water-dog"
+  },
+  {
+   "slug": "stumpy-tail-cattle-dog",
+   "name": "Stumpy Tail Cattle Dog",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/stumpy-tail-cattle-dog"
+  },
+  {
+   "slug": "swedish-vallhund",
+   "name": "Swedish Vallhund",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/swedish-vallhund"
+  },
+  {
+   "slug": "white-shepherd",
+   "name": "White Shepherd",
+   "group": "Herding Dog",
+   "url": "https://www.ukcdogs.com/white-shepherd"
+  },
+  {
+   "slug": "akita",
+   "name": "Akita",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/akita"
+  },
+  {
+   "slug": "alaskan-klee-kai",
+   "name": "Alaskan Klee Kai",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/alaskan-klee-kai"
+  },
+  {
+   "slug": "alaskan-malamute",
+   "name": "Alaskan Malamute",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/alaskan-malamute"
+  },
+  {
+   "slug": "american-eskimo",
+   "name": "American Eskimo",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/american-eskimo"
+  },
+  {
+   "slug": "canadian-eskimo-dog",
+   "name": "Canadian Eskimo Dog",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/canadian-eskimo-dog"
+  },
+  {
+   "slug": "chinese-shar-pei",
+   "name": "Chinese Shar-Pei",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/chinese-shar-pei"
+  },
+  {
+   "slug": "chinook",
+   "name": "Chinook",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/chinook"
+  },
+  {
+   "slug": "chow-chow",
+   "name": "Chow Chow",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/chow-chow"
+  },
+  {
+   "slug": "east-siberian-laika",
+   "name": "East Siberian Laika",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/east-siberian-laika"
+  },
+  {
+   "slug": "eurasier",
+   "name": "Eurasian",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/eurasier"
+  },
+  {
+   "slug": "finnish-lapphund",
+   "name": "Finnish Lapphund",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/finnish-lapphund"
+  },
+  {
+   "slug": "finnish-spitz",
+   "name": "Finnish Spitz",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/finnish-spitz"
+  },
+  {
+   "slug": "german-spitz",
+   "name": "German Spitz",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/german-spitz"
+  },
+  {
+   "slug": "greenland-dog",
+   "name": "Greenland Dog",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/greenland-dog"
+  },
+  {
+   "slug": "hokkaido-ainu",
+   "name": "Hokkaido",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/hokkaido-ainu"
+  },
+  {
+   "slug": "japanese-akitainu",
+   "name": "Japanese Akitainu",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/japanese-akitainu"
+  },
+  {
+   "slug": "japanese-spitz",
+   "name": "Japanese Spitz",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/japanese-spitz"
+  },
+  {
+   "slug": "jindo",
+   "name": "Jindo",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/jindo"
+  },
+  {
+   "slug": "kai",
+   "name": "Kai",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/kai"
+  },
+  {
+   "slug": "karelian-bear-dog",
+   "name": "Karelian Bear Dog",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/karelian-bear-dog"
+  },
+  {
+   "slug": "keeshond",
+   "name": "Keeshond",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/keeshond"
+  },
+  {
+   "slug": "kishu",
+   "name": "Kishu",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/kishu"
+  },
+  {
+   "slug": "lundehund",
+   "name": "Lundehund",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/lundehund"
+  },
+  {
+   "slug": "norrbottenspetz",
+   "name": "Norrbottenspetz",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/norrbottenspetz"
+  },
+  {
+   "slug": "norwegian-buhund",
+   "name": "Norwegian Buhund",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/norwegian-buhund"
+  },
+  {
+   "slug": "norwegian-elkhound",
+   "name": "Norwegian Elkhound",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/norwegian-elkhound"
+  },
+  {
+   "slug": "russian-euopean-laika",
+   "name": "Russian-European Laika",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/russian-euopean-laika"
+  },
+  {
+   "slug": "samoyed",
+   "name": "Samoyed",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/samoyed"
+  },
+  {
+   "slug": "shiba",
+   "name": "Shiba",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/shiba"
+  },
+  {
+   "slug": "shikoku",
+   "name": "Shikoku",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/shikoku"
+  },
+  {
+   "slug": "siberian-husky",
+   "name": "Siberian Husky",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/siberian-husky"
+  },
+  {
+   "slug": "swedish-elkhound",
+   "name": "Swedish Elkhound",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/swedish-elkhound"
+  },
+  {
+   "slug": "swedish-lapphund",
+   "name": "Swedish Lapphund",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/swedish-lapphund"
+  },
+  {
+   "slug": "volpino-italiano",
+   "name": "Volpino Italiano",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/volpino-italiano"
+  },
+  {
+   "slug": "west-siberian-laika",
+   "name": "West Siberian Laika",
+   "group": "Northern Breed",
+   "url": "https://www.ukcdogs.com/west-siberian-laika"
+  },
+  {
+   "slug": "alpine-drachsbracke",
+   "name": "Alpine Drachsbracke",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/alpine-drachsbracke"
+  },
+  {
+   "slug": "american-black-and-tan-coonhound",
+   "name": "American Black & Tan Coonhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/american-black-and-tan-coonhound"
+  },
+  {
+   "slug": "american-foxhound",
+   "name": "American Foxhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/american-foxhound"
+  },
+  {
+   "slug": "american-leopard-hound",
+   "name": "American Leopard Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/american-leopard-hound"
+  },
+  {
+   "slug": "anglo-francais-de-petite-venerie",
+   "name": "Anglo-Francais de Petite Venerie",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/anglo-francais-de-petite-venerie"
+  },
+  {
+   "slug": "ariegeois",
+   "name": "Ariegeois",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/ariegeois"
+  },
+  {
+   "slug": "austrian-black-and-tan-hound",
+   "name": "Austrian Black and Tan Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/austrian-black-and-tan-hound"
+  },
+  {
+   "slug": "barak",
+   "name": "Barak",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/barak"
+  },
+  {
+   "slug": "basset-artesien-normand",
+   "name": "Basset Artesien Normand",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/basset-artesien-normand"
+  },
+  {
+   "slug": "basset-bleu-de-gascogne",
+   "name": "Basset Bleu De Gascogne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/basset-bleu-de-gascogne"
+  },
+  {
+   "slug": "basset-fauve-de-bretagne",
+   "name": "Basset Fauve De Bretagne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/basset-fauve-de-bretagne"
+  },
+  {
+   "slug": "basset-hound",
+   "name": "Basset Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/basset-hound"
+  },
+  {
+   "slug": "bavarian-mountain-hound",
+   "name": "Bavarian Mountain Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/bavarian-mountain-hound"
+  },
+  {
+   "slug": "beagle",
+   "name": "Beagle",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/beagle"
+  },
+  {
+   "slug": "beagle-harrier",
+   "name": "Beagle Harrier",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/beagle-harrier"
+  },
+  {
+   "slug": "billy",
+   "name": "Billy",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/billy"
+  },
+  {
+   "slug": "black-forest-hound-slovakian-hound",
+   "name": "Black Forest Hound (Slovakian Hound)",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/black-forest-hound-slovakian-hound"
+  },
+  {
+   "slug": "black-mouth-cur",
+   "name": "Black Mouth Cur",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/black-mouth-cur"
+  },
+  {
+   "slug": "bloodhound",
+   "name": "Bloodhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/bloodhound"
+  },
+  {
+   "slug": "bluetick-coonhound",
+   "name": "Bluetick Coonhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/bluetick-coonhound"
+  },
+  {
+   "slug": "briquet-griffon-vendeen",
+   "name": "Briquet Griffon Vendeen",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/briquet-griffon-vendeen"
+  },
+  {
+   "slug": "chien-d-artois",
+   "name": "Chien d'Artois",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/chien-d-artois"
+  },
+  {
+   "slug": "chien-francais-blanc-et-noir",
+   "name": "Chien Francais Blanc et Noir",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/chien-francais-blanc-et-noir"
+  },
+  {
+   "slug": "chien-francais-tricolore",
+   "name": "Chien Francais Tricolore",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/chien-francais-tricolore"
+  },
+  {
+   "slug": "dachshund",
+   "name": "Dachshund",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/dachshund"
+  },
+  {
+   "slug": "deutsche-bracke",
+   "name": "Deutsche Bracke",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/deutsche-bracke"
+  },
+  {
+   "slug": "drever",
+   "name": "Drever",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/drever"
+  },
+  {
+   "slug": "dunker",
+   "name": "Dunker",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/dunker"
+  },
+  {
+   "slug": "english-coonhound",
+   "name": "English Coonhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/english-coonhound"
+  },
+  {
+   "slug": "english-foxhound",
+   "name": "English Foxhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/english-foxhound"
+  },
+  {
+   "slug": "finnish-hound",
+   "name": "Finnish Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/finnish-hound"
+  },
+  {
+   "slug": "francais-blanc-et-orange",
+   "name": "Francais Blanc et Orange",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/francais-blanc-et-orange"
+  },
+  {
+   "slug": "grand-basset-griffon-vendeen",
+   "name": "Grand Basset Griffon Vendeen",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/grand-basset-griffon-vendeen"
+  },
+  {
+   "slug": "grand-bleu-de-gascogne",
+   "name": "Grand Bleu De Gascogne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/grand-bleu-de-gascogne"
+  },
+  {
+   "slug": "grand-gascon-saitongeois",
+   "name": "Grand Gascon-Saintongeois",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/grand-gascon-saitongeois"
+  },
+  {
+   "slug": "grand-griffon-vendeen",
+   "name": "Grand Griffon Vendeen",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/grand-griffon-vendeen"
+  },
+  {
+   "slug": "great-algo-francais-tricolor-hound",
+   "name": "Great Anglo-Francais Tricolor Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/great-algo-francais-tricolor-hound"
+  },
+  {
+   "slug": "great-anglo-francais-white-and-black-hound",
+   "name": "Great Anglo-Francais White and Black Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/great-anglo-francais-white-and-black-hound"
+  },
+  {
+   "slug": "great-anglo-francais-white-and-orange-hound",
+   "name": "Great Anglo-Francais White and Orange Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/great-anglo-francais-white-and-orange-hound"
+  },
+  {
+   "slug": "griffon-bleu-de-gascogne",
+   "name": "Griffon Bleu de Gascogne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/griffon-bleu-de-gascogne"
+  },
+  {
+   "slug": "griffon-fauve-de-bretagne",
+   "name": "Griffon Fauve de Bretagne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/griffon-fauve-de-bretagne"
+  },
+  {
+   "slug": "griffon-nivernais",
+   "name": "Griffon Nivernais",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/griffon-nivernais"
+  },
+  {
+   "slug": "haldenstover-halden-hound",
+   "name": "Haldenstover (Halden Hound)",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/haldenstover-halden-hound"
+  },
+  {
+   "slug": "hamiltonstovare-hamilton-hound",
+   "name": "Hamiltonstovare",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/hamiltonstovare-hamilton-hound"
+  },
+  {
+   "slug": "hanoverian-hound",
+   "name": "Hanoverian Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/hanoverian-hound"
+  },
+  {
+   "slug": "harrier",
+   "name": "Harrier",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/harrier"
+  },
+  {
+   "slug": "hellenic-hound",
+   "name": "Hellenic Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/hellenic-hound"
+  },
+  {
+   "slug": "hygen-hound",
+   "name": "Hygen Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/hygen-hound"
+  },
+  {
+   "slug": "istrian-coarse-haired-hound",
+   "name": "Istrian Coarse-Haired Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/istrian-coarse-haired-hound"
+  },
+  {
+   "slug": "istrian-short-haired-hound",
+   "name": "Istrian Short-Haired Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/istrian-short-haired-hound"
+  },
+  {
+   "slug": "italian-hound",
+   "name": "Italian Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/italian-hound"
+  },
+  {
+   "slug": "montenegrin-mountain-dog",
+   "name": "Montenegrin Mountain Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/montenegrin-mountain-dog"
+  },
+  {
+   "slug": "mountain-cur",
+   "name": "Mountain Cur",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/mountain-cur"
+  },
+  {
+   "slug": "otterhound",
+   "name": "Otterhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/otterhound"
+  },
+  {
+   "slug": "petit-basset-griffon-vendeen",
+   "name": "Petit Basset Griffon Vendeen",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/petit-basset-griffon-vendeen"
+  },
+  {
+   "slug": "petit-bleu-de-gascogne",
+   "name": "Petit Bleu De Gascogne",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/petit-bleu-de-gascogne"
+  },
+  {
+   "slug": "petit-gascon-saintongeois",
+   "name": "Petit Gascon-Saintongeois",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/petit-gascon-saintongeois"
+  },
+  {
+   "slug": "plott-hound",
+   "name": "Plott Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/plott-hound"
+  },
+  {
+   "slug": "poitevin",
+   "name": "Poitevin",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/poitevin"
+  },
+  {
+   "slug": "polish-hound",
+   "name": "Polish Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/polish-hound"
+  },
+  {
+   "slug": "porcelaine",
+   "name": "Porcelaine",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/porcelaine"
+  },
+  {
+   "slug": "posavaz-hound",
+   "name": "Posavaz Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/posavaz-hound"
+  },
+  {
+   "slug": "redbone-coonhound",
+   "name": "Redbone Coonhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/redbone-coonhound"
+  },
+  {
+   "slug": "schiller-hound",
+   "name": "Schiller Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/schiller-hound"
+  },
+  {
+   "slug": "serbian-hound",
+   "name": "Serbian Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/serbian-hound"
+  },
+  {
+   "slug": "serbian-tricolor-hound",
+   "name": "Serbian Tricolor Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/serbian-tricolor-hound"
+  },
+  {
+   "slug": "smaland-hound",
+   "name": "Smaland Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/smaland-hound"
+  },
+  {
+   "slug": "small-swiss-hound",
+   "name": "Small Swiss Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/small-swiss-hound"
+  },
+  {
+   "slug": "spanish-hound",
+   "name": "Spanish Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/spanish-hound"
+  },
+  {
+   "slug": "stephens-cur",
+   "name": "Stephens' Cur",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/stephens-cur"
+  },
+  {
+   "slug": "styrian-coarse-haired-hound",
+   "name": "Styrian Coarse Haired Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/styrian-coarse-haired-hound"
+  },
+  {
+   "slug": "swiss-hound",
+   "name": "Swiss Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/swiss-hound"
+  },
+  {
+   "slug": "transylvanian-hound",
+   "name": "Transylvanian Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/transylvanian-hound"
+  },
+  {
+   "slug": "treeing-cur",
+   "name": "Treeing Cur",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/treeing-cur"
+  },
+  {
+   "slug": "treeing-tennessee-brindle",
+   "name": "Treeing Tennessee Brindle",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/treeing-tennessee-brindle"
+  },
+  {
+   "slug": "treeing-walker-coonhound",
+   "name": "Treeing Walker Coonhound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/treeing-walker-coonhound"
+  },
+  {
+   "slug": "tyrolean-hound",
+   "name": "Tyrolean Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/tyrolean-hound"
+  },
+  {
+   "slug": "welsh-hound",
+   "name": "Welsh Hound",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/welsh-hound"
+  },
+  {
+   "slug": "westphalian-dachsbracke",
+   "name": "Westphalian Dachsbracke",
+   "group": "Scenthound",
+   "url": "https://www.ukcdogs.com/westphalian-dachsbracke"
+  },
+  {
+   "slug": "afghan-hound",
+   "name": "Afghan Hound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/afghan-hound"
+  },
+  {
+   "slug": "azawakh",
+   "name": "Azawakh",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/azawakh"
+  },
+  {
+   "slug": "basenji",
+   "name": "Basenji",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/basenji"
+  },
+  {
+   "slug": "borzoi",
+   "name": "Borzoi",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/borzoi"
+  },
+  {
+   "slug": "canaan-dog",
+   "name": "Canaan Dog",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/canaan-dog"
+  },
+  {
+   "slug": "carolina-dog",
+   "name": "Carolina Dog",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/carolina-dog"
+  },
+  {
+   "slug": "chart-polski-polish-greyhound",
+   "name": "Chart Polski (Polish Greyhound)",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/chart-polski-polish-greyhound"
+  },
+  {
+   "slug": "cirneco-dell-etna",
+   "name": "Cirneco dell'Etna",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/cirneco-dell-etna"
+  },
+  {
+   "slug": "greyhound",
+   "name": "Greyhound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/greyhound"
+  },
+  {
+   "slug": "hungarian-greyhound-magyar-agar",
+   "name": "Hungarian Greyhound (Magyar Agar)",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/hungarian-greyhound-magyar-agar"
+  },
+  {
+   "slug": "ibizan-hound",
+   "name": "Ibizan Hound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/ibizan-hound"
+  },
+  {
+   "slug": "irish-wolfhound",
+   "name": "Irish Wolfhound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/irish-wolfhound"
+  },
+  {
+   "slug": "peruvian-inca-orchid",
+   "name": "Peruvian Inca Orchid",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/peruvian-inca-orchid"
+  },
+  {
+   "slug": "pharaoh-hound",
+   "name": "Pharaoh Hound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/pharaoh-hound"
+  },
+  {
+   "slug": "podenco-canario",
+   "name": "Podenco Canario",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/podenco-canario"
+  },
+  {
+   "slug": "portuguese-podengo",
+   "name": "Podengo Portugueso",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/portuguese-podengo"
+  },
+  {
+   "slug": "rhodesian-ridgeback",
+   "name": "Rhodesian Ridgeback",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/rhodesian-ridgeback"
+  },
+  {
+   "slug": "saluki",
+   "name": "Saluki",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/saluki"
+  },
+  {
+   "slug": "scottish-deerhound",
+   "name": "Scottish Deerhound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/scottish-deerhound"
+  },
+  {
+   "slug": "silken-windhound",
+   "name": "Silken Windhound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/silken-windhound"
+  },
+  {
+   "slug": "sloughi",
+   "name": "Sloughi",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/sloughi"
+  },
+  {
+   "slug": "spanish-greyhound",
+   "name": "Spanish Greyhound",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/spanish-greyhound"
+  },
+  {
+   "slug": "thai-ridgeback",
+   "name": "Thai Ridgeback",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/thai-ridgeback"
+  },
+  {
+   "slug": "whippet",
+   "name": "Whippet",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/whippet"
+  },
+  {
+   "slug": "xoloitzcuintli",
+   "name": "Xoloitzcuintli",
+   "group": "Sighthound & Pariah",
+   "url": "https://www.ukcdogs.com/xoloitzcuintli"
+  },
+  {
+   "slug": "airedale-terrier",
+   "name": "Airedale Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/airedale-terrier"
+  },
+  {
+   "slug": "american-feist",
+   "name": "American Feist",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/american-feist"
+  },
+  {
+   "slug": "american-hairless-terrier",
+   "name": "American Hairless Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/american-hairless-terrier"
+  },
+  {
+   "slug": "american-pit-bull-terrier",
+   "name": "American Pit Bull Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/american-pit-bull-terrier"
+  },
+  {
+   "slug": "australian-terrier",
+   "name": "Australian Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/australian-terrier"
+  },
+  {
+   "slug": "austrian-pinscher",
+   "name": "Austrian Pinscher",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/austrian-pinscher"
+  },
+  {
+   "slug": "bedlington-terrier",
+   "name": "Bedlington Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/bedlington-terrier"
+  },
+  {
+   "slug": "border-terrier",
+   "name": "Border Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/border-terrier"
+  },
+  {
+   "slug": "bull-terrier",
+   "name": "Bull Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/bull-terrier"
+  },
+  {
+   "slug": "cairn-terrier",
+   "name": "Cairn Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/cairn-terrier"
+  },
+  {
+   "slug": "cesky-terrier",
+   "name": "Cesky Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/cesky-terrier"
+  },
+  {
+   "slug": "dandie-dinmont-terrier",
+   "name": "Dandie Dinmont Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/dandie-dinmont-terrier"
+  },
+  {
+   "slug": "danish-swedish-farmdog",
+   "name": "Danish-Swedish Farmdog",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/danish-swedish-farmdog"
+  },
+  {
+   "slug": "dutch-smoushond",
+   "name": "Dutch Smoushond",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/dutch-smoushond"
+  },
+  {
+   "slug": "german-pinscher",
+   "name": "German Pinscher",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/german-pinscher"
+  },
+  {
+   "slug": "glen-of-imaal-terrier",
+   "name": "Glen of Imaal Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/glen-of-imaal-terrier"
+  },
+  {
+   "slug": "irish-terrier",
+   "name": "Irish Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/irish-terrier"
+  },
+  {
+   "slug": "jack-russell-terrier",
+   "name": "Jack Russell Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/jack-russell-terrier"
+  },
+  {
+   "slug": "jagdterrier",
+   "name": "Jagdterrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/jagdterrier"
+  },
+  {
+   "slug": "japanese-terrier",
+   "name": "Japanese Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/japanese-terrier"
+  },
+  {
+   "slug": "kerry-blue-terrier",
+   "name": "Kerry Blue Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/kerry-blue-terrier"
+  },
+  {
+   "slug": "lakeland-terrier",
+   "name": "Lakeland Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/lakeland-terrier"
+  },
+  {
+   "slug": "manchester-terrier",
+   "name": "Manchester Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/manchester-terrier"
+  },
+  {
+   "slug": "miniature-bull-terrier",
+   "name": "Miniature Bull Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/miniature-bull-terrier"
+  },
+  {
+   "slug": "miniature-schnauzer",
+   "name": "Miniature Schnauzer",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/miniature-schnauzer"
+  },
+  {
+   "slug": "mountain-feist",
+   "name": "Mountain Feist",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/mountain-feist"
+  },
+  {
+   "slug": "norfolk-terrier",
+   "name": "Norfolk Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/norfolk-terrier"
+  },
+  {
+   "slug": "norwich-terrier",
+   "name": "Norwich Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/norwich-terrier"
+  },
+  {
+   "slug": "parson-russell-terrier",
+   "name": "Parson Russell Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/parson-russell-terrier"
+  },
+  {
+   "slug": "patterdale-terrier",
+   "name": "Patterdale Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/patterdale-terrier"
+  },
+  {
+   "slug": "rat-terrier",
+   "name": "Rat Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/rat-terrier"
+  },
+  {
+   "slug": "scottish-terrier",
+   "name": "Scottish Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/scottish-terrier"
+  },
+  {
+   "slug": "sealyham-terrier",
+   "name": "Sealyham Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/sealyham-terrier"
+  },
+  {
+   "slug": "silky-terrier",
+   "name": "Silky Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/silky-terrier"
+  },
+  {
+   "slug": "skye-terrier",
+   "name": "Skye Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/skye-terrier"
+  },
+  {
+   "slug": "smooth-fox-terrier",
+   "name": "Smooth Fox Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/smooth-fox-terrier"
+  },
+  {
+   "slug": "soft-coated-wheaten-terrier",
+   "name": "Soft-Coated Wheaten Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/soft-coated-wheaten-terrier"
+  },
+  {
+   "slug": "sporting-lucas-terrier",
+   "name": "Sporting Lucas Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/sporting-lucas-terrier"
+  },
+  {
+   "slug": "staffordshire-bull-terrier",
+   "name": "Staffordshire Bull Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/staffordshire-bull-terrier"
+  },
+  {
+   "slug": "teddy-roosevelt-terrier",
+   "name": "Teddy Roosevelt Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/teddy-roosevelt-terrier"
+  },
+  {
+   "slug": "toy-fox-terrier",
+   "name": "Toy Fox Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/toy-fox-terrier"
+  },
+  {
+   "slug": "treeing-feist",
+   "name": "Treeing Feist",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/treeing-feist"
+  },
+  {
+   "slug": "welsh-terrier",
+   "name": "Welsh Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/welsh-terrier"
+  },
+  {
+   "slug": "west-highland-white-terrier",
+   "name": "West Highland White Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/west-highland-white-terrier"
+  },
+  {
+   "slug": "wire-fox-terrier",
+   "name": "Wire Fox Terrier",
+   "group": "Terrier",
+   "url": "https://www.ukcdogs.com/wire-fox-terrier"
+  },
+  {
+   "slug": "alapaha-blue-blood-bulldog",
+   "name": "Alapaha Blue Blood Bulldog",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/alapaha-blue-blood-bulldog"
+  },
+  {
+   "slug": "american-exhibition-bully",
+   "name": "American Exhibition Bully",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/american-exhibition-bully"
+  },
+  {
+   "slug": "armenian-gampr",
+   "name": "Armenian Gampr",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/armenian-gampr"
+  },
+  {
+   "slug": "duitsch-herder",
+   "name": "Duitsch Herder",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/duitsch-herder"
+  },
+  {
+   "slug": "hollandse-herder",
+   "name": "Hollandse Herder",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/hollandse-herder"
+  },
+  {
+   "slug": "mechelse-herder",
+   "name": "Mechelse Herder",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/mechelse-herder"
+  },
+  {
+   "slug": "phu-quoc-ridgeback",
+   "name": "Phu Quoc Ridgeback",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/phu-quoc-ridgeback"
+  },
+  {
+   "slug": "russian-salon-dog",
+   "name": "Russian Salon Dog",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/russian-salon-dog"
+  },
+  {
+   "slug": "russian-tsvetnaya-bolonka",
+   "name": "Russian Tsvetnaya Bolonka",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/russian-tsvetnaya-bolonka"
+  },
+  {
+   "slug": "yakutian-laika",
+   "name": "Yakutian Laika",
+   "group": "UKC Bloodlines Listing Service",
+   "url": "https://www.ukcdogs.com/yakutian-laika"
+  }
+ ]
+}
