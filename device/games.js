@@ -1173,7 +1173,7 @@ function chip() { const m = G.el.querySelector('#gxm'); m.textContent = G.mode =
 const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
-const diffRow = () => `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const diffRow = () => KM() ? '' : `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 /* ---------- scores: every finished game goes into your history; good ones go on a Top 10 with initials ---------- */
 const skey = (g, d = G.diff, m = G.gm) => g.id + (g.modes && m ? '_m' + m : '') + (d === 1 ? '' : '_d' + d);
 const hist = (g, d, m) => store.get('gh_' + skey(g, d, m), []) || [], top = (g, d, m) => store.get('gt_' + skey(g, d, m), []) || [];
@@ -1185,14 +1185,14 @@ const fmtS = (g, s) => { const f = MD(g).best.fmt(s); return f.replace(/^(Best|B
 function topHTML(g, hi) { const t = top(g); if (!t.length) return ''; return `<ol class="gxtop">${t.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><b>${i + 1}</b><span>${esc(e.i)}</span><em>${esc(fmtS(g, e.s))}</em></li>`).join('')}</ol>`; }
 
 /* ---------- the games in the wheel: select a game and its rings hold Play, How to play, difficulty, modes, your scores, the Top 10 ---------- */
-const GN = {};
+const GN = {}, KM = () => typeof KIDS !== 'undefined' && KIDS.on(), gd = id => KM() ? 0 : store.get('gdiff_' + id, 1);   /* Kids Mode: every game stays on Easy */
 function node(id, kind, props, nameFn) { if (NODES[id]) return NODES[id]; const o = Object.assign({ id, kind }, props); if (nameFn) Object.defineProperty(o, 'n', { get: nameFn, enumerable: true }); NODES[id] = o; return o; }
 function kids(n) {
   const g = LIST.find(x => x.id === n.game); if (!g) return [];
-  const d = store.get('gdiff_' + g.id, 1), m = store.get('gmode_' + g.id, 0) || 0, base = 'ga-' + g.id + '-';
-  if (n.kind === 'game') { const out = [node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[store.get('gdiff_' + g.id, 1)]),
+  const d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0, base = 'ga-' + g.id + '-';
+  if (n.kind === 'game') { const out = [node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
       node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' })];
-    DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (store.get('gdiff_' + g.id, 1) === i ? '  ✓' : ''))));
+    if (!KM()) DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (gd(g.id) === i ? '  ✓' : ''))));
     (g.modes || []).forEach((md, i) => out.push(node(base + 'm' + i, 'gact', { act: 'mode', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => md.n + ((store.get('gmode_' + g.id, 0) || 0) === i ? '  ✓' : ''))));
     out.push(node(base + 'hist', 'gact', { act: 'hist', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, n: 'My scores' }), node(base + 'top', 'gact', { act: 'top', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, n: 'Top 10' }));
     return out; }
@@ -1208,7 +1208,7 @@ function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n + '.', 2000); return rewheel(); }
   if (t.act === 'hist' || t.act === 'top') { const k = kids(t); if (!k.length) return toast(t.act === 'hist' ? 'No games yet at this level. Select Play.' : 'The Top 10 is empty. Be the first on it.', 2600); return enter(t); }
   if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
-function actCard(t) { const g = LIST.find(x => x.id === t.game), d = store.get('gdiff_' + g.id, 1), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
+function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
   let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
   if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
   else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
@@ -1232,7 +1232,7 @@ function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${ic
 function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
 function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
 function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
-  <div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>
+  ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
   <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
 G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
   if (nb) SFX.chime(); const ini = store.get('ginit', '') || ''; panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>
@@ -1241,7 +1241,7 @@ G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null)
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
-function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = store.get('gdiff_' + g.id, 1); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
   if (store.get('gpm', 'touch') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; rewheel(); }

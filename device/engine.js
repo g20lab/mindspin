@@ -225,6 +225,7 @@ function kidsOfNode(n) {
 /* Nothing is ever a dead end: when a node has nothing of its own underneath, the ring fills with its nearest neighbours
    (same section, then the level above), and finally the portals themselves. */
 function fallbackKids(n) {
+  if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) return KIDS.fallback(n);   /* Kids Mode: never falls out into the grown-up wheels */
   const out = [], seen = new Set([n.id]);
   for (let a = NODES[n.parent]; a && out.length < 6; a = NODES[a.parent]) {
     (a.kidsW || a.c || []).forEach(x => { const id = x.ref || x.id; if (seen.has(id) || x.kind === 'note' || x.id === n.id) return; seen.add(id); out.push(portal(n.id + 'f', id)); });
@@ -1113,7 +1114,7 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.verb(t); if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
   const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
@@ -1126,7 +1127,7 @@ function doSelect() {
   settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
-  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.act(t0); if (t0 && (t0.kind === 'badpart' || t0.kind === 'bado') && typeof BAD !== 'undefined') return BAD.act(t0);   /* inside a game: Play, How to play, difficulty, modes, scores */
+  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.act(t0); if (t0 && typeof KIDS !== 'undefined' && KIDS.has(t0) && KIDS.act(t0)) return; if (t0 && (t0.kind === 'badpart' || t0.kind === 'bado') && typeof BAD !== 'undefined') return BAD.act(t0);   /* inside a game: Play, How to play, difficulty, modes, scores */
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (hasKids(t)) return enter(t);
@@ -1155,7 +1156,7 @@ function placement(id) {
 function jumpTo(id, push) { const pl = placement(id); if (!pl) return toast('Can’t reach that from here yet.'); if (push) pushHist();
   S.frame = pl.frame; S.shuffle = false; fillRings(0); setFocus(clamp(pl.focus, 0, 2)); commitView(true); }
 function shuffle() {
-  settleNow(); setList(false);
+  settleNow(); setList(false); if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) return KIDS.shuffle();
   // any portal, equally likely (never the same portal twice in a row), then a random spot inside it
   const rnd = arr => arr[(Math.random() * arr.length) | 0], curP = (chain(NODES[S.frame])[1] || {}).id;
   const POOL = PORTALS.filter(x => !x.fidget);   // Shuffle explores content; FidgetSpin's centre button is its drum-kit switch
@@ -1192,6 +1193,7 @@ function screenHTML(it) {
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
+  if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.card(t);
   if (t.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.card(t);
   if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.actCard(t);
   if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.card(t);
@@ -1537,7 +1539,7 @@ function meterCol(name, i) {
 const SAVED = ['skin', 'meter', 'nav', 'fsnd', 'kids', 'fric', 'variant', 'scr', 'kit', 'pack'];
 function saveSettings() { SAVED.forEach(k => { if (S[k] !== undefined) store.set(k, S[k]); }); store.set('saved', Date.now()); }
 function settingsSheet() {
-  openSheet(`${SIMPLE ? `<h2>Shell colour</h2><div class="skins">${SKINS.map(([n, c]) => `<button data-skin="${n}" class="${(S.skin || 'Graphite') === n ? 'on' : ''}" style="--c:${c ? c.split(',')[1] : '#2b2d31'}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div><h3>Depth meter</h3><div class="meters">${METERS.map(([n, d]) => `<button data-meter="${n}" class="${S.meter === n ? 'on' : ''}" aria-label="${n}: ${d}"><span class="mini" data-m="${n}">${[1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i};background:${meterCol(n, i)}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="note">The bars at the top of the screen show how deep you are: one bar per level, up to six. They bounce with every click.</p>` : ''}<h2>Instrument</h2>${ONE ? '' : `<h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}`}
+  openSheet(`${SIMPLE ? `<h2>Kids Mode</h2><div class="opts"><button data-kmode="1">Turn on Kids Mode</button></div><p class="note">A safe wheel for little ones: Build a Dog, games on Easy, dog pages and music. Only our own content, nothing from the web. Turning it off needs a grown-up.</p><h2>Shell colour</h2><div class="skins">${SKINS.map(([n, c]) => `<button data-skin="${n}" class="${(S.skin || 'Graphite') === n ? 'on' : ''}" style="--c:${c ? c.split(',')[1] : '#2b2d31'}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div><h3>Depth meter</h3><div class="meters">${METERS.map(([n, d]) => `<button data-meter="${n}" class="${S.meter === n ? 'on' : ''}" aria-label="${n}: ${d}"><span class="mini" data-m="${n}">${[1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i};background:${meterCol(n, i)}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="note">The bars at the top of the screen show how deep you are: one bar per level, up to six. They bounce with every click.</p>` : ''}<h2>Instrument</h2>${ONE ? '' : `<h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}`}
     <h3>Clicks while browsing</h3><div class="opts">${['Off', 'Soft', 'On'].map((n, i) => `<button data-n="${i}" class="${S.nav === i ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h3>FidgetSpin sounds</h3><div class="opts"><button data-fs="1" class="${S.fsnd ? 'on' : ''}">On</button><button data-fs="0" class="${S.fsnd ? '' : 'on'}">Off</button></div>
     <p class="note">FidgetSpin has its own sounds: a ratchet on the outer ring, notes on the middle, pops on the inner. Try every button on the cross. If you hear nothing on iPhone, check Silent mode.</p>
@@ -1551,6 +1553,7 @@ function settingsSheet() {
   $('sheet').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setVariant(b.dataset.v); settingsSheet(); });
   $('sheet').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nav = +b.dataset.n; store.set('nav', S.nav); audioInit(); click(1, true); if (SIMPLE) { setTimeout(() => click(2), 120); soundCheck(); } settingsSheet(); });
   $('sheet').querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fsnd = b.dataset.fs === '1'; store.set('fsnd', S.fsnd); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-kmode]').forEach(b => b.onclick = () => { closeSheet(); KIDS.set(true); });
   $('sheet').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.kids = b.dataset.k === '1'; store.set('kids', S.kids); Object.values(NODES).forEach(n => { if (n.live && n.ok) { kidsCheck(n); refreshLive(n.id); } }); settingsSheet(); });
   $('sheet').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.fric = +b.dataset.f; store.set('fric', S.fric); settingsSheet(); });
 }
@@ -1607,8 +1610,8 @@ $('dCt').onclick = () => { if (S.art) return; if (inFidget()) { fidgetSet('kit')
 const PADS = { dUp: 'crash', dLt: 'snare', dRt: 'hat', dDn: 'kick' };
 Object.keys(PADS).forEach(id => $(id).addEventListener('pointerdown', e => { if (inFidget()) { e.preventDefault(); drum(id); } }));
 $('dUp').onclick = () => { if (!inFidget()) setList(!S.list); }; $('dLt').onclick = () => { if (!inFidget()) back(); }; $('dRt').onclick = () => { if (inFidget()) return; if (!S.art) doSelect(); };
-$('dDn').onclick = () => { settleNow(); if (inFidget()) return; const it = sel(S.focus), t = tgt(it); if (!t) return; if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { setList(false); pushHist(); showArticle(t.id); } else openArticle(t.id); };
-$('setBtn').onclick = e => { e.stopPropagation(); settingsSheet(); };
+$('dDn').onclick = () => { settleNow(); if (inFidget()) return; const it = sel(S.focus), t = tgt(it); if (!t) return; if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) { if (t.kind === 'kfact') KIDS.say(t.f); else toast('Press Select to go in.', 1600); return; } if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { setList(false); pushHist(); showArticle(t.id); } else openArticle(t.id); };
+$('setBtn').onclick = e => { e.stopPropagation(); if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) return KIDS.lockSheet(); settingsSheet(); };
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') back(); if (e.key === 'ArrowRight' && !S.art) doSelect();
   if (e.key === 'ArrowUp') setList(!S.list); if (e.key === 'ArrowDown') $('dDn').onclick();

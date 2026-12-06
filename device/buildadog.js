@@ -123,7 +123,7 @@ function act(t) {
   S.viewId = null; rewheel(); }
 function chips(dog) { return `<div class="badchk">${PARTS.concat([['col', 'Colour']]).map(([k, nm]) => `<span class="${good(dog, k) ? 'ok' : ''}">${good(dog, k) ? '✓' : '○'} ${nm}</span>`).join('')}</div>`; }
 function card(t) {
-  if (t.kind === 'bad') return `<div class="stub" style="--h:#ff9f43"><div class="glyph">${svgI('gbad')}</div></div><div class="card"><div class="k">DogSpin · for little ones</div><h2>Build a Dog</h2><div class="s">Look at the picture, then use the wheel to give your dog the right head, ears, body, legs, tail, fur and colour. ${solved().length} of ${DOGS.length} dogs built.</div>${hintL('Press Select to start building.')}</div>`;
+  if (t.kind === 'bad') return `<div class="stub" style="--h:#ff9f43"><div class="glyph">${svgI('gbad')}</div></div><div class="card"><div class="k">Kids · Build It</div><h2>Build a Dog</h2><div class="s">Look at the picture, then use the wheel to give your dog the right head, ears, body, legs, tail, fur and colour. ${solved().length} of ${DOGS.length} dogs built.</div>${hintL('Press Select to start building.')}</div>`;
   const dog = t.dog, D = DOGS.find(x => x[0] === dog), s = stateOf(dog);
   if (t.kind === 'badp') return `<div class="bad badp"><div class="badbig">${dogSVG(D[3], { vb: '0 0 330 230' })}</div><div class="badtitle">Build a ${esc(D[1])}${solved().includes(dog) ? ' <em>✓ built</em>' : ''}</div>${hintL('Press Select to build this dog.')}</div>`;
   const prev = t.kind === 'bado' ? { ...s, [t.part]: t.val } : s, isDone = won === dog, photo = IMG[D[2]];
@@ -132,8 +132,7 @@ function card(t) {
     <div class="badmsg">${t.kind === 'bado' ? esc(t.n) + (t.part === 'col' ? '' : '') + (s[t.part] === t.val ? ' · chosen' : ' · press Select to choose') : esc(PN[t.part]) + ' · press Select, then turn the middle ring'}</div></div>`; }
 const verb = t => ({ bad: 'Enter', badp: 'Build', badpart: 'Choose', bado: won === t.dog ? 'Next' : 'Pick' })[t.kind] || 'Open';
 Object.assign(P, { gbad: '<path d="M6 13c0-3 2.5-5.5 6-5.5h2l3-3 1 3.5c1.5 1 2.5 2.6 2.5 4.5v2c0 2-1.5 3.5-3.5 3.5H9.5C7.5 18 6 16.5 6 14.5z"/><circle cx="15" cy="11" r=".8"/><path d="M3 21h4M10 21v-3M15 21v-3"/>' });
-(function mount() { const dogs = NODES['cart-dogs']; if (dogs && dogs.c) { ROOTN.parent = dogs.id; dogs.c.unshift(ROOTN); }
-  const play = NODES['sh-play']; if (play) play.c.splice(1, 0, portal('sh-play', 'bad')); })();
+ROOTN.parent = 'k-build';   /* Build a Dog lives in Kids Mode only (kids.js puts it on the Build It ring) */
 return { kids, act, card, verb, dogSVG, DOGS, stateOf, tgtOf };
 })();
 window.__bad = BAD;
