@@ -1,0 +1,284 @@
+{
+ "id": "dg-beagle",
+ "status": "draft",
+ "hook": "A merry little hound with one of the best noses of any dog, bred to follow rabbits in a pack and still following its nose today.",
+ "sources": {
+  "akc": {
+   "title": "Beagle: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/beagle/"
+  },
+  "wp": {
+   "title": "Beagle",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/Beagle"
+  }
+ },
+ "story": [
+  {
+   "p": "Small hounds have hunted in England for centuries. In the Middle Ages “beagle” was a general word for smaller hounds, and kings kept tiny ones: Edward II and Henry VII had packs of Glove Beagles, small enough to sit on a gloved hand, and Elizabeth I had Pocket Beagles only 20 to 23 cm (8 to 9 in) tall, which rode along on the hunt in saddlebags.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "Beagle was used as a generic description for the smaller hounds"
+    },
+    {
+     "s": "wp",
+     "q": "packs of Glove Beagles, so named since they were small enough to fit on a glove"
+    },
+    {
+     "s": "wp",
+     "q": "Queen Elizabeth I kept a breed known as a Pocket Beagle, which stood 8 to 9 inches (20 to 23 cm) at the shoulder"
+    }
+   ]
+  },
+  {
+   "p": "Even the name is a puzzle. Some say it comes from the Gaelic beag, little; others from an old French word for the noise hounds make on the hunt.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "Some experts say it derives from the Gaelic word beag ('little'), while others point to the French term for the sound hounds make while hunting"
+    }
+   ]
+  },
+  {
+   "p": "The modern Beagle took shape in the 1830s, when the Reverend Phillip Honeywood set up a pack in Essex that is thought to be the basis of today's breed. His dogs hunted hares and rabbits, a sport called beagling. Later breeders shaped hounds that were both good-looking and good hunters, and by 1902 England had 44 Beagle packs.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "Reverend Phillip Honeywood established a Beagle pack in Essex in the 1830s"
+    },
+    {
+     "s": "wp",
+     "q": "It was bred primarily for hunting rabbit or hare, known as beagling."
+    },
+    {
+     "s": "wp",
+     "q": "By 1902, the number of packs had risen to 44."
+    },
+    {
+     "s": "wp",
+     "q": "to produce dogs that were both attractive and capable hunters"
+    }
+   ]
+  },
+  {
+   "p": "Beagles have always been more popular in North America than in England. The National Beagle Club of America formed in 1888, and for years the Beagle has been America's favourite hound. President Lyndon B. Johnson had three, named Him, Her and Edgar.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "Beagles have always been more popular in the United States and Canada than in their native country England."
+    },
+    {
+     "s": "wp",
+     "q": "The National Beagle Club of America was formed in 1888"
+    },
+    {
+     "s": "akc",
+     "q": "for years the Beagle has been the most popular hound dog among American pet owners"
+    },
+    {
+     "s": "akc",
+     "q": "Lyndon B. Johnson owned three Beagles named \"Him,\" \"Her,\" and \"Edgar.\""
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "The nose",
+   "ps": [
+    {
+     "p": "With the Bloodhound and the Basset Hound, the Beagle has one of the best senses of smell of any dog. In the 1950s scientists hid a mouse in a field of about one acre and timed different breeds finding it. Beagles took less than a minute. Fox Terriers took 15 minutes, and Scottish Terriers never found it at all.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Alongside the Bloodhound and Basset Hound, the Beagle has one of the best developed senses of smell of any dog."
+      },
+      {
+       "s": "wp",
+       "q": "putting a mouse in a one-acre field"
+      },
+      {
+       "s": "wp",
+       "q": "The Beagles found it in less than a minute while Fox Terriers took 15 minutes and Scottish Terriers failed to find it at all."
+      }
+     ]
+    },
+    {
+     "p": "That nose has a job today. The United States Department of Agriculture runs a Beagle Brigade of detection dogs that sniff out food in travellers' luggage.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Beagles are used as detection dogs in the Beagle Brigade of the United States Department of Agriculture."
+      },
+      {
+       "s": "wp",
+       "q": "These dogs are used to detect food items in luggage"
+      }
+     ]
+    },
+    {
+     "p": "The nose also rules the dog. A Beagle that catches an interesting scent will follow it and forget everything else, so walks should always be on a lead. Beagles are escape artists too: the AKC recommends a fence at least five feet high that also goes underground, to stop digging.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "a Beagle will not be able to resist the urge to run off in pursuit of a compelling scent"
+      },
+      {
+       "s": "akc",
+       "q": "Walks must always be taken on a leash"
+      },
+      {
+       "s": "akc",
+       "q": "Beagles are escape artists, so an exercise area must have a fence at least five feet tall that extends underground to prevent tunneling."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Looks",
+   "ps": [
+    {
+     "p": "A Beagle looks like a small Foxhound, but with a broader head, shorter muzzle and shorter legs for its body. Its charm is in its face: big brown or hazel eyes and long, houndy ears set low on a broad head. Breeders say Beagles are “big for their inches”, sturdy and solid.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The general appearance of the Beagle resembles a miniature Foxhound, but the head is broader and the muzzle shorter"
+      },
+      {
+       "s": "akc",
+       "q": "big brown or hazel eyes set off by long, houndy ears set low on a broad head"
+      },
+      {
+       "s": "akc",
+       "q": "'big for their inches,'"
+      }
+     ]
+    },
+    {
+     "p": "American Beagles come in two sizes: under 13 inches (33 cm) at the shoulder, and 13 to 15 inches (33 to 38 cm). In Britain and FCI countries there is one size, 33 to 41 cm (13 to 16 in).",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "There are two Beagle varieties: those standing under 13 inches at the shoulder, and those between 13 and 15 inches."
+      },
+      {
+       "s": "wp",
+       "q": "recognise a single type, with a height of between 13 and 16 inches (33 and 41 cm)"
+      }
+     ]
+    },
+    {
+     "p": "The most common colouring is the tricolour: white with large black areas and light brown shading. The classic tri has a jet-black saddle on its back. Two-colour Beagles are always white with patches of another colour, most often tan, but also lemon, red or other shades.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The tricoloured Beagle—white with large black areas and light brown shading—is the most common."
+      },
+      {
+       "s": "wp",
+       "q": "the \"Classic Tri\" with a jet black saddle"
+      },
+      {
+       "s": "wp",
+       "q": "Two-colour varieties always have a white base colour with areas of the second colour."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Personality",
+   "ps": [
+    {
+     "p": "Breed standards describe the Beagle as “merry”: even-tempered, gentle, friendly and neither aggressive nor timid. It may be a little standoffish with strangers at first but is easily won over, which makes it a poor guard dog, though its habit of barking or howling at anything new makes it a good watchdog.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Described in several breed standards as \"merry\""
+      },
+      {
+       "s": "wp",
+       "q": "The Beagle has an even temper and gentle disposition."
+      },
+      {
+       "s": "wp",
+       "q": "they may initially be standoffish with strangers, they are easily won over"
+      },
+      {
+       "s": "wp",
+       "q": "their tendency to bark or howl when confronted with the unfamiliar makes them good watch dogs"
+      }
+     ]
+    },
+    {
+     "p": "Beagles were bred to work in packs and are happiest with company. Left alone for long periods they tend to get destructive, but a companion, human or dog, helps a lot. They need at least an hour of exercise a day.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Beagles were bred to work in packs and are happiest when they have company."
+      },
+      {
+       "s": "akc",
+       "q": "A Beagle who is left alone inside or outside for long periods of time will tend to become destructive."
+      },
+      {
+       "s": "akc",
+       "q": "need at least an hour of exercise every day"
+      }
+     ]
+    },
+    {
+     "p": "Training takes patience. Beagles do not respond to harshness, but treats, positive rewards and a little creativity win in the end. On the plus side, they do not drool, do not have a doggy smell and shed only a little.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Beagles do not respond well to harsh techniques, but patience, positive reinforcement and even a little creativity will win out in the end."
+      },
+      {
+       "s": "akc",
+       "q": "Beagles do not drool or have a doggy odor, and shedding is minimal."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health",
+   "ps": [
+    {
+     "p": "Beagles are generally sturdy. Good breeders screen for hip dysplasia, an underactive thyroid, epilepsy, slipping kneecaps and eye disorders. Those long ears should be checked every week.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "hip dysplasia, hypothyroidism, epilepsy, luxating patella (a dislocated kneecap), and eye disorders"
+      },
+      {
+       "s": "akc",
+       "q": "a Beagle's ears should be checked weekly"
+      }
+     ]
+    },
+    {
+     "p": "The same calm size and temperament that make Beagles good pets have made them one of the breeds most often used in laboratory research, where most are bred specially for that purpose.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Beagles are one of the dog breeds most often used in animal testing, due to their size, temperament, and historical utilisation."
+      },
+      {
+       "s": "wp",
+       "q": "Most are bred specifically for this purpose"
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  }
+ ]
+}

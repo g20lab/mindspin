@@ -1,0 +1,292 @@
+{
+ "id": "dg-poodle",
+ "status": "draft",
+ "hook": "Not French, not fussy: a German duck dog whose famous haircut began as a swimming outfit.",
+ "sources": {
+  "akc": {
+   "title": "Poodle: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/poodle-standard/"
+  },
+  "wp": {
+   "title": "Poodle",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/Poodle"
+  }
+ },
+ "story": [
+  {
+   "p": "Most people picture a pampered show dog with pompoms. The Poodle started as a working water dog. Most experts think it comes from Germany, where it was the national water dog the way England had the English Water Spaniel and France the Barbet. The FCI, and a minority of historians, say France instead.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "The Poodle likely originated in Germany"
+    },
+    {
+     "s": "wp",
+     "q": "The Poodle was Germany's water dog, just as England had the English Water Spaniel, France the Barbet"
+    },
+    {
+     "s": "wp",
+     "q": "the Fédération Cynologique Internationale (FCI, International Canine Federation) and a minority of cynologists believe it originated in France"
+    }
+   ]
+  },
+  {
+   "p": "The names give the job away. Pudel, the German name, comes from a Low German word meaning “to splash”. In France the Poodle is the Caniche, the “duck dog”. Hunters used these dogs to bring back birds shot over water, and even lost arrows and crossbow bolts.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "derived from the Low German word \"puddeln\", meaning \"to splash\""
+    },
+    {
+     "s": "akc",
+     "q": "In France, Poodles are known as the Caniche, or \"duck dog.\""
+    },
+    {
+     "s": "wp",
+     "q": "to recover lost arrows and bolts that had missed their mark"
+    }
+   ]
+  },
+  {
+   "p": "Even so, France adopted the Poodle so completely that it is the country's national dog, though there is no such breed as a “French Poodle”. Poodles became stars in French circuses, walking tightropes, acting in comedies and even doing card tricks, and circus breeders shrank them to make dogs that were easier to travel with.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "The Poodle is the national dog of France"
+    },
+    {
+     "s": "akc",
+     "q": "There is, however, no such breed as the \"French Poodle.\""
+    },
+    {
+     "s": "wp",
+     "q": "walking tightropes, acting out comedies and even performing magic and card tricks"
+    },
+    {
+     "s": "wp",
+     "q": "a smaller sized dog is easier to handle and transport in a travelling circus"
+    }
+   ]
+  },
+  {
+   "p": "Britain's Kennel Club recognised the Poodle in 1874 and the AKC in 1886. Americans ignored it until 1935, when a Poodle won best in show at Westminster. After that it boomed, and from 1960 to 1982 it was America's most registered breed.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "The Poodle was recognised by the Kennel Club of the United Kingdom in 1874, and by the American Kennel Club (AKC) in 1886"
+    },
+    {
+     "s": "wp",
+     "q": "poodles were unpopular until 1935, when the Poodle Nunsoe Duc de la Terrace won best in show at Westminster"
+    },
+    {
+     "s": "wp",
+     "q": "becoming the AKC's most registered breed from 1960 to 1982"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "Four sizes, one dog",
+   "ps": [
+    {
+     "p": "Poodles come in up to four sizes, all with the same build and proportions. Under the FCI standard, Standard Poodles stand 45 to 62 cm (18 to 24 in), Medium Poodles 35 to 45 cm, Miniatures 28 to 35 cm and Toys 24 to 28 cm. Britain and America do not recognise the Medium size.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "All three varieties have the same build and proportions."
+      },
+      {
+       "s": "wp",
+       "q": "the Standard Poodle stands between 45 and 62 centimetres (18 and 24 in)"
+      },
+      {
+       "s": "wp",
+       "q": "the Medium Poodle is not universally recognised"
+      }
+     ]
+    },
+    {
+     "p": "The Miniature came from the circus. The Toy Poodle was bred down from it in the early 1900s as a companion; the first attempts produced misshapen, unhealthy puppies until breeders changed their methods. Later attempts at an even smaller “teacup” Poodle ran into serious genetic problems and were abandoned.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The Toy Poodle was created at the beginning of the 20th century"
+      },
+      {
+       "s": "wp",
+       "q": "these efforts resulted in disfigured or misshapen pups"
+      },
+      {
+       "s": "wp",
+       "q": "Later attempts to create an even smaller variety, the Teacup Poodle, were unable to overcome serious genetic abnormalities and were abandoned."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "The coat and the clip",
+   "ps": [
+    {
+     "p": "The thick, curly coat traps shed hair and dander in its curls, so Poodles leave less hair around the house, and they are often called hypoallergenic. Researchers, though, have generally not found that any breed produces fewer allergens, so people with allergies should meet a dog before deciding.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "the tightly curled coat, which slows the loss of dander and dead hair by trapping it in the curls"
+      },
+      {
+       "s": "wp",
+       "q": "researchers have generally not found a difference in allergens across breeds"
+      }
+     ]
+    },
+    {
+     "p": "The famous show clip had a practical start. Shaving the face and back half while leaving tufts on the hips, legs and tail kept a swimming dog from being dragged down by wet fur, while still keeping its joints and vital organs warm. Today's show clip, the Continental, still follows that pattern; most pet owners choose a simpler, shorter Sporting clip.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "it is in fact a necessary clip meant to protect the joints and vital organs in cold water"
+      },
+      {
+       "s": "wp",
+       "q": "to prevent the poodle from getting weighted down by their fur when swimming"
+      },
+      {
+       "s": "akc",
+       "q": "Most pet owners prefer the simpler Sporting clip"
+      }
+     ]
+    },
+    {
+     "p": "Left alone, a Poodle's coat will form rope-like cords instead of curls. A full coat must be brushed right down to the skin every day or it mats; most owners keep it short and visit a groomer every four to six weeks.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "will cord if left to grow naturally"
+      },
+      {
+       "s": "akc",
+       "q": "If you do not brush and comb a full-coated Poodle completely to the skin, the hair will mat near the roots"
+      },
+      {
+       "s": "akc",
+       "q": "take their dog to a professional dog groomer every four to six weeks"
+      }
+     ]
+    },
+    {
+     "p": "Poodles come in many solid colours, including white, black, brown, grey, silver, cream, apricot and red. Multicoloured Poodles were common once but fell out of fashion in the early 1900s, and many registries still exclude them.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "including white, black, brown, blue, gray, silver, café au lait, silver beige, cream, apricot, and red"
+      },
+      {
+       "s": "wp",
+       "q": "They were common historically, but became less popular in the early 1900s, and are excluded from many registries."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "A clever dog",
+   "ps": [
+    {
+     "p": "Poodles are highly intelligent, energetic and sociable. In Stanley Coren's 1994 ranking of how well breeds learn from people, the Poodle came second out of 130. The AKC calls them eager, athletic and wickedly smart, and says all sizes can be trained with great success.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Poodles are a highly intelligent, energetic, and sociable breed."
+      },
+      {
+       "s": "wp",
+       "q": "ranked them second out of 130 breeds"
+      },
+      {
+       "s": "akc",
+       "q": "Poodles are eager, athletic, and wickedly smart dogs of remarkable versatility"
+      }
+     ]
+    },
+    {
+     "p": "They need real exercise every day. Most love to swim, and because they were bred to retrieve, throwing a ball or toy works both their body and their brain. They excel at obedience, agility and rally, and are among the most popular breeds for service dogs.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Poodles of any size are very active dogs who require good exercise every day"
+      },
+      {
+       "s": "akc",
+       "q": "most Poodles love to get in the water"
+      },
+      {
+       "s": "wp",
+       "q": "In addition to hunt tests, they do well in agility and rally. They are among the most popular service dog breeds."
+      }
+     ]
+    },
+    {
+     "p": "Poodles have worked in war too. In the English Civil War, Prince Rupert of the Rhine had a hunting Poodle that rode into battle with him on horseback.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Prince Rupert of the Rhine had a famous hunting Poodle who would ride into battle with his master on horseback"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health",
+   "ps": [
+    {
+     "p": "Most Poodles live long, healthy lives: a 2024 UK study found a life expectancy of 14 years, longer than average. Smaller Poodles generally live longer than larger ones.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Most Poodles live long, happy, healthy lives"
+      },
+      {
+       "s": "wp",
+       "q": "A 2024 UK study found a life expectancy of 14 years for the breed"
+      },
+      {
+       "s": "wp",
+       "q": "smaller dogs live longer than larger dogs"
+      }
+     ]
+    },
+    {
+     "p": "Good breeders test for hip dysplasia, eye disorders, epilepsy, the skin disease sebaceous adenitis and von Willebrand's disease. Toys and Miniatures are more likely to have knee and hip problems; Standards are more at risk of bloat. Some diseases became more common after the 1960s boom, when breeders relied on a few popular show lines.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "hip dysplasia, eye disorders, epilepsy, sebaceous adenitis, von Willebrand's disease"
+      },
+      {
+       "s": "akc",
+       "q": "Legg-Calve-Perthes and luxating patellas, are more likely to occur in Toy and Miniature Poodles than in Standards"
+      },
+      {
+       "s": "akc",
+       "q": "The Standard variety is more at risk for gastric dilatation with volvulus (bloat)"
+      },
+      {
+       "s": "wp",
+       "q": "The breeding focused on a small number of popular bloodlines, creating a genetic bottleneck."
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  }
+ ]
+}
