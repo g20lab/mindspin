@@ -397,3 +397,4 @@
 #gx .gxbest{margin:0 0 14px;font-size:13px;color:rgba(255,255,255,.65)}#gx .gxbest b{color:#ffd166}
 #gx .gxbtns{display:grid;gap:8px}#gx .gxbtns button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:700 15px Inter,system-ui,sans-serif}#gx .gxbtns button.pri{background:#ffd166;border-color:#ffd166;color:#1a1406}#gx .gxbtns button.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.65)}
 #gx .gxdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin:0 0 12px}#gx .gxdiff button{height:34px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.7);font:700 13px Inter,system-ui,sans-serif}#gx .gxdiff button.on{background:#fff;color:#111}
+#gx .gxmode{grid-template-columns:repeat(2,1fr);margin:4px 0 12px}
