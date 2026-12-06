@@ -692,6 +692,7 @@ const KIT = {   // 16 drums; the cross pads play whichever kit is chosen
   shaker() { hiss('bandpass', 7000, 9000, .09, 1.6, 0, 2); hiss('highpass', 9000, null, .05, .8, .02); },
   bongo() { tone('sine', 520, 470, .16, .6); hiss('bandpass', 1800, null, .02, .3, 0, 5); }
 };
+Object.assign(KIT, VOX);   /* the groove library's voices (beats.js) join the kit, so loops can replay them */
 const KITS = [
   { n: 'Classic', p: { dUp: ['crash', 'Crash'], dLt: ['snare', 'Snare'], dRt: ['hat', 'Hat'], dDn: ['kick', 'Kick'] } },
   { n: '808', p: { dUp: ['open', 'Open hat'], dLt: ['clap', 'Clap'], dRt: ['cow', 'Cowbell'], dDn: ['k808', '808'] } },
@@ -711,9 +712,11 @@ const BEATS = [
   { n: 'Breakbeat', sw: .06, k: 'x.x.......xx....', s: '....x..x.x..x..x', h: 'x.x.x.x.x.x.x.x.' },
   { n: 'Half-time', sw: .08, k: 'x.........x.....', s: '........x.......', h: 'x...x...x...x...' }];
 const BK = [{ k: 'kick', s: 'snare', h: 'hat', o: 'crash' }, { k: 'k808', s: 'clap', h: 'hat', o: 'open' }, { k: 'akick', s: 'asnare', h: 'ride', o: 'crash' }, { k: 'conga', s: 'rim', h: 'shaker', o: 'bongo' }];
-const B = { on: false, i: -1, bpm: store.get('bpm', 92), start: 0, from: 0, timer: 0 };
-const s16 = () => 60 / B.bpm / 4, barLen = () => 240 / B.bpm;
+const B = { on: false, i: -1, bpm: store.get('bpm', 92), start: 0, from: 0, timer: 0, si: Math.max(0, STYLES.findIndex(x => x.id === store.get('groove', 'salsa'))) };
+const GS = () => STYLES[B.si] || STYLES[0];
+const s16 = () => 60 / B.bpm / (SIMPLE ? GS().div || 4 : 4), barLen = () => (SIMPLE ? GS().bpb || 4 : 4) * 60 / B.bpm;
 function beatTick() {
+  if (SIMPLE) return grooveTick();
   if (!B.on || !live_()) return; const end = AC.currentTime + .12, d = s16(), P = BEATS[B.i], K = BK[S.kit || 0];
   if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(OUT || AC.destination); }
   const recOn = SIMPLE && (!!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub');
@@ -727,10 +730,33 @@ function beatTick() {
   }
   B.from = end;
 }
+/* Preview: the groove engine. Every track of the style plays on its own grid; notes and chords follow the bar's chord. */
+function grooveTick() {
+  if (!B.on || !live_()) return; const G = GS(), div = G.div || 4, spb = div * (G.bpb || 4), d = 60 / B.bpm / div, end = AC.currentTime + .12;
+  if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(OUT || AC.destination); }
+  const recOn = !!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub';
+  for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
+    const at = B.start + n * d + (div === 4 && mod(n, 2) ? (G.sw || 0) * d : 0); if (at < B.from || at >= end) continue;
+    const st = mod(n, spb), bar = Math.floor(n / spb), ch = G.prog[mod(bar, G.prog.length)], root = G.key + ch[0] - (ch[0] >= 6 ? 12 : 0);
+    AT0 = Math.max(0, at - AC.currentTime);
+    if (S.fsnd) for (const tr of G.tr) {
+      const c = tr.p[mod(n, tr.p.length)]; if (c === '.') continue;
+      let g = tr.g * (G.lv || 1), m;
+      if (tr.t === 'h') g *= c === 'X' ? 1.25 : c === 'o' ? .45 : 1;
+      else if (tr.t === 'n') m = root + (tr.o || 0) + parseInt(c, 36);
+      else { g *= c === 'X' ? 1.2 : 1; m = QUAL[ch[1]].map(x => root + (tr.o || 0) + x); }
+      const play = recOn ? beatRec(tr.v, g, at, st, m) : true;
+      if (play) { GM = g; DEST = B.bus; KIT[tr.v](m); DEST = null; GM = 1; }
+    }
+    AT0 = 0; if (st % div === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
+  }
+  B.from = end;
+}
 function beatPulse(down) { const c = $('cbtn'); if (!c || !inFidget()) return; c.classList.remove('beat', 'down'); void c.getBBox(); c.classList.add('beat'); if (down) c.classList.add('down'); }
-function beatSay() { if (!B.on) return fmsg('Beat off. Press Select to start one.'); fmsg(`${BEATS[B.i].n} · ${Math.round(B.bpm)} BPM · ${KITS[S.kit || 0].n} kit · Select: next · hold: stop`); }
+function beatSay() { if (SIMPLE) beatUI(); if (!B.on) return fmsg('Beat off. Press Select to start one.'); if (SIMPLE) return fmsg(`${GS().n} · ${GS().f} · ${Math.round(B.bpm)} BPM · Select: next · hold: stop`); fmsg(`${BEATS[B.i].n} · ${Math.round(B.bpm)} BPM · ${KITS[S.kit || 0].n} kit · Select: next · hold: stop`); }
 function beatNext() {
   audioInit(); hap();
+  if (SIMPLE) return beatPick(B.on ? (B.si + 1) % STYLES.length : B.si);
   if (!B.on) {
     B.on = true; B.i = 0;
     if (L.len && (L.st === 'play' || L.st === 'dub')) { const n = Math.max(1, Math.round(L.len / barLen())); B.bpm = n * 240 / L.len; B.start = L.start; }   // fit the beat to the loop you already have
@@ -739,6 +765,23 @@ function beatNext() {
   } else if (++B.i >= BEATS.length) return beatStop();
   beatSay(); updateVerb();
 }
+/* Start (or switch to) one groove. Switching keeps the beat grid, so the change lands in time; with a loop, the tempo fits the loop. */
+function beatPick(i) {
+  audioInit(); const was = B.on, G = STYLES[i], bpb = G.bpb || 4; B.si = i; store.set('groove', G.id);
+  let bpm = G.bpm; if (L.len) { const n = Math.max(1, Math.round(L.len / (bpb * 60 / bpm))); bpm = n * bpb * 60 / L.len; }
+  if (!was) { B.on = true; B.i = 0; B.bpm = bpm;
+    if (L.len && (L.st === 'play' || L.st === 'dub')) B.start = L.start; else B.start = now_() + .06;
+    B.from = now_(); clearInterval(B.timer); B.timer = setInterval(beatTick, 25); beatTick(); }
+  else if (!L.len) { const t = now_(), beats = (t - B.start) / (60 / B.bpm); B.bpm = bpm; B.start = t - beats * 60 / bpm; }   /* same place in the bar, new tempo */
+  beatSay(); updateVerb();
+}
+function beatUI() {
+  document.querySelectorAll('.bt').forEach(b => { const on = B.on && +b.dataset.bt === B.si; b.classList.toggle('on', on); if (on) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
+  document.querySelectorAll('.bnow').forEach(b => { b.innerHTML = B.on ? `<small>${esc(GS().f)}</small>${esc(GS().n)}` : '<small>Beat</small>Off'; b.classList.toggle('on', B.on); });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-bt]'); if (!b) return; e.stopPropagation(); hap();
+  const i = +b.dataset.bt; if (B.on && i === B.si) beatStop(); else beatPick(i); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.bnow'); if (!b) return; e.stopPropagation(); hap(); if (B.on) beatStop(); else beatPick(B.si); });
 function beatStop(at) {   // at: cut the beat's sound exactly there (a loop seam), so already-scheduled hits don't double the loop
   B.on = false; B.i = -1; clearInterval(B.timer); B.timer = 0; L.tail = null;
   if (B.bus) { const b = B.bus; if (at != null && AC) b.gain.setValueAtTime(0, Math.max(AC.currentTime, at)); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 3000); B.bus = null; }
@@ -746,25 +789,25 @@ function beatStop(at) {   // at: cut the beat's sound exactly there (a loop seam
 }
 /* Preview: while you record a layer, the backing beat is recorded into it, hit by hit, exactly as you hear it.
    Returns whether the beat should also play the hit live (in an overdub the loop itself plays hits it hasn't scheduled yet). */
-function beatRec(k, g, at, step) {
+function beatRec(k, g, at, step, m) {
   if (L.tail) {   // the layer is closed but its bar or cycle isn't finished: the beat plays on into it, then steps aside exactly at the end
     const T = L.tail; if (T.done) return false;
     if (at >= T.end) { T.done = true; setTimeout(() => { if (B.on) { beatStop(); fmsg('Beat recorded into the loop. Select starts another beat to layer on top.'); } L.tail = null; }, 0); return false; }
     const t = T.cyc ? ((at - L.start) % L.len + L.len) % L.len : at - L.t0;
-    if (!L.ev.some(e => e.l === T.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, b: 1, t, l: T.layer });
+    if (!L.ev.some(e => e.l === T.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, m, b: 1, t, l: T.layer });
     return T.cyc ? at < L.from : true;
   }
   if (L.st === 'armed') { if (step) return true;   // armed with a beat running: the loop starts on the next downbeat, like a real looper
     L.st = 'rec'; L.t0 = at; L.layer = 1; loopUI(); loopHead(); }
-  if (L.st === 'rec') { L.ev.push({ k, g, b: 1, t: at - L.t0, l: L.layer }); L.beatRec = true; return true; }
+  if (L.st === 'rec') { L.ev.push({ k, g, m, b: 1, t: at - L.t0, l: L.layer }); L.beatRec = true; return true; }
   if (L.st === 'dub' && !L.beatRec) L.beatFrom = at;
   if (L.st === 'dub') { const t = ((at - L.start) % L.len + L.len) % L.len;
-    if (!L.ev.some(e => e.l === L.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, b: 1, t, l: L.layer });
+    if (!L.ev.some(e => e.l === L.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, m, b: 1, t, l: L.layer });
     L.beatRec = true; return at < L.from; }
   return true;
 }
 function beatTempo(v) {   // a fling of the outer ring sets the tempo, keeping the beat in phase
-  if (!B.on || L.len) return; const bpm = Math.round(70 + (clamp(Math.abs(v), 4, 40) - 4) / 36 * 70), t = now_(), beats = (t - B.start) / (60 / B.bpm);
+  if (!B.on || L.len) return; const bpm = SIMPLE ? Math.round(GS().bpm * (.8 + (clamp(Math.abs(v), 4, 40) - 4) / 36 * .45)) : Math.round(70 + (clamp(Math.abs(v), 4, 40) - 4) / 36 * 70), t = now_(), beats = (t - B.start) / (60 / B.bpm);
   B.bpm = bpm; B.start = t - beats * 60 / bpm; store.set('bpm', bpm); fmsg(`Tempo ${bpm} BPM · set by your spin`);
 }
 const snapGrid = t => B.on ? B.start + Math.round((t - B.start) / s16()) * s16() : t;
@@ -779,7 +822,7 @@ function loopRec(e) {
 }
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
-  if (e.k) { GM = e.g || 1; KIT[e.k](); GM = 1; } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1);
+  if (e.k) { GM = e.g || 1; KIT[e.k](e.m); GM = 1; } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1);
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;
@@ -1152,6 +1195,7 @@ function fidgetHTML() {
     <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
+    ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
     <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
@@ -1164,7 +1208,7 @@ function fidgetSet(k) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fx]'); if (b) { e.stopPropagation(); fidgetSet(b.dataset.fx); } });
 function packUI() {
-  document.querySelectorAll('.rtg').forEach(b => { b.innerHTML = '<small>Ring</small>' + RTG[S.rtgt]; b.dataset.t = S.rtgt; });
+  document.querySelectorAll('[data-rt]').forEach(b => { b.innerHTML = '<small>Ring</small>' + RTG[S.rtgt]; b.dataset.t = S.rtgt; });
   document.querySelectorAll('.pk').forEach(x => { const i = +x.dataset.pk, use = [0, 1, 2].map(r => rp(r) === i);
     x.classList.toggle('on', S.rtgt ? rp(S.rtgt - 1) === i : use.every(Boolean)); x.classList.toggle('some', use.some(Boolean));
     x.querySelectorAll('.rd i').forEach((d, r) => d.classList.toggle('on', use[r])); });
@@ -1225,7 +1269,7 @@ function commitView(force) {
   updateBar(); updateVerb(); idleStrip(); favUI();
   if (!force && vid === S.viewId) return; S.viewId = vid;
   const next = paneCur === 'paneA' ? 'paneB' : 'paneA';
-  $(next).innerHTML = screenHTML(it); if (inFidget()) { requestAnimationFrame(() => { loopUI(); packUI(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') loopHead(); }); } $(next).classList.add('on'); $(paneCur).classList.remove('on'); paneCur = next;
+  $(next).innerHTML = screenHTML(it); if (inFidget()) { requestAnimationFrame(() => { loopUI(); packUI(); if (SIMPLE) beatUI(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') loopHead(); }); } $(next).classList.add('on'); $(paneCur).classList.remove('on'); paneCur = next;
   if (S.list) renderList();
 }
 function updateBar() {
@@ -1484,5 +1528,5 @@ buildWheel(); setScr(S.scr, true);
 S.mem.home = 0;
 if (SIMPLE) { $('app').classList.add('simple'); applySkin(); applyMeter(); } S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }

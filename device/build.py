@@ -70,7 +70,10 @@ if WEB and canon_dir.exists():
 js += 'window.CANON_INDEX=' + json.dumps(CIDX, ensure_ascii=False, separators=(',', ':')) + ';\n'
 js += 'window.LIVE_MET=' + ('true' if WEB else 'false') + ';\n'
 js += 'window.DIR_PREVIEW=' + ('true' if '--preview' in sys.argv else 'false') + ';\n'
-js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js', 'engine.js'))
+eng = (here / 'engine.js').read_text()
+k = eng.index('\n{\n') + 3   # the engine is one block; the groove library goes inside it so it shares the engine's synth helpers
+eng = eng[:k] + (here / 'beats.js').read_text() + '\n' + eng[k:]
+js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js')) + '\n' + eng
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
 (out / 'index.html').write_text(html)
 print('dist/mindspin/index.html', len(html), 'bytes;', len(imgs), 'real images in', len(packs), 'bundles')
