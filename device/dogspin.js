@@ -68,7 +68,7 @@ function dogScreen(t) {
     const regs = b ? [b.fci && 'FCI ' + b.fci.n + (b.fci.st === 'provisional' ? ' (provisional)' : ''), b.akc && (b.akc.pop ? 'AKC #' + b.akc.pop : 'AKC ' + b.akc.g), b.kc && 'Kennel Club', b.ukc && 'UKC'].filter(Boolean) : [];
     return (pic ? `<img class="bgart kb" src="${esc(pic)}" alt="">` : `<div class="stub" style="--h:#c9884a"><div class="glyph">${svgI('dog')}</div></div>`) +
       `<div class="shadeL"></div><div class="card"><div class="k">DogSpin · ${esc(b && b.fci ? 'FCI group ' + b.fci.g : (NODES[t.parent] || {}).n || 'Breeds')}</div><h2>${esc(t.n)}</h2>
-      <div class="s">${b ? esc(breedLine(b)) : 'Loading the fact sheet…'}</div>${b && b.akc && b.akc.temp ? `<div class="s" style="opacity:.8">${esc(b.akc.temp.replace(/ \/ /g, ' · '))}</div>` : ''}
+      <div class="s">${b ? esc(breedLine(b)) : 'Loading the fact sheet…'}</div>${b && b.doc ? `<div class="s hookl">${esc(b.doc.hook)}</div>` : b && b.akc && b.akc.temp ? `<div class="s" style="opacity:.8">${esc(b.akc.temp.replace(/ \/ /g, ' · '))}</div>` : ''}
       <div class="m">${regs.map(x => `<span class="pill">${esc(x)}</span>`).join('')}</div>${hintL('Select to follow its threads. Open (▼) for the full fact sheet.')}</div>`;
   }
   const kids = t.c || [], nb = kids.filter(x => x.kind === 'breed').length, hero = kids.map(x => IMG[x.id] || IMG[(x.ref || '')]).find(Boolean);
@@ -89,6 +89,7 @@ function dogSheet(t) {   // the full fact sheet (Open)
   return `${ph[0] ? `<div class="hero"><img class="bg" src="${esc(ph[0].t)}" alt=""><img class="full" src="${esc(ph[0].t)}" alt="${esc(t.n)}" data-dgz="0"></div>` : '<div style="height:64px"></div>'}
     <div class="body"><div class="k">DogSpin · ${esc(f ? 'FCI group ' + f.g + ' · ' + f.gn : (b.akc ? 'AKC ' + a.g : 'Breeds'))}</div><h1>${esc(b.n)}</h1>${b.aka && b.aka.length ? `<p class="meta">Also called ${esc(b.aka.join(', '))}</p>` : ''}
     ${ph.length > 1 ? `<div class="gal">${ph.map((p, i) => `<img src="${esc(p.t)}" alt="" loading="lazy" data-dgz="${i}">`).join('')}</div>` : ''}
+    ${b.doc ? docHTML(b.doc) : ''}
     <h4>Fact sheet</h4><table class="facts">${row('Origin', esc((b.origin || []).join(', ')))}${row('Height', b.hm ? esc(b.hm) + ' <span class="meta">(' + esc(a.hd) + ')</span>' : b.hcm ? esc(dRange(b.hcm, 'cm')) : '')}${row('Weight', b.wm ? esc(b.wm) + ' <span class="meta">(' + esc(a.wd) + ')</span>' : b.wkg ? esc(dRange(b.wkg, 'kg')) : '')}
       ${row('Life expectancy', b.life ? esc(dRange(b.life, 'years')) : '')}${row('Temperament', a.temp ? esc(a.temp.replace(/ \/ /g, ', ')) : '')}${row('Varieties', b.var && b.var.length ? esc(b.var.join(', ')) : '')}
       ${row('FCI', f ? esc(`No. ${f.n} · Group ${f.g}, ${f.gn}${f.s ? ' · Section ' + f.s + ', ' + f.sn : ''}${f.c ? ' · country of patronage: ' + f.c : ''}${f.st === 'provisional' ? ' · provisionally accepted' : ''}`) : '<span class="meta">Not recognised by the FCI</span>')}
@@ -97,10 +98,11 @@ function dogSheet(t) {   // the full fact sheet (Open)
       ${row('Health screenings', a.tests && a.tests.length ? esc(a.tests.join(', ')) + ' <span class="meta">(recommended by the national breed club, via the AKC)</span>' : '')}
       ${row('National breed club', a.club ? (a.clubU ? link('https://' + a.clubU.replace(/^https?:\/\//, ''), a.club) : esc(a.club)) : '')}</table>
     ${spark ? '<h4>Popularity in the US</h4>' + spark : ''}${traits ? `<h4>Traits</h4><div class="traits">${traits}</div><p class="meta">Scores 1–5 from the AKC breed profile.</p>` : ''}
-    ${b.wp ? '<div id="chapters"><h2 class="chh">The story</h2><p class="meta" id="chLoad">Gathering the chapter…</p></div>' : ''}
+    ${b.doc ? chaptersHTML(b.doc) : b.wp ? '<div id="chapters"><h2 class="chh">The story</h2><p class="meta" id="chLoad">Gathering the chapter…</p></div>' : ''}
     <h4>Threads</h4><div class="chips">${breedKids(t).filter(x => x.c || x.ref).slice(0, 10).map(x => `<button class="chip" data-go="${x.ref || x.id}">${esc(x.ref ? (NODES[x.ref] || {}).n || '' : x.n)}</button>`).join('')}</div>
-    <h4>Sources</h4><ul class="srcs">${src.map(s => `<li>${s}</li>`).join('')}</ul>
-    <p class="credit">${ph.length ? 'Photos from Wikimedia Commons: ' + ph.map(p => `${p.a ? esc(p.a) : 'unknown author'}, ${p.lu ? `<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>` : esc(p.l)} (<a href="${esc(p.p)}" target="_blank" rel="noopener">file</a>)`).join('; ') + '. ' : ''}Facts from the registries listed above. DogSpin's own breed stories are being written; until then the story chapter comes from Wikipedia, CC BY-SA 4.0.</p></div>`;
+    ${b.doc ? `<h4>Sources for the story and chapters</h4><ol class="srcs" id="dsrc">${b.doc.src.map((s, i) => `<li id="dsrc${i + 1}">${link(s.u, s.t)} <span class="meta">${esc(s.by)}</span></li>`).join('')}</ol>` : ''}
+    <h4>${b.doc ? 'Sources for the fact sheet' : 'Sources'}</h4><ul class="srcs">${src.map(s => `<li>${s}</li>`).join('')}</ul>
+    <p class="credit">${ph.length ? 'Photos from Wikimedia Commons: ' + ph.map(p => `${p.a ? esc(p.a) : 'unknown author'}, ${p.lu ? `<a href="${esc(p.lu)}" target="_blank" rel="noopener">${esc(p.l)}</a>` : esc(p.l)} (<a href="${esc(p.p)}" target="_blank" rel="noopener">file</a>)`).join('; ') + '. ' : ''}Facts from the registries listed above. ${b.doc ? 'Story and chapters written for DogSpin; every cited sentence was checked against its source.' : 'DogSpin\'s own story for this breed is being written; until then the story chapter comes from Wikipedia, CC BY-SA 4.0.'}</p></div>`;
 }
 /* Full-screen photos: the breed's own gallery (hero, strip, or the picture on the wheel screen). */
 function dogZoom(id, i) {
@@ -122,3 +124,16 @@ document.addEventListener('click', e => {
     document.body.appendChild(b); }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); setInterval(look, 120000); setTimeout(look, 8000);
 })();
+
+/* DogSpin's own writing: the story up front, chapters as folding sections, numbered citations that jump to the source list. */
+const citeHTML = c => c && c.length ? ' <span class="cites">' + c.map(n => `<a href="#dsrc${n}" data-cite="${n}">${n}</a>`).join('') + '</span>' : '';
+function docHTML(doc) {
+  return `<p class="hook">${esc(doc.hook)}</p><h2 class="chh">The story</h2>${doc.story.map(x => `<p>${esc(x.p)}${citeHTML(x.c)}</p>`).join('')}
+    <p class="meta">${Math.max(1, Math.round(doc.words / 230))} min read in all · ${doc.ch.length} chapters below · ${doc.src.length} sources</p>`;
+}
+function chaptersHTML(doc) {
+  return `<h2 class="chh">Chapters</h2>` + doc.ch.map((ch, i) => { const w = ch.ps.reduce((a, x) => a + x.p.split(' ').length, 0);
+    return `<details class="dch"${i ? '' : ' open'}><summary><b>${esc(ch.t)}</b><span>${Math.max(1, Math.round(w / 230))} min</span></summary>${ch.ps.map(x => `<p>${esc(x.p)}${citeHTML(x.c)}</p>`).join('')}</details>`; }).join('');
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#article [data-cite]'); if (!a) return; e.preventDefault(); e.stopPropagation();
+  const li = document.getElementById('dsrc' + a.dataset.cite); if (li) { li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); } }, true);

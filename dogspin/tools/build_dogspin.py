@@ -75,6 +75,24 @@ for k, b in B.items():
     rel = [byname.get(x.lower()) for x in ((b.get('akc') or {}).get('related') or [])]
     if rel: b['rel'] = [x for x in rel if x and x != k][:8]
     if b.get('akc'): b['akc'].pop('related', None)
+# DogSpin's own writing (Phase 2): content/<id>.json, already claim-checked by tools/check_content.py.
+# Citations become numbers in order of first use; each paragraph carries the numbers of the sources it rests on.
+import glob
+for f in sorted(glob.glob(D + 'content/*.json')):
+    c = json.load(open(f)); k = c['id']
+    if k not in B: print('content for unknown breed', k); continue
+    order = []
+    def nums(cites):
+        out = []
+        for ci in cites:
+            if ci['s'] not in order: order.append(ci['s'])
+            n = order.index(ci['s']) + 1
+            if n not in out: out.append(n)
+        return out
+    story = [{'p': x['p'], 'c': nums(x['cite'])} for x in c['story']]
+    chs = [{'t': ch['t'], 'ps': [{'p': x['p'], 'c': nums(x['cite'])} for x in ch['ps']]} for ch in c['chapters']]
+    B[k]['doc'] = {'hook': c['hook'], 'story': story, 'ch': chs, 'src': [{'t': c['sources'][s_]['title'], 'by': c['sources'][s_]['by'], 'u': c['sources'][s_]['url']} for s_ in order],
+                   'words': sum(len(x['p'].split()) for x in story) + sum(len(x['p'].split()) for ch in chs for x in ch['ps'])}
 # the Breeds realm
 secs = []
 for g in range(1, 11):
