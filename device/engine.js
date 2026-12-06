@@ -1307,7 +1307,7 @@ function crossLabels() { const fid = inFidget(); if (crossLabels.f === fid) retu
   $('dCt').classList.toggle('kit', fid); $('app').classList.toggle('infid', fid); $('dCt').setAttribute('aria-label', fid ? 'Next drum kit' : 'Shuffle');
   [['dUp', 'List'], ['dLt', 'Back'], ['dRt', 'Fwd'], ['dDn', 'Open']].forEach(([id, a]) => { const el = $(id), b = KITS[S.kit || 0].p[id][1]; el.lastChild.textContent = fid ? b : a; el.classList.toggle('pad', fid); }); }
 function commitView(force) {
-  crossLabels();
+  crossLabels(); if (typeof homeLabel === 'function') homeLabel();
   const it = focusItem(), t = tgt(it), vid = inFidget() ? 'fidget' : (t ? (t.kind === 'work' ? 'w:' : '') + t.id : 'x') + (S.shuffle ? '#s' : '');
   updateBar(); updateVerb(); idleStrip(); favUI();
   if (!force && vid === S.viewId) return; S.viewId = vid;
@@ -1559,7 +1559,15 @@ function setScr(m, quiet) {
 }
 window.addEventListener('resize', layout); window.addEventListener('orientationchange', () => setTimeout(layout, 200));
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
-$('bHome').onclick = () => { if (S.frame === 'home' && !S.hist.length && !S.art) return toast('You’re home.'); goHome(); };
+$('bHome').onclick = () => { if (homeHeld) { homeHeld = false; return; } if (SIMPLE && inFidget() && S.hist.length) return back();   /* preview: in FidgetSpin this pill steps back to the wheel you came from */
+  if (S.frame === 'home' && !S.hist.length && !S.art) return toast('You’re home.'); goHome(); };
+let homeHeld = false, homeT = 0;   /* a long press on it still goes all the way home */
+$('bHome').addEventListener('pointerdown', () => { clearTimeout(homeT); if (SIMPLE && inFidget()) homeT = setTimeout(() => { homeHeld = true; goHome(); }, 650); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('bHome').addEventListener(ev, () => clearTimeout(homeT)));
+const HOME_HTML = $('bHome').innerHTML;
+function homeLabel() { if (!SIMPLE) return; const fb = inFidget() && S.hist.length, h = fb ? S.hist[S.hist.length - 1] : null, nm = h && NODES[h.frame] ? NODES[h.frame].n : 'Back';
+  const html = fb ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' + esc(nm) : HOME_HTML;
+  if ($('bHome').innerHTML !== html) { $('bHome').innerHTML = html; $('bHome').setAttribute('aria-label', fb ? 'Back to ' + nm + ' (hold for Home)' : 'Home'); } }
 $('bSize').onclick = () => setScr((S.scr + 1) % 3);
 $('dCt').onclick = () => { if (S.art) return; if (inFidget()) { fidgetSet('kit'); flashBtn('dCt'); return; } shuffle(); };   // in FidgetSpin the centre switches drum kits
 const PADS = { dUp: 'crash', dLt: 'snare', dRt: 'hat', dDn: 'kick' };
