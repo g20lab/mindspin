@@ -1121,6 +1121,7 @@ const balloons = (() => {
 
 const LIST = [hoops, toss, skee, gallery, balloons, darts, derby, pens, bowl, golf, hockey, fish, maze];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
+  ginfo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>', gsprout: '<path d="M12 20v-8M12 12c0-3.5-2.6-5.6-6.5-5.6 0 3.7 2.6 5.6 6.5 5.6zM12 14c0-3 2.2-4.8 5.6-4.8 0 3.2-2.2 4.8-5.6 4.8z"/>', gflame: '<path d="M12 21c3.6 0 6-2.4 6-6 0-4-3-6.2-4-9.5-1.6 2-2 3.6-1.8 5.4C10.6 10 10 8.4 10 7c-2.4 1.8-4 4.6-4 8 0 3.6 2.4 6 6 6z"/>',
   ggun: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   gballoon: '<path d="M12 3c3.6 0 6 2.8 6 6.3 0 4-3.2 7.2-6 7.2s-6-3.2-6-7.2C6 5.8 8.4 3 12 3z"/><path d="M11 16.6l1 1.4 1-1.4M12 18c0 1.5 1.5 2 0 3.5"/><path d="M9.5 7.5c.6-1 1.4-1.4 2.3-1.6"/>',
   gtoss: '<path d="M6 10h12l-1.4 10.2a1.5 1.5 0 0 1-1.5 1.3H8.9a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M5 10h14"/><circle cx="15.5" cy="4.5" r="2.4"/><path d="M14.4 3.6l1.6 1.2M16.4 3.4l-.8 2"/>',
@@ -1152,7 +1153,13 @@ function dom() {
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
     if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
     if (go === 'motion') return motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); begin(); } else { G.mode = 'touch'; toast('Motion sensors aren’t available on this device or were declined, so you’re playing by touch.', 3200); begin(); } });
-    if (go === 'again') begin(); });
+    if (go === 'again') begin();
+    if (go === 'resume') { hidePanel(); G.last = performance.now(); }
+    if (go === 'ini') { const inp = G.el.querySelector('#gxini'), v = (inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'YOU'; store.set('ginit', v); const t = top(G.cur); if (t[G.rank]) { t[G.rank].i = v; store.set('gt_' + skey(G.cur), t); }
+      const ol = G.el.querySelector('#gxp .gxtop'); if (ol) ol.outerHTML = topHTML(G.cur, G.rank); const box = G.el.querySelector('#gxp .gxini'); if (box) box.innerHTML = '<b>Saved as ' + esc(v) + ' at #' + (G.rank + 1) + ' ✓</b>'; SFX.chime(); } });
+  d.querySelector('#gxp').addEventListener('keydown', e => e.stopPropagation(), true);
+  d.querySelector('#gxp').addEventListener('click', e => { const rd = e.target.closest('[data-rdiff]'); if (!rd) return; e.stopPropagation(); G.diff = +rd.dataset.rdiff; store.set('gdiff_' + G.cur.id, G.diff); begin(); toast(G.cur.n + ' restarted on ' + DIFFN[G.diff] + '.', 1800); }, true);
+  d.querySelector('#gxt').addEventListener('click', () => { if (!G.on || G.panel) return; pausePanel(); });
   addEventListener('resize', () => { if (G.on) size(); });
   document.addEventListener('visibilitychange', () => { G.last = performance.now(); });
   addEventListener('keydown', e => { if (G.on && e.key === 'Escape') close(); }, true);
@@ -1167,6 +1174,54 @@ const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes &&
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
 const diffRow = () => `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/* ---------- scores: every finished game goes into your history; good ones go on a Top 10 with initials ---------- */
+const skey = (g, d = G.diff, m = G.gm) => g.id + (g.modes && m ? '_m' + m : '') + (d === 1 ? '' : '_d' + d);
+const hist = (g, d, m) => store.get('gh_' + skey(g, d, m), []) || [], top = (g, d, m) => store.get('gt_' + skey(g, d, m), []) || [];
+const when = ts => { const d = new Date(ts), n = new Date(), days = Math.floor((n - d) / 864e5); return days < 1 && d.getDate() === n.getDate() ? 'Today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : days < 7 ? d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString(); };
+function record(g, r) { const k = skey(g), h = hist(g); h.unshift({ s: r.score, h: r.head, d: Date.now(), m: G.mode }); store.set('gh_' + k, h.slice(0, 60));
+  if (r.score == null) return -1; const t = top(g), e = { s: r.score, i: store.get('ginit', '') || 'YOU', d: Date.now() }, better = MD(g).best.better;
+  let at = t.findIndex(x => better(e.s, x.s)); if (at < 0) at = t.length; if (at >= 10) return -1; t.splice(at, 0, e); store.set('gt_' + k, t.slice(0, 10)); return at; }
+const fmtS = (g, s) => { const f = MD(g).best.fmt(s); return f.replace(/^(Best|Best round|Best haul|High score|Most mazes cleared|Highest level beaten|Shootouts won):\s*/i, ''); };
+function topHTML(g, hi) { const t = top(g); if (!t.length) return ''; return `<ol class="gxtop">${t.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><b>${i + 1}</b><span>${esc(e.i)}</span><em>${esc(fmtS(g, e.s))}</em></li>`).join('')}</ol>`; }
+
+/* ---------- the games in the wheel: select a game and its rings hold Play, How to play, difficulty, modes, your scores, the Top 10 ---------- */
+const GN = {};
+function node(id, kind, props, nameFn) { if (NODES[id]) return NODES[id]; const o = Object.assign({ id, kind }, props); if (nameFn) Object.defineProperty(o, 'n', { get: nameFn, enumerable: true }); NODES[id] = o; return o; }
+function kids(n) {
+  const g = LIST.find(x => x.id === n.game); if (!g) return [];
+  const d = store.get('gdiff_' + g.id, 1), m = store.get('gmode_' + g.id, 0) || 0, base = 'ga-' + g.id + '-';
+  if (n.kind === 'game') { const out = [node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[store.get('gdiff_' + g.id, 1)]),
+      node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' })];
+    DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (store.get('gdiff_' + g.id, 1) === i ? '  ✓' : ''))));
+    (g.modes || []).forEach((md, i) => out.push(node(base + 'm' + i, 'gact', { act: 'mode', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => md.n + ((store.get('gmode_' + g.id, 0) || 0) === i ? '  ✓' : ''))));
+    out.push(node(base + 'hist', 'gact', { act: 'hist', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, n: 'My scores' }), node(base + 'top', 'gact', { act: 'top', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, n: 'Top 10' }));
+    return out; }
+  if (n.act === 'hist') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const h = hist(g, d, m), out = h.map((e, i) => node('gh-' + g.id + '-' + skey(g, d, m) + '-' + e.d, 'gact', { act: 'row', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, row: e, n: (e.s == null ? e.h : fmtS(g, e.s)) + ' · ' + when(e.d) })); G.diff = dd; G.gm = mm; return out; }
+  if (n.act === 'top') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const t = top(g, d, m), out = t.map((e, i) => node('gt-' + g.id + '-' + skey(g, d, m) + '-' + i + '-' + e.d, 'gact', { act: 'trow', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, row: e, rank: i + 1, n: '#' + (i + 1) + ' ' + e.i + ' · ' + fmtS(g, e.s) })); G.diff = dd; G.gm = mm; return out; }
+  return [];
+}
+function rewheel() { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); } catch (e) {} }
+function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
+  if (t.act === 'play') return open(g.id, { direct: true });
+  if (t.act === 'how') return open(g.id);
+  if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
+  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n + '.', 2000); return rewheel(); }
+  if (t.act === 'hist' || t.act === 'top') { const k = kids(t); if (!k.length) return toast(t.act === 'hist' ? 'No games yet at this level. Select Play.' : 'The Top 10 is empty. Be the first on it.', 2600); return enter(t); }
+  if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
+function actCard(t) { const g = LIST.find(x => x.id === t.game), d = store.get('gdiff_' + g.id, 1), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
+  let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
+  if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
+  else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
+  else if (t.act === 'diff') { s = ['Gentler and more forgiving: made to be won.', 'The standard game.', 'For when Normal gets easy.'][t.val] + ' Best scores are kept separately for each level.'; hint = d === t.val ? 'This is the current level.' : 'Press Select to switch to ' + DIFFN[t.val] + '.'; }
+  else if (t.act === 'mode') { s = g.modes[t.val].tag; hint = m === t.val ? 'This is the current mode.' : 'Press Select to switch.'; }
+  else if (t.act === 'hist') { const hh = hist(g, d, m); s = hh.length ? hh.length + ' game' + (hh.length === 1 ? '' : 's') + ' on ' + DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + '. Most recent: ' + (hh[0].s == null ? hh[0].h : fmtS(g, hh[0].s)) + ', ' + when(hh[0].d) + '.' : 'No games yet on ' + DIFFN[d] + '.'; hint = hh.length ? 'Press Select to go through them one by one.' : ''; }
+  else if (t.act === 'top') { s = DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + ' on this device.'; extra = topHTML(g, -1) || 'No scores yet. The first game you finish puts you on it.'; hint = top(g, d, m).length ? 'Press Select to step through the board.' : ''; }
+  else if (t.act === 'row') { const e = t.row; s = (e.h || '') + ' · ' + when(e.d) + (e.m ? ' · played with ' + e.m : ''); }
+  else if (t.act === 'trow') { const e = t.row; s = 'Number ' + t.rank + ' on the ' + DIFFN[d] + ' board, by ' + e.i + ', ' + when(e.d) + '.'; }
+  G.diff = dd; G.gm = mm;
+  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">${esc(k)}</div><h2>${esc(h)}</h2><div class="s">${esc(s)}</div>${extra ? `<div class="src gxcardx">${extra}</div>` : ''}${hint ? hintL(hint) : ''}</div>`; }
+const verb = t => ({ play: 'Play', how: 'Open', diff: 'Set', mode: 'Set', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
+
 function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html; p.classList.add('on'); G.panel = true; }
 function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; }
 const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
@@ -1174,19 +1229,26 @@ const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchsta
 function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${modeRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${canMotion() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
-function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); chip(); G.on = true; G.last = performance.now(); }
-G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; if (r.score != null && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
-  if (nb) SFX.chime(); panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>${modeRow(g)}${diffRow()}
+function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
+function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
+function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
+  <div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>
+  <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
+  if (nb) SFX.chime(); const ini = store.get('ginit', '') || ''; panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>
+  ${rank >= 0 ? `<div class="gxini"><b>You made the Top 10 at #${rank + 1}!</b><div><input id="gxini" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ABC" value="${esc(ini)}"><button data-go="ini">Save initials</button></div></div>` : ''}${topHTML(g, rank)}${modeRow(g)}${diffRow()}
   <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${canMotion() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
-function open(id) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = store.get('gdiff_' + g.id, 1); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); intro(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); } }
-function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = store.get('gdiff_' + g.id, 1); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  if (!(opt && opt.direct)) return intro();
+  if (store.get('gpm', 'touch') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; rewheel(); }
 function card(t) { const g = LIST.find(x => x.id === t.game);
-  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select to play.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
+  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Thirteen games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { open, card, list: LIST, G, MO };
+return { open, card, kids, act, actCard, verb, list: LIST, G, MO };
 })();
 window.__gx = GAMES;   /* for the test scripts */

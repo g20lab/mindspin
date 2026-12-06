@@ -398,3 +398,9 @@
 #gx .gxbtns{display:grid;gap:8px}#gx .gxbtns button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:700 15px Inter,system-ui,sans-serif}#gx .gxbtns button.pri{background:#ffd166;border-color:#ffd166;color:#1a1406}#gx .gxbtns button.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.65)}
 #gx .gxdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin:0 0 12px}#gx .gxdiff button{height:34px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.7);font:700 13px Inter,system-ui,sans-serif}#gx .gxdiff button.on{background:#fff;color:#111}
 #gx .gxmode{grid-template-columns:repeat(2,1fr);margin:4px 0 12px}
+#gx .gxini{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);border-radius:14px;padding:10px;margin:0 0 10px;font-size:14px}#gx .gxini div{display:flex;gap:8px;margin-top:8px;justify-content:center}
+#gx .gxini input{width:84px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:800 20px Inter,system-ui,sans-serif;text-align:center;letter-spacing:.2em;text-transform:uppercase}
+#gx .gxini button{height:40px;border-radius:10px;border:0;background:#ffd166;color:#1a1406;font:800 14px Inter,system-ui,sans-serif;padding:0 12px}
+#gx ol.gxtop,#screen ol.gxtop{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:2px;font:600 13px Inter,system-ui,sans-serif}#gx ol.gxtop li,#screen ol.gxtop li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);text-align:left}
+ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:#ffd166}ol.gxtop li.me{background:rgba(255,209,102,.22)}
+#gxt{pointer-events:auto!important;cursor:pointer}#gxt u{text-decoration:none;color:#ffd166}
