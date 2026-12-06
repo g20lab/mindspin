@@ -46,7 +46,7 @@ function press() { audioInit(); if (!on()) return set(true); lockSheet(); }
 function lockSheet() {
   openSheet(`<h2>Kids Mode is on</h2><p class="note">To turn it off, a grown-up presses and holds this button for 3 seconds.</p>
     <button id="kHold" class="khold"><i></i><span>Hold to turn off</span></button><div id="kSum"></div>
-    <p class="note">Kids Mode shows our own games, Build a Dog, our dog pages and music. Games stay on Easy. Nothing opens the web.</p>`);
+    <p class="note">Kids Mode shows our own games, Build a Dog, our dog pages and music. Games stay on Easy. Nothing opens the web.</p><p class="note"><b>Tip for the tilt games:</b> if an “Undo” box pops up when your child shakes the phone, turn off Settings › Accessibility › Touch › Shake to Undo.</p>`);
   const h = $('kHold'); let t0 = 0, raf = 0;
   const stop = () => { cancelAnimationFrame(raf); t0 = 0; h.style.setProperty('--p', 0); };
   const tick = () => { const p = Math.min(1, (performance.now() - t0) / 3000); h.style.setProperty('--p', p); if (p >= 1) { stop(); hap(); return sum(); } raf = requestAnimationFrame(tick); };
@@ -57,7 +57,7 @@ function lockSheet() {
 function sum() {
   const a = 6 + ((Math.random() * 9) | 0), b = 5 + ((Math.random() * 9) | 0);
   $('kSum').innerHTML = `<p class="ksq">What is ${a} + ${b}?</p><div class="kin"><input id="kAns" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"><button id="kOk">OK</button></div>`;
-  const i = $('kAns'), go = () => { if (+i.value === a + b) { closeSheet(); set(false); } else { i.value = ''; toast('Not quite. Ask a grown-up.', 1800); sum(); } };
+  const i = $('kAns'), go = () => { const ok = +i.value === a + b; i.blur(); i.value = ''; i.remove(); if (ok) { closeSheet(); set(false); } else { toast('Not quite. Ask a grown-up.', 1800); sum(); } };
   $('kOk').onclick = go; i.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => i.focus(), 50);
 }
 /* ---------- reading facts aloud ---------- */

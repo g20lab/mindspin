@@ -67,11 +67,12 @@ function off(draw) { const o = document.createElement('canvas'); o.width = Math.
 const FONT = (w, s) => `${w} ${s}px Inter, system-ui, -apple-system, sans-serif`;
 function txt(c, s, x, y, o = {}) { c.font = FONT(o.w || 700, o.s || 16); c.textAlign = o.a || 'center'; c.textBaseline = o.b || 'middle'; if (o.sh) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(s, x + 1.5, y + 2); } c.fillStyle = o.c || '#fff'; c.fillText(s, x, y); }
 function scoreHud(c, L, R) {   // two big scores either side of the top
-  const y = 74; [[L, 18, 'left'], [R, G.W - 18, 'right']].forEach(([s, x, a]) => { if (!s) return; txt(c, s[0], x, y - 14, { s: 11, w: 700, a, c: 'rgba(255,255,255,.65)' }); txt(c, String(s[1]), x, y + 8, { s: 26, w: 800, a, c: s[2] || '#fff' }); });
+  const k = KM() ? 1.35 : 1, y = KM() ? 88 : 74;   /* Kids Mode: bigger scores */
+  [[L, 18, 'left'], [R, G.W - 18, 'right']].forEach(([s, x, a]) => { if (!s) return; txt(c, s[0], x, y - 14 * k, { s: 11 * k, w: 700, a, c: 'rgba(255,255,255,.7)' }); txt(c, String(s[1]), x, y + 8 * k, { s: 26 * k, w: 800, a, c: s[2] || '#fff' }); });
 }
 function banner(c, b) {   // a big word that pops in and fades: GOAL!, STRIKE!, HOME RUN!
   if (!b) return; const k = cl(b.t / b.d, 0, 1), age = 1 - k, sc = age < .15 ? .6 + age / .15 * .5 : 1.1 - Math.min(.1, (age - .15)), a = k < .25 ? k / .25 : 1;
-  c.save(); c.globalAlpha = a; c.translate(G.W / 2, b.y || G.H * .42); c.scale(sc, sc); txt(c, b.s, 0, 0, { s: b.z || 44, w: 900, c: b.c || '#fff', sh: 1 }); if (b.sub) txt(c, b.sub, 0, (b.z || 44) * .78, { s: 16, w: 700, c: 'rgba(255,255,255,.9)', sh: 1 }); c.restore();
+  c.save(); c.globalAlpha = a; c.translate(G.W / 2, b.y || G.H * .42); c.scale(sc, sc); txt(c, b.s, 0, 0, { s: (b.z || 44) * (KM() ? 1.2 : 1), w: 900, c: b.c || '#fff', sh: 1 }); if (b.sub) txt(c, b.sub, 0, (b.z || 44) * .78, { s: 16, w: 700, c: 'rgba(255,255,255,.9)', sh: 1 }); c.restore();
 }
 const mkBanner = (s, c, o = {}) => Object.assign({ s, c, t: o.d || 1.4, d: o.d || 1.4 }, o);
 function stepBanner(st, dt) { if (st.ban) { st.ban.t -= dt; if (st.ban.t <= 0) st.ban = null; } }
@@ -1156,7 +1157,7 @@ function dom() {
     if (go === 'again') begin();
     if (go === 'resume') { hidePanel(); G.last = performance.now(); }
     if (go === 'ini') { const inp = G.el.querySelector('#gxini'), v = (inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'YOU'; store.set('ginit', v); const t = top(G.cur); if (t[G.rank]) { t[G.rank].i = v; store.set('gt_' + skey(G.cur), t); }
-      const ol = G.el.querySelector('#gxp .gxtop'); if (ol) ol.outerHTML = topHTML(G.cur, G.rank); const box = G.el.querySelector('#gxp .gxini'); if (box) box.innerHTML = '<b>Saved as ' + esc(v) + ' at #' + (G.rank + 1) + ' ✓</b>'; SFX.chime(); } });
+      const ol = G.el.querySelector('#gxp .gxtop'); if (ol) ol.outerHTML = topHTML(G.cur, G.rank); inp.blur(); inp.value = ''; inp.remove(); const box = G.el.querySelector('#gxp .gxini'); if (box) box.innerHTML = '<b>Saved as ' + esc(v) + ' at #' + (G.rank + 1) + ' ✓</b>'; SFX.chime(); } });
   d.querySelector('#gxp').addEventListener('keydown', e => e.stopPropagation(), true);
   d.querySelector('#gxp').addEventListener('click', e => { const rd = e.target.closest('[data-rdiff]'); if (!rd) return; e.stopPropagation(); G.diff = +rd.dataset.rdiff; store.set('gdiff_' + G.cur.id, G.diff); begin(); toast(G.cur.n + ' restarted on ' + DIFFN[G.diff] + '.', 1800); }, true);
   d.querySelector('#gxt').addEventListener('click', () => { if (!G.on || G.panel) return; pausePanel(); });
@@ -1241,9 +1242,12 @@ G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null)
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
-function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
   if (store.get('gpm', 'touch') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+/* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
+   cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
+function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
 function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; rewheel(); }
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }

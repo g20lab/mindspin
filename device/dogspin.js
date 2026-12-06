@@ -120,8 +120,8 @@ document.addEventListener('click', e => {
   const mine = window.BUILD_ID; if (!mine) return; let shown = false;
   const look = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim(); if (!v || v === mine || shown) return; shown = true;
-    const b = document.createElement('button'); b.id = 'updBar'; b.textContent = 'New version ready · tap to update'; b.onclick = () => location.reload();
-    document.body.appendChild(b); }).catch(() => {});
+    const b = document.createElement('button'); b.id = 'updBar'; b.textContent = 'Update'; b.setAttribute('aria-label', 'A new version is ready. Tap to update.'); b.onclick = e => { e.stopPropagation(); location.reload(); };
+    const g = document.getElementById('setBtn'); if (g) g.parentNode.insertBefore(b, document.getElementById('bKids') || g); else document.body.appendChild(b); }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); setInterval(look, 120000); setTimeout(look, 8000);
 })();
 
