@@ -1068,7 +1068,7 @@ function frame(t) {
       if (Math.abs(r.vel) < 1.8 || over) { r.mode = 'snap'; r.sk = 15; r.target = Math.round(over ? r.limit : r.pos + r.vel * .07); } active = true; }
     else if (r.mode === 'snap') { r.pos += (r.target - r.pos) * (1 - Math.exp(-(r.sk || 16) * dt)); if (Math.abs(r.target - r.pos) < .004) { r.pos = r.target; r.mode = 'idle'; scheduleSettle(i); } else active = true; }
     else if (r.mode === 'drag' || r.mode === 'hold') active = true;
-    const det = Math.round(r.pos); if (det !== r.lastDet) { r.lastDet = det; if (r.list.length > 20 && !fid) jumpMark(i); if (r.list.length) { click(i); if (inFidget()) fidgetTick(); else if (liveRing === i) live(i); } }
+    const det = Math.round(r.pos); if (det !== r.lastDet) { r.lastDet = det; if (r.list.length > 20 && !fid) jumpMark(i); if (r.list.length) { click(i); if (inFidget()) fidgetTick(); else { if (liveRing === i) live(i); if (SIMPLE) quickView(i); } } }
     renderRing(i);
   });
   if (SIMPLE && fid && typeof SOUND2 !== 'undefined') SOUND2.frame(dt);   /* continuous packs: turntable scratch, organ */
@@ -1308,6 +1308,15 @@ function crossLabels() { const fid = inFidget(); if (crossLabels.f === fid) retu
   if (!fid && (L.st === 'play' || L.st === 'dub')) { L.st = 'stopped'; loopHalt(); } if (!fid && (L.st === 'armed' || L.st === 'rec')) { L.st = L.len ? 'stopped' : 'empty'; if (!L.len) L.ev = []; }
   $('dCt').classList.toggle('kit', fid); $('app').classList.toggle('infid', fid); $('dCt').setAttribute('aria-label', fid ? 'Next drum kit' : 'Shuffle');
   [['dUp', 'List'], ['dLt', 'Back'], ['dRt', 'Fwd'], ['dDn', 'Open']].forEach(([id, a]) => { const el = $(id), b = KITS[S.kit || 0].p[id][1]; el.lastChild.textContent = fid ? b : a; el.classList.toggle('pad', fid); }); }
+/* preview: the screen keeps up with the wheel. Each click redraws the card in place; when clicks come faster than a redraw is
+   worth it, a light card (name, icon, position) stands in, and the full card follows the moment the ring settles. */
+let qvRaf = 0, qvLast = 0;
+function quickView(i) { if (i !== S.focus || S.art || S.list) return; const now = performance.now(), fast = now - qvLast < 110; qvLast = now;
+  cancelAnimationFrame(qvRaf); qvRaf = requestAnimationFrame(() => { try { const it = sel(i), t = tgt(it); if (!t) return;
+    if (!fast) { $(paneCur).innerHTML = screenHTML(it); S.viewId = null; updateBar(); updateVerb(); favUI(); return; }
+    const r = RG[i], N = r.list.length, ic = t.ic && String(t.ic).startsWith('i:') && P[t.ic.slice(2)] ? svgI(t.ic.slice(2)) : '<b style="font-size:42px">' + esc((t.n || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2)) + '</b>';
+    $(paneCur).innerHTML = `<div class="stub" style="--h:${t.hue || r.col || '#888'}"><div class="glyph">${ic}</div></div><div class="card"><div class="k">${esc(r.name)} ring · ${(mod(Math.round(r.pos), N) + 1).toLocaleString('en-US')} of ${N.toLocaleString('en-US')}</div><h2>${esc(t.n || '')}</h2></div>`;
+    S.viewId = null; updateVerb(); } catch (e) {} }); }
 function commitView(force) {
   crossLabels(); if (typeof homeLabel === 'function') homeLabel();
   const it = focusItem(), t = tgt(it), vid = inFidget() ? 'fidget' : (t ? (t.kind === 'work' ? 'w:' : '') + t.id : 'x') + (S.shuffle ? '#s' : '');
@@ -1440,7 +1449,11 @@ $('scrim').onclick = closeSheet;
 $('screen').addEventListener('click', e => {   // the screen opens what it shows, just like Select
   if (!SIMPLE || inFidget() || S.zoom || S.art) return;
   if (e.target.closest('button, a, input, img.bgart, .frame img, [data-fx], [data-pk], [data-lp], #list, .lst')) return;
-  doSelect();
+  /* a tap opens what you're reading (an article, a breed, a work, a game action) but never steps into a new wheel: the wheel and Select do that */
+  settleNow(); const t = tgt(sel(S.focus)); if (!t) return;
+  if (t.kind === 'gact' && !/^(hist|top)$/.test(t.act)) return doSelect();
+  if (/^(wiki|work|facet|chan|breed)$/.test(t.kind) || (t.kind === 'pick' && LIVE)) return $('dDn').onclick();
+  if (!S.tapHint) { S.tapHint = 1; toast('Press Select (the centre) to go into ' + t.n + '.', 2200); }
 });
 /* Full screen: tap any artwork. Pinch or double-tap to zoom, drag to look around, tap or swipe down to close. */
 function zoomOpen(t) {
@@ -1588,5 +1601,5 @@ buildWheel(); setScr(S.scr, true);
 S.mem.home = 0;
 if (SIMPLE) { $('app').classList.add('simple'); applySkin(); applyMeter(); } S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { voices: () => VOICES, vq: () => VQ.length, outNode: () => OUT, ac: () => AC, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { kick: () => kick(), quickView: i => quickView(i),  voices: () => VOICES, vq: () => VQ.length, outNode: () => OUT, ac: () => AC, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
