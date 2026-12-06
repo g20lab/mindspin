@@ -666,7 +666,7 @@ const ringLast = [0, 0, 0];
 const rp = ring => { const v = (S.rpack || [])[ring]; return v == null || !PACKS[v] ? (PACKS[S.pack] ? S.pack : 0) : v; };   // each ring can have its own sound pack
 const RTG = ['All rings', 'Outer', 'Middle', 'Inner'];
 function fidClick(ring) {
-  const P = PACKS[rp(ring)], t = AC.currentTime; if (t - ringLast[ring] < (P.gap || .028) || VOICES > (SIMPLE ? 900 : 90)) return;   /* preview: your own playing always sounds and records; dense mixes shorten tails instead (tone) */ ringLast[ring] = t;
+  const P = PACKS[rp(ring)], t = AC.currentTime; if (P.cont) return; if (t - ringLast[ring] < (P.gap || .028) || VOICES > (SIMPLE ? 900 : 90)) return;   /* preview: your own playing always sounds and records; dense mixes shorten tails instead (tone) */ ringLast[ring] = t;
   const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; const dir = Math.sign(RG[ring].vel) || 1;
   if (SIMPLE) { buses(); duck(); DEST = RINGMIX; } try { P.play(ring, det, amp, null, dir); } finally { DEST = null; } loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
 }
@@ -983,9 +983,9 @@ function renderRing(i, force) {
   const N = r.list.length, base = Math.round(r.pos), half = Math.floor(r.slots / 2);
   for (let j = 0; j <= r.slots; j++) {
     const el = r.els[j], k = base - half + j;
-    if (!N) { el.style.display = 'none'; continue; } el.style.display = '';
+    if (!N || (SIMPLE && N < r.slots && (k - base < -Math.floor((N - 1) / 2) || k - base > Math.ceil((N - 1) / 2)))) { el.style.display = 'none'; continue; } el.style.display = '';   /* preview: a short list shows each item once instead of repeating it round the ring */
     const it = r.list[mod(k, N)], key = it.id;
-    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' ? .45 : ''; el.innerHTML = '<g class="icn">' + iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : '') + '</g>'; el._k = key; }
+    if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' && !(tt.c || []).some(x => x.kind !== 'note') ? .45 : ''; el.innerHTML = '<g class="icn">' + iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : '') + '</g>'; el._k = key; }
     const ang = (dp - k) * r.step;
     el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
     const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle', act = k === base && i === S.focus;   // act: the ring you're turning - its icon fills with colour   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
@@ -1070,6 +1070,7 @@ function frame(t) {
     const det = Math.round(r.pos); if (det !== r.lastDet) { r.lastDet = det; if (r.list.length > 20 && !fid) jumpMark(i); if (r.list.length) { click(i); if (inFidget()) fidgetTick(); else if (liveRing === i) live(i); } }
     renderRing(i);
   });
+  if (SIMPLE && fid && typeof SOUND2 !== 'undefined') SOUND2.frame(dt);   /* continuous packs: turntable scratch, organ */
   raf = active ? requestAnimationFrame(frame) : 0;
 }
 /* iPod-style index: flying through a long list shows a big letter (or year) for where you are */
@@ -1093,7 +1094,7 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Play'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Play'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
   const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
@@ -1213,13 +1214,14 @@ const hintL = h => `<div class="hint">${h}</div>`;
 function dirCard(t) {
   const glyph = t.ic ? svgI(t.ic.slice(2)) : `<b class="ini">${esc(t.n.replace('Spin', '').slice(0, 2))}</b>`;
   if (t.mine) return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">MindSpin</div><h2>My Wheels</h2><div class="s">${esc(t.line)}</div>${hintL(WHEEL.length + ' favourites. Turn the middle ring to browse them.')}</div>`;
+  if (t.kind === 'group' && (t.c || []).some(c => c.kind === 'wiki')) return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${esc(NODES[t.parent].n)}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>${hintL(t.c.length + ' to explore, each leading on without end. Press Select to go in.')}</div>`;
   if (t.kind === 'shelf' || t.kind === 'group') { const all = cartsIn(t), live = all.filter(c => c.kind === 'portal'), on = live.filter(c => WHEEL.includes(c.id)).length, gs = t.c.filter(c => c.kind === 'group').length;
     return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${t.kind === 'group' ? esc(NODES[t.parent].n) : 'Shelf'}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
       ${hintL(`${gs ? gs + ' groups' : all.length + (all.length === 1 ? ' wheel' : ' wheels')} inside${all.length - live.length ? ', ' + (all.length - live.length) + ' coming soon' : ''}. Turn the middle ring to look inside.`)}</div>`; }
   if (t.kind === 'cart') { const on = t.live && WHEEL.includes(t.live), shelf = NODES[t.parent];
     const kids = t.live ? (NODES[t.live].c || []).slice(0, 3) : t.c.slice(0, 3);
     return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">${esc(shelf.n)}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line)}</div>
-      ${hintL(!t.live ? 'Coming soon. First up: ' + kids.map(k => esc(k.n)).join(', ') + '.' : on ? 'On your home wheel. Press Select to park it.' : 'Parked. Press Select to put it on your home wheel.')}</div>`; }
+      ${hintL(!t.live ? (SIMPLE ? (t.c.some(k => k.kind === 'group') ? t.c.length + ' groups inside, every one leading on. Press Select to go in.' : 'Press Select to go in: ' + kids.map(k => esc(k.n)).join(', ') + ', and on from there.') : 'Coming soon. First up: ' + kids.map(k => esc(k.n)).join(', ') + '.') : on ? 'On your home wheel. Press Select to park it.' : 'Parked. Press Select to put it on your home wheel.')}</div>`; }
   if (t.dir) return `<div class="stub" style="--h:${t.hue}"><div class="glyph">${glyph}</div></div><div class="card"><div class="k">MindSpin</div><h2>Directory</h2><div class="s">${esc(t.line)}</div>
       ${hintL('Press Select to open the Directory.')}</div>`;
   return '';
