@@ -8149,7 +8149,8 @@ function iconSVG(spec, r, rc) {
 
 /* ================= audio ================= */
 let AC = null, NOISE = null, lastClick = 0, OUT = null, VOICES = 0, AT0 = 0;   // AT0: scheduling offset used by the loop player
-const dest = () => OUT || AC.destination;
+let DEST = null;   // when set, voices go to this bus instead (the backing beat has its own, so it can be cut at a loop's seam)
+const dest = () => DEST || OUT || AC.destination;
 function audioInit() { try {
   if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
   if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); const n = Math.floor(AC.sampleRate * .03); NOISE = AC.createBuffer(1, n, AC.sampleRate);
@@ -8309,7 +8310,8 @@ const KITS = [
 function drum(k) { if (KITS[S.kit || 0].p[k]) k = KITS[S.kit || 0].p[k][0]; loopRec({ k }); if (S.fsnd) { audioInit(); if (live_()) KIT[k](); } hap(); const l = $('lcd'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
 /* Backing beat (FidgetSpin): Select starts a basic beat on the chosen drum kit; each press moves to the next pattern, then off.
    Hold Select to stop it. A fling of the outer ring sets the tempo (until a loop is recorded, which locks it).
-   With a beat running, loops snap to whole bars so everything stays in time. The beat is its own track, never recorded into the loop. */
+   With a beat running, loops snap to whole bars so everything stays in time. On the main site the beat is its own track; in the preview,
+   a beat playing while you record a layer is recorded into that layer (beatRec), and the live beat steps aside when the layer closes. */
 const BEATS = [
   { n: 'Four on the floor', sw: 0, k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.' },
   { n: 'Boom-bap', sw: .14, k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
@@ -8323,11 +8325,14 @@ const B = { on: false, i: -1, bpm: store.get('bpm', 92), start: 0, from: 0, time
 const s16 = () => 60 / B.bpm / 4, barLen = () => 240 / B.bpm;
 function beatTick() {
   if (!B.on || !live_()) return; const end = AC.currentTime + .12, d = s16(), P = BEATS[B.i], K = BK[S.kit || 0];
-  const hit = (nm, g) => { GM = g; KIT[nm](); GM = 1; };
+  if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(OUT || AC.destination); }
+  const recOn = SIMPLE && (!!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub');
+  let st = 0;
+  const hit = (nm, g, at) => { const play = recOn ? beatRec(nm, g, at, st) : true; if (!play) return; GM = g; DEST = B.bus; KIT[nm](); DEST = null; GM = 1; };
   for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
     const at = B.start + n * d + (mod(n, 2) ? P.sw * d : 0); if (at < B.from || at >= end) continue;
-    const st = mod(n, 16), bar = Math.floor(n / 16); AT0 = Math.max(0, at - AC.currentTime);
-    if (S.fsnd) { if (P.k[st] === 'x') hit(K.k, .95); if (P.s[st] === 'x') hit(K.s, .8); if (P.h[st] === 'x') hit(K.h, st % 4 === 0 ? .42 : .28); if (st === 0 && mod(bar, 4) === 0) hit(K.o, .4); }
+    st = mod(n, 16); const bar = Math.floor(n / 16); AT0 = Math.max(0, at - AC.currentTime);
+    if (S.fsnd) { if (P.k[st] === 'x') hit(K.k, .95, at); if (P.s[st] === 'x') hit(K.s, .8, at); if (P.h[st] === 'x') hit(K.h, st % 4 === 0 ? .42 : .28, at); if (st === 0 && mod(bar, 4) === 0) hit(K.o, .4, at); }
     AT0 = 0; if (st % 4 === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
   }
   B.from = end;
@@ -8344,7 +8349,30 @@ function beatNext() {
   } else if (++B.i >= BEATS.length) return beatStop();
   beatSay(); updateVerb();
 }
-function beatStop() { B.on = false; B.i = -1; clearInterval(B.timer); B.timer = 0; beatSay(); updateVerb(); }
+function beatStop(at) {   // at: cut the beat's sound exactly there (a loop seam), so already-scheduled hits don't double the loop
+  B.on = false; B.i = -1; clearInterval(B.timer); B.timer = 0; L.tail = null;
+  if (B.bus) { const b = B.bus; if (at != null && AC) b.gain.setValueAtTime(0, Math.max(AC.currentTime, at)); setTimeout(() => { try { b.disconnect(); } catch (e) {} }, 3000); B.bus = null; }
+  beatSay(); updateVerb();
+}
+/* Preview: while you record a layer, the backing beat is recorded into it, hit by hit, exactly as you hear it.
+   Returns whether the beat should also play the hit live (in an overdub the loop itself plays hits it hasn't scheduled yet). */
+function beatRec(k, g, at, step) {
+  if (L.tail) {   // the layer is closed but its bar or cycle isn't finished: the beat plays on into it, then steps aside exactly at the end
+    const T = L.tail; if (T.done) return false;
+    if (at >= T.end) { T.done = true; setTimeout(() => { if (B.on) { beatStop(); fmsg('Beat recorded into the loop. Select starts another beat to layer on top.'); } L.tail = null; }, 0); return false; }
+    const t = T.cyc ? ((at - L.start) % L.len + L.len) % L.len : at - L.t0;
+    if (!L.ev.some(e => e.l === T.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, b: 1, t, l: T.layer });
+    return T.cyc ? at < L.from : true;
+  }
+  if (L.st === 'armed') { if (step) return true;   // armed with a beat running: the loop starts on the next downbeat, like a real looper
+    L.st = 'rec'; L.t0 = at; L.layer = 1; loopUI(); loopHead(); }
+  if (L.st === 'rec') { L.ev.push({ k, g, b: 1, t: at - L.t0, l: L.layer }); L.beatRec = true; return true; }
+  if (L.st === 'dub' && !L.beatRec) L.beatFrom = at;
+  if (L.st === 'dub') { const t = ((at - L.start) % L.len + L.len) % L.len;
+    if (!L.ev.some(e => e.l === L.layer && e.k === k && Math.abs(e.t - t) < .012)) L.ev.push({ k, g, b: 1, t, l: L.layer });
+    L.beatRec = true; return at < L.from; }
+  return true;
+}
 function beatTempo(v) {   // a fling of the outer ring sets the tempo, keeping the beat in phase
   if (!B.on || L.len) return; const bpm = Math.round(70 + (clamp(Math.abs(v), 4, 40) - 4) / 36 * 70), t = now_(), beats = (t - B.start) / (60 / B.bpm);
   B.bpm = bpm; B.start = t - beats * 60 / bpm; store.set('bpm', bpm); fmsg(`Tempo ${bpm} BPM · set by your spin`);
@@ -8361,7 +8389,7 @@ function loopRec(e) {
 }
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
-  if (e.k) KIT[e.k](); else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1);
+  if (e.k) { GM = e.g || 1; KIT[e.k](); GM = 1; } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1);
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;
@@ -8385,7 +8413,7 @@ function drawLanes() {   // one lane per layer; each hit is a dot that lights as
   if (span) for (const e of L.ev) {
     const x = 6 + (e.t / span) * (W - 12), y = (e.l - .5) * lh + (e.k ? 0 : (e.r - 1) * Math.min(6, lh / 5));
     const dt = head >= 0 ? (head - e.t + span) % span : 9, lit = dt < .12;
-    c.globalAlpha = lit ? 1 : .55; c.fillStyle = e.k ? DRUMC[e.k] : PACKS[e.p].c; c.beginPath(); c.arc(x, y, lit ? 4.5 : 2.6, 0, 6.3); c.fill();
+    c.globalAlpha = lit ? 1 : .55; c.fillStyle = e.k ? (DRUMC[e.k] || (e.b ? '#ffcf7a' : '#ffb3c6')) : PACKS[e.p].c; c.beginPath(); c.arc(x, y, lit ? 4.5 : 2.6, 0, 6.3); c.fill();
   }
   c.globalAlpha = 1;
   if (head >= 0 && span) { const x = 6 + (head / span) * (W - 12); c.fillStyle = rec || L.st === 'dub' ? '#ff5a5a' : '#5fd08a'; c.fillRect(x - 1, 0, 2, H); }
@@ -8397,14 +8425,14 @@ function loopBtn(which) {
     else if (L.st === 'armed') L.st = 'empty';
     else if (L.st === 'rec') {   // with a beat on, the loop is whole bars; a first hit just before the grid wraps to the end
       let len = now_() - L.t0; if (B.on) len = Math.max(barLen(), Math.round(len / barLen()) * barLen());
-      if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.ev = L.ev.map(e => e.t < 0 ? { ...e, t: e.t + len } : e).filter(e => e.t < len); L.layer = 2; L.st = 'dub'; loopPlay(B.on ? L.t0 + len : null); } }   // loop closes and layer 2 starts recording straight away
+      if (len < .4) { L.st = 'empty'; L.ev = []; } else { L.len = len; L.ev = L.ev.map(e => e.t < 0 ? { ...e, t: e.t + len } : e).filter(e => e.t < len); L.layer = 2; L.st = 'dub'; const seam = B.on ? L.t0 + len : null; loopPlay(seam); if (L.beatRec && B.on) { if (seam > now_() + .02) L.tail = { end: seam, layer: 1, cyc: false }; else beatStop(seam); toast('Beat recorded into the loop. Select starts another beat to layer on top.', 3200); } L.beatRec = false; } }   // loop closes and layer 2 starts recording straight away
     else if (L.st === 'play') { if (L.layer >= 8) { toast('That’s all 8 layers. Undo one to add more.'); return loopUI(); } L.layer++; L.st = 'dub'; }
-    else if (L.st === 'dub') { dropEmpty(); L.st = 'play'; }
+    else if (L.st === 'dub') { const lay = L.layer; dropEmpty(); L.st = 'play'; if (L.beatRec && B.on) { const end = L.beatFrom + L.len; /* a full cycle of the beat is in the layer once it has come round to where it started */ if (end > now_() + .02) L.tail = { end, layer: lay, cyc: true }; else beatStop(); toast('Beat recorded into this layer.', 2400); } L.beatRec = false; }
     else if (L.st === 'stopped') { L.st = 'play'; loopPlay(B.on ? B.start + Math.ceil((now_() + .05 - B.start) / barLen()) * barLen() : null); }
   } else if (which === 'stop') {
     if (L.st === 'play' || L.st === 'dub') { dropEmpty(); L.st = 'stopped'; loopHalt(); }
-    else { L.st = 'empty'; L.ev = []; L.len = 0; L.layer = 0; loopHalt(); }
-  } else if (which === 'undo' && L.layer > 1) { if (L.st === 'dub') dropEmpty(); L.ev = L.ev.filter(e => e.l !== L.layer); L.layer = Math.max(1, L.layer - 1); if (L.st === 'dub') L.st = 'play'; }
+    else { L.st = 'empty'; L.ev = []; L.len = 0; L.layer = 0; L.tail = null; loopHalt(); }
+  } else if (which === 'undo' && L.layer > 1) { L.tail = null; if (L.st === 'dub') dropEmpty(); L.ev = L.ev.filter(e => e.l !== L.layer); L.layer = Math.max(1, L.layer - 1); if (L.st === 'dub') L.st = 'play'; }
   loopUI();
 }
 function dropEmpty() { if (L.layer > 1 && !L.ev.some(e => e.l === L.layer)) L.layer--; }   // a layer you played nothing on doesn't count
