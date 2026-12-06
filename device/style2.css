@@ -321,3 +321,29 @@
 @keyframes selglow{0%{filter:drop-shadow(0 0 4px var(--h)) drop-shadow(0 0 10px var(--h))}30%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px var(--h))}100%{filter:drop-shadow(0 0 5px var(--h)) drop-shadow(0 0 12px var(--h))}}
 #cbtn.flash{animation:cflash .45s ease-out}
 @keyframes cflash{0%{filter:drop-shadow(0 0 0 var(--h))}30%{filter:drop-shadow(0 0 14px var(--h)) brightness(1.15)}100%{filter:none}}
+/* ===== Depth meter (preview): equalizer bars in the status bar ===== */
+#sbar .dots.eq{gap:2px;align-items:flex-end;height:14px;padding:0 2px;cursor:pointer}
+#sbar .dots.eq i{width:4px;height:calc(3px + var(--i) * 1.85px);border-radius:1.5px;background:rgba(255,255,255,.16);transform-origin:50% 100%;
+  transition:background .22s ease,box-shadow .22s ease,opacity .22s ease}
+#sbar .dots.eq i:nth-child(1){--c:var(--e1,#35d07f)}#sbar .dots.eq i:nth-child(2){--c:var(--e2,#7fdc4f)}#sbar .dots.eq i:nth-child(3){--c:var(--e3,#d4e33b)}
+#sbar .dots.eq i:nth-child(4){--c:var(--e4,#f6c12e)}#sbar .dots.eq i:nth-child(5){--c:var(--e5,#f5862e)}#sbar .dots.eq i:nth-child(6){--c:var(--e6,#ef4040)}
+#sbar .dots.eq i.on{background:var(--c);box-shadow:0 0 5px -1px var(--c)}
+#sbar .dots.eq i.rise{animation:eqRise .42s cubic-bezier(.2,1.6,.4,1)}
+#sbar .dots.eq i.drop{animation:eqDrop .38s ease-out}
+#sbar .dots.eq.kick i.on{animation:eqKick .17s ease-out}
+@keyframes eqRise{0%{transform:scaleY(.2)}55%{transform:scaleY(1.35)}100%{transform:scaleY(1)}}
+@keyframes eqDrop{0%{transform:scaleY(1.15);background:var(--c);opacity:1}100%{transform:scaleY(1);opacity:1}}
+@keyframes eqKick{0%{transform:scaleY(1)}35%{transform:scaleY(calc(1 + var(--k,.55) * .45))}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#sbar .dots.eq i{animation:none!important}}
+/* meter picker in settings */
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.meters button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#e6eaee}
+.meters button.on{border-color:var(--blue);background:rgba(10,132,255,.14);box-shadow:0 0 0 1px var(--blue)}
+.meters .mini{display:flex;gap:2px;align-items:flex-end;height:22px;margin-bottom:4px}
+.meters .mini i{width:5px;height:calc(4px + var(--i) * 3px);border-radius:1.5px}
+.meters b{font-size:12.5px;font-weight:650}.meters small{font-size:10px;color:#9aa3ad;text-align:center;line-height:1.2}
+/* Save, pinned to the bottom of the settings sheet */
+.savebar{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:18px -16px calc(-20px - env(safe-area-inset-bottom));padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(31,33,36,0),#1f2124 34%)}
+.savebar button{width:100%;height:50px;border-radius:25px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:700;letter-spacing:.2px;box-shadow:0 6px 18px -6px rgba(10,132,255,.7)}
+.savebar button:active{transform:scale(.98);filter:brightness(1.1)}
