@@ -1,0 +1,8 @@
+{
+ "note": "Kids Mode Watch batches. status: draft (only shown in review mode) or live. A batch unlocks when the one before it is watched and 'gap' days have passed. Each video must be watched and approved by a person before status becomes live.",
+ "gap": 2,
+ "batches": [
+  {"id": "test-1", "theme": "Test", "age": "3-5", "status": "draft", "next": "k-animals",
+   "videos": [{"yt": "1Ziku4FLka4", "t": "Good Morning, Mr. Rooster (test, not yet approved)", "ch": "Super Simple Songs"}]}
+ ]
+}

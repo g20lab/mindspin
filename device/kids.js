@@ -2,6 +2,7 @@
    Build It, Games, Animals and Music, our own content only, no live Wikipedia, no web links. Turning it on is instant;
    turning it off needs a grown-up: hold the button for three seconds, then answer a sum. ===== */
 const KIDS = (() => {
+const rewheel = () => { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); commitView(true); } catch (e) {} };
 const on = () => !!store.get('kmode', false);
 window.KIDS_ON = on;
 const ADULT = ROOT.c;
@@ -29,7 +30,8 @@ const KROOT = [
   SH('k-games', 'Games', 'rocket', '#4ea1ff', 'Games you play by tilting or touching. Always on Easy.', games),
   SH('k-animals', 'Animals', 'paw', '#ff7a59', 'Meet the dogs. Press Select and the phone reads you a fact.', dogs),
   SH('k-music', 'Music', 'music', '#b77bff', 'Spin the wheel to make music.', NODES.fidget ? [NODES.fidget] : [])];
-KROOT.forEach(s => { s.parent = 'home'; NODES[s.id] = s; s.c.forEach(k => { if (k === NODES.fidget) return; k.parent = s.id; NODES[k.id] = k; (k.c || []).forEach(x => { x.parent = k.id; NODES[x.id] = x; }); }); });
+if (typeof WATCH !== 'undefined') KROOT.splice(3, 0, WATCH.SHELF);   /* Watch sits between Animals and Music */
+KROOT.forEach(s => { if (s === (typeof WATCH !== 'undefined' && WATCH.SHELF)) return; s.parent = 'home'; NODES[s.id] = s; s.c.forEach(k => { if (k === NODES.fidget) return; k.parent = s.id; NODES[k.id] = k; (k.c || []).forEach(x => { x.parent = k.id; NODES[x.id] = x; }); }); });
 if (NODES.bad) NODES.bad.parent = 'k-build';
 /* ---------- the switch ---------- */
 function apply(first) {
@@ -68,8 +70,8 @@ function lockGuide(auto) {
 function press() { audioInit(); if (!on()) return set(true); lockSheet(); }
 /* grown-up check: hold for three seconds, then a sum */
 function lockSheet() {
-  openSheet(`<h2>Kids Mode is on</h2><p class="note">To turn it off, a grown-up presses and holds this button for 3 seconds.</p>
-    <button id="kHold" class="khold"><i></i><span>Hold to turn off</span></button><div id="kSum"></div><button id="kLock" class="klockb">🔒 Lock MindSpin on this phone</button>
+  openSheet(`<h2>Kids Mode is on</h2><p class="note">Grown-ups: press and hold this button for 3 seconds to turn Kids Mode off or change its settings.</p>
+    <button id="kHold" class="khold"><i></i><span>Hold for grown-ups</span></button><div id="kSum"></div><button id="kLock" class="klockb">🔒 Lock MindSpin on this phone</button>
     <p class="note">Kids Mode shows our own games, Build a Dog, our dog pages and music. Games stay on Easy. Nothing opens the web.</p><p class="note"><b>Tip for the tilt games:</b> if an “Undo” box pops up when your child shakes the phone, turn off Settings › Accessibility › Touch › Shake to Undo.</p>`);
   $('kLock').onclick = () => lockGuide();
   const h = $('kHold'); let t0 = 0, raf = 0;
@@ -82,22 +84,30 @@ function lockSheet() {
 function sum() {
   const a = 6 + ((Math.random() * 9) | 0), b = 5 + ((Math.random() * 9) | 0);
   $('kSum').innerHTML = `<p class="ksq">What is ${a} + ${b}?</p><div class="kin"><input id="kAns" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"><button id="kOk">OK</button></div>`;
-  const i = $('kAns'), go = () => { const ok = +i.value === a + b; i.blur(); i.value = ''; i.remove(); if (ok) { closeSheet(); set(false); } else { toast('Not quite. Ask a grown-up.', 1800); sum(); } };
+  const i = $('kAns'), go = () => { const ok = +i.value === a + b; i.blur(); i.value = ''; i.remove(); if (ok) grownUp(); else { toast('Not quite. Ask a grown-up.', 1800); sum(); } };
   $('kOk').onclick = go; i.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => i.focus(), 50);
+}
+function grownUp() {
+  openSheet(`<h2>Grown-ups</h2><button id="kOff" class="khold" style="background:#c0392b"><span>Turn off Kids Mode</span></button>
+    <button id="kLock2" class="klockb">🔒 Lock MindSpin on this phone</button>${W() ? W().settingsHTML() : ''}<div class="kbtns"><button id="kDone" class="sec">Done, stay in Kids Mode</button></div>`);
+  $('kOff').onclick = () => { closeSheet(); set(false); }; $('kLock2').onclick = () => lockGuide(); $('kDone').onclick = () => { closeSheet(); rewheel(); };
+  if (W()) W().bindSettings($('sheet'));
 }
 /* ---------- reading facts aloud ---------- */
 function say(text) { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.pitch = 1.1; s.speak(u); } catch (e) {} }
-const has = t => t && (t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid));
-function act(t) { if (t.kind === 'kfact') { hap(); say(t.f); return true; } return false; }
+const W = () => typeof WATCH !== 'undefined' ? WATCH : null;
+const has = t => t && (t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid) || !!(W() && W().has(t)));
+function act(t) { if (W() && W().has(t)) return W().act(t); if (t.kind === 'kfact') { hap(); say(t.f); return true; } return false; }
 const pic = b => String(IMG[b] || '').replace(/\/\d+px-([^/]+)$/, '/400px-$1');
 function card(t) {
-  if (t.kind === 'shelf') { const n = t.c.length, w = t.id === 'k-games' ? 'game' : t.id === 'k-animals' ? 'dog' : t.id === 'k-build' ? 'puzzle' : 'toy';
-    return `<div class="kcard kshelf" style="--h:${t.hue}"><div class="kph">${svgI(t.ic.slice(2))}</div><h2>${esc(t.n)}</h2><p class="kfact">${esc(t.line)}</p>${hintL(n + ' ' + w + (n === 1 ? '' : 's') + ' inside. Turn the middle ring, then press Select.')}</div>`; }
+  if (W() && W().has(t)) return W().card(t);
+  if (t.kind === 'shelf') { const cc = t.c, n = cc.filter(x => x.kind !== 'kwatch').length, w = t.id === 'k-games' ? 'game' : t.id === 'k-animals' ? 'dog' : t.id === 'k-build' ? 'puzzle' : t.id === 'k-watch' ? 'video' : 'toy';
+    return `<div class="kcard kshelf" style="--h:${t.hue}"><div class="kph">${svgI(t.ic.slice(2))}</div><h2>${esc(t.n)}</h2><p class="kfact">${esc(t.line)}</p>${hintL(n ? n + ' ' + w + (n === 1 ? '' : 's') + ' inside. Turn the middle ring, then press Select.' : t.id === 'k-watch' ? 'Turn the middle ring to see what’s next.' : '')}</div>`; }
   const d = t.kind === 'kdog' ? t : NODES['ka-' + t.kb.slice(3)], p = pic(t.kb);
   const body = t.kind === 'kdog' ? `<ol class="kfacts">${t.c.map(x => `<li>${esc(x.f)}</li>`).join('')}</ol>` : `<p class="kfact">${esc(t.f)}</p>`;
   return `<div class="kcard">${p ? `<img src="${esc(p)}" alt="${esc(d.n)}">` : `<div class="kph">${svgI('paw')}</div>`}<h2>${esc(d.n)}${t.kind === 'kfact' ? ' <em>' + (t.i + 1) + ' of 3</em>' : ''}</h2>${body}
     ${hintL(t.kind === 'kdog' ? 'Press Select, then turn the inner ring for each fact.' : 'Press Select to hear it.')}</div>`; }
-const verb = t => t.kind === 'kfact' ? 'Hear it' : 'Enter';
+const verb = t => W() && W().has(t) ? W().verb(t) : t.kind === 'kfact' ? 'Hear it' : 'Enter';
 function fallback(n) { return KROOT.filter(x => x.id !== n.id).map(x => portal(n.id + 'f', x.id)); }
 function shuffle() { const pool = games.map(g => g.id).concat(dogs.map(d => d.id), NODES.bad ? ['bad'] : []);
   const id = pool[(Math.random() * pool.length) | 0], pl = placement(id); if (!pl) return; pushHist(); clunk(); S.frame = pl.frame; fillRings(0); setFocus(Math.max(0, Math.min(2, pl.focus))); S.shuffle = true;
