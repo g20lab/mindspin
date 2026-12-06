@@ -1,0 +1,317 @@
+{
+ "id": "dg-siberian-husky",
+ "status": "draft",
+ "hook": "An Arctic sled dog of the Chukchi people that became a hero in the race to save a town, and still howls instead of barking.",
+ "sources": {
+  "akc": {
+   "title": "Siberian Husky: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/siberian-husky/"
+  },
+  "wp": {
+   "title": "Siberian Husky",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/Siberian_Husky"
+  }
+ },
+ "story": [
+  {
+   "p": "The Siberian Husky was first bred by the Chukchi people of the Chukchi Peninsula, in the far east of Siberia, as sled dogs and as companions for their families. Their dogs had to pull light loads over long distances, at a steady pace, in bitter cold, on very little food.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "The Siberian Husky was originally developed by the Chukchi people of the Chukchi Peninsula in eastern Siberia."
+    },
+    {
+     "s": "akc",
+     "q": "were kept as companion dogs for their families as well as endurance sled dogs"
+    },
+    {
+     "s": "akc",
+     "q": "capable of traveling long distances at moderate speed, carrying a light load in low temperatures with a minimum expenditure of energy"
+    }
+   ]
+  },
+  {
+   "p": "The Chukchi gave English a phrase, too: a “three dog night”, a night so cold you would need three dogs in bed with you to keep warm, comes from them. And genetic studies show the Husky's ancestors picked up 1 to 3% of their DNA from a long-extinct Arctic wolf, the Taimyr wolf.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "The phrase three dog night, meaning it is so cold that one would need three dogs in bed with them to keep warm, originated with the Chukchi"
+    },
+    {
+     "s": "wp",
+     "q": "admixture of between 1 and 3% between the Taymyr wolf population and the ancestral dog population"
+    }
+   ]
+  },
+  {
+   "p": "In 1908, during the gold rush, the dogs were brought to Nome, Alaska. Locals mocked them as “Siberian rats”, because at 18 to 23 kg they were half the size of the freight dogs of the day. Then they started winning races. In 1910 a Husky team driven by John “Iron Man” Johnson won the 400-mile All Alaska Sweepstakes, and the breed took most of Alaska's racing titles for the rest of the decade.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "They were brought to Nome, Alaska in 1908 to serve as working sled dogs"
+    },
+    {
+     "s": "wp",
+     "q": "The people of Nome referred to Siberian Huskies as \"Siberian Rats\""
+    },
+    {
+     "s": "akc",
+     "q": "In 1910, a team of Siberian Huskies driven by John \"Iron Man\" Johnson won the grueling 400-mile All Alaska Sweepstakes Race"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "The serum run",
+   "ps": [
+    {
+     "p": "In 1925 the town of Nome was struck by diphtheria, and the medicine it needed was hundreds of miles away. Teams of sled dogs carried the serum from Nenana to Nome in a relay of more than 600 miles, a journey remembered as the Great Race of Mercy.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "In 1925, the city of Nome, AK was stricken by a diphtheria epidemic"
+      },
+      {
+       "s": "wp",
+       "q": "to deliver diphtheria serum from Nenana over 600 miles to Nome"
+      },
+      {
+       "s": "wp",
+       "q": "the \"Great Race of Mercy\", the 1925 serum run to Nome"
+      }
+     ]
+    },
+    {
+     "p": "The longest and most dangerous stretch, 264 miles (422 km), was run by Leonhard Seppala and his lead dog Togo. The last leg was run by Gunnar Kaasen, whose lead dog was Balto. Balto became the famous one, starring in a 1995 animated film; Togo got his own film in 2019.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "the longest (264 miles or 422 km) and most dangerous segment of the run covered by Leonhard Seppala and his sled team lead dog Togo"
+      },
+      {
+       "s": "wp",
+       "q": "Gunnar Kaasen was the final musher"
+      },
+      {
+       "s": "wp",
+       "q": "the 1995 animated film Balto"
+      },
+      {
+       "s": "wp",
+       "q": "The event is depicted in the 2019 film Togo."
+      }
+     ]
+    },
+    {
+     "p": "The serum run made the breed famous, and Togo's legacy lives on in the dogs themselves: most American Huskies descend from Seppala's dogs, especially Togo, and from dogs imported from Siberia in 1930. Huskies later served in the US Army's Arctic search-and-rescue unit in the Second World War and on Admiral Byrd's Antarctic expeditions.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Siberian Huskies gained mass popularity with the story of the \"Great Race of Mercy\""
+      },
+      {
+       "s": "wp",
+       "q": "almost entirely the descendants of the 1930 Siberia imports and of Leonhard Seppala's dogs, particularly Togo"
+      },
+      {
+       "s": "akc",
+       "q": "Siberian Huskies served valiantly in the Army's Arctic Search & Rescue Unit of the Air Transport Command during WWII and in the Byrd Antarctic expeditions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Built for the cold",
+   "ps": [
+    {
+     "p": "A Husky's coat is thicker than most dogs'. It has a dense, finely wavy undercoat beneath longer, straight guard hairs, and it lets the dog withstand temperatures as low as −50 to −60 °C. It also reflects heat in summer.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "A Siberian Husky has a double coat that is thicker than that of most other dog breeds."
+      },
+      {
+       "s": "wp",
+       "q": "a dense, finely wavy undercoat and a longer topcoat of thicker, straight guard hairs"
+      },
+      {
+       "s": "wp",
+       "q": "It is able to withstand temperatures as low as −50 to −60 °C"
+      },
+      {
+       "s": "wp",
+       "q": "also reflects heat in the summer"
+      }
+     ]
+    },
+    {
+     "p": "The thick, furry tail doubles as a scarf. A sleeping Husky curls up and wraps its tail over its nose, a pose fans call the “Siberian swirl”. When the dog is excited, the tail curves up in a sickle shape.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "When curled up to sleep the Siberian Husky will cover its nose for warmth, often referred to as the \"Siberian Swirl\"."
+      },
+      {
+       "s": "wp",
+       "q": "curved upward in a \"sickle\" shape when excited or interested in something"
+      }
+     ]
+    },
+    {
+     "p": "Huskies are medium-sized and light: males stand about 53 to 60 cm (21 to 23.5 in) and weigh up to 27 kg (60 lb), clearly smaller than their burly cousin the Alaskan Malamute. They are bred to stay lean, and keep a healthy weight on less food than other dogs their size.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "21-23.5 inches (male)"
+      },
+      {
+       "s": "akc",
+       "q": "Tipping the scales at no more than 60 pounds, they are noticeably smaller and lighter than their burly cousin, the Alaskan Malamute."
+      },
+      {
+       "s": "akc",
+       "q": "they maintain a healthy weight on less food as compared to other breeds of the same size"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Eyes, masks and colours",
+   "ps": [
+    {
+     "p": "The almond-shaped eyes can be brown or blue, one of each, or even two colours in one eye, and all of these are allowed. Their expression is keen, friendly and a little mischievous.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "almond-shaped eyes can be either brown or blue"
+      },
+      {
+       "s": "wp",
+       "q": "one of each or particoloured are acceptable"
+      },
+      {
+       "s": "akc",
+       "q": "convey a keen but amiable and even mischievous expression"
+      }
+     ]
+    },
+    {
+     "p": "Coats come in black and white, copper red and white, grey and white, pure white and more, often with white legs, a white tail tip and striking facial masks. In winter some Huskies' noses fade to pink, a harmless change called snow nose.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Example coat colors are black and white, copper-red and white, grey and white, pure white"
+      },
+      {
+       "s": "wp",
+       "q": "often with white paws and legs, facial markings, and tail tip"
+      },
+      {
+       "s": "wp",
+       "q": "Siberian Huskies can exhibit what is called \"snow nose\" or \"winter nose\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Living with a Husky",
+   "ps": [
+    {
+     "p": "Huskies are friendly and gentle, rarely bark and often howl instead. Some imitate sirens and even human speech. They need the company of people and other dogs; their urge to be part of a pack is very strong.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The character of the Siberian Husky is friendly and gentle."
+      },
+      {
+       "s": "wp",
+       "q": "The Husky usually howls instead of barking."
+      },
+      {
+       "s": "wp",
+       "q": "They are known to mimic high-frequency noises, such as ambulance sirens, as well as human speech."
+      },
+      {
+       "s": "wp",
+       "q": "their need to feel as part of a pack is very strong"
+      }
+     ]
+    },
+    {
+     "p": "They were bred to run, and will at every chance. A Husky must be kept on a lead, in a harness or behind a fence, and they are famous escape artists that dig under, chew through or jump over fences; a 6-foot fence is recommended. They need a lot of exercise and are happiest with a job, such as pulling, rally or agility.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Siberians were bred to run and will do so at every opportunity; it is vital to keep the dog on a leash, in harness, or in a fenced yard at all times."
+      },
+      {
+       "s": "wp",
+       "q": "which can include digging under, chewing through, or even jumping over fences"
+      },
+      {
+       "s": "wp",
+       "q": "A 6 ft (1.83 m) fence is recommended for this breed as a pet"
+      },
+      {
+       "s": "akc",
+       "q": "They are a working breed and happiest when they have a function to perform."
+      }
+     ]
+    },
+    {
+     "p": "They are easy to keep clean: Huskies are fastidious, free of doggy odour and need only a few baths a year. But they shed their undercoat twice a year, and then it must be raked out with a pin brush and comb.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "He is by nature fastidiously clean and is free from body odor."
+      },
+      {
+       "s": "akc",
+       "q": "often need only a few baths a year"
+      },
+      {
+       "s": "akc",
+       "q": "The undercoat is shed twice a year"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health",
+   "ps": [
+    {
+     "p": "Huskies are generally healthy and long-lived, often active well into old age, and hip dysplasia and eye disease are relatively uncommon. The main inherited problems are eye conditions such as juvenile cataracts and progressive retinal atrophy, and seizures. A 2024 UK study found a life expectancy of 11.9 years.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Siberian Huskies are generally a healthy, relatively long-lived breed"
+      },
+      {
+       "s": "akc",
+       "q": "The incidence of hip dysplasia and eye disease is relatively low"
+      },
+      {
+       "s": "wp",
+       "q": "such as seizures and defects of the eye (juvenile cataracts, corneal dystrophy, canine glaucoma and progressive retinal atrophy)"
+      },
+      {
+       "s": "wp",
+       "q": "A 2024 UK study found a life expectancy of 11.9 years"
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  }
+ ]
+}
