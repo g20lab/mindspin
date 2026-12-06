@@ -30,8 +30,9 @@ const KROOT = [
   SH('k-games', 'Games', 'rocket', '#4ea1ff', 'Games you play by tilting or touching. Always on Easy.', games),
   SH('k-animals', 'Animals', 'paw', '#ff7a59', 'Meet the dogs. Press Select and the phone reads you a fact.', dogs),
   SH('k-music', 'Music', 'music', '#b77bff', 'Spin the wheel to make music.', NODES.fidget ? [NODES.fidget] : [])];
-if (typeof WATCH !== 'undefined') KROOT.splice(3, 0, WATCH.SHELF);   /* Watch sits between Animals and Music */
-KROOT.forEach(s => { if (s === (typeof WATCH !== 'undefined' && WATCH.SHELF)) return; s.parent = 'home'; NODES[s.id] = s; s.c.forEach(k => { if (k === NODES.fidget) return; k.parent = s.id; NODES[k.id] = k; (k.c || []).forEach(x => { x.parent = k.id; NODES[x.id] = x; }); }); });
+if (typeof WATCH !== 'undefined') KROOT.splice(3, 0, WATCH.SHELF);
+if (typeof STORIES !== 'undefined') KROOT.splice(1, 0, STORIES.SHELF);   /* Stories sits next to Build It */   /* Watch sits between Animals and Music */
+KROOT.forEach(s => { if (s === (typeof WATCH !== 'undefined' && WATCH.SHELF) || s === (typeof STORIES !== 'undefined' && STORIES.SHELF)) return; s.parent = 'home'; NODES[s.id] = s; s.c.forEach(k => { if (k === NODES.fidget) return; k.parent = s.id; NODES[k.id] = k; (k.c || []).forEach(x => { x.parent = k.id; NODES[x.id] = x; }); }); });
 if (NODES.bad) NODES.bad.parent = 'k-build';
 /* ---------- the switch ---------- */
 function apply(first) {
@@ -95,19 +96,20 @@ function grownUp() {
 }
 /* ---------- reading facts aloud ---------- */
 function say(text) { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.pitch = 1.1; s.speak(u); } catch (e) {} }
-const W = () => typeof WATCH !== 'undefined' ? WATCH : null;
-const has = t => t && (t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid) || !!(W() && W().has(t)));
-function act(t) { if (W() && W().has(t)) return W().act(t); if (t.kind === 'kfact') { hap(); say(t.f); return true; } return false; }
+const W = () => typeof WATCH !== 'undefined' ? WATCH : null, ST = () => typeof STORIES !== 'undefined' ? STORIES : null;
+const has = t => t && (t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid) || !!(W() && W().has(t)) || !!(ST() && ST().has(t)));
+function act(t) { if (W() && W().has(t)) return W().act(t); if (ST() && ST().has(t)) return ST().act(t); if (t.kind === 'kfact') { hap(); say(t.f); return true; } return false; }
 const pic = b => String(IMG[b] || '').replace(/\/\d+px-([^/]+)$/, '/400px-$1');
 function card(t) {
   if (W() && W().has(t)) return W().card(t);
-  if (t.kind === 'shelf') { const cc = t.c, n = cc.filter(x => x.kind !== 'kwatch').length, w = t.id === 'k-games' ? 'game' : t.id === 'k-animals' ? 'dog' : t.id === 'k-build' ? 'puzzle' : t.id === 'k-watch' ? 'video' : 'toy';
+  if (ST() && ST().has(t)) return ST().card(t);
+  if (t.kind === 'shelf') { const cc = t.c, n = cc.filter(x => x.kind !== 'kwatch').length, w = t.id === 'k-games' ? 'game' : t.id === 'k-animals' ? 'dog' : t.id === 'k-build' ? 'puzzle' : t.id === 'k-watch' ? 'video' : t.id === 'k-stories' ? 'book' : 'toy';
     return `<div class="kcard kshelf" style="--h:${t.hue}"><div class="kph">${svgI(t.ic.slice(2))}</div><h2>${esc(t.n)}</h2><p class="kfact">${esc(t.line)}</p>${hintL(n ? n + ' ' + w + (n === 1 ? '' : 's') + ' inside. Turn the middle ring, then press Select.' : t.id === 'k-watch' ? 'Turn the middle ring to see what’s next.' : '')}</div>`; }
   const d = t.kind === 'kdog' ? t : NODES['ka-' + t.kb.slice(3)], p = pic(t.kb);
   const body = t.kind === 'kdog' ? `<ol class="kfacts">${t.c.map(x => `<li>${esc(x.f)}</li>`).join('')}</ol>` : `<p class="kfact">${esc(t.f)}</p>`;
   return `<div class="kcard">${p ? `<img src="${esc(p)}" alt="${esc(d.n)}">` : `<div class="kph">${svgI('paw')}</div>`}<h2>${esc(d.n)}${t.kind === 'kfact' ? ' <em>' + (t.i + 1) + ' of 3</em>' : ''}</h2>${body}
     ${hintL(t.kind === 'kdog' ? 'Press Select, then turn the inner ring for each fact.' : 'Press Select to hear it.')}</div>`; }
-const verb = t => W() && W().has(t) ? W().verb(t) : t.kind === 'kfact' ? 'Hear it' : 'Enter';
+const verb = t => W() && W().has(t) ? W().verb(t) : ST() && ST().has(t) ? ST().verb(t) : t.kind === 'kfact' ? 'Hear it' : 'Enter';
 function fallback(n) { return KROOT.filter(x => x.id !== n.id).map(x => portal(n.id + 'f', x.id)); }
 function shuffle() { const pool = games.map(g => g.id).concat(dogs.map(d => d.id), NODES.bad ? ['bad'] : []);
   const id = pool[(Math.random() * pool.length) | 0], pl = placement(id); if (!pl) return; pushHist(); clunk(); S.frame = pl.frame; fillRings(0); setFocus(Math.max(0, Math.min(2, pl.focus))); S.shuffle = true;

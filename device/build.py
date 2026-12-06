@@ -75,12 +75,13 @@ k = eng.index('\n{\n') + 3   # the engine is one block; the groove library goes 
 eng = eng[:k] + (here / 'beats.js').read_text() + '\n' + eng[k:]
 if '--preview' in sys.argv:   # DogSpin (preview): its module goes in just before the wheel is built; its skeleton is baked in, its fact sheets ship beside the page
     mark = 'buildWheel(); setScr(S.scr, true);'; j = eng.index(mark)
-    eng = eng[:j] + (here / 'dogspin.js').read_text() + '\n' + (here / 'games.js').read_text() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
+    eng = eng[:j] + (here / 'dogspin.js').read_text() + '\n' + (here / 'games.js').read_text() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'stories.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
     dsk = here.parent / 'dogspin' / 'build'
     js = 'window.DOG_SKEL=' + (dsk / 'skeleton.json').read_text() + ';\n' + js
     (out / 'dogs').mkdir(parents=True, exist_ok=True); (out / 'dogs' / 'breeds.json').write_text((dsk / 'breeds.json').read_text())
     import time; bid = time.strftime('%Y%m%d%H%M%S'); js = 'window.BUILD_ID=' + json.dumps(bid) + ';\n' + js; (out / 'version.txt').write_text(bid)
-    (out / 'watch.json').write_text((here / 'watch.json').read_text())   # Kids Mode's Watch batches: updated here, picked up by every phone without a new build
+    (out / 'watch.json').write_text((here / 'watch.json').read_text())
+    import shutil; shutil.copytree(here / 'stories', out / 'stories', dirs_exist_ok=True)   # Stories: public-domain book pictures   # Kids Mode's Watch batches: updated here, picked up by every phone without a new build
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js')) + '\n' + eng
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
 (out / 'index.html').write_text(html)
