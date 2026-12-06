@@ -411,3 +411,17 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #sheet .llist{display:grid;gap:6px;max-height:52vh;overflow:auto}#sheet .lrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px}
 #sheet .lrow button{min-width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:15px}#sheet .lrow button.lplay{background:#ffd166;color:#1a1406;border:0}#sheet .lrow button.sure{background:#c0392b;font-size:12px;padding:0 8px}
 #sheet .lmeta{flex:1;min-width:0}#sheet .lmeta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet .lmeta small{color:#9aa3ad;font-size:12px}
+/* Build a Dog */
+#screen .bad{display:flex;flex-direction:column;height:100%;padding:8px 12px 6px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 70%,#3a5f2e 0,#22381c 60%,#141f12 100%)}
+#screen .bad svg{display:block;width:100%;height:100%}#screen .badtop{display:flex;gap:8px;align-items:stretch;height:30%}
+#screen .badtgt{flex:0 0 42%;background:#fff8e8;border-radius:14px;padding:4px;position:relative;box-shadow:0 0 0 3px #ffd166}#screen .badtgt svg{height:calc(100% - 14px)}#screen .badtgt span{display:block;font:800 10px Inter,system-ui,sans-serif;color:#6b4a1f;text-align:center;line-height:12px}
+#screen .badchk{flex:1;display:flex;flex-wrap:wrap;gap:4px;align-content:center}#screen .badchk span{font:700 11px Inter,system-ui,sans-serif;color:rgba(255,255,255,.6);background:rgba(0,0,0,.25);border-radius:9px;padding:3px 7px}#screen .badchk span.ok{color:#173d10;background:#9be37f}
+#screen .badbig{flex:1;min-height:0;margin-top:4px}#screen .badbig.prev svg{filter:drop-shadow(0 0 6px rgba(255,209,102,.7))}
+#screen .badmsg{font:800 15px Inter,system-ui,sans-serif;color:#fff;text-align:center;padding:4px 0}
+#screen .badp .badbig{flex:1}#screen .badtitle{font:900 24px Inter,system-ui,sans-serif;color:#fff;text-align:center;margin:2px 0}#screen .badtitle em{font-style:normal;color:#9be37f;font-size:15px}
+#screen .badwin{position:relative;overflow:hidden}#screen .badwin .badbig{flex:0 0 34%}#screen .badfact{font:600 14px/1.35 Inter,system-ui,sans-serif;color:#fff;text-align:center;margin:4px 6px}
+#screen .badphoto{display:flex;align-items:center;gap:8px;justify-content:center}#screen .badphoto img{height:70px;width:90px;object-fit:cover;border-radius:10px;border:2px solid #fff}#screen .badphoto span{font:700 12px Inter,system-ui,sans-serif;color:#ffd166}
+#screen .badconf{position:absolute;inset:0;pointer-events:none}#screen .badconf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:badc 2.2s linear infinite}
+#screen .badconf i:nth-child(6n+1){left:8%;background:#ff6b6b;animation-delay:0s}#screen .badconf i:nth-child(6n+2){left:24%;background:#ffd166;animation-delay:.3s}#screen .badconf i:nth-child(6n+3){left:40%;background:#4ecdc4;animation-delay:.6s}#screen .badconf i:nth-child(6n+4){left:58%;background:#a78bfa;animation-delay:.15s}#screen .badconf i:nth-child(6n+5){left:74%;background:#9be37f;animation-delay:.45s}#screen .badconf i:nth-child(6n){left:90%;background:#ff9f43;animation-delay:.75s}
+#screen .badconf i:nth-child(n+7){animation-duration:2.8s}#screen .badconf i:nth-child(n+13){animation-duration:1.8s;margin-left:3%}
+@keyframes badc{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(420px) rotate(540deg)}}
