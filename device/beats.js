@@ -9,7 +9,7 @@ const QUAL = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], 
   sus: [0, 5, 7], 5: [0, 7, 12], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], hij: [0, 1, 4, 7] };
 /* A filtered, optionally detuned synth voice: the building block for pads, stabs, reese and leads. */
 function syn(f, dur, gain, o) {
-  o = o || {}; if (VOICES > 160 && dur > .5) dur = .5 + (dur - .5) * Math.max(.25, 1 - (VOICES - 160) / 200);   /* busy mix: pads and tails shorten */
+  o = o || {};
   const t = AC.currentTime + AT0 + (o.at || 0), out = AC.createGain(), lp = AC.createBiquadFilter();
   lp.type = 'lowpass'; lp.Q.value = o.q || 1; lp.frequency.setValueAtTime(o.cut || 2400, t); if (o.cut2) lp.frequency.exponentialRampToValueAtTime(o.cut2, t + (o.sweep || dur));
   const a = o.att || .006, peak = Math.max(.0002, gain * GM);
@@ -17,8 +17,10 @@ function syn(f, dur, gain, o) {
   if (o.sus) out.gain.setValueAtTime(peak, t + Math.max(a, dur - (o.rel || .1)));
   out.gain.exponentialRampToValueAtTime(.0001, t + dur);
   lp.connect(out); out.connect(dest());
-  if (o.lfo) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.lfo; lg.gain.value = o.lfoAmt || 900; l.connect(lg); lg.connect(lp.frequency); l.start(t); l.stop(t + dur + .05); }
-  (o.det || [0]).forEach(c => { const os = AC.createOscillator(); os.type = o.type || 'sawtooth'; os.frequency.value = f; os.detune.value = c; os.connect(lp); VOICES++; os.onended = () => VOICES--; os.start(t); os.stop(t + dur + .05); });
+  const oscs = [];   /* the whole voice (all its detuned oscillators and its LFO) is one entry in the voice budget, so stealing silences all of it */
+  (o.det || [0]).forEach(c => { const os = AC.createOscillator(); os.type = o.type || 'sawtooth'; os.frequency.value = f; os.detune.value = c; os.connect(lp); oscs.push(os); });
+  if (o.lfo) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.lfo; lg.gain.value = o.lfoAmt || 900; l.connect(lg); lg.connect(lp.frequency); oscs.push(l); }
+  vreg(oscs, out, t); oscs.forEach(os => { os.start(t); os.stop(t + dur + .05); });
 }
 const partials = (f, list, a) => list.forEach(([m, g, du]) => tone('sine', f * m, null, du, g * a));
 const chordEach = (ms, fn) => (Array.isArray(ms) ? ms : [ms]).forEach((m, i) => fn(mtof(m), i));

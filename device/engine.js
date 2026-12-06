@@ -240,6 +240,8 @@ function kidsRaw(n) {
   if (n.kind === 'bead') return n.ring < 2 ? BEADS[n.ring + 1] : [];
   if (n.mine) return WHEEL.map(id => portal('mine', id));
   if (n.kind === 'cart') return n.c;
+  if (n.dog) { dogLoad(); return n.c; }
+  if (n.kind === 'breed') return breedKids(n);
   if (n.kind === 'move' && n.canon && LIVE && !CANON_LOADED[n.canon]) loadCanon(n.canon);
   if (n.kind === 'slice') return sliceKids(n);
   if (n.kind === 'wiki') return wikiKids(n);
@@ -573,17 +575,27 @@ const live_ = () => AC && AC.state === 'running';
 let NOISE2 = null;
 function noiseBuf() { if (!NOISE2) { const n = Math.floor(AC.sampleRate * 1.6); NOISE2 = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE2.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } return NOISE2; }
 let GM = 1;   // gain multiplier: the backing beat plays a touch under your own hits
+/* Voice stealing (preview). A phone has a fixed audio budget: hundreds of ringing notes (grooves, chimes, loop layers) choke it and it goes
+   silent. Every sound registers here; past the budget, the oldest sound that is already playing fades out in ~15 ms to make room.
+   New sounds, above all your live spins, always play, and the load on the phone stays bounded however many layers you stack. */
+const VQ = [], VBUDGET = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ? 72 : 140;
+function vreg(src, g, t0) {
+  VOICES++; const all = [].concat(src), v = { src: all, g, t0 }; VQ.push(v);
+  all[0].onended = () => { VOICES--; const i = VQ.indexOf(v); if (i >= 0) VQ.splice(i, 1); };
+  if (!SIMPLE) return; const now = AC.currentTime;
+  while (VQ.length > VBUDGET) { const i = VQ.findIndex(x => x.t0 <= now && !x.dead); if (i < 0) break; const x = VQ[i]; x.dead = true; VQ.splice(i, 1);
+    try { x.g.gain.cancelScheduledValues(now); x.g.gain.setTargetAtTime(0, now, .005); } catch (e) {} x.src.forEach(o => { try { o.stop(now + .04); } catch (e) {} }); }
+}
 function tone(type, f0, f1, dur, gain, at, glide) {   // one synthesised note with a pitch sweep
-  if (SIMPLE && VOICES > 160 && dur > .3) dur = .3 + (dur - .3) * Math.max(.2, 1 - (VOICES - 160) / 200);   /* busy mix: long tails ring shorter */
   const t = AC.currentTime + AT0 + (at || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type;
   o.frequency.setValueAtTime(f0, t); if (f1 && f1 !== f0) o.frequency[glide === 'lin' ? 'linearRampToValueAtTime' : 'exponentialRampToValueAtTime'](f1, t + dur);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, gain * GM), t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); g.connect(dest()); VOICES++; o.onended = () => VOICES--; o.start(t); o.stop(t + dur + .02); return o;
+  o.connect(g); g.connect(dest()); vreg(o, g, t); o.start(t); o.stop(t + dur + .02); return o;
 }
 function hiss(type, f0, f1, dur, gain, at, q) {         // filtered noise with a sweep
   const t = AC.currentTime + AT0 + (at || 0), src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   src.buffer = noiseBuf(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(Math.max(.0002, gain * GM), t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); src.start(t); src.stop(t + dur + .02);
+  g.gain.setValueAtTime(Math.max(.0002, gain * GM), t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); src.connect(f); f.connect(g); g.connect(dest()); if (SIMPLE) vreg(src, g, t); src.start(t); src.stop(t + dur + .02);
 }
 /* FidgetSpin sound packs: the same 18 packs as SpinDeck (deck/audio.js). Each is one family; the four rings are its voices, low (outer) to high (inner).
    The adapters let the shared pack code run on this engine's synth helpers. */
@@ -594,7 +606,7 @@ function PL(f, dur, gain, o, type, open) {
   os.type = type || 'sawtooth'; os.frequency.value = f; lp.type = 'lowpass'; lp.Q.value = 2;
   lp.frequency.setValueAtTime(Math.min(16000, f * (open || 8)), t); lp.frequency.exponentialRampToValueAtTime(Math.max(60, f * 1.1), t + dur * .6);
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  os.connect(lp); lp.connect(g); g.connect(dest()); VOICES++; os.onended = () => VOICES--; os.start(t); os.stop(t + dur + .03);
+  os.connect(lp); lp.connect(g); g.connect(dest()); vreg(os, g, t); os.start(t); os.stop(t + dur + .03);
 }
 const PACKS = (() => {
 const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
@@ -753,14 +765,14 @@ function grooveTick() {
       else if (tr.t === 'n') m = root + (tr.o || 0) + parseInt(c, 36);
       else { g *= c === 'X' ? 1.2 : 1; m = QUAL[ch[1]].map(x => root + (tr.o || 0) + x); }
       const play = recOn ? beatRec(tr.v, g, at, st, m) : true;
-      if (play) { GM = g; DEST = B.bus; KIT[tr.v](m); DEST = null; GM = 1; }
+      if (play) { GM = g; DEST = B.bus; try { KIT[tr.v](m); } catch (e) {} finally { DEST = null; GM = 1; } }
     }
     AT0 = 0; if (st % div === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
   }
   B.from = end;
 }
 function beatPulse(down) { const c = $('cbtn'); if (!c || !inFidget()) return; c.classList.remove('beat', 'down'); void c.getBBox(); c.classList.add('beat'); if (down) c.classList.add('down'); }
-function beatSay() { if (SIMPLE) beatUI(); if (!B.on) return fmsg('Beat off. Press Select to start one.'); if (SIMPLE) return fmsg(`${GS().n} · ${GS().f} · ${Math.round(B.bpm)} BPM · Select: next · hold: stop`); fmsg(`${BEATS[B.i].n} · ${Math.round(B.bpm)} BPM · ${KITS[S.kit || 0].n} kit · Select: next · hold: stop`); }
+function beatSay() { if (SIMPLE) beatUI(); if (!B.on) return fmsg('Beat off. Press Select to start one.'); if (SIMPLE) return fmsg(`${GS().n} · ${Math.round(B.bpm)} BPM${(S.tempo || 0) ? ' (' + TEMPO[S.tempo][0].toLowerCase() + ')' : ''} · Select: next · hold: stop`); fmsg(`${BEATS[B.i].n} · ${Math.round(B.bpm)} BPM · ${KITS[S.kit || 0].n} kit · Select: next · hold: stop`); }
 function beatNext() {
   audioInit(); hap();
   if (SIMPLE) return beatPick(B.on ? (B.si + 1) % STYLES.length : B.si);
@@ -773,9 +785,19 @@ function beatNext() {
   beatSay(); updateVerb();
 }
 /* Start (or switch to) one groove. Switching keeps the beat grid, so the change lands in time; with a loop, the tempo fits the loop. */
+/* Tempo (preview): a toggle beside the beat. Speeds are relative to each groove's own tempo, so salsa stays salsa, only slower. */
+const TEMPO = [['Normal', 1], ['Slow', .8], ['Slower', .65], ['Half', .5], ['Fast', 1.15]];
+const tf = () => (TEMPO[S.tempo || 0] || TEMPO[0])[1];
+function tempoNext() {
+  if (L.len) { toast('The tempo is locked to your loop. Clear the loop (Stop twice) to change it.', 3200); return; }
+  S.tempo = ((S.tempo || 0) + 1) % TEMPO.length; store.set('tempo', S.tempo);
+  if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; }
+  hap(); beatSay();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.btempo'); if (!b) return; e.stopPropagation(); tempoNext(); });
 function beatPick(i) {
   audioInit(); const was = B.on, G = STYLES[i], bpb = G.bpb || 4; B.si = i; store.set('groove', G.id);
-  let bpm = G.bpm; if (L.len) { const n = Math.max(1, Math.round(L.len / (bpb * 60 / bpm))); bpm = n * bpb * 60 / L.len; }
+  let bpm = G.bpm * tf(); if (L.len) { const n = Math.max(1, Math.round(L.len / (bpb * 60 / bpm))); bpm = n * bpb * 60 / L.len; }
   if (!was) { B.on = true; B.i = 0; B.bpm = bpm;
     if (L.len && (L.st === 'play' || L.st === 'dub')) B.start = L.start; else B.start = now_() + .06;
     B.from = now_(); clearInterval(B.timer); B.timer = setInterval(beatTick, 25); beatTick(); }
@@ -784,6 +806,7 @@ function beatPick(i) {
 }
 function beatUI() {
   document.querySelectorAll('.bt').forEach(b => { const on = B.on && +b.dataset.bt === B.si; b.classList.toggle('on', on); if (on) b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
+  document.querySelectorAll('.btempo').forEach(b => { b.innerHTML = `<small>Tempo</small>${TEMPO[S.tempo || 0][0]}`; b.classList.toggle('on', (S.tempo || 0) !== 0); });
   document.querySelectorAll('.bnow').forEach(b => { b.innerHTML = B.on ? `<small>${esc(GS().f)}</small>${esc(GS().n)}` : '<small>Beat</small>Off'; b.classList.toggle('on', B.on); });
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-bt]'); if (!b) return; e.stopPropagation(); hap();
@@ -830,7 +853,7 @@ function loopRec(e) {
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
   const lg = SIMPLE ? Math.min(1, 1.15 / Math.sqrt(Math.max(1, L.layer))) : 1;   /* more layers, each a little lower: the sum stays clear and your live playing stays on top */
-  if (e.k) { GM = (e.g || 1) * lg; KIT[e.k](e.m); GM = 1; } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a * lg, null, e.dir || 1);
+  if (e.k) { GM = (e.g || 1) * lg; try { KIT[e.k](e.m); } catch (er) {} finally { GM = 1; } } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a * lg, null, e.dir || 1);
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;
@@ -905,7 +928,7 @@ function egg(k, msg) {
 }
 
 /* ================= state + wheel ================= */
-const S = { skin: store.get('skin', 'Graphite'), meter: store.get('meter', 'Classic'), kit: store.get('kit', 0), kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
+const S = { tempo: store.get('tempo', 0), skin: store.get('skin', 'Graphite'), meter: store.get('meter', 'Classic'), kit: store.get('kit', 0), kids: store.get('kids', true), frame: 'home', focus: 0, scr: store.get('scr', 0), variant: store.get('variant', 'A'), nav: store.get('nav', 1), fsnd: store.get('fsnd', true), pack: store.get('pack', 0), rpack: store.get('rpack', null), rtgt: 0, res: store.get('res', 0), fric: store.get('fric', 1), art: null, list: false, shuffle: false, mem: {}, hist: [], viewId: null };
 const RG = [
   { name: 'Outer', col: '#e8ecf0', r0: 142, r1: 178, rc: 160, slots: 12, ir: 15.5 },
   { name: 'Middle', col: '#9fc7ff', r0: 101, r1: 139, rc: 120, slots: 10, ir: 14.5 },
@@ -1143,6 +1166,7 @@ function screenHTML(it) {
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
   if (t.kind === 'shelf' || t.kind === 'group' || t.kind === 'cart') return dirCard(t);
   if (t.kind === 'note') return `<div class="stub" style="--h:${(NODES[t.parent] || {}).hue || '#555'}"><div class="glyph"><b class="ini">${esc(t.n.slice(0, 2))}</b></div></div><div class="card"><div class="k">${esc(NODES[t.parent].n)} · coming</div><h2>${esc(t.n)}</h2><div class="s">One of the first subjects planned for ${esc(NODES[t.parent].n)}.</div></div>`;
+  if (t.dog || t.kind === 'breed' || t.kind === 'dg-sec' || t.kind === 'dg-realm' || t.kind === 'dg-thread') return dogScreen(t);
   if (t.fidget || t.soon) return portalCard(t);
   if (t.kind === 'work') {
     const fr = t.fr, shape = (t.sh === 'land' || t.sh === 'sea' || t.sh === 'room') ? 'land' : 'port';
@@ -1203,7 +1227,7 @@ function fidgetHTML() {
     <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
-    ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
+    ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><button class="rtg btempo"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
     <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
@@ -1358,6 +1382,7 @@ function showArticle(id) {
     $('article').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
     return;
   }
+  if (t.kind === 'breed') { html = dogSheet(t); if (!html) { S.art = null; return; } }
   if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') {
     const w = t.work || t; if (w.live && !w.ok) { ensureObj(w).then(() => showArticle(id)); return; }
     const f = facets(w), by = w.by ? w.by : w.artist ? w.artist.n + ' (' + [w.artist.nat, w.artist.life].filter(Boolean).join(', ') + ')' : (w.move ? w.move.n : '');
@@ -1373,7 +1398,7 @@ function showArticle(id) {
   $('article').innerHTML = `<button class="ib close" id="aClose" aria-label="Close">${svgI('down')}</button>` + html;
   $('article').scrollTop = 0; $('article').classList.add('on'); $('aClose').onclick = back;
   $('article').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { pushHist(); hideArticle(); jumpTo(b.dataset.go, false); });
-  if (LIVE && $('chapters')) { const w = t.work || t, th = (facets(w).find(x => x.fk === 'threads') || {}).c || [];
+  if (LIVE && $('chapters')) { const w = t.work || t, th = t.kind === 'breed' ? breedKids(t).filter(x => x.kind === 'wiki') : (facets(w).find(x => x.fk === 'threads') || {}).c || [];
     const slots = th.map((n, i) => { const d = document.createElement('section'); d.className = 'chap'; $('chapters').appendChild(d); return d; });
     let left = th.length; if (!left) $('chLoad').remove();
     th.forEach((n, i) => wLoad(n).then(() => { if (S.art !== id) return; slots[i].innerHTML = chapterHTML(n, i);
@@ -1384,7 +1409,7 @@ function hideArticle() { S.art = null; $('article').classList.remove('on'); }
 function openArticle(id) {
   const t = NODES[id];
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) { pushHist(); showArticle(id); return; }
-  if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan') { pushHist(); showArticle(id); return; }
+  if (t.kind === 'work' || t.kind === 'facet' || t.kind === 'chan' || t.kind === 'breed') { pushHist(); showArticle(id); return; }
   // levels above a work: Open shows the list on the screen instead of a page
   setList(true); toast('Turn the ring or tap a row. Select to go in.');
 }
@@ -1536,5 +1561,5 @@ buildWheel(); setScr(S.scr, true);
 S.mem.home = 0;
 if (SIMPLE) { $('app').classList.add('simple'); applySkin(); applyMeter(); } S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { voices: () => VOICES, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { voices: () => VOICES, vq: () => VQ.length, outNode: () => OUT, ac: () => AC, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }

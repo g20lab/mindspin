@@ -353,3 +353,17 @@
 .bt{--c:#ff9f43}
 .bnow{min-width:74px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bnow.on{border-color:#ff9f43;color:#fff;background:color-mix(in srgb,#ff9f43 26%,#1b1d20)}
+/* DogSpin fact sheet (preview) */
+#article .gal{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 4px;padding-bottom:2px}
+#article .gal img{flex:none;height:84px;width:auto;max-width:150px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#222}
+#article table.facts{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 6px}
+#article table.facts th{text-align:left;font-weight:600;color:#aeb6bf;padding:7px 10px 7px 0;vertical-align:top;width:34%;border-bottom:1px solid rgba(255,255,255,.07)}
+#article table.facts td{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#e9edf1}
+#article .traits{display:grid;grid-template-columns:1fr;gap:5px;margin:6px 0}
+#article .trait{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d6dce2}
+#article .trait i{display:flex;gap:3px}#article .trait b{width:16px;height:7px;border-radius:2px;background:rgba(255,255,255,.12)}#article .trait b.on{background:#ffb35c}
+#article .spark{display:block;margin:6px 0 2px}
+#article ul.srcs{margin:4px 0 10px;padding-left:18px;font-size:13px;line-height:1.6}#article ul.srcs a{color:#8fc1ff}
+#article table.facts a,#article .credit a{color:#8fc1ff}
+.btempo{min-width:62px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
+.btempo.on{border-color:#7fd0ff;background:color-mix(in srgb,#7fd0ff 22%,#1b1d20)}
