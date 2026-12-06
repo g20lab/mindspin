@@ -1312,8 +1312,14 @@ function commitView(force) {
   $(next).innerHTML = screenHTML(it); if (inFidget()) { requestAnimationFrame(() => { loopUI(); packUI(); if (SIMPLE) beatUI(); if (L.st === 'play' || L.st === 'dub' || L.st === 'rec') loopHead(); }); } $(next).classList.add('on'); $(paneCur).classList.remove('on'); paneCur = next;
   if (S.list) renderList();
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#spath [data-fr]'); if (!b) return; e.stopPropagation();
+  const t = NODES[b.dataset.fr]; if (!t || t.id === S.frame) return; hap(); click(1, true); if (S.art) hideArticle(); enter(t); });
 function updateBar() {
-  const cn = chain(NODES[S.frame]), ch = cn.slice(1).map(n => n.n); $('spath').textContent = ch.length ? ch.join(' › ') : 'Home';
+  const cn = chain(NODES[S.frame]), ch = cn.slice(1).map(n => n.n);
+  if (SIMPLE) {   /* preview: every level in the path is a button that jumps straight to it */
+    const sp = $('spath'); sp.innerHTML = ch.length ? cn.slice(1).map((n, i) => (i ? '<i>›</i>' : '') + `<button data-fr="${esc(n.id)}"${i === ch.length - 1 ? ' class="cur"' : ''}>${esc(n.n)}</button>`).join('') : 'Home';
+    requestAnimationFrame(() => { sp.scrollLeft = sp.scrollWidth; });
+  } else $('spath').textContent = ch.length ? ch.join(' › ') : 'Home';
   const depth = chain(NODES[S.frame]).length - 1 + S.focus + 1;
   if (SIMPLE) return eqDepth(depth);
   $('sdots').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<i class="${i <= depth ? 'on' : ''}"></i>`).join('');

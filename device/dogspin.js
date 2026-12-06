@@ -38,13 +38,22 @@ function breedKids(n) {
   if (!DOG.data) { dogLoad(); return fallbackKids(n); }
   if (n.kidsD) return n.kidsD; const b = DOG.data[n.id] || {}, out = [];
   const grp = (k, nm_, ic, ids) => { ids = ids.filter((x, i, a) => x !== n.id && NODES[x] && a.indexOf(x) === i); if (!ids.length) return;
-    const g = { id: n.id + '~' + k, kind: 'dg-thread', n: nm_, ic, parent: n.id, pt: n.pt, c: ids.slice(0, 24).map(x => portal(n.id + k, x)) }; NODES[g.id] = g; out.push(g); };
+    const g = { id: n.id + '~' + k, kind: 'dg-thread', n: nm_, ic, parent: n.id, pt: n.pt, c: ids.slice(0, 24).map(x => portal(n.id + k, x)).concat([portal(n.id + k + 'b', n.id), portal(n.id + k + 'r', 'dgr-breeds'), portal(n.id + k + 'd', 'cart-dogs')]) }; NODES[g.id] = g; out.push(g); };
   grp('rel', 'Related breeds', 'i:dog', b.rel || []);
   if (b.fci) grp('grp', 'Same FCI section · ' + (b.fci.sn || b.fci.gn), 'i:grid', Object.keys(DOG.data).filter(k => { const f = DOG.data[k].fci; return f && f.g === b.fci.g && f.s === b.fci.s; }));
   (b.origin || []).slice(0, 2).forEach((c, i) => grp('o' + i, 'Also from ' + c, 'i:pin', Object.keys(DOG.data).filter(k => (DOG.data[k].origin || []).includes(c))));
   if (b.akc && b.akc.g && !/Foundation|Miscellaneous/.test(b.akc.g)) grp('akc', 'AKC ' + b.akc.g + ' Group', 'i:star', Object.keys(DOG.data).filter(k => (DOG.data[k].akc || {}).g === b.akc.g));
   (b.in || []).forEach(([r, s], i) => { const R = NODES['dgr-' + r], S_ = R && R.c.find(x => x.n === s); if (S_) out.push(portal(n.id + 'in' + i, S_.id)); });
   if (b.wp) { const w = wNode(n, b.wp, { lab: 'The story', n: 'The story · from Wikipedia', ic: 'i:link' }); out.push(w); }
+  /* Wider: one well-known breed from every other FCI group, so a thread never traps you in one kind of dog */
+  const pop = k => ((DOG.data[k].akc || {}).pop || 999), myG = (b.fci || {}).g;
+  const wide = []; for (let g = 1; g <= 10; g++) { if (g === myG) continue; const best = Object.keys(DOG.data).filter(k => (DOG.data[k].fci || {}).g === g && NODES[k]).sort((x, y) => pop(x) - pop(y))[0]; if (best) wide.push(best); }
+  grp('wide', 'Other kinds of dog', 'i:grid', wide);
+  /* Fixed exits, always last and always in this order: up a level, all groups, the whole of DogSpin, the country, dogs in art */
+  const up = NODES[n.parent]; if (up && up.kind === 'dg-sec') out.push(portal(n.id + 'x1', up.id));
+  out.push(portal(n.id + 'x2', 'dgr-breeds'), portal(n.id + 'x3', 'cart-dogs'));
+  (b.origin || []).slice(0, 1).forEach(c => c.split('/').forEach((cc, i) => { cc = cc.trim(); if (cc && !/region|state of|central|the /i.test(cc)) out.push(wNode(n, cc, { lab: 'The place', n: 'The place · ' + cc, ic: 'i:pin' })); }));
+  if (NODES['dgr-art']) out.push(portal(n.id + 'x4', 'dgr-art'));
   return (n.kidsD = out.length ? out : fallbackKids(n));
 }
 const DOGT = { energy_level: 'Energy', playfulness_level: 'Playfulness', trainability_level: 'Trainability', affectionate_with_family: 'Affection with family', good_with_young_children: 'Good with young children',

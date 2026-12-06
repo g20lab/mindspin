@@ -368,3 +368,10 @@
 .btempo{min-width:62px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
 .btempo.on{border-color:#7fd0ff;background:color-mix(in srgb,#7fd0ff 22%,#1b1d20)}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:99;padding:12px 18px;border-radius:22px;border:0;background:#0a84ff;color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+/* Tappable path (preview) */
+#app.simple #sbar .path{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;text-overflow:clip;justify-content:flex-start;mask-image:linear-gradient(90deg,transparent 0,#000 14px)}
+#app.simple #sbar .path::-webkit-scrollbar{display:none}
+#app.simple #sbar .path button{flex:none;background:none;border:0;color:#cfd5dc;font:inherit;padding:4px 3px;border-radius:6px;white-space:nowrap}
+#app.simple #sbar .path button:active{background:rgba(255,255,255,.14)}
+#app.simple #sbar .path button.cur{color:#fff}
+#app.simple #sbar .path i{font-style:normal;color:#7d8690;flex:none}

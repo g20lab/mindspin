@@ -1,0 +1,476 @@
+{
+ "id": "dg-pembroke-welsh-corgi",
+ "status": "draft-checked",
+ "hook": "Built low on purpose: a cattle dog that could nip a cow's heels and duck the kick that followed.",
+ "sources": {
+  "akc": {
+   "title": "Pembroke Welsh Corgi: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/pembroke-welsh-corgi/"
+  },
+  "akchist": {
+   "title": "Pembroke Welsh Corgi History: From Centuries-Old Cattle Herder to Family Pet",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/expert-advice/dog-breeds/pembroke-welsh-corgi-history/"
+  },
+  "akcqueen": {
+   "title": "Queen Elizabeth II's Royal Pembroke Welsh Corgis",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/expert-advice/lifestyle/the-queens-royal-corgis/"
+  },
+  "kc2018": {
+   "title": "Corgis and the Queen: Celebrating the breed that the Queen made popular (2018)",
+   "by": "The Royal Kennel Club",
+   "url": "https://thekennelclub.org.uk/media-centre/2018/april/corgis-and-the-queen-celebrating-the-breed-that-the-queen-made-popular"
+  },
+  "kc2022": {
+   "title": "The Pembroke Welsh Corgi sees three-decade high as numbers of puppies peak (2022)",
+   "by": "The Royal Kennel Club",
+   "url": "https://thekennelclub.org.uk/media-centre/2022/may/queens-favourite-breed-soars-in-popularity"
+  },
+  "wales": {
+   "title": "Welsh corgis: celebrating the most famous dog of Wales",
+   "by": "Visit Wales (Welsh Government)",
+   "url": "https://www.wales.com/about/welsh-corgis-celebrating-most-famous-dog-wales"
+  },
+  "countrylife": {
+   "title": "Short legs working overtime, royal connections and that famous butt wiggle: the history of the Corgi",
+   "by": "Country Life",
+   "url": "https://www.countrylife.co.uk/lifestyle/dogs/a-royal-icon-with-a-working-past"
+  },
+  "fci": {
+   "title": "FCI breed standard No. 39: Welsh Corgi Pembroke",
+   "by": "Fédération Cynologique Internationale",
+   "url": "https://www.fci.be/Nomenclature/Standards/039g01-en.pdf"
+  },
+  "parker": {
+   "title": "An expressed fgf4 retrogene is associated with breed-defining chondrodysplasia in domestic dogs (Science, 2009)",
+   "by": "Parker, VonHoldt, Quignon et al.",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2748762/"
+  },
+  "nhgri": {
+   "title": "Researchers discover evolutionary event underlying the origin of dachshunds, other dogs with short legs (2009)",
+   "by": "National Human Genome Research Institute, NIH",
+   "url": "https://www.genome.gov/27532750/2009-release-researchers-discover-evolutionary-event-underlying-the-origin-of-dachshunds-other-dogs-with-short-legs"
+  },
+  "mentalfloss": {
+   "title": "The ancient connection between corgis and fairies",
+   "by": "Mental Floss",
+   "url": "https://www.mentalfloss.com/article/87683/ancient-connection-between-corgis-and-fairies"
+  }
+ },
+ "story": [
+  {
+   "p": "The Pembroke Welsh Corgi's short legs are not a design flaw. They are the whole point. Welsh farmers needed a drover: a dog that could move cattle across country by snapping at their heels. A tall dog takes the kick full in the ribs. A corgi, built close to the ground, nips and is already out of the way before the hoof comes back.",
+   "cite": [
+    {
+     "s": "countrylife",
+     "q": "Corgis were bred as drovers"
+    },
+    {
+     "s": "countrylife",
+     "q": "dart out of the way of a retaliatory kick in a split second"
+    },
+    {
+     "s": "wales",
+     "q": "ducking wayward kicks from irritated members of the herd"
+    }
+   ]
+  },
+  {
+   "p": "Nobody knows for certain where the breed began, and the stories disagree. The American Kennel Club tells of Flemish weavers whom Henry I invited to south-west Wales in 1107, bringing their herding dogs with them. Visit Wales points instead to the Swedish Vallhund, a Scandinavian cattle dog thought to have arrived with Viking raiders. What everyone agrees on is the family: the Pembroke is a spitz, with the foxy face and pricked ears of the northern dogs, and its closest living relatives are the Vallhund, the Norwegian Buhund and the Schipperke.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "in the year 1107, Henry I of Britain invited a community of these master craftsmen"
+    },
+    {
+     "s": "wales",
+     "q": "many believe their primary ancestor to be the Swedish vallhund"
+    },
+    {
+     "s": "akchist",
+     "q": "The Pembroke is a member of the spitz family"
+    },
+    {
+     "s": "akchist",
+     "q": "Nearest relatives likely include the Swedish Vallhund"
+    }
+   ]
+  },
+  {
+   "p": "In the 1850s there were corgis on almost every farm in Wales: Pembrokes in the south, Cardigans in the north. Then farming changed. When farmers fenced their sheep, they needed longer-legged dogs, and the Border Collie took over the corgi's job. The breed was rescued by its fans: in 1925 a group of West Wales farmers formed the Welsh Corgi Club in a local pub to show the dogs nationally. Pembroke and Cardigan breeders argued so fiercely over the ideal dog that the Kennel Club finally split them into two breeds in the 1930s. Most accounts give 1934; the Kennel Club's own account says the two have been registered separately since 1935.",
+   "cite": [
+    {
+     "s": "akchist",
+     "q": "In the 1850s, you could find Corgis on almost every farm in Wales"
+    },
+    {
+     "s": "akchist",
+     "q": "Border Collies eventually replaced the Corgi as all-around farm dog"
+    },
+    {
+     "s": "wales",
+     "q": "was formed in a local pub in 1925"
+    },
+    {
+     "s": "wales",
+     "q": "in 1934 when the British Kennel Club granted separate breed status to both Pembrokes and Cardigans"
+    },
+    {
+     "s": "kc2018",
+     "q": "They have been registered separately in 1935"
+    },
+    {
+     "s": "akchist",
+     "q": "was seen in the southern region, and the teckel-influenced Cardigan with a long tail in the north"
+    },
+    {
+     "s": "wales",
+     "q": "early contests were fraught with argument"
+    }
+   ]
+  },
+  {
+   "p": "The corgi's leap to fame came through one family. In 1933 the breeder Thelma Gray brought a litter to show the Duke of York, the future George VI, and his family chose a puppy they named Dookie. In 1944 his daughter, Princess Elizabeth, was given a Pembroke of her own for her eighteenth birthday. Her name was Susan, and over the next seven decades the Queen owned more than 30 corgis, most of them Susan's descendants. Willow, the last of the line the Queen bred herself, was the fourteenth generation from Susan when she died in 2018.",
+   "cite": [
+    {
+     "s": "akcqueen",
+     "q": "In 1933, breeder Thelma Gray brought a litter of puppies to show the then-Duke of York"
+    },
+    {
+     "s": "akcqueen",
+     "q": "The family chose a dog and named him Dookie"
+    },
+    {
+     "s": "kc2018",
+     "q": "a Corgi gifted to the then Princess Elizabeth on her 18 th"
+    },
+    {
+     "s": "akcqueen",
+     "q": "She owned more than 30 of the dogs in her lifetime"
+    },
+    {
+     "s": "kc2018",
+     "q": "was the fourteenth generation descended from Susan"
+    }
+   ]
+  },
+  {
+   "p": "Royal favour shaped the breed's numbers for decades. British registrations peaked in 1960, seven years after the coronation, at nearly 9,000 puppies. By 2014 they had fallen to 274, and the Pembroke went onto the Kennel Club's list of vulnerable native breeds. Then came The Crown: the Netflix series put a young Queen and her dogs back on screen, and by 2021 registrations reached 1,223, the highest in almost 30 years. In the United States the climb has been steadier, from 50th in AKC registrations in 1968 to 11th by 2023.",
+   "cite": [
+    {
+     "s": "kc2018",
+     "q": "the breed enjoyed its heyday in 1960, seven years after the Queen"
+    },
+    {
+     "s": "kc2018",
+     "q": "nearly 9,000 puppies were registered"
+    },
+    {
+     "s": "kc2022",
+     "q": "record lows of just 274 puppies born in 2014"
+    },
+    {
+     "s": "kc2018",
+     "q": "after it featured in popular Netflix television series, The Crown"
+    },
+    {
+     "s": "kc2022",
+     "q": "there were 1,223 Pembroke Welsh Corgis registered in 2021"
+    },
+    {
+     "s": "akchist",
+     "q": "from number 50 in AKC registrations in 1968"
+    },
+    {
+     "s": "akchist",
+     "q": "number 11 of AKC-recognized breeds as of 2023"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "The work",
+   "ps": [
+    {
+     "p": "On a Welsh farm the corgi was a generalist. It walked the cows out to common grazing land, watched over them, and brought them home in time for milking. In between it kept the rats down, guarded the other livestock and looked after the family.",
+     "cite": [
+      {
+       "s": "akchist",
+       "q": "escorted cows to common grazing land, watching over them"
+      },
+      {
+       "s": "akchist",
+       "q": "Other tasks the Pembroke happily performed included rodent control"
+      }
+     ]
+    },
+    {
+     "p": "Its method was the heel nip. A drover works from behind the herd, and a low dog can bite at heels and drop under the reply. Corgis also had the stamina to cover miles in a day, and their sharp bark kept stragglers moving. Once the cattle were home, they guarded them at night.",
+     "cite": [
+      {
+       "s": "countrylife",
+       "q": "By keeping close to the ground, they could nip at the heels of cattle"
+      },
+      {
+       "s": "countrylife",
+       "q": "Their surprising stamina meant they could cover miles in a day"
+      },
+      {
+       "s": "wales",
+       "q": "Once successfully herded, the dogs would also guard the cattle at night"
+      }
+     ]
+    },
+    {
+     "p": "Few corgis herd today, but the instinct is intact. Breeders point to agility, obedience, tracking and herding trials, where the breed's speed and its eagerness to work for its people still show.",
+     "cite": [
+      {
+       "s": "akchist",
+       "q": "Modern-day Corgis are rarely asked to herd cattle"
+      },
+      {
+       "s": "akchist",
+       "q": "excel in many canine events, including agility, obedience, tracking, herding, and conformation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "The body",
+   "ps": [
+    {
+     "p": "The international standard asks for a dog that is low set, strong and sturdily built, giving an impression of substance and stamina in a small space. The head should be foxy, with an alert, intelligent expression. Height at the withers is about 25 to 30 cm, and males should weigh 10 to 12 kg.",
+     "cite": [
+      {
+       "s": "fci",
+       "q": "Low set, strong, sturdily built, alert"
+      },
+      {
+       "s": "fci",
+       "q": "Head foxy in shape and appearance"
+      },
+      {
+       "s": "fci",
+       "q": "Approximately 25 – 30 cm"
+      },
+      {
+       "s": "fci",
+       "q": "Weight: Males: 10-12 kg"
+      }
+     ]
+    },
+    {
+     "p": "The corgi is a true dwarf, and the reason is written in its DNA. In 2009 a team at the US National Human Genome Research Institute compared 835 dogs, 95 of them short-legged, and found that the short, curved legs of corgis, dachshunds, basset hounds and at least 16 other breeds trace back to a single event. Early in dog history, an extra copy of a growth gene called FGF4 was inserted into the genome. That copy, a retrogene, makes too much of the growth protein while the legs are forming.",
+     "cite": [
+      {
+       "s": "akchist",
+       "q": "The breed is a true dwarf"
+      },
+      {
+       "s": "nhgri",
+       "q": "examined DNA samples from 835 dogs, including 95 with short legs"
+      },
+      {
+       "s": "nhgri",
+       "q": "A single evolutionary event appears to explain the short, curved legs that characterize all of today's dachshunds, corgis, basset hounds and at least 16 other breeds"
+      },
+      {
+       "s": "nhgri",
+       "q": "the inserted retrogene results in the overproduction of the FGF4 protein"
+      }
+     ]
+    },
+    {
+     "p": "The tail tells a legal story. Pembrokes were traditionally docked short, and the FCI standard now describes that as something done previously. An undocked tail follows the line of the back, and some puppies are born with a natural bobtail of any length.",
+     "cite": [
+      {
+       "s": "fci",
+       "q": "Previously customarily docked short"
+      },
+      {
+       "s": "fci",
+       "q": "Natural bobtails may occur"
+      }
+     ]
+    },
+    {
+     "p": "The accepted colours are red, sable, fawn, and black and tan, with or without white markings. The coat is double: a soft undercoat under a coarse outer layer.",
+     "cite": [
+      {
+       "s": "fci",
+       "q": "Self colours in Red, Sable, Fawn, Black and Tan"
+      },
+      {
+       "s": "akc",
+       "q": "a soft, light undercoat covered by a coarse outer coat"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Mind and temperament",
+   "ps": [
+    {
+     "p": "The FCI standard sums up the ideal temperament: bold in outlook and workmanlike, outgoing and friendly, never nervous or aggressive. Breeders describe the modern Pembroke as less scrappy than the farm dogs of the early 1900s, a change that has made it a better family pet.",
+     "cite": [
+      {
+       "s": "fci",
+       "q": "Bold in outlook,"
+      },
+      {
+       "s": "fci",
+       "q": "Outgoing and friendly never nervous or aggressive"
+      },
+      {
+       "s": "akchist",
+       "q": "now less scrappy in temperament"
+      }
+     ]
+    },
+    {
+     "p": "People who live with them talk about humour. The president of the breed's American club calls them the clowns of the dog world. The AKC's own profile scores the breed at the top of its scale for affection with family and for watchdog instinct: a dog that loves its people and announces every visitor.",
+     "cite": [
+      {
+       "s": "akchist",
+       "q": "clowns"
+      },
+      {
+       "s": "akc",
+       "q": "affectionate_with_family"
+      },
+      {
+       "s": "akc",
+       "q": "watchdogprotective_nature"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health and care",
+   "ps": [
+    {
+     "p": "The Pembroke is generally a healthy breed, but responsible breeders screen for several inherited conditions: hip and elbow dysplasia, eye disorders, heart problems, degenerative myelopathy (a spinal cord disease of older dogs), and von Willebrand's disease, a bleeding disorder. The breed's American club asks its members to test hips and eyes before every breeding.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "responsible breeders screen their stock for health conditions such as elbow and hip dysplasia, eye disorders, cardiac issues, degenerative myelopathy, and von Willebrand"
+      },
+      {
+       "s": "akchist",
+       "q": "test hips and eyes prior to every breeding"
+      }
+     ]
+    },
+    {
+     "p": "Two everyday cautions matter most. Corgis put on weight easily, so food and treats need watching. And that thick double coat sheds every day, more heavily in late spring and early summer, so a daily comb-through saves a lot of hoovering.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Some dogs are prone to getting overweight"
+      },
+      {
+       "s": "akc",
+       "q": "The breed sheds a fair amount on a daily basis"
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  },
+  {
+   "t": "The royal corgis",
+   "ps": [
+    {
+     "p": "Susan, registered as Hickathrift Pippa, went everywhere with Princess Elizabeth, including, hidden under blankets in the royal carriage, on her honeymoon with Prince Philip. The Queen later ran her own breeding programme at Windsor Castle, and puppies bred by her carried the kennel name Windsor.",
+     "cite": [
+      {
+       "s": "akcqueen",
+       "q": "Registered as"
+      },
+      {
+       "s": "akcqueen",
+       "q": "Hickathrift Pippa"
+      },
+      {
+       "s": "akcqueen",
+       "q": "hidden under blankets in the royal carriage"
+      },
+      {
+       "s": "akcqueen",
+       "q": "The Queen personally oversaw a program of Pembroke Welsh Corgi breeding at Windsor Castle"
+      }
+     ]
+    },
+    {
+     "p": "In 2012 her horse adviser, Monty Roberts, asked why the breeding had stopped. She reportedly told him she did not want to leave any young dog behind. Willow, the last of her own line, died in 2018. In 2021 the family gave her two new Pembroke puppies, Muick and Sandy, and after her death in September 2022 they went to live with the Duke of York and Sarah Ferguson.",
+     "cite": [
+      {
+       "s": "akcqueen",
+       "q": "In 2012, Monty Roberts, the Queen"
+      },
+      {
+       "s": "akcqueen",
+       "q": "leave any young dog behind"
+      },
+      {
+       "s": "kc2018",
+       "q": "Willow, who passed away at the weekend, was the last of the Pembroke Welsh Corgis bred by the Queen"
+      },
+      {
+       "s": "akcqueen",
+       "q": "Muick and Sandy went to liv"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "The name and the legend",
+   "ps": [
+    {
+     "p": "Even the name is argued over. Most sources read corgi as two Welsh words, cor (dwarf) and ci (dog), which softens to gi. Others derive it from a Welsh word meaning to watch over.",
+     "cite": [
+      {
+       "s": "akchist",
+       "q": "The origins of the word corgi are debated"
+      },
+      {
+       "s": "akchist",
+       "q": "means “to watch over.”"
+      }
+     ]
+    },
+    {
+     "p": "Welsh legend gives the breed a stranger origin. In the best-known version, two children were given a pair of corgis by the fairies, who had used the little dogs to pull their carriages and to ride into battle. Many corgis have a darker patch of fur at the shoulders, and some owners still call it the fairy saddle.",
+     "cite": [
+      {
+       "s": "mentalfloss",
+       "q": "were gifted to two human children by the"
+      },
+      {
+       "s": "mentalfloss",
+       "q": "pulling the fairies"
+      },
+      {
+       "s": "mentalfloss",
+       "q": "as well as for riding into battle"
+      },
+      {
+       "s": "mentalfloss",
+       "q": "Many corgis have a darker patch of fur under their shoulders"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
