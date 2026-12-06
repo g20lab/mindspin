@@ -40,13 +40,38 @@ function apply(first) {
   if (first) return; S.hist = []; S.mem.home = 0; S.art = null; try { closeSheet(); setList(false); hideArticle(); } catch (e) {}
   door(null, false, () => { S.frame = 'home'; S.mem.home = 0; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); try { refreshImages(); } catch (e) {} });
 }
-function set(v) { store.set('kmode', v); apply(); toast(v ? 'Kids Mode is on' : 'Kids Mode is off', 1800); }
+function set(v) { store.set('kmode', v); apply(); toast(v ? 'Kids Mode is on' : 'Kids Mode is off', 1800); if (v) setTimeout(() => lockGuide(true), 700); }
+/* ---------- locking the phone to MindSpin ----------
+   A web page can't lock the phone itself, and on a family iPhone not even an App Store app can. What we can do is make the
+   phone's own lock easy: a one-time setup with pictures, then a reminder of the one move that locks it (triple-click). */
+const OS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other';
+const LPIC = {
+  gear: '<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="13" fill="#8e8e93"/><circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="5"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M32 12v6M32 46v6M12 32h6M46 32h6M18 18l4 4M42 42l4 4M46 18l-4 4M22 42l-4 4"/></g></svg>',
+  toggle: '<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="13" fill="#0a84ff"/><rect x="14" y="23" width="36" height="20" rx="10" fill="#34c759"/><circle cx="40" cy="33" r="8" fill="#fff"/><text x="32" y="17" font-size="8" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui">ON</text></svg>',
+  press: '<svg viewBox="0 0 64 64"><rect x="16" y="4" width="32" height="56" rx="7" fill="#1c1c1e" stroke="#ddd" stroke-width="2.5"/><rect x="20" y="10" width="24" height="44" rx="3" fill="#ff9f43"/><rect x="48" y="18" width="5" height="12" rx="2" fill="#ffd45c"/><text x="58" y="44" font-size="13" font-weight="900" text-anchor="middle" fill="#ffd45c" font-family="system-ui">×3</text></svg>',
+  pin: '<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="13" fill="#3ddc84"/><path d="M26 14h12l-2 14 8 8H20l8-8z" fill="#fff"/><path d="M32 36v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>' };
+const step = (p, h, t) => `<div class="kstep"><div class="kpic">${LPIC[p]}</div><div><b>${h}</b><span>${t}</span></div></div>`;
+function lockGuide(auto) {
+  const done = store.get('klock_set', false);
+  if (auto && store.get('klock_skip', false)) return;
+  let body;
+  if (OS === 'ios' && done) body = `<h2>Lock MindSpin on</h2>${step('press', 'Triple-click the side button', 'Do it now, with MindSpin open. Tap Start, and your child can’t leave MindSpin.')}<p class="note">To unlock: triple-click again and enter your Guided Access passcode. (On iPhones with a Home button, triple-click the Home button.)</p>`;
+  else if (OS === 'ios') body = `<h2>Lock MindSpin on this iPhone</h2><p class="note">Handing the phone to a child? Your iPhone can keep them inside MindSpin. It takes about 30 seconds to set up, once.</p>
+    ${step('gear', 'Open Settings › Accessibility', 'Scroll down to Guided Access, near the bottom.')}${step('toggle', 'Turn on Guided Access', 'Then tap Passcode Settings and set a passcode your child doesn’t know.')}${step('press', 'Come back and triple-click', 'Triple-click the side button (or the Home button) with MindSpin open, then tap Start.')}`;
+  else if (OS === 'android') body = `<h2>Lock MindSpin on this phone</h2><p class="note">Android can pin MindSpin to the screen so your child can’t leave it. Set it up once:</p>
+    ${step('gear', 'Open Settings and search for “pin”', 'Turn on App pinning (some phones call it Screen pinning).')}${step('pin', 'Pin MindSpin', 'Open recent apps, tap your browser’s icon at the top of MindSpin, then tap Pin.')}<p class="note">To unpin, hold Back and Overview (or swipe up and hold), then unlock the phone.</p>`;
+  else body = `<h2>Lock MindSpin on</h2><p class="note">On iPhone, use Guided Access (Settings › Accessibility). On Android, use App pinning. Open MindSpin on the phone and tap Lock for step-by-step pictures.</p>`;
+  const btns = OS === 'ios' && !done ? `<div class="kbtns"><button data-kl="set">I’ve set it up</button><button data-kl="later" class="sec">Not now</button></div>` : `<div class="kbtns"><button data-kl="ok">OK</button></div>`;
+  openSheet(`<div class="kguide">${body}${btns}</div>`);
+  $('sheet').querySelectorAll('[data-kl]').forEach(b => b.onclick = () => { const k = b.dataset.kl; if (k === 'set') { store.set('klock_set', true); lockGuide(); return; } if (k === 'later') store.set('klock_skip', true); closeSheet(); });
+}
 function press() { audioInit(); if (!on()) return set(true); lockSheet(); }
 /* grown-up check: hold for three seconds, then a sum */
 function lockSheet() {
   openSheet(`<h2>Kids Mode is on</h2><p class="note">To turn it off, a grown-up presses and holds this button for 3 seconds.</p>
-    <button id="kHold" class="khold"><i></i><span>Hold to turn off</span></button><div id="kSum"></div>
+    <button id="kHold" class="khold"><i></i><span>Hold to turn off</span></button><div id="kSum"></div><button id="kLock" class="klockb">🔒 Lock MindSpin on this phone</button>
     <p class="note">Kids Mode shows our own games, Build a Dog, our dog pages and music. Games stay on Easy. Nothing opens the web.</p><p class="note"><b>Tip for the tilt games:</b> if an “Undo” box pops up when your child shakes the phone, turn off Settings › Accessibility › Touch › Shake to Undo.</p>`);
+  $('kLock').onclick = () => lockGuide();
   const h = $('kHold'); let t0 = 0, raf = 0;
   const stop = () => { cancelAnimationFrame(raf); t0 = 0; h.style.setProperty('--p', 0); };
   const tick = () => { const p = Math.min(1, (performance.now() - t0) / 3000); h.style.setProperty('--p', p); if (p >= 1) { stop(); hap(); return sum(); } raf = requestAnimationFrame(tick); };
@@ -79,6 +104,6 @@ function shuffle() { const pool = games.map(g => g.id).concat(dogs.map(d => d.id
   RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (4 + i * 2); r.lastDet = Math.round(r.pos); animateTo(i, tp, 5.5 + i); }); flashBtn('dCt'); }
 /* the switch sits on the screen's top bar, beside Settings, so it is always one tap away */
 (function mount() { const g = $('setBtn'); if (g && !$('bKids')) { const b = document.createElement('button'); b.className = 'kidsb'; b.id = 'bKids'; g.parentNode.insertBefore(b, g); b.onclick = e => { e.stopPropagation(); press(); }; } apply(true); })();
-return { on, set, press, lockSheet, act, card, verb, has, fallback, shuffle, say, KROOT, AN };
+return { on, set, press, lockSheet, lockGuide, OS, act, card, verb, has, fallback, shuffle, say, KROOT, AN };
 })();
 window.__kids = KIDS;
