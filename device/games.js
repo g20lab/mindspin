@@ -4,7 +4,8 @@
 const GAMES = (() => {
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const G = { diff: 1, cur: null, on: false, raf: 0, last: 0, W: 0, H: 0, dpr: 1, cv: null, c: null, mode: 'touch', ptr: null, hist: [], el: null, t: 0, panel: false };
-const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, pk: null, lastF: 0 };
+const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, pk: null, lastF: 0, hist: [] };
+const tiltBefore = ms => { const t = performance.now() - ms, h = MO.hist; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return h[i][1]; return h.length ? h[0][1] : MO.tx; };
 
 /* ---------- sound and touch feedback ---------- */
 function gsnd(f) { try { audioInit(); if (AC) { if (AC.state === 'suspended') AC.resume(); f(); } } catch (e) {} }
@@ -34,6 +35,7 @@ const SFX = {
   beep: (f = 880) => gsnd(() => tone('square', f, null, .09, .07)),
   shot: () => gsnd(() => { hiss('bandpass', 1800, 600, .06, 1, 0, .8); tone('sine', 900, 180, .07, .35); tone('sine', 120, 60, .06, .3); }),
   ding: (v = .7) => gsnd(() => { tone('triangle', 1760, null, .5, .2 * v); tone('sine', 2640, null, .35, .1 * v); }),
+  strikeHit: v => gsnd(() => { tone('sine', 110, 38, .4, .95 * v); hiss('lowpass', 1600, 200, .25, 1.1 * v, 0, .6); for (let i = 0; i < 14; i++) { const d = rnd(0, .35) + (i < 4 ? 0 : .02); tone('triangle', rnd(700, 1600), rnd(350, 700), .06, .22 * v, d); hiss('bandpass', rnd(2500, 5000), null, .05, .4 * v, d, 1.5); } }),
   pop: () => gsnd(() => { hiss('highpass', 1200, null, .05, 1.2, 0, .7); tone('sine', 500, 90, .06, .4); }),
 };
 
@@ -540,12 +542,12 @@ const bowl = (() => {
   g.lay = () => { f = G.W * 1.55; };
   const PINS = () => { const out = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) out.push({ x: (i - r / 2) * .3048, z: LZ + r * .264, vx: 0, vz: 0, up: true, gone: false, fall: 0, fd: 0, x0: (i - r / 2) * .3048, z0: LZ + r * .264, hit: false }); return out; };
   g.start = () => { st = { rolls: [], frame: 0, roll: 0, pins: PINS(), ball: null, bx: .06, camZ: -3, ph: 'aim', t: 0, ban: null, drag: null, rolled: 0 }; };
-  function throwBall(V, ang, spin) { if (st.ph !== 'aim') return; st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0 }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SFX.thud(.7); buzz(10); }
+  function throwBall(V, ang, spin) { if (st.ph !== 'aim') return; const pocket = Math.atan2(.07 - st.bx, LZ - .2); ang = cl(lerp(ang, pocket, [.7, .45, .15][G.diff]), -.03, .03); spin *= [.4, .7, 1][G.diff]; st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0 }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SFX.thud(.7); buzz(10); }
   g.down = p => { st.drag = { p, bx: st.bx }; };
   g.move = p => { if (!st.drag || st.ph !== 'aim') return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
   g.up = (p, sw) => { if (!st.drag || st.ph !== 'aim') return; st.drag = null; if (G.mode !== 'touch' || sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
-    throwBall(cl(4.6 + u * 1.55, 4.6, 10.5), Math.atan2(sw.vx, -sw.vy) * [.07, .11, .14][G.diff], cl(sw.curve, -.4, .4) * 7); };
-  g.flick = pk => { if (st.ph !== 'aim') return; const r = calib('bowl_m', pk.m, 480); throwBall(cl(4.6 + 3.4 * r, 4.6, 10.5), MO.tx * .055, cl(pk.a / Math.max(1, pk.m), -.6, .6) * 3); };
+    throwBall(cl(5.5 + u * 1.5, 5.5, 10.5), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][G.diff], cl(sw.curve, -.4, .4) * 5); };
+  g.flick = pk => { if (st.ph !== 'aim') return; const r = calib('bowl_m', pk.m, 480); throwBall(cl(5.5 + 3.2 * r, 5.5, 10.5), tiltBefore(380) * .025, 0); };   /* the aim is the tilt from before the swing began; the swing itself twists the phone */
   function coll(a, ra, ma, b, rb, mb, e) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = ra + rb; if (d >= R || d === 0) return 0; const nx = dx / d, nz = dz / d, ov = R - d, tm = ma + mb;
     a.x -= nx * ov * mb / tm; a.z -= nz * ov * mb / tm; b.x += nx * ov * ma / tm; b.z += nz * ov * ma / tm; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
     const j = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return -rv; }
@@ -564,7 +566,7 @@ const bowl = (() => {
     const down = st.standBefore - st.pins.filter(p => p.up && !p.gone).length; st.rolls.push(down); st.rolled++;
     const tenth = st.frame === 9, r = st.roll, first = tenth ? st.rolls.slice(st.rolls.length - r - 1) : null;
     let msg, col = '#fff', reset = false, next = false;
-    if (down === st.standBefore && st.standBefore === 10) { msg = 'STRIKE!'; col = '#ffd166'; SFX.cheer(1); buzz(40); }
+    if (down === st.standBefore && st.standBefore === 10) { msg = 'STRIKE!'; col = '#ffd166'; SFX.cheer(1.3); SFX.horn(); buzz(60); st.shake = 1; }
     else if (down === st.standBefore && (r === 1 || (tenth && r === 2))) { msg = 'SPARE!'; col = '#9fe3a0'; SFX.cheer(.6); buzz(25); }
     else if (st.ball.gutter && down === 0) { msg = 'Gutter ball'; col = '#ff9a9a'; } else msg = down + ' pin' + (down === 1 ? '' : 's');
     if (!tenth) { if (r === 0 && down === 10) next = true; else if (r === 1) next = true; else st.roll = 1; }
@@ -582,9 +584,9 @@ const bowl = (() => {
       if (b.z > 11 && b.z < LZ - .2 && !b.gutter) b.vx += b.spin * h; const sp = Math.hypot(b.vx, b.vz); b.x += b.vx * h; b.z += b.vz * h; b.rot += sp * h / BR;
       if (G.diff === 0 && Math.abs(b.x) > LW - BR && Math.sign(b.vx) === Math.sign(b.x)) { b.vx = -b.vx * .6; SFX.thud(.3); }   /* Easy: bumpers in the gutters */
       if (!b.gutter && Math.abs(b.x) > LW) { b.gutter = true; b.x = Math.sign(b.x) * (LW + .07); b.vx = 0; SFX.thud(.4); }
-      ps.forEach(p => { if (p.gone) return; if (!b.gutter && b.z < LZ + 1.2) { const imp = coll(b, BR, MB, p, PR, MPN, .6); if (imp) { knock(p, imp); if (st.hitT == null) { st.hitT = st.t; SFX.pins(6); buzz(20); } } }
-        p.x += p.vx * h; p.z += p.vz * h; const s2 = Math.hypot(p.vx, p.vz); if (s2 > 0) { const k = Math.max(0, s2 - 3 * h) / s2; p.vx *= k; p.vz *= k; } });
-      for (let a = 0; a < ps.length; a++) for (let c = a + 1; c < ps.length; c++) { const A = ps[a], C = ps[c]; if (A.gone || C.gone) continue; const imp = coll(A, PR + (A.up ? 0 : .03), MPN, C, PR + (C.up ? 0 : .03), MPN, .55); if (imp) { knock(A, imp); knock(C, imp); if (imp > .8 && Math.random() < .3) SFX.pins(1); } }
+      ps.forEach(p => { if (p.gone) return; if (!b.gutter && b.z < LZ + 1.2) { const imp = coll(b, BR, MB, p, PR, MPN, .75); if (imp) { const sd = rnd(-1, 1) * imp * .6; p.vx += sd; knock(p, imp); if (st.hitT == null) { st.hitT = st.t; st.shake = Math.min(1, imp / 6); SFX.strikeHit(Math.min(1, imp / 7)); buzz(35); } } }
+        p.x += p.vx * h; p.z += p.vz * h; const s2 = Math.hypot(p.vx, p.vz); if (s2 > 0) { const k = Math.max(0, s2 - 2 * h) / s2; p.vx *= k; p.vz *= k; } });
+      for (let a = 0; a < ps.length; a++) for (let c = a + 1; c < ps.length; c++) { const A = ps[a], C = ps[c]; if (A.gone || C.gone) continue; const imp = coll(A, PR + (A.up ? 0 : .04), MPN, C, PR + (C.up ? 0 : .04), MPN, .7); if (imp) { knock(A, imp); knock(C, imp); if (imp > .8 && Math.random() < .3) SFX.pins(1); } }
       ps.forEach(p => { if (!p.gone && (p.z > LZ + 1 || Math.abs(p.x) > LW + .06 || p.z < LZ - 2)) { p.gone = true; } if (p.up && Math.hypot(p.x - p.x0, p.z - p.z0) > .045) { p.up = false; p.fd = Math.atan2(p.vx, p.vz); } });
     }
     ps.forEach(p => { if (!p.up && !p.gone) p.fall = Math.min(1, p.fall + dt * 4); });
@@ -615,14 +617,14 @@ const bowl = (() => {
   function ballD(c, b) { const [x, y, s] = PO(b.x, BR, b.z), r = Math.max(2, s * BR); c.fillStyle = 'rgba(0,0,0,.35)'; const sh = PO(b.x, 0, b.z); c.beginPath(); c.ellipse(sh[0], sh[1], r, r * .3, 0, 0, TAU); c.fill();
     const gr = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, '#e9c4ff'); gr.addColorStop(.45, '#8b3fd9'); gr.addColorStop(1, '#2d0d52'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
     const ro = b.rot || 0; c.fillStyle = 'rgba(10,0,20,.8)'; [[0, -.45], [-.18, -.15], [.18, -.15]].forEach(([dx, dy]) => { const yy = y + (dy * Math.cos(ro)) * r, vis = Math.cos(ro) > -.2; if (vis) { c.beginPath(); c.arc(x + dx * r, yy, r * .1, 0, TAU); c.fill(); } }); }
-  g.draw = c => { if (!st) return; lane(c); const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null);
+  g.draw = c => { if (!st) return; st.shake = Math.max(0, (st.shake || 0) - 1 / 30); c.save(); if (st.shake) c.translate(rnd(-1, 1) * st.shake * 7, rnd(-1, 1) * st.shake * 5); lane(c); const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null);
     const items = st.pins.filter(p => !p.gone).map(p => ({ z: p.z, d: () => pin(c, p) })); if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
     if (st.ph === 'aim') { const a = PO(st.bx, 0, .5), q = PO(st.bx + (G.mode === 'motion' ? MO.tx * .055 * 18 : 0), 0, LZ); c.setLineDash([4, 8]); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
       txt(c, G.mode === 'motion' ? 'Slide to line up · swing the phone to roll' : 'Slide to line up · swipe up to roll', G.W / 2, G.H - 36, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' }); }
     const F = frames(st.rolls), w = (G.W - 16) / 10, y0 = 52; c.font = FONT(700, 11);
     F.forEach((fr, i) => { const x = 8 + i * w; c.fillStyle = i === st.frame ? 'rgba(192,139,255,.28)' : 'rgba(255,255,255,.07)'; c.fillRect(x + 1, y0, w - 2, 44); c.strokeStyle = 'rgba(255,255,255,.18)'; c.strokeRect(x + 1, y0, w - 2, 44);
       txt(c, String(i + 1), x + 6, y0 + 8, { s: 8, a: 'left', c: 'rgba(255,255,255,.45)' }); txt(c, fr.m.join(' '), x + w - 4, y0 + 11, { s: 11, a: 'right', c: '#fff', w: 800 }); if (fr.s != null) txt(c, String(fr.s), x + w / 2, y0 + 31, { s: 13, w: 800, c: '#ffd166' }); });
-    banner(c, st.ban); };
+    c.restore(); banner(c, st.ban); };
   g.test = { get st() { return st; }, throwBall, frames };
   return g;
 })();
@@ -1177,7 +1179,7 @@ G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null)
   if (nb) SFX.chime(); panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>${modeRow(g)}${diffRow()}
   <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${canMotion() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
-  MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
+  MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
 function open(id) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.cur = g; G.diff = store.get('gdiff_' + g.id, 1); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); intro(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); } }
 function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; }
