@@ -9,7 +9,8 @@ const QUAL = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], 
   sus: [0, 5, 7], 5: [0, 7, 12], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], hij: [0, 1, 4, 7] };
 /* A filtered, optionally detuned synth voice: the building block for pads, stabs, reese and leads. */
 function syn(f, dur, gain, o) {
-  o = o || {}; const t = AC.currentTime + AT0 + (o.at || 0), out = AC.createGain(), lp = AC.createBiquadFilter();
+  o = o || {}; if (VOICES > 160 && dur > .5) dur = .5 + (dur - .5) * Math.max(.25, 1 - (VOICES - 160) / 200);   /* busy mix: pads and tails shorten */
+  const t = AC.currentTime + AT0 + (o.at || 0), out = AC.createGain(), lp = AC.createBiquadFilter();
   lp.type = 'lowpass'; lp.Q.value = o.q || 1; lp.frequency.setValueAtTime(o.cut || 2400, t); if (o.cut2) lp.frequency.exponentialRampToValueAtTime(o.cut2, t + (o.sweep || dur));
   const a = o.att || .006, peak = Math.max(.0002, gain * GM);
   out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(peak, t + a);
