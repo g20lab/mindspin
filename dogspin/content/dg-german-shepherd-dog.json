@@ -1,0 +1,404 @@
+{
+ "id": "dg-german-shepherd-dog",
+ "status": "draft",
+ "hook": "A sheepdog designed on purpose by one cavalry captain, and now the working dog of police, armies and rescue teams everywhere.",
+ "sources": {
+  "akc": {
+   "title": "German Shepherd Dog: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/german-shepherd-dog/"
+  },
+  "fci": {
+   "title": "FCI breed standard No. 166: German Shepherd Dog",
+   "by": "Fédération Cynologique Internationale",
+   "url": "https://www.fci.be/Nomenclature/Standards/166g01-en.pdf"
+  },
+  "wp": {
+   "title": "German Shepherd",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/German_Shepherd"
+  }
+ },
+ "story": [
+  {
+   "p": "Most breeds grew slowly out of local working dogs. The German Shepherd was designed, more or less, by one man. In the 1890s Germany's herding dogs varied from district to district: shepherds bred for intelligence, speed, strength and a good nose, but the results looked and worked differently from one place to the next.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "varied in type from district to district"
+    },
+    {
+     "s": "wp",
+     "q": "such as intelligence, speed, strength and keen sense of smell"
+    },
+    {
+     "s": "wp",
+     "q": "differed significantly, both in appearance and ability, from one locality to another"
+    }
+   ]
+  },
+  {
+   "p": "Max von Stephanitz, a former cavalry captain who had studied at the Berlin Veterinary College, believed dogs should be bred for work, and he wanted one perfect working dog. In 1899 he saw it at a dog show: a dog called Hektor Linksrhein. He bought him on the spot, renamed him Horand von Grafrath and founded a society for German Shepherd Dogs. Horand became the first dog in its breed register.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "an ex-cavalry captain and former student of the Berlin Veterinary College"
+    },
+    {
+     "s": "wp",
+     "q": "firmly believed dogs should be bred for working"
+    },
+    {
+     "s": "wp",
+     "q": "he purchased him immediately"
+    },
+    {
+     "s": "wp",
+     "q": "Horand was declared to be the first German Shepherd Dog"
+    }
+   ]
+  },
+  {
+   "p": "Horand's offspring were bred closely together to fix the traits von Stephanitz wanted, and every German Shepherd alive today links back to those early litters. Ironically, the sheep were disappearing just as the breed was born: as German cities grew, predators declined and sheepdogs were needed less. Its future lay in other kinds of work, and that versatility is what made it famous.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "This inbreeding was deemed necessary in order to fix the traits being sought in the breed."
+    },
+    {
+     "s": "wp",
+     "q": "it is from these pups that all German Shepherds draw a genetic link"
+    },
+    {
+     "s": "wp",
+     "q": "the predator population began to decline, rendering sheepdogs unnecessary"
+    }
+   ]
+  },
+  {
+   "p": "After the First World War, returning soldiers praised the dogs, and two canine film stars, Rin Tin Tin and Strongheart, made them popular in America. Today German Shepherds are the dog of choice for police and military K-9 units around the world, and one of the most registered breeds anywhere.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "Returning soldiers spoke highly of the breed and animal actors Rin Tin Tin and Strongheart popularised the breed further."
+    },
+    {
+     "s": "akc",
+     "q": "the preferred breed for police and military K-9 units the world over"
+    },
+    {
+     "s": "wp",
+     "q": "is among the most frequently registered breeds world-wide"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "The name",
+   "ps": [
+    {
+     "p": "Von Stephanitz called the breed Deutscher Schäferhund, German Shepherd Dog. After the First World War, British breeders worried that the word “German” would hurt a breed from a country Britain had just fought, so the UK Kennel Club renamed it the Alsatian Wolf Dog, after the French region of Alsace on the German border.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The breed was named Deutscher Schäferhund, by von Stephanitz"
+      },
+      {
+       "s": "wp",
+       "q": "use of the word \"German\" would harm the breed's popularity in countries that had fought Germany"
+      },
+      {
+       "s": "wp",
+       "q": "The breed was officially renamed by the UK Kennel Club to \"Alsatian Wolf Dog,\""
+      }
+     ]
+    },
+    {
+     "p": "“Wolf dog” was soon dropped, because breeders feared people would think the dogs were part wolf. “Alsatian” lasted much longer: only in 1977 did campaigners persuade the British clubs to use German Shepherd again, and the old name stayed in brackets in the Kennel Club's official title until 2010.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "becoming known as a wolf-dog hybrid would affect the breed's popularity and legality"
+      },
+      {
+       "s": "wp",
+       "q": "The name Alsatian remained for five decades, until 1977"
+      },
+      {
+       "s": "wp",
+       "q": "until removed in 2010"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "The body",
+   "ps": [
+    {
+     "p": "The first impression should be of a strong, agile, well-muscled dog, alert and full of life. A German Shepherd is longer than it is tall, deep in the body, and its outline is made of smooth curves rather than angles. Males stand 60 to 65 cm (24 to 26 in) at the shoulder and weigh about 30 to 40 kg (65 to 90 lb); females are smaller.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "a strong, agile, well muscled animal, alert and full of life"
+      },
+      {
+       "s": "akc",
+       "q": "The dog is longer than tall, deep-bodied, and presents an outline of smooth curves rather than angles."
+      },
+      {
+       "s": "wp",
+       "q": "The breed standard height at the withers is 60–65 cm (24–26 in) for males"
+      },
+      {
+       "s": "akc",
+       "q": "65-90 pounds (male)"
+      }
+     ]
+    },
+    {
+     "p": "The head has a long, square-cut muzzle, strong jaws and a black nose. The ears are the breed's signature: medium-sized and carried upright, open at the front. Tipped or drooping ears count as faults. The bushy tail reaches at least to the hock, the joint low on the back leg.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "a long square-cut muzzle with strong jaws and a black nose"
+      },
+      {
+       "s": "fci",
+       "q": "The German Shepherd Dog has erect ears of medium size"
+      },
+      {
+       "s": "fci",
+       "q": "Tipped ears and drooping ears are faulty."
+      },
+      {
+       "s": "fci",
+       "q": "The tail extends at least to the hock"
+      }
+     ]
+    },
+    {
+     "p": "Its natural pace is an easy, ground-covering trot, but it can sprint at up to about 48 km/h (30 mph). In the show ring German Shepherds stand in a pose all their own, with one back leg under the body and one stretched behind.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The natural gait is a free-and-easy trot"
+      },
+      {
+       "s": "wp",
+       "q": "German Shepherds can sprint at speeds of up to 30 miles per hour (48 km/h)."
+      },
+      {
+       "s": "akc",
+       "q": "featuring one rear leg under the body and one extended"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Coats and colours",
+   "ps": [
+    {
+     "p": "The coat is double: a dense, harsh outer coat that lies close, over a softer undercoat. There are two kinds, medium and long. The long coat comes from a recessive gene, so it is rarer; the FCI accepted long-coated dogs as a separate variety in 2010.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "a dense, harsh, and close-lying outer coat with a softer undercoat"
+      },
+      {
+       "s": "wp",
+       "q": "The coat is accepted in two variants: medium and long."
+      },
+      {
+       "s": "wp",
+       "q": "The gene for long hair is recessive, and therefore the long-haired variety is rarer."
+      },
+      {
+       "s": "wp",
+       "q": "The FCI accepted the long-haired type in 2010"
+      }
+     ]
+    },
+    {
+     "p": "Most German Shepherds are black and tan or black and red, usually with a black mask and black markings on the back that range from a classic saddle to a whole blanket. Sable and solid black are accepted too. White dogs are disqualified in American shows, but White Shepherds gained their own following, and the White Swiss Shepherd Dog became a separate FCI breed in 2003.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Most commonly, German Shepherds are either black and tan or black and red."
+      },
+      {
+       "s": "wp",
+       "q": "can range from a classic \"saddle\" to an overall \"blanket.\""
+      },
+      {
+       "s": "wp",
+       "q": "the all-white is grounds for instant disqualification"
+      },
+      {
+       "s": "wp",
+       "q": "recognised by the Fédération Cynologique Internationale as a separate breed in 2003"
+      }
+     ]
+    },
+    {
+     "p": "The coat is easy to keep: a quick brush every few days is usually enough. But German Shepherds shed heavily once or twice a year, and then daily brushing saves your furniture.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "usually requiring just a quick brushing every few days or so"
+      },
+      {
+       "s": "akc",
+       "q": "they do shed more profusely once or twice a year"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Character",
+   "ps": [
+    {
+     "p": "Breed standards describe the German Shepherd as self-assured and curious, eager to learn and keen to have a job. It is highly intelligent and obedient, and protective of its people, but it does not make friends with strangers straight away. Without good socialising it can become overprotective of its family and home.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "described in breed standards as self assured"
+      },
+      {
+       "s": "wp",
+       "q": "The breed is marked by a willingness to learn and an eagerness to have a purpose."
+      },
+      {
+       "s": "wp",
+       "q": "They are not inclined to become immediate friends with strangers."
+      },
+      {
+       "s": "wp",
+       "q": "They can become overprotective of their family and territory, especially if not socialised correctly."
+      }
+     ]
+    },
+    {
+     "p": "The AKC scores the breed at the top for trainability, for its need for mental stimulation and as a watchdog. That brain needs work: German Shepherds want lots of exercise, and an under-exercised one gets frustrated and develops habits nobody wants. Agility, herding, tracking and dock diving all give it an outlet.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "trainability_level\": 5"
+      },
+      {
+       "s": "akc",
+       "q": "mental_stimulation_needs\": 5"
+      },
+      {
+       "s": "akc",
+       "q": "A dog who is not exercised enough will become frustrated and likely to develop undesirable behaviors."
+      },
+      {
+       "s": "akc",
+       "q": "agility, herding, tracking, and dock diving"
+      }
+     ]
+    },
+    {
+     "p": "Because of its strength and protectiveness, a German Shepherd needs an owner who will train and socialise it from puppyhood. A well-raised one is a loyal and steady family dog.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "distinguished for loyalty, courage, and the ability to assimilate and retain training"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Dogs with jobs",
+   "ps": [
+    {
+     "p": "No breed has done more kinds of work. Police use German Shepherds to track criminals, patrol and detect and hold suspects. Armies have used thousands of them as scouts that warn soldiers of enemies or booby traps, and in the Second World War they carried messages and found the wounded.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "being used for tracking criminals, patrolling troubled areas and detecting and holding suspects"
+      },
+      {
+       "s": "wp",
+       "q": "thousands of German Shepherds have been used by the military"
+      },
+      {
+       "s": "wp",
+       "q": "They were used in World War II as messenger dogs, rescue dogs"
+      }
+     ]
+    },
+    {
+     "p": "Their noses work on almost anything: search and rescue, drugs, explosives, mines and the accelerants used to start fires. They can keep working through distractions, which matters in a crowd or a disaster zone.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "search and rescue, cadaver searching, narcotics detection, explosives detection, accelerant detection and mine detection"
+      },
+      {
+       "s": "wp",
+       "q": "their ability to work regardless of distractions"
+      }
+     ]
+    },
+    {
+     "p": "They were also the first guide dogs. When formal guide-dog training began in Switzerland in the 1920s under Dorothy Eustis, every dog trained was a female German Shepherd. Labradors and Golden Retrievers have since taken over most of that work, but some German Shepherds still guide blind people today.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "all of the dogs trained were German Shepherd females"
+      },
+      {
+       "s": "wp",
+       "q": "Currently, Labradors and Golden Retrievers are more widely used for this work, although there are still German Shepherds being trained."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health",
+   "ps": [
+    {
+     "p": "Most German Shepherds are healthy, but responsible breeders screen for hip and elbow dysplasia and for degenerative myelopathy, a disease of the spinal cord. Like other deep-chested dogs, German Shepherds can suffer bloat, a sudden and dangerous swelling of the stomach, and owners should know the signs.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Most German Shepherds are healthy dogs."
+      },
+      {
+       "s": "akc",
+       "q": "degenerative myelopathy and elbow and hip dysplasia"
+      },
+      {
+       "s": "akc",
+       "q": "German Shepherd Dogs can experience bloat, a sudden and life-threatening swelling of the abdomen"
+      }
+     ]
+    },
+    {
+     "p": "Some of the breed's problems go back to the close inbreeding of its early years. The Orthopedic Foundation for Animals found hip dysplasia in about 19% of the German Shepherds it assessed.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Many common ailments of the German Shepherd are a result of the inbreeding practised early in the breed's life."
+      },
+      {
+       "s": "wp",
+       "q": "The Orthopedic Foundation for Animals found that 19.1% of German Shepherds are affected by hip dysplasia."
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  }
+ ]
+}

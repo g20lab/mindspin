@@ -1,0 +1,428 @@
+{
+ "id": "dg-labrador-retriever",
+ "status": "draft",
+ "hook": "A fisherman's dog from Newfoundland that Britain's sporting earls turned into the world's favourite companion.",
+ "sources": {
+  "akc": {
+   "title": "Labrador Retriever: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/labrador-retriever/"
+  },
+  "fci": {
+   "title": "FCI breed standard No. 122: Labrador Retriever",
+   "by": "Fédération Cynologique Internationale",
+   "url": "https://www.fci.be/Nomenclature/Standards/122g08-en.pdf"
+  },
+  "wp": {
+   "title": "Labrador Retriever",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/Labrador_Retriever"
+  }
+ },
+ "story": [
+  {
+   "p": "The Labrador's story starts on the wrong coast. Its ancestors were the water dogs of Newfoundland, not Labrador, working beside fishermen in the cold North Atlantic. Nobody is quite sure how the Newfoundland dogs picked up the name of the neighbouring region, but it stuck.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "The Labrador Retriever did not come from Labrador, but from Newfoundland"
+    },
+    {
+     "s": "akc",
+     "q": "long employed as a duck retriever and fisherman's mate"
+    },
+    {
+     "s": "akc",
+     "q": "Exactly how these dogs of Newfoundland became associated with Labrador is unclear, but the name stuck."
+    }
+   ]
+  },
+  {
+   "p": "On a fishing boat the dog's job was to bring back fish that slipped off the lines, so everything about it was built for icy water. A long, shaggy coat would have frozen into a crust of ice, so the dogs that worked best had short, dense coats instead.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "a Labrador would be assigned to a fishing boat to retrieve the fish that came off the trawl"
+    },
+    {
+     "s": "akc",
+     "q": "longhaired retrievers would be encrusted with ice when coming out of the water"
+    }
+   ]
+  },
+  {
+   "p": "In the 1830s British aristocrats brought these dogs home to use as gun dogs. The Earl of Home and members of the Buccleuch family imported them, and the Earl of Malmesbury bred them for retrieving waterfowl. By the 1880s their families were working together, and two Malmesbury dogs, Buccleuch Avon and Buccleuch Ned, sit at the root of every Labrador alive today.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "In the 1830s the 10th Earl of Home and his nephews"
+    },
+    {
+     "s": "wp",
+     "q": "who bred them for their expertise in waterfowling"
+    },
+    {
+     "s": "wp",
+     "q": "The offspring are the ancestors of all modern Labradors."
+    }
+   ]
+  },
+  {
+   "p": "Meanwhile the original dogs vanished from Newfoundland itself, squeezed out by a heavy dog tax and by English quarantine rules that stopped new imports. The breed survived in Britain, where the Kennel Club recognised it in 1903; the American Kennel Club registered its first Lab in 1917.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "gradually died out in Newfoundland on account of a heavy dog tax"
+    },
+    {
+     "s": "akc",
+     "q": "The Kennel Club (England) recognized the Lab in 1903, and the AKC registered its first dog of the breed in 1917."
+    }
+   ]
+  },
+  {
+   "p": "What happened next is a popularity record. Labs became America's most registered breed in 1991 and held the top spot for 31 years in a row. They are also the favourite in the United Kingdom, Canada and New Zealand, and the dog most often chosen to guide, rescue and assist people.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "Labs topped AKC registrations for the first time in 1991 and reigned as America's favorite breed for 31 straight years."
+    },
+    {
+     "s": "wp",
+     "q": "it is the most popular dog by ownership in Canada, New Zealand and the United Kingdom"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "Built for water",
+   "ps": [
+    {
+     "p": "Almost every part of a Labrador answers the same question: how do you make a dog that loves cold water? The coat has two layers. On top is a short, straight, very dense outer coat that feels fairly hard to the hand; underneath is a soft undercoat that keeps out water and cold.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "It should be short, straight and very dense, giving a fairly hard feeling to the hand."
+      },
+      {
+       "s": "akc",
+       "q": "a soft, weather-resistant undercoat that provides protection from water, cold and all types of ground cover"
+      }
+     ]
+    },
+    {
+     "p": "Then there is the famous tail. It is very thick at the base and tapers to the tip, covered all round with short dense hair, which gives it a rounded look that breeders call an “otter” tail. In the water it works like a rudder, sweeping from side to side and helping the dog to turn.",
+     "cite": [
+      {
+       "s": "fci",
+       "q": "very thick towards base, gradually tapering"
+      },
+      {
+       "s": "fci",
+       "q": "appearance described as “Otter” tail"
+      },
+      {
+       "s": "akc",
+       "q": "serves as a powerful rudder"
+      }
+     ]
+    },
+    {
+     "p": "Add webbed paws, and you have a dog designed to swim. Labradors also have what hunters call a soft mouth, so they can carry a bird back without damaging it.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "For swimming, the Labrador is aided by fully webbed paws, an otter-like tail, and a waterproof coat."
+      },
+      {
+       "s": "wp",
+       "q": "For retrieving the Labrador Retriever has a soft mouth"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Body and colours",
+   "ps": [
+    {
+     "p": "The breed standard asks for a strongly built, medium-sized, short-coupled dog, athletic and well balanced, able to hunt waterfowl or upland game for long hours. Males stand about 57 to 62 cm (22.5 to 24.5 in) at the shoulder in the American standard, with weights from about 25 to 36 kg (55 to 80 lb).",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The Labrador Retriever is a strongly built, medium-sized, short-coupled, dog"
+      },
+      {
+       "s": "akc",
+       "q": "the substance and soundness to hunt waterfowl or upland game for long hours"
+      },
+      {
+       "s": "akc",
+       "q": "22.5-24.5 inches (male)"
+      },
+      {
+       "s": "akc",
+       "q": "65-80 pounds (male)"
+      }
+     ]
+    },
+    {
+     "p": "The head is clean-cut with a broad back skull and powerful jaws; the muzzle should be neither long and narrow nor short and stubby. The ears hang close to the head, and the eyes should look kind and friendly.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "a clean-cut head with broad back skull and moderate stop; powerful jaws"
+      },
+      {
+       "s": "akc",
+       "q": "the muzzle neither long and narrow nor short and stubby"
+      },
+      {
+       "s": "fci",
+       "q": "hanging close to head"
+      }
+     ]
+    },
+    {
+     "p": "Labradors come in three colours: black, yellow (anything from creamy white to fox red) and chocolate, which was first called liver. Puppies of every colour can turn up in the same litter. Chocolate Labs appeared in the late 1800s, and the first yellow Lab on record, Ben of Hyde, was born in 1899.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Labradors are registered in three colours: solid black, yellow (anything from creamy white to fox-red), and chocolate"
+      },
+      {
+       "s": "wp",
+       "q": "Puppies of all colours can occur in the same litter."
+      },
+      {
+       "s": "wp",
+       "q": "the first yellow Labrador on record was born in 1899"
+      }
+     ]
+    },
+    {
+     "p": "Two types have grown up over the years: field-bred dogs from working lines, and show-bred dogs with shorter muzzles and solider heads. Americans sometimes call them “American” and “English” Labs, but both kinds are bred in both countries and all of them trace back to British lines.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "there are significant differences between field and trial-bred and show-bred lines of Labradors"
+      },
+      {
+       "s": "wp",
+       "q": "all Labrador Retrievers are descended from British lines"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Temperament",
+   "ps": [
+    {
+     "p": "For Labrador people, character is as important as looks. The breed standard calls the ideal disposition kindly, outgoing and tractable, eager to please and non-aggressive towards people or animals. One judge put it bluntly: a dog without the true temperament is not a Labrador.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The ideal disposition is one of a kindly, outgoing, tractable nature; eager to please and nonagressive towards man or animal"
+      },
+      {
+       "s": "akc",
+       "q": "he is not a Labrador"
+      }
+     ]
+    },
+    {
+     "p": "That friendliness is real: the AKC gives Labs top marks for affection with family, for being good with young children and for getting on with other dogs. But an easy-going nature is not the same as a quiet one. Labs are energetic athletes that need a lot of exercise every day, and a bored Lab will find its own ways to burn off energy, not always welcome ones.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "affectionate_with_family\": 5"
+      },
+      {
+       "s": "akc",
+       "q": "good_with_young_children\": 5"
+      },
+      {
+       "s": "akc",
+       "q": "an exuberant, very energetic breed that needs lots of exercise every day"
+      },
+      {
+       "s": "akc",
+       "q": "engage in hyperactive and/or destructive behavior"
+      }
+     ]
+    },
+    {
+     "p": "Their favourite things are fetching and swimming. Many also do agility, obedience, tracking and dock diving, a sport in which dogs leap off a dock into water.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The breed's favorite activities are retrieving and swimming."
+      },
+      {
+       "s": "akc",
+       "q": "agility, obedience, tracking, and dock diving"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Working Labs",
+   "ps": [
+    {
+     "p": "The same eagerness that made Labs good on a shoot makes them good at helping people. They have a high success rate as guide dogs: in a 2006 study comparing breeds, Labradors and Labrador–Golden Retriever crosses were the most likely to complete guide-dog training.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Labrador Retrievers have proven to have a high success rate at becoming guide dogs."
+      },
+      {
+       "s": "wp",
+       "q": "Labrador Retrievers and the Labrador Retriever/Golden Retriever Crossbreeds had the highest success rate"
+      }
+     ]
+    },
+    {
+     "p": "Labs also work in search and rescue, in drug and bomb detection, and as service and assistance dogs. In the Vietnam War they served as trackers, warning soldiers of snipers and tripwires, and they still detect explosives and search for people today.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "search-and-rescue, drug and bomb detection, and as service and assistance dogs"
+      },
+      {
+       "s": "wp",
+       "q": "alerting handlers to snipers, tripwires and weapons caches"
+      },
+      {
+       "s": "wp",
+       "q": "Labradors continue to serve in roles such as bomb detection and search and rescue operations."
+      }
+     ]
+    },
+    {
+     "p": "Some became famous. Endal, a British service dog, learned to put his owner, a wheelchair user, into the recovery position, cover him with a blanket and call for help on an emergency phone. Sully helped President George H. W. Bush in the last months of his life, fetching dropped things, opening doors and steadying him as he stood. Frida, a yellow Lab, found people after disasters for the Mexican Navy.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "put his human who uses a wheelchair in the recovery position, cover him with a blanket, and activate an emergency phone"
+      },
+      {
+       "s": "wp",
+       "q": "retrieving dropped items, opening and closing doors, pushing an emergency button, and supporting him when standing"
+      },
+      {
+       "s": "wp",
+       "q": "who worked as a search and rescue dog for the Mexican Navy"
+      }
+     ]
+    },
+    {
+     "p": "On 11 September 2001 two guide dogs, Salty and Roselle, led their blind owners down more than 70 flights of stairs out of the World Trade Center. Both were awarded the Dickin Medal for their devotion to duty.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "They led their blind owners down more than 70 flights of stairs to escape from the damaged World Trade Center"
+      },
+      {
+       "s": "wp",
+       "q": "Salty and Roselle, awarded the Dickin Medal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health and care",
+   "ps": [
+    {
+     "p": "Labradors are healthy dogs on the whole, but responsible breeders screen for elbow and hip dysplasia, heart disorders, a muscle weakness called hereditary myopathy, and eye conditions such as progressive retinal atrophy. A DNA test lets breeders avoid exercise-induced collapse, which can affect young adult Labs after short bursts of hard exercise.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Labs are healthy dogs overall"
+      },
+      {
+       "s": "akc",
+       "q": "elbow and hip dysplasia, heart disorders, hereditary myopathy (muscle weakness), and eye conditions, including progressive retinal atrophy"
+      },
+      {
+       "s": "akc",
+       "q": "A condition called exercise induced collapse (EIC) can occur in some young adult Labs"
+      }
+     ]
+    },
+    {
+     "p": "Like other large, deep-chested dogs, Labs can suffer bloat, a dangerous twisting of the stomach, so owners should learn its signs. They also love food a little too much. Some Labs are missing part or all of a gene called POMC, which plays a part in appetite, and many owners will recognise the result.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Like other large, deep-chested dogs, Labs can develop a life-threatening stomach condition called bloat."
+      },
+      {
+       "s": "wp",
+       "q": "absence of part or all of the proopiomelanocortin gene"
+      }
+     ]
+    },
+    {
+     "p": "The coat is easy to care for but sheds, so regular brushing helps. A UK study found an average life expectancy of about 13 years, and a study by the Royal Veterinary College found chocolate Labs live about 10% shorter lives on average than black or yellow ones.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The Lab has a thick, water-repellant double coat that sheds."
+      },
+      {
+       "s": "wp",
+       "q": "A UK study found the breed's average life expectancy to be 13.1 years."
+      },
+      {
+       "s": "wp",
+       "q": "chocolate-coloured Labradors have a shorter average life expectancy than other colours of Labrador (by about 10%)"
+      }
+     ]
+    },
+    {
+     "p": "This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": []
+    }
+   ]
+  },
+  {
+   "t": "The Lab in the world",
+   "ps": [
+    {
+     "p": "Labs fill guide-dog schools, police kennels and family homes in many countries. They are the most popular assistance-dog breed in the United States and Australia, and in 2006 there were more than twice as many registered Labs in Britain and America as the next most popular breed.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Labs are the most popular breed of assistance dog in the United States, Australia and many other countries"
+      },
+      {
+       "s": "wp",
+       "q": "there were well over twice as many registered Labradors as the next most popular breed"
+      }
+     ]
+    },
+    {
+     "p": "They have their celebrities too. Marley, the badly behaved yellow Lab of John Grogan's book Marley & Me, became a film in 2008. In 2022, after 31 years at number one, the Lab finally slipped to second place in American registrations though it remains the dog that most people picture when they think of a family dog.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Marley, \"The World's Worst Dog\""
+      },
+      {
+       "s": "wp",
+       "q": "adapted into a 2008 comedy drama film of the same name"
+      },
+      {
+       "s": "wp",
+       "q": "In 2022 Labrador Retrievers were the second-most-popular breed in the United States."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

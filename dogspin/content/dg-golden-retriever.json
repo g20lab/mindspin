@@ -1,0 +1,349 @@
+{
+ "id": "dg-golden-retriever",
+ "status": "draft",
+ "hook": "Bred from one yellow puppy in a litter of black ones, on a Scottish estate, by a lord who kept every record.",
+ "sources": {
+  "akc": {
+   "title": "Golden Retriever: breed profile, standard and health",
+   "by": "American Kennel Club",
+   "url": "https://www.akc.org/dog-breeds/golden-retriever/"
+  },
+  "fci": {
+   "title": "FCI breed standard No. 111: Golden Retriever",
+   "by": "Fédération Cynologique Internationale",
+   "url": "https://www.fci.be/Nomenclature/Standards/111g08-en.pdf"
+  },
+  "wp": {
+   "title": "Golden Retriever",
+   "by": "Wikipedia contributors (CC BY-SA 4.0)",
+   "url": "https://en.wikipedia.org/wiki/Golden_Retriever"
+  }
+ },
+ "story": [
+  {
+   "p": "In the 1860s Sir Dudley Marjoribanks, later Lord Tweedmouth, set out to make his idea of the perfect retriever at Guisachan, his estate in the Scottish Highlands. He wanted a dog that could work in rain and rough country, fetching birds for the guns.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "In the 1860s, Marjoribanks set out to create what, to his mind, was the ultimate breed of retriever at Guisachan"
+    },
+    {
+     "s": "akc",
+     "q": "Tweedmouth wanted a dog suited to the rainy climate and rugged terrain of the area"
+    }
+   ]
+  },
+  {
+   "p": "He began with Nous, a yellow Flat-coated Retriever born in 1864, the only yellow puppy in a litter of black ones. In 1868 Nous was mated with Belle, a Tweed Water Spaniel, a breed that has since disappeared. Their four yellow puppies were named Primrose, Ada, Cowslip and Crocus, and Cowslip became a foundation of the breed. Later crosses added Red Setter and Bloodhound.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "was the only yellow pup in an otherwise all black-coloured litter"
+    },
+    {
+     "s": "wp",
+     "q": "In 1868, Nous was mated to a Tweed Water Spaniel female named Belle"
+    },
+    {
+     "s": "wp",
+     "q": "Primrose, Ada, Cowslip, and Crocus"
+    },
+    {
+     "s": "akc",
+     "q": "the Tweed Water Spaniel"
+    },
+    {
+     "s": "akc",
+     "q": "Irish Setter and Bloodhound were also added to the mix."
+    }
+   ]
+  },
+  {
+   "p": "For years people told romantic stories about where Goldens came from, including a tale that Nous was bought from a Russian circus. The truth sat in Marjoribanks's own stud book, kept from 1868 to 1890. In 1952 his great-nephew and the breeder Elma Stonex studied it, and their research put the circus story to rest. The stud book is still kept in the Kennel Club's library in London.",
+   "cite": [
+    {
+     "s": "wp",
+     "q": "a number of romantic tales about the breed's origins were published"
+    },
+    {
+     "s": "wp",
+     "q": "One early account claimed Nous was purchased from a Russian circus trainer in Brighton"
+    },
+    {
+     "s": "wp",
+     "q": "presenting all of the evidence required to counter all tales of Russian ancestry"
+    },
+    {
+     "s": "wp",
+     "q": "is preserved in the library of the Kennel Club in London"
+    }
+   ]
+  },
+  {
+   "p": "At first Goldens were treated as a colour of Flat-coat, shown in 1908 as “Flat Coats (Golden)”. The Kennel Club recognised them as their own breed in 1913, and after the First World War they spread around the world. Today they are among the most popular family dogs in Britain, America, Canada and Australia.",
+   "cite": [
+    {
+     "s": "akc",
+     "q": "were listed as Flat Coats (Golden)"
+    },
+    {
+     "s": "wp",
+     "q": "It was recognised by the Kennel Club in 1913"
+    },
+    {
+     "s": "wp",
+     "q": "is often among the top ten dog breeds by number of registrations in the United Kingdom, the United States, Australia and Canada"
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "t": "The coat of gold",
+   "ps": [
+    {
+     "p": "The breed is named for its coat. It is double: a long outer coat, flat or wavy, with feathering on the legs, over a dense undercoat that resists weather. It can be any shade of cream, yellow or gold, and usually gets paler with age.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "the outer coat is long, flat, or wavy, with good feathering on the forelegs"
+      },
+      {
+       "s": "wp",
+       "q": "the undercoat is dense and provides weather resistance"
+      },
+      {
+       "s": "wp",
+       "q": "The coat can be any shade of cream, yellow, or gold; it typically becomes paler with age."
+      }
+     ]
+    },
+    {
+     "p": "Cream was only allowed in British shows from 1936, and pale, almost white Goldens are now common in Britain and Europe. North American standards still do not accept cream, and ask for a slightly taller dog. Red or mahogany coats are not allowed under the Kennel Club standard.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "in 1936, the Kennel Club amended its standard to include the cream colour"
+      },
+      {
+       "s": "wp",
+       "q": "Breed standards in North America call for a slightly taller dog and the cream colour is not permitted."
+      },
+      {
+       "s": "wp",
+       "q": "The Kennel Club breed standard prohibits red or mahogany-coloured coats"
+      }
+     ]
+    },
+    {
+     "p": "All that hair sheds. Goldens moult heavily once or twice a year and moderately the rest of the time; a good brush once or twice a week keeps most of it off the furniture, and daily brushing helps during the heavy moults.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Goldens heavily shed their thick, water-repellant double coat once or twice a year"
+      },
+      {
+       "s": "akc",
+       "q": "a good brushing-out with a slicker brush once or twice a week"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Shape and size",
+   "ps": [
+    {
+     "p": "A Golden is a powerfully built, medium-sized dog. Under the Kennel Club standard, males stand 56 to 61 cm (22 to 24 in) and females 51 to 56 cm (20 to 22 in); adults usually weigh between 25 and 34 kg (55 and 75 lb).",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The Golden Retriever is a powerfully built, medium-sized breed of dog"
+      },
+      {
+       "s": "wp",
+       "q": "dogs stand from 56 to 61 centimetres (22 to 24 in) and bitches from 51 to 56 centimetres (20 to 22 in)"
+      },
+      {
+       "s": "wp",
+       "q": "typically weigh between 25 and 34 kilograms (55 and 75 lb)"
+      }
+     ]
+    },
+    {
+     "p": "The broad head, friendly eyes, short ears and straight muzzle are the breed's hallmark. The ears are moderate in size, set high and hanging with a slight fold, the chest is deep, and the feet are round like a cat's. Breed fans say the feathery tail is carried with a “merry action”.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "The broad head, with its friendly and intelligent eyes, short ears, and straight muzzle, is a breed hallmark."
+      },
+      {
+       "s": "wp",
+       "q": "ears of moderate size set high and hanging with a slight fold"
+      },
+      {
+       "s": "wp",
+       "q": "the feet are cat-like"
+      },
+      {
+       "s": "akc",
+       "q": "the feathery tail is carried, as breed fanciers say, with a 'merry action.'"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Temperament",
+   "ps": [
+    {
+     "p": "Goldens are known as intelligent, gentle and very affectionate. Like most retrievers they are calm and easy to train, and keen to please the people around them. They are generally very tolerant of children, which helps make them one of the classic family dogs.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The Golden Retriever is considered an intelligent, gentle-natured, and very affectionate breed."
+      },
+      {
+       "s": "wp",
+       "q": "being very easy to train and extremely keen to please their humans"
+      },
+      {
+       "s": "wp",
+       "q": "being generally extremely tolerant of children"
+      }
+     ]
+    },
+    {
+     "p": "They make poor guard dogs: their friendliness often leaves them with no guarding instinct at all. What they do keep is the retriever's urge to carry things, so a Golden will often greet you holding a toy, a shoe or whatever was nearest.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "the breed is often completely devoid of guarding instincts"
+      },
+      {
+       "s": "wp",
+       "q": "it is typical for Golden Retrievers to present their owners with toys or other objects"
+      }
+     ]
+    },
+    {
+     "p": "Goldens grow up slowly compared with other retrievers, and stay playful for a long time. They need plenty of exercise every day, and enjoy long runs, hunting trips, agility, obedience and tracking. A vet should check a young dog before any hard running, to protect growing joints.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "Compared to other retriever breeds, the Golden Retriever is typically quite slow to mature."
+      },
+      {
+       "s": "akc",
+       "q": "Like most Sporting breeds, Goldens need plenty of daily exercise."
+      },
+      {
+       "s": "akc",
+       "q": "consultation with a vet is recommended before starting strenuous or high-impact activities"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Goldens at work",
+   "ps": [
+    {
+     "p": "Goldens still go shooting, mostly for gamebirds on land such as grouse and partridge. Their dense coat keeps them warm in cold, wet weather, though they are not strong swimmers: the long coat makes them sit low in the water.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "It is used more for retrieval of land-based gamebirds such as grouse and partridge than for wildfowl hunting."
+      },
+      {
+       "s": "wp",
+       "q": "Compared to other retriever breeds, the Golden Retriever is not a strong swimmer; its long coat causes it to sit low in the water when swimming."
+      }
+     ]
+    },
+    {
+     "p": "Their calm good nature makes them excellent guide and therapy dogs. They are stars of obedience: when the AKC created its Obedience Champion title in 1977, the first three dogs of any breed to win it were all Golden Retrievers, led by a female called Moreland's Golden Tonka.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The dogs can be trained as guide dogs and therapy dogs"
+      },
+      {
+       "s": "akc",
+       "q": "The first three dogs of any breed to achieve the AKC Obedience Champion title, first available in July 1977, were all Golden Retrievers."
+      },
+      {
+       "s": "akc",
+       "q": "Ch. Moreland's Golden Tonka"
+      }
+     ]
+    },
+    {
+     "p": "Goldens are also familiar from the screen, including the film Air Bud and the TV series Full House.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "including the movie \"Air Bud\" and the TV Show \"Full House.\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "Health",
+   "ps": [
+    {
+     "p": "Goldens are generally healthy, and responsible breeders screen for hip and elbow dysplasia, eye conditions including juvenile cataracts, pigmentary uveitis and progressive retinal atrophy, and a heart condition called subvalvular aortic stenosis. Their ears should be checked every week for infection.",
+     "cite": [
+      {
+       "s": "akc",
+       "q": "Goldens are generally healthy dogs"
+      },
+      {
+       "s": "akc",
+       "q": "juvenile cataracts, pigmentary uveitis, and progressive retinal atrophy"
+      },
+      {
+       "s": "akc",
+       "q": "subvalvular aortic stenosis"
+      },
+      {
+       "s": "akc",
+       "q": "The Golden's ears should be checked weekly for signs of infection"
+      }
+     ]
+    },
+    {
+     "p": "Their biggest problem is cancer. One American study found it caused about half of Golden deaths; European studies found lower rates, perhaps because the two populations are genetically different. The Morris Animal Foundation's Golden Retriever Lifetime Study follows dogs through their whole lives to find out why.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "The breed is unusually prone to cancer"
+      },
+      {
+       "s": "wp",
+       "q": "finding cancer to be the cause of death in approximately 50% of the population"
+      },
+      {
+       "s": "wp",
+       "q": "Several European studies found a much lower prevalence"
+      },
+      {
+       "s": "wp",
+       "q": "Golden Retriever Lifetime Study"
+      }
+     ]
+    },
+    {
+     "p": "Even so, a large 2024 UK study found Goldens live a little longer than the average pedigree dog: a median of 13.2 years. This is general information, not veterinary advice: a vet who knows your dog is the right person for any health question.",
+     "cite": [
+      {
+       "s": "wp",
+       "q": "A 2024 UK study found a median life expectancy (95% CI) of 13.2"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
