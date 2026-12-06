@@ -382,3 +382,17 @@
 #article details.dch summary::-webkit-details-marker{display:none}#article details.dch summary span{color:#8b95a1;font-size:13px}#article details.dch summary b::before{content:'▸ ';color:#ffb35c}#article details.dch[open] summary b::before{content:'▾ '}
 #article ol.srcs li.flash{animation:srcflash 1.6s ease}@keyframes srcflash{0%,40%{background:rgba(255,179,92,.25)}100%{background:transparent}}
 #screen .card .hookl{font-style:italic;opacity:.92}
+/* PlaySpin games: a full-screen overlay with a portrait canvas */
+#gx{position:fixed;inset:0;z-index:60;background:#000;display:none;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#gx.on{display:block}#gxc{position:absolute;top:0;left:50%;transform:translateX(-50%);touch-action:none;display:block}
+#gx .gxbar{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100vw,62vh);display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 10px 0;box-sizing:border-box;pointer-events:none}
+#gx .gxbar>*{pointer-events:auto}#gxx{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#gxt{font:800 13px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);pointer-events:none!important}
+#gxm{height:30px;padding:0 11px;border-radius:15px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:rgba(255,255,255,.85);font:700 11px Inter,system-ui,sans-serif}#gxm.on{border-color:#7dffb0;color:#7dffb0}
+#gxp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,10,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px;box-sizing:border-box;overflow:auto}#gxp.on{display:flex}
+#gx .gxcard{width:min(360px,100%);background:linear-gradient(180deg,#262a31,#17191d);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:22px 20px 18px;color:#fff;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif}
+#gx .gxic{width:66px;height:66px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--h);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),rgba(255,255,255,.03));border:1.5px solid var(--h)}#gx .gxic svg{width:36px;height:36px}
+#gx .gxcard h2{margin:0 0 6px;font-size:24px;font-weight:800}#gx .gxtag{margin:0 0 14px;color:rgba(255,255,255,.75);font-size:14px;line-height:1.45}
+#gx .gxhow{display:grid;gap:8px;text-align:left;margin-bottom:12px}#gx .gxhow div{background:rgba(255,255,255,.06);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.82)}#gx .gxhow b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#ffd166;margin-bottom:2px}
+#gx .gxbest{margin:0 0 14px;font-size:13px;color:rgba(255,255,255,.65)}#gx .gxbest b{color:#ffd166}
+#gx .gxbtns{display:grid;gap:8px}#gx .gxbtns button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:700 15px Inter,system-ui,sans-serif}#gx .gxbtns button.pri{background:#ffd166;border-color:#ffd166;color:#1a1406}#gx .gxbtns button.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.65)}

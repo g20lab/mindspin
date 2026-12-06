@@ -75,7 +75,7 @@ k = eng.index('\n{\n') + 3   # the engine is one block; the groove library goes 
 eng = eng[:k] + (here / 'beats.js').read_text() + '\n' + eng[k:]
 if '--preview' in sys.argv:   # DogSpin (preview): its module goes in just before the wheel is built; its skeleton is baked in, its fact sheets ship beside the page
     mark = 'buildWheel(); setScr(S.scr, true);'; j = eng.index(mark)
-    eng = eng[:j] + (here / 'dogspin.js').read_text() + '\n' + eng[j:]
+    eng = eng[:j] + (here / 'dogspin.js').read_text() + '\n' + (here / 'games.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
     dsk = here.parent / 'dogspin' / 'build'
     js = 'window.DOG_SKEL=' + (dsk / 'skeleton.json').read_text() + ';\n' + js
     (out / 'dogs').mkdir(parents=True, exist_ok=True); (out / 'dogs' / 'breeds.json').write_text((dsk / 'breeds.json').read_text())

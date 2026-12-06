@@ -1093,7 +1093,7 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return 'Soon'; if (t.kind === 'note') return '—'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Play'; if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
   const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
@@ -1106,7 +1106,7 @@ function doSelect() {
   settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
-  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.');
+  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.open(t0.game);   /* a game opens full screen */
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (hasKids(t)) return enter(t);
@@ -1172,6 +1172,7 @@ function screenHTML(it) {
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
+  if (t.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.card(t);
   if (t.kind === 'shelf' || t.kind === 'group' || t.kind === 'cart') return dirCard(t);
   if (t.kind === 'note') return `<div class="stub" style="--h:${(NODES[t.parent] || {}).hue || '#555'}"><div class="glyph"><b class="ini">${esc(t.n.slice(0, 2))}</b></div></div><div class="card"><div class="k">${esc(NODES[t.parent].n)} · coming</div><h2>${esc(t.n)}</h2><div class="s">One of the first subjects planned for ${esc(NODES[t.parent].n)}.</div></div>`;
   if (t.dog || t.kind === 'breed' || t.kind === 'dg-sec' || t.kind === 'dg-realm' || t.kind === 'dg-thread') return dogScreen(t);
