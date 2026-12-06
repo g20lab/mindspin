@@ -891,8 +891,25 @@ function drawLanes() {   // one lane per layer; each hit is a dot that lights as
   c.globalAlpha = 1;
   if (head >= 0 && span) { const x = 6 + (head / span) * (W - 12); c.fillStyle = rec || L.st === 'dub' ? '#ff5a5a' : '#5fd08a'; c.fillRect(x - 1, 0, 2, H); }
 }
+/* preview: My Sounds, a library of saved loops on this device. Each keeps every layer, the beat recorded into it and its timing. */
+const LIB = { all: () => store.get('loops', []) || [], put: a => store.set('loops', a.slice(0, 40)) };
+function loopSave() { const done = L.st === 'dub' ? L.layer - 1 : L.layer, ev = L.ev.filter(e => e.l <= done);
+  if (!L.len || !ev.length) return toast('Record a loop first, then save it here.', 2400);
+  const n = LIB.all().length + 1; openSheet(`<h3>Save this loop</h3><p class="lsub">${done} layer${done === 1 ? '' : 's'} · ${L.len.toFixed(1)} seconds · ${ev.length} sounds</p>
+    <input id="lname" class="lname" maxlength="40" autocomplete="off" value="My loop ${n}"><div class="savebar"><button id="lsave" class="savebtn">Save to My Sounds</button></div>`);
+  setTimeout(() => { try { $('lname').focus(); $('lname').select(); } catch (e) {} }, 60);
+  $('lsave').onclick = () => { const nm = ($('lname').value || '').trim() || 'My loop ' + n, a = LIB.all();
+    a.unshift({ id: Date.now(), n: nm, d: Date.now(), len: +L.len.toFixed(4), layer: done, ev: ev.map(e => ({ ...e, t: +e.t.toFixed(4) })) }); LIB.put(a); closeSheet(); hap(); click(2, true); toast('Saved “' + nm + '” to My Sounds ✓', 2400); }; }
+function libSheet() { const a = LIB.all(), fmt = ts => new Date(ts).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  openSheet(`<h3>My Sounds</h3><p class="lsub">${a.length ? a.length + ' saved loop' + (a.length === 1 ? '' : 's') + ' on this device. Play one to hear it; record on top to add layers.' : 'Nothing saved yet. Record a loop, then tap ♥ Save.'}</p>
+    <div class="llist">${a.map((x, i) => `<div class="lrow" data-li="${i}"><button class="lplay" data-la="play" aria-label="Play">▶</button><div class="lmeta"><b>${esc(x.n)}</b><small>${fmt(x.d)} · ${x.layer} layer${x.layer === 1 ? '' : 's'} · ${x.len.toFixed(1)} s</small></div><button data-la="ren" aria-label="Rename">✎</button><button data-la="del" aria-label="Delete">🗑</button></div>`).join('')}</div>`);
+  $('sheet').querySelectorAll('.lrow [data-la]').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.closest('.lrow').dataset.li, a2 = LIB.all(), x = a2[i]; if (!x) return;
+    if (b.dataset.la === 'play') { loopHalt(); if (B.on) beatStop(); L.ev = x.ev.map(ev => ({ ...ev })); L.len = x.len; L.layer = x.layer; L.tail = null; L.beatRec = false; L.st = 'play'; loopPlay(); loopUI(); closeSheet(); hap(); toast('Playing “' + x.n + '”. Tap Record to layer on top.', 2600); }
+    if (b.dataset.la === 'del') { if (b.dataset.sure) { a2.splice(i, 1); LIB.put(a2); libSheet(); toast('Deleted.'); } else { b.dataset.sure = 1; b.textContent = 'Delete?'; b.classList.add('sure'); } }
+    if (b.dataset.la === 'ren') { const m = b.closest('.lrow').querySelector('.lmeta'); m.innerHTML = `<input class="lname" maxlength="40" value="${esc(x.n)}">`; const inp = m.querySelector('input'); inp.focus(); inp.select();
+      const done = () => { x.n = inp.value.trim() || x.n; LIB.put(a2); libSheet(); }; inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === 'Enter') done(); }; inp.onblur = done; } }); }
 function loopBtn(which) {
-  audioInit(); hap();
+  audioInit(); hap(); if (which === 'save') return loopSave(); if (which === 'lib') return libSheet();
   if (which === 'rec') {
     if (L.st === 'empty') L.st = 'armed';
     else if (L.st === 'armed') L.st = 'empty';
@@ -1237,7 +1254,7 @@ const F = { clicks: 0, times: [], best: store.get('fbest', 0), next: 0 };
 const MILES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
 function fidgetHTML() {
   return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></div>
-    <div class="floop" data-st="${L.st}"><div class="lpad"><button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button></div>
+    <div class="floop" data-st="${L.st}"><div class="lpad${SIMPLE ? ' lpad5' : ''}">${SIMPLE ? '<button class="lb lLib" data-lp="lib" aria-label="My Sounds">♪<small>Mine</small></button>' : ''}<button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button>${SIMPLE ? '<button class="lb lSave" data-lp="save" aria-label="Save this loop">♥<small>Save</small></button>' : ''}</div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
     ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><button class="rtg btempo"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
