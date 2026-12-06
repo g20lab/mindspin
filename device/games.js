@@ -630,8 +630,321 @@ const maze = (() => {
   return g;
 })();
 
-const LIST = [hockey, hoops, derby, pens, bowl, maze];
+
+/* ======================= 7. Paper Toss ======================= */
+const toss = (() => {
+  const RB = .045, BR = .2, BH = .45, GRAV = 9.8, Z0 = -.7, Y0 = 1.45; let f = 500, hor = 400, cxs = 200, bg = null, st = null;
+  const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
+  const g = { id: 'toss', n: 'Paper Toss', hue: '#9fd3ff', ic: 'gtoss', line: 'Flick crumpled paper into the bin. Mind the fan.',
+    tag: 'Flick paper balls into the bin across the office. A desk fan blows them off course, so aim into the wind. The bin moves back as you score. Three misses and you’re out.',
+    how: { touch: 'Swipe the paper up towards the bin. Angle your swipe to aim into the wind.', motion: 'Tilt to aim into the wind, then flick the phone forward like a gentle toss.' },
+    best: { fmt: b => 'Best: ' + b + ' in the bin', better: (a, b) => a > b } };
+  g.lay = () => { f = Math.min(G.W * 1.6, G.H * .9); hor = G.H * .4; cxs = G.W / 2; bg = null; };
+  const READY = () => ({ x: 0, y: 1.15, z: -.15, rot: 0 });
+  function newRound() { const lv = Math.min(4, Math.floor(st.made / 3)); st.dist = 2.3 + lv * .55; st.wind = st.made < 2 ? 0 : Math.round(rnd(-1, 1) * Math.min(3.4, .8 + st.made * .2) * 10) / 10; st.ready = READY(); bg = null; }
+  g.start = () => { st = { made: 0, miss: 0, balls: [], ban: null, parts: [], over: false }; newRound(); };
+  function launch(r, lat) { const b = st.ready; if (!b || st.over || st.balls.length) return; st.ready = null;
+    const D = st.dist - b.z, h = BH + .05 - b.y, th = 52 * Math.PI / 180, v = Math.sqrt(GRAV * D * D / (2 * Math.cos(th) ** 2 * (D * Math.tan(th) - h))), pf = 1 + (Math.sqrt(cl(r, .2, 3)) - 1) * .32, vh = v * Math.cos(th) * pf;
+    st.balls.push({ ...b, vx: vh * Math.sin(lat), vy: v * Math.sin(th) * pf, vz: vh * Math.cos(lat), t: 0, py: b.y, rim: false }); SFX.whoosh(); buzz(8); }
+  g.down = p => { st.sw = p; };
+  g.up = (p, sw) => { if (!st.sw || G.mode !== 'touch' || sw.dy > -30 || sw.vy > -200) return; st.sw = null; launch(calib('toss_t', -sw.vy / G.H, 2.4), Math.atan2(sw.vx, -sw.vy) * .55); };
+  g.flick = pk => launch(calib('toss_m', pk.m, 480), MO.tx * .5);
+  function done(ok) { st.balls = []; if (ok) { st.made++; SFX.cheer(.55); buzz(25); st.ban = mkBanner(['Nice!', 'In!', 'Swish!', 'Perfect!'][st.made % 4], '#ffd166', { d: 1, z: 40, sub: st.made + ' in' }); newRound(); }
+    else { st.miss++; SFX.groan(); st.ban = mkBanner('Missed', '#ff9a9a', { d: 1, z: 36, sub: (3 - st.miss) + ' miss' + (3 - st.miss === 1 ? '' : 'es') + ' left' });
+      if (st.miss >= 3) { st.over = true; setTimeout(() => G.end({ head: st.made + ' in the bin', sub: st.made >= 10 ? 'Office champion.' : 'The fan wins this time.', score: st.made }), 1100); } else st.ready = READY(); } }
+  g.step = dt => {
+    if (!st) return; stepBanner(st, dt); const z = st.dist;
+    if (Math.random() < Math.abs(st.wind) * dt * 3) st.parts.push({ x: st.wind > 0 ? -1.6 : 1.6, y: rnd(.4, 2), z: rnd(.6, z + .5), t: 0 });
+    st.parts = st.parts.filter(q => { q.x += st.wind * dt * .7; q.t += dt; return q.t < 3 && Math.abs(q.x) < 1.8; });
+    const n = 4, h = dt / n;
+    for (const b of st.balls) for (let i = 0; i < n; i++) { if (b.in) { b.y = Math.max(RB + .02, b.y - 2 * h); continue; }
+      b.py = b.y; b.vx += st.wind * h; b.vy -= GRAV * h; b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; b.rot += h * 8; b.t += h;
+      const dx = b.x, dz = b.z - z, dxz = Math.hypot(dx, dz) || 1e-6, qx = dx / dxz * BR, qz = z + dz / dxz * BR, ex = b.x - qx, ey = b.y - BH, ez = b.z - qz, d = Math.hypot(ex, ey, ez), R = RB + .012;
+      if (d < R) { const nx = ex / d, ny = ey / d, nz = ez / d; b.x = qx + nx * R; b.y = BH + ny * R; b.z = qz + nz * R; const vn = b.vx * nx + b.vy * ny + b.vz * nz; if (vn < 0) { b.vx -= 1.4 * vn * nx; b.vy -= 1.4 * vn * ny; b.vz -= 1.4 * vn * nz; b.rim = true; SFX.clack(.5); } }
+      if (b.py >= BH && b.y < BH && b.vy < 0 && dxz < BR - RB * .4) { b.in = true; SFX.thud(.6); setTimeout(() => done(true), 450); }
+      if (!b.in && b.y < BH && dxz < BR + RB && dxz > BR - RB) { b.x = dx / dxz * (BR + RB) ; b.z = z + dz / dxz * (BR + RB); b.vx *= -.3; b.vz *= -.3; }
+      if (b.y < RB && !b.in) { b.y = RB; b.vy = Math.abs(b.vy) * .25; b.vx *= .5; b.vz *= .5; if (!b.miss) { b.miss = true; SFX.bounce(.4); setTimeout(() => done(false), 600); } } }
+  };
+  function office() { return off(c => {
+    const wallB = P3(0, 0, 6)[1]; let gr = c.createLinearGradient(0, 0, 0, wallB); gr.addColorStop(0, '#d8cbb5'); gr.addColorStop(1, '#bfae92'); c.fillStyle = gr; c.fillRect(0, 0, G.W, wallB);
+    const w1 = P3(-1.6, 2.6, 6), w2 = P3(.2, 1.2, 6); c.fillStyle = '#9cc8ea'; c.fillRect(w1[0], w1[1], w2[0] - w1[0], w2[1] - w1[1]); c.strokeStyle = '#f2ece2'; c.lineWidth = 5; c.strokeRect(w1[0], w1[1], w2[0] - w1[0], w2[1] - w1[1]); c.beginPath(); c.moveTo((w1[0] + w2[0]) / 2, w1[1]); c.lineTo((w1[0] + w2[0]) / 2, w2[1]); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 6; i++) { const q = P3(-1.4 + i * .3, rnd(1.4, 2.2), 6); c.fillRect(q[0], q[1], 10, 34); }
+    const cl1 = P3(.9, 2.2, 6); c.fillStyle = '#f4f1ea'; c.beginPath(); c.arc(cl1[0], cl1[1], 18, 0, TAU); c.fill(); c.strokeStyle = '#333'; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(cl1[0], cl1[1]); c.lineTo(cl1[0], cl1[1] - 12); c.moveTo(cl1[0], cl1[1]); c.lineTo(cl1[0] + 8, cl1[1]); c.stroke();
+    gr = c.createLinearGradient(0, wallB, 0, G.H); gr.addColorStop(0, '#5d6670'); gr.addColorStop(1, '#7d8792'); c.fillStyle = gr; c.fillRect(0, wallB, G.W, G.H - wallB);
+    c.strokeStyle = 'rgba(0,0,0,.07)'; for (let x = -3; x <= 3; x += .5) { const a = P3(x, 0, 6), b = P3(x, 0, -.5); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    const d1 = P3(-1.7, .75, 1.2), d2 = P3(-.9, 0, 1.2); c.fillStyle = '#6b4a2f'; c.fillRect(d1[0] - 40, d1[1], d2[0] - d1[0] + 40, 12); c.fillStyle = '#4a321f'; c.fillRect(d2[0] - 8, d1[1], 8, d2[1] - d1[1]);
+  }); }
+  function bin(c, front) { const z = st.dist, seg = 28; const pts = (y, r) => { const o = []; for (let i = 0; i <= seg; i++) { const a = i / seg * TAU; o.push(P3(Math.cos(a) * r, y, z + Math.sin(a) * r)); } return o; };
+    const top = pts(BH, BR), bot = pts(0, BR * .82);
+    if (!front) { c.fillStyle = '#1e2329'; c.beginPath(); top.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.fill(); return; }
+    const L = P3(-BR, BH, z), R = P3(BR, BH, z), L2 = P3(-BR * .82, 0, z), R2 = P3(BR * .82, 0, z); const gr = c.createLinearGradient(L[0], 0, R[0], 0); gr.addColorStop(0, '#5a6470'); gr.addColorStop(.45, '#a9b4c0'); gr.addColorStop(1, '#4a525c');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(L[0], L[1]); top.slice(seg / 2).forEach(p => c.lineTo(p[0], p[1])); c.lineTo(R2[0], R2[1]); bot.slice(seg / 2).reverse().forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; for (let i = 1; i < 10; i++) { const a = Math.PI + Math.PI * i / 10, p = P3(Math.cos(a) * BR, BH, z + Math.sin(a) * BR), q = P3(Math.cos(a) * BR * .82, 0, z + Math.sin(a) * BR * .82); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); }
+    c.strokeStyle = '#d5dde6'; c.lineWidth = Math.max(2, top[0][2] * .015); c.beginPath(); top.slice(seg / 2).forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }
+  function paper(c, b) { const [x, y, s] = P3(b.x, b.y, b.z), r = Math.max(2, s * RB); const sh = P3(b.x, 0, b.z); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(sh[0], sh[1], r, r * .3, 0, 0, TAU); c.fill();
+    c.save(); c.translate(x, y); c.rotate(b.rot || 0); c.fillStyle = '#f7f5ef'; c.beginPath(); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, rr2 = r * (.82 + ((i * 37) % 7) / 30); i ? c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : c.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } c.fill();
+    c.strokeStyle = 'rgba(120,120,110,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * .5, -r * .2); c.lineTo(r * .1, r * .1); c.lineTo(r * .4, -r * .4); c.moveTo(-r * .2, r * .5); c.lineTo(r * .2, r * .2); c.stroke(); c.restore(); }
+  g.draw = c => { if (!st) return; if (!bg) bg = office(); c.drawImage(bg, 0, 0, G.W, G.H);
+    const fx = st.wind > 0 ? -1.25 : 1.25, fp = P3(fx, .9, 1.6), fr = fp[2] * .2; if (st.wind) { c.fillStyle = '#2b2f36'; c.fillRect(fp[0] - 3, fp[1], 6, P3(fx, 0, 1.6)[1] - fp[1]); c.strokeStyle = '#3a3f47'; c.lineWidth = 3; c.beginPath(); c.arc(fp[0], fp[1], fr, 0, TAU); c.stroke();
+      c.fillStyle = 'rgba(200,210,220,.5)'; for (let i = 0; i < 4; i++) { const a = G.t * Math.abs(st.wind) * 9 + i * TAU / 4; c.beginPath(); c.ellipse(fp[0] + Math.cos(a) * fr * .5, fp[1] + Math.sin(a) * fr * .5, fr * .45, fr * .18, a, 0, TAU); c.fill(); } }
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; st.parts.forEach(q => { const a = P3(q.x, q.y, q.z), b = P3(q.x - Math.sign(st.wind) * .25, q.y, q.z); c.globalAlpha = Math.min(1, 3 - q.t) * .7; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }); c.globalAlpha = 1;
+    bin(c, false); st.balls.filter(b => b.in).forEach(b => paper(c, b)); bin(c, true); st.balls.filter(b => !b.in).forEach(b => paper(c, b)); if (st.ready) paper(c, st.ready);
+    const wl = st.wind ? (st.wind > 0 ? 'Wind →  ' : 'Wind ←  ') + Math.abs(st.wind).toFixed(1) : 'No wind'; txt(c, wl, G.W / 2, 108, { s: 15, w: 800, c: st.wind ? '#9fd3ff' : 'rgba(255,255,255,.7)', sh: 1 });
+    if (st.ready && G.mode === 'motion') { const a = P3(Math.sin(MO.tx * .5) * 1.2, .02, st.ready.z + Math.cos(MO.tx * .5) * 1.2), b = P3(0, .02, .4); c.strokeStyle = 'rgba(255,209,102,.7)'; c.setLineDash([4, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(a[0], a[1]); c.stroke(); c.setLineDash([]); }
+    scoreHud(c, ['IN THE BIN', st.made, '#ffd166'], ['MISSES', st.miss + ' / 3', st.miss === 2 ? '#ff8a8a' : '#fff']); banner(c, st.ban); };
+  g.test = { get st() { return st; }, launch };
+  return g;
+})();
+
+/* ======================= 8. Darts ======================= */
+const darts = (() => {
+  const SEG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], RBD = .2255; let s = 1000, cx = 0, cy = 0, bg = null, st = null;
+  const g = { id: 'darts', n: 'Darts', hue: '#ff5c5c', ic: 'gdart', line: 'Eight rounds of three darts. Aim steady, throw clean.',
+    tag: 'A real board with doubles, trebles and the bull. Your aim drifts the way a real hand does, so pick your moment. Eight rounds of three darts.',
+    how: { touch: 'Hold your finger on the screen and slide to aim (the sight sits above your finger). Lift to throw.', motion: 'Tilt the phone to aim, then flick it forward to throw. Too soft drops the dart low, too hard sends it high.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  g.lay = () => { s = Math.min(G.W * .47, G.H * .3) / RBD; cx = G.W / 2; cy = G.H * .45; bg = null; };
+  g.start = () => { st = { round: 1, dart: 0, sc: 0, rsc: 0, stuck: [], fly: null, aim: [0, 0], touchAim: null, ban: mkBanner('Round 1', '#ffd6d6', { z: 30, d: 1 }), over: false, last: '' }; };
+  function scoreAt(x, y) { const r = Math.hypot(x, y); if (r < .00635) return [50, 'Bull!']; if (r < .0159) return [25, 'Outer bull']; if (r > .170) return [0, 'Missed the board'];
+    const a = (Math.atan2(x, y) * 180 / Math.PI + 360 + 9) % 360, n = SEG[Math.floor(a / 18)]; if (r > .099 && r < .107) return [n * 3, 'Treble ' + n]; if (r > .162) return [n * 2, 'Double ' + n]; return [n, String(n)]; }
+  const sway = () => [Math.sin(G.t * 1.7) * .007 + Math.sin(G.t * 3.1 + 1) * .005, Math.sin(G.t * 1.3 + 2) * .007 + Math.sin(G.t * 2.7) * .004];
+  function aimPt() { const w = sway(); if (G.mode === 'motion') return [MO.tx * .2 + w[0], MO.ty * .2 + w[1]]; const a = st.touchAim || [0, -.3]; return [a[0] + w[0], a[1] + w[1]]; }
+  function throwAt(x, y) { if (st.fly || st.over || st.wait) return; st.fly = { x, y, t: 0 }; SFX.whoosh(); buzz(8); }
+  g.down = p => { if (G.mode === 'touch') st.touchAim = [(p.x - cx) / s, (cy - (p.y - 80)) / s]; };
+  g.move = p => { if (G.mode === 'touch' && st.touchAim) st.touchAim = [(p.x - cx) / s, (cy - (p.y - 80)) / s]; };
+  g.up = () => { if (G.mode !== 'touch' || !st.touchAim) return; const [x, y] = aimPt(); throwAt(x + rnd(-.004, .004), y + rnd(-.006, .006)); st.touchAim = null; };
+  g.flick = pk => { const r = calib('darts_m', pk.m, 500), [x, y] = aimPt(); throwAt(x + rnd(-.004, .004), y + cl((r - 1) * .12, -.15, .15)); };
+  g.step = dt => { if (!st) return; stepBanner(st, dt);
+    if (st.fly) { st.fly.t += dt; if (st.fly.t >= .22) { const { x, y } = st.fly, [pts, nm] = scoreAt(x, y); st.fly = null; st.stuck.push([x, y]); st.sc += pts; st.rsc += pts; st.dart++; st.last = nm + (pts ? ' · ' + pts : '');
+        if (pts) { SFX.thud(.7); SFX.clack(.4); buzz(15); } else SFX.bounce(.4); if (pts >= 50 || nm.startsWith('Treble 20')) { SFX.cheer(.8); st.ban = mkBanner(nm.toUpperCase(), '#ffd166', { d: 1.1, z: 36 }); }
+        if (st.dart >= 3) { st.wait = 1.3; if (!st.ban) st.ban = mkBanner(st.rsc === 180 ? 'ONE HUNDRED AND EIGHTY!' : 'Round ' + st.round + ': ' + st.rsc, st.rsc >= 100 ? '#ffd166' : '#fff', { d: 1.2, z: st.rsc === 180 ? 24 : 32 }); } } }
+    if (st.wait) { st.wait -= dt; if (st.wait <= 0) { st.wait = 0; if (st.round >= 8) { st.over = true; G.end({ head: st.sc + ' points', sub: 'Eight rounds, twenty-four darts. Average ' + (st.sc / 8).toFixed(1) + ' a round.', score: st.sc }); }
+      else { st.round++; st.dart = 0; st.rsc = 0; st.stuck = []; st.ban = mkBanner('Round ' + st.round, '#ffd6d6', { z: 30, d: .9 }); } } } };
+  function board() { return off(c => { const gr = c.createRadialGradient(cx, cy, 10, cx, cy, G.H); gr.addColorStop(0, '#2a2f37'); gr.addColorStop(1, '#0b0d10'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    c.fillStyle = '#101214'; c.beginPath(); c.arc(cx, cy, RBD * s, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.arc(cx, cy, RBD * s + 6, 0, TAU); c.fill();
+    const ring = (r0, r1, cols) => { for (let i = 0; i < 20; i++) { const a0 = (i * 18 - 9 - 90) * Math.PI / 180, a1 = a0 + 18 * Math.PI / 180; c.fillStyle = cols[i % 2]; c.beginPath(); c.arc(cx, cy, r1 * s, a0, a1); c.arc(cx, cy, r0 * s, a1, a0, true); c.fill(); } };
+    ring(.0159, .099, ['#141414', '#efe3c2']); ring(.099, .107, ['#d8262f', '#1c8f4a']); ring(.107, .162, ['#141414', '#efe3c2']); ring(.162, .170, ['#d8262f', '#1c8f4a']);
+    c.fillStyle = '#1c8f4a'; c.beginPath(); c.arc(cx, cy, .0159 * s, 0, TAU); c.fill(); c.fillStyle = '#d8262f'; c.beginPath(); c.arc(cx, cy, .00635 * s, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(200,200,200,.6)'; c.lineWidth = 1; [.0159, .099, .107, .162, .170].forEach(r => { c.beginPath(); c.arc(cx, cy, r * s, 0, TAU); c.stroke(); });
+    for (let i = 0; i < 20; i++) { const a = (i * 18 - 9 - 90) * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(a) * .0159 * s, cy + Math.sin(a) * .0159 * s); c.lineTo(cx + Math.cos(a) * .170 * s, cy + Math.sin(a) * .170 * s); c.stroke();
+      const b = (i * 18 - 90) * Math.PI / 180; txt(c, String(SEG[i]), cx + Math.cos(b) * .197 * s, cy + Math.sin(b) * .197 * s, { s: Math.max(10, s * .022), w: 800, c: '#f2f2f2' }); } }); }
+  function dart(c, x, y, k) { const sx = cx + x * s, sy = cy - y * s; c.save(); c.translate(sx, sy); c.scale(k, k); c.strokeStyle = '#c9ccd1'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(10, 14); c.stroke();
+    c.strokeStyle = '#2b2f36'; c.lineWidth = 5; c.beginPath(); c.moveTo(10, 14); c.lineTo(20, 28); c.stroke(); c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(20, 28); c.lineTo(34, 30); c.lineTo(24, 40); c.closePath(); c.fill(); c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(20, 28); c.lineTo(22, 44); c.lineTo(28, 36); c.fill(); c.restore(); }
+  g.draw = c => { if (!st) return; if (!bg) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); st.stuck.forEach(([x, y]) => dart(c, x, y, 1));
+    if (st.fly) { const k = st.fly.t / .22, sx = lerp(0, st.fly.x, k), sy = lerp(-.7, st.fly.y, k); dart(c, sx, sy, 2.4 - k * 1.4); }
+    else if (!st.wait && !st.over && (G.mode === 'motion' || st.touchAim)) { const [x, y] = aimPt(), sx = cx + x * s, sy = cy - y * s; c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9, 0, TAU); c.moveTo(sx - 16, sy); c.lineTo(sx - 5, sy); c.moveTo(sx + 5, sy); c.lineTo(sx + 16, sy); c.moveTo(sx, sy - 16); c.lineTo(sx, sy - 5); c.moveTo(sx, sy + 5); c.lineTo(sx, sy + 16); c.stroke(); }
+    else if (!st.wait && !st.over) txt(c, 'Touch and slide to aim, lift to throw', G.W / 2, G.H - 44, { s: 13, w: 600, c: 'rgba(255,255,255,.7)' });
+    for (let i = 0; i < 3; i++) { c.fillStyle = i < 3 - st.dart ? '#ff5c5c' : 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(G.W / 2 - 16 + i * 16, 104, 5, 0, TAU); c.fill(); }
+    if (st.last) txt(c, st.last, G.W / 2, G.H - 70, { s: 16, w: 800, c: '#fff', sh: 1 });
+    scoreHud(c, ['SCORE', st.sc, '#ffd166'], ['ROUND', st.round + ' / 8']); banner(c, st.ban); };
+  g.test = { get st() { return st; }, scoreAt, throwAt };
+  return g;
+})();
+
+/* ======================= 9. Skee-Ball ======================= */
+const skee = (() => {
+  const Z0 = -.6, Y0 = 1.1; let f = 500, hor = 300, cxs = 200, bg = null, st = null;
+  const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
+  const BP = (u, w) => P3(u, .45 + w * .8, 2.25 + w * .55);   // a point on the sloping target board
+  const RINGS = [[.07, 50], [.14, 40], [.21, 30], [.28, 20]], WC = .32, HOLES = [[-.25, .7], [.25, .7]];
+  const g = { id: 'skee', n: 'Skee-Ball', hue: '#ffb35c', ic: 'gskee', line: 'Nine balls up the ramp and into the rings.',
+    tag: 'Roll nine balls up the lane and off the ramp. The rings score 10 to 50, and the two little corner pockets are worth 100.',
+    how: { touch: 'Swipe the ball up the lane. Faster goes higher up the board; angle your swipe for the corner pockets.', motion: 'Hold the phone like the ball and bowl it forward with an underarm swing. Tilt to aim left or right.' },
+    best: { fmt: b => 'Best: ' + b, better: (a, b) => a > b } };
+  g.lay = () => { f = Math.min(G.W * 1.5, G.H * .85); hor = G.H * .3; cxs = G.W / 2; bg = null; };
+  g.start = () => { st = { left: 9, sc: 0, ball: null, ban: null, lights: 0, over: false, log: [] }; };
+  function roll(r, lat) { if (st.ball || st.over || !st.left) return; st.left--; const k = Math.pow(cl(r, .3, 2.5), .8), w = (k - .744) * 1.25 + rnd(-.015, .015), u = Math.tan(lat) * 3.4 + rnd(-.015, .015);
+    st.ball = { t: 0, k, u: cl(u, -.6, .6), w, x0: 0, ph: 'lane' }; SFX.roll(.8); buzz(8); }
+  g.down = p => { st.sw = p; };
+  g.up = (p, sw) => { if (!st.sw || G.mode !== 'touch' || sw.dy > -40 || sw.vy > -200) return; st.sw = null; roll(calib('skee_t', -sw.vy / G.H, 2.3), Math.atan2(sw.vx, -sw.vy) * .22); };
+  g.flick = pk => roll(calib('skee_m', pk.m, 450), MO.tx * .1);
+  function land(b) { let pts = 0, nm = ''; const { u, w } = b;
+    if (w < -.02) { nm = 'Didn’t make the ramp'; } else if (w > .86 || Math.abs(u) > .38) { nm = 'Bounced out'; }
+    else { const hole = HOLES.find(([hu, hw]) => Math.hypot(u - hu, w - hw) < .05); if (hole) { pts = 100; nm = '100!'; }
+      else { const d = Math.hypot(u, w - WC), rg = RINGS.find(([r]) => d < r); pts = rg ? rg[1] : 10; nm = String(pts); } }
+    b.pts = pts; st.sc += pts; st.log.push(pts); if (pts >= 50) { SFX.cheer(pts >= 100 ? 1.1 : .7); st.lights = 1.5; buzz(35); } else if (pts) SFX.clack(.6); else SFX.groan();
+    st.ban = mkBanner(nm, pts >= 50 ? '#ffd166' : pts ? '#fff' : '#ff9a9a', { d: 1, z: pts >= 50 ? 44 : 32, y: G.H * .2 }); }
+  g.step = dt => { if (!st) return; stepBanner(st, dt); st.lights = Math.max(0, st.lights - dt); const b = st.ball; if (!b) return;
+    b.t += dt; const laneT = .85 / b.k;
+    if (b.ph === 'lane' && b.t >= laneT) { b.ph = b.w < -.02 ? 'back' : 'air'; b.t = 0; if (b.ph === 'air') SFX.thud(.4); }
+    else if (b.ph === 'air' && b.t >= .42) { b.ph = 'drop'; b.t = 0; land(b); }
+    else if (b.ph === 'back' && b.t >= .9) { b.ph = 'drop'; b.t = 0; land(b); }
+    else if (b.ph === 'drop' && b.t >= .8) { st.ball = null; if (!st.left && !st.over) { st.over = true; G.end({ head: st.sc + ' points', sub: st.log.join(' · '), score: st.sc }); } } };
+  function cabinet() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, G.H); gr.addColorStop(0, '#120a1f'); gr.addColorStop(1, '#05030a'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    const quad = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.fill(); };
+    quad([P3(-.7, 0, -.5), P3(.7, 0, -.5), P3(.7, .45, 2.25), P3(-.7, .45, 2.25)], '#2a1840');
+    quad([P3(-.32, .02, -.5), P3(.32, .02, -.5), P3(.32, .45, 2.0), P3(-.32, .45, 2.0)], '#b8834f');
+    c.strokeStyle = 'rgba(80,40,10,.25)'; for (let x = -.3; x <= .3; x += .06) { const a = P3(x, .02, -.5), b = P3(x, .45, 2.0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    quad([P3(-.32, .45, 2.0), P3(.32, .45, 2.0), P3(.32, .5, 2.25), P3(-.32, .5, 2.25)], '#8a5a30');
+    quad([BP(-.4, -.05), BP(.4, -.05), BP(.4, .95), BP(-.4, .95)], '#1d2a4a');
+    for (let k = RINGS.length; k >= 0; k--) { const r = k === RINGS.length ? .35 : RINGS[k][0], col = ['#ffd166', '#ff8a3d', '#e04f8f', '#7b5cff', '#2bb3c0'][k]; c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 36; i++) { const a = i / 36 * TAU, p = BP(Math.cos(a) * r, WC + Math.sin(a) * r); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.fill();
+      c.fillStyle = '#0b0f1a'; c.beginPath(); for (let i = 0; i <= 36; i++) { const a = i / 36 * TAU, rr2 = (k === RINGS.length ? .35 : RINGS[k][0]) - .025, p = BP(Math.cos(a) * rr2, WC + Math.sin(a) * rr2); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.fill(); }
+    c.fillStyle = '#0b0f1a'; const bh = BP(0, WC); c.beginPath(); c.ellipse(bh[0], bh[1], bh[2] * .05, bh[2] * .04, 0, 0, TAU); c.fill();
+    [[.105, 50], [.175, 40], [.245, 30], [.315, 20]].forEach(([r, v]) => { const p = BP(0, WC + r); txt(c, String(v), p[0], p[1] - 2, { s: Math.max(9, p[2] * .045), w: 900, c: '#fff' }); }); const t10 = BP(0, -.02); txt(c, '10', t10[0], t10[1] - 6, { s: Math.max(9, t10[2] * .05), w: 900 });
+    HOLES.forEach(([u, w]) => { const p = BP(u, w); c.fillStyle = '#ffd166'; c.beginPath(); c.ellipse(p[0], p[1], p[2] * .065, p[2] * .05, 0, 0, TAU); c.fill(); c.fillStyle = '#0b0f1a'; c.beginPath(); c.ellipse(p[0], p[1], p[2] * .045, p[2] * .035, 0, 0, TAU); c.fill(); txt(c, '100', p[0], p[1] - p[2] * .08, { s: Math.max(8, p[2] * .04), w: 900, c: '#ffd166' }); });
+    c.strokeStyle = 'rgba(160,110,255,.8)'; c.lineWidth = 3; c.beginPath(); [BP(-.42, -.05), BP(-.42, .97), BP(.42, .97), BP(.42, -.05)].forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }); }
+  g.draw = c => { if (!st) return; if (!bg) bg = cabinet(); c.drawImage(bg, 0, 0, G.W, G.H);
+    if (st.lights > 0) { c.fillStyle = `rgba(255,209,102,${(Math.sin(G.t * 30) * .5 + .5) * .18 * st.lights})`; c.fillRect(0, 0, G.W, G.H); }
+    const b = st.ball; let pos = null, rad = .045;
+    if (!b && st.left && !st.over) pos = P3(0, .07, .8);
+    if (b) { if (b.ph === 'lane') { const k = b.t / (.85 / b.k); pos = P3(lerp(0, b.u * .75, k), lerp(.07, .5, k) + .05, lerp(.8, 2.05, k)); }
+      else if (b.ph === 'air') { const k = b.t / .42, e = BP(b.u, b.w), s0 = P3(b.u * .75, .55, 2.05); pos = [lerp(s0[0], e[0], k), lerp(s0[1], e[1], k) - Math.sin(k * Math.PI) * e[2] * .25, lerp(s0[2], e[2], k)]; }
+      else if (b.ph === 'back') { const k = b.t / .9, q = Math.sin(k * Math.PI); pos = P3(b.u * .6 * q, .07 + .4 * q, lerp(.8, 1.7, q)); }
+      else if (b.ph === 'drop') { const e = b.w >= -.02 && b.w <= .86 ? BP(b.u, b.w) : P3(b.u, .1, 1.6); pos = [e[0], e[1] + b.t * 20, e[2]]; rad = .045 * Math.max(0, 1 - b.t / .5); } }
+    if (pos && rad > 0) { const r = Math.max(2, pos[2] * rad); const gr = c.createRadialGradient(pos[0] - r * .3, pos[1] - r * .35, r * .1, pos[0], pos[1], r); gr.addColorStop(0, '#fff5e8'); gr.addColorStop(1, '#a9773f'); c.fillStyle = gr; c.beginPath(); c.arc(pos[0], pos[1], r, 0, TAU); c.fill(); }
+    if (G.mode === 'motion' && !st.ball && !st.over) { const p = BP(Math.tan(MO.tx * .1) * 3.4, WC); c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 10, 0, TAU); c.stroke(); }
+    for (let i = 0; i < 9; i++) { c.fillStyle = i < st.left ? '#ffb35c' : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(G.W / 2 - 64 + i * 16, G.H - 30, 5, 0, TAU); c.fill(); }
+    scoreHud(c, ['SCORE', st.sc, '#ffd166'], ['BALLS', st.left]); banner(c, st.ban); };
+  g.test = { get st() { return st; }, roll };
+  return g;
+})();
+
+/* ======================= 10. Fishing ======================= */
+const fish = (() => {
+  let st = null, bg = null, wy = 300, tipX = 0, tipY = 0;
+  const SP = [{ n: 'Bluegill', w: [.1, .4], c: '#5f8fbf', p: 30, s: .5 }, { n: 'Yellow perch', w: [.15, .6], c: '#c9b347', p: 24, s: .55 }, { n: 'Rainbow trout', w: [.4, 2.6], c: '#c98aa0', p: 16, s: .8 },
+    { n: 'Largemouth bass', w: [.5, 3.2], c: '#5c8a4a', p: 14, s: .85 }, { n: 'Channel catfish', w: [1, 8], c: '#6b6458', p: 8, s: 1.1 }, { n: 'Northern pike', w: [1.5, 9], c: '#6f8f55', p: 6, s: 1.25 }, { n: 'Golden carp', w: [2, 6], c: '#f0b429', p: 2, s: 1 }];
+  const g = { id: 'fish', n: 'Fishing', hue: '#4fb3a9', ic: 'gfish', line: 'Cast, wait for the bite, hook it and reel it in.',
+    tag: 'Ninety seconds on the lake. Cast out, wait for a real bite, strike, then keep the line tight without snapping it. Seven kinds of fish, one of them golden.',
+    how: { touch: 'Swipe up to cast. When the float dips under, tap to strike. Hold your finger down to reel; let go when the line gets too tight.', motion: 'Swing the phone forward to cast. When the float dips under, jerk the phone up to strike. Tip the phone back towards you to reel, and ease off when the line gets too tight.' },
+    best: { fmt: b => 'Best haul: ' + b.toFixed(1) + ' kg', better: (a, b) => a > b } };
+  g.lay = () => { wy = G.H * .4; tipX = G.W * .2; tipY = G.H * .24; bg = null; };
+  const X = m => G.W * .22 + m / 26 * G.W * .76, pickSp = () => { const t = SP.reduce((a, s) => a + s.p, 0); let r = Math.random() * t; return SP.find(s => (r -= s.p) < 0) || SP[0]; };
+  const newFish = () => { const sp = pickSp(); return { sp, x: rnd(2, 26), d: rnd(.15, .9), vx: rnd(-.6, .6), w: Math.round(rnd(...sp.w) * 10) / 10, turn: rnd(1, 4) }; };
+  g.start = () => { st = { left: 90, kg: 0, catches: [], fish: Array.from({ length: 8 }, newFish), ph: 'ready', lure: 0, bob: 0, t: 0, hooked: null, ten: .3, slack: 0, over: 0, ban: null, nib: 0, hold: false }; };
+  function cast(r) { if (st.ph !== 'ready') return; st.lure = cl(5 + 11 * r + rnd(-1, 1), 3, 25); st.ph = 'fly'; st.t = 0; SFX.whoosh(); buzz(8); }
+  function strike() { if (st.ph === 'bite') { st.ph = 'fight'; st.ten = .45; st.slack = 0; st.over = 0; st.hooked.stam = 1; SFX.clack(.7); buzz(30); st.ban = mkBanner('Fish on!', '#7dffb0', { z: 34, d: .9, y: G.H * .2 }); }
+    else if (st.ph === 'wait') { if (st.nib > 0 && st.hooked) { st.hooked.vx = 3; st.hooked = null; st.ban = mkBanner('Too early, it swam off', '#ff9a9a', { z: 22, d: 1.2, y: G.H * .2 }); } reel(); } }
+  function reel() { if (st.ph === 'wait') { st.ph = 'ready'; st.hooked = null; } }
+  g.down = p => { st.sw = p; if (G.mode === 'touch') { if (st.ph === 'bite' || st.ph === 'wait') strike(); st.hold = true; } };
+  g.up = (p, sw) => { st.hold = false; if (G.mode === 'touch' && st.ph === 'ready' && sw.dy < -40 && sw.vy < -200) cast(calib('fish_t', -sw.vy / G.H, 2.2)); };
+  g.flick = pk => { if (st.ph === 'ready') cast(calib('fish_m', pk.m, 480)); else if (st.ph === 'bite' || st.ph === 'wait') strike(); };
+  function lose(msg) { st.ph = 'ready'; st.hooked = null; SFX.groan(); st.ban = mkBanner(msg, '#ff9a9a', { z: 26, d: 1.3, y: G.H * .2 }); }
+  g.step = dt => { if (!st) return; stepBanner(st, dt); st.t += dt;
+    if (!st.done) { st.left -= dt; if (st.left <= 0 && st.ph !== 'fight') { st.left = 0; st.done = true; SFX.buzzer(); const best = st.catches.slice().sort((a, b) => b.w - a.w)[0];
+      setTimeout(() => G.end({ head: st.kg.toFixed(1) + ' kg of fish', sub: st.catches.length ? st.catches.length + ' caught. Biggest: a ' + best.w.toFixed(1) + ' kg ' + best.sp.n.toLowerCase() + '.' : 'Nothing biting today. Try casting further out.', score: Math.round(st.kg * 10) / 10 }), 800); } }
+    st.fish.forEach(fh => { if (fh === st.hooked) return; fh.turn -= dt; if (fh.turn <= 0) { fh.turn = rnd(1.5, 4); fh.vx = rnd(-.7, .7) * (1.2 - fh.sp.s * .3); } fh.x += fh.vx * dt; if (fh.x < 1.5 || fh.x > 26) fh.vx = -fh.vx; });
+    if (st.ph === 'fly') { if (st.t > .7) { st.ph = 'wait'; st.t = 0; st.nib = 0; SFX.bounce(.4); } return; }
+    if (st.ph === 'wait') { if (!st.hooked) { const c = st.fish.filter(fh => Math.abs(fh.x - st.lure) < 5).sort((a, b) => Math.abs(a.x - st.lure) - Math.abs(b.x - st.lure))[0]; if (c && Math.random() < dt * .7) { st.hooked = c; st.nib = (Math.random() * 3 | 0) + 1; st.nt = rnd(.6, 1.4); } }
+      else { const fh = st.hooked; fh.vx = Math.sign(st.lure - fh.x) * .8; fh.x += fh.vx * dt * .5; fh.d = lerp(fh.d, .1, dt);
+        if (Math.abs(fh.x - st.lure) < .4) { st.nt -= dt; if (st.nt <= 0) { if (st.nib > 0) { st.nib--; st.bob = .35; SFX.tick(.5); st.nt = rnd(.5, 1.2); } else { st.ph = 'bite'; st.t = 0; st.bob = 1; SFX.thud(.6); buzz(20); } } } } }
+    if (st.ph === 'bite') { st.bob = 1; if (st.t > .75) { st.hooked.x += 2; st.hooked = null; st.ph = 'wait'; st.ban = mkBanner('Too slow, bait stolen', '#ff9a9a', { z: 22, d: 1.1, y: G.H * .2 }); } }
+    st.bob = Math.max(0, st.bob - dt * 1.5);
+    if (st.ph === 'fight') { const fh = st.hooked, burst = .5 + .5 * Math.sin(st.t * (1.3 + fh.sp.s)) * Math.sin(st.t * .7 + 1), pull = cl(fh.w / 6, .2, 1) * fh.stam * (.4 + burst * .8);
+      const u = G.mode === 'motion' ? cl(MO.ty * 1.6 + .05, 0, 1) : st.hold ? 1 : 0, tgt = .12 + u * .62 + pull * .55; st.ten = lerp(st.ten, tgt, Math.min(1, dt * 4)); st.u = u; st.pull = pull;
+      st.lure = cl(st.lure - (u * 2.4 - pull * 2) * dt * (st.ten > .12 ? 1 : 0), .5, 27); fh.x = st.lure; fh.d = .25 + Math.sin(st.t * 3) * .05; fh.stam = Math.max(.15, fh.stam - st.ten * dt * .09 / Math.max(.4, fh.w / 3));
+      if (st.ten > 1) { st.over += dt; if (Math.random() < dt * 8) SFX.tick(.6); } else st.over = Math.max(0, st.over - dt); if (st.ten < .16) st.slack += dt; else st.slack = Math.max(0, st.slack - dt);
+      if (st.over > .8) lose('Snap! The line broke'); else if (st.slack > 2.6) lose('Slack line, it got away');
+      else if (st.lure < 1.2) { st.kg += fh.w; st.catches.push(fh); st.fish[st.fish.indexOf(fh)] = newFish(); st.ph = 'ready'; st.hooked = null; SFX.chime(); if (fh.sp.n === 'Golden carp' || fh.w > 4) SFX.cheer(1); buzz(40);
+        st.ban = mkBanner(fh.sp.n, '#ffd166', { sub: fh.w.toFixed(1) + ' kg', d: 1.8, z: 34, y: G.H * .2 }); }
+      if (Math.random() < dt * 4 * u) SFX.tick(.3); } };
+  function lake() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, wy); gr.addColorStop(0, '#7ec3ef'); gr.addColorStop(1, '#f3d9b0'); c.fillStyle = gr; c.fillRect(0, 0, G.W, wy);
+    c.fillStyle = 'rgba(255,240,200,.9)'; c.beginPath(); c.arc(G.W * .78, wy * .38, 26, 0, TAU); c.fill();
+    c.fillStyle = '#5f7f8f'; c.beginPath(); c.moveTo(0, wy); for (let x = 0; x <= G.W; x += 20) c.lineTo(x, wy - 30 - Math.sin(x * .02) * 14 - Math.sin(x * .05) * 6); c.lineTo(G.W, wy); c.fill();
+    c.fillStyle = '#2f5a3a'; for (let x = 0; x <= G.W; x += 9) { const h = 10 + Math.random() * 22; c.beginPath(); c.moveTo(x - 6, wy); c.lineTo(x, wy - h); c.lineTo(x + 6, wy); c.fill(); }
+    gr = c.createLinearGradient(0, wy, 0, G.H); gr.addColorStop(0, '#2f7f8f'); gr.addColorStop(.5, '#1c5468'); gr.addColorStop(1, '#0c2433'); c.fillStyle = gr; c.fillRect(0, wy, G.W, G.H - wy);
+    for (let i = 0; i < 5; i++) { const x = rnd(0, G.W); c.fillStyle = 'rgba(255,255,255,.04)'; c.beginPath(); c.moveTo(x, wy); c.lineTo(x + 40, wy); c.lineTo(x - 60, G.H); c.lineTo(x - 120, G.H); c.fill(); }
+    c.fillStyle = '#6b4a2f'; c.fillRect(0, wy - 6, G.W * .2, 14); for (let x = 6; x < G.W * .2; x += 26) c.fillRect(x, wy + 8, 6, 60);
+    c.fillStyle = '#2e8f4a'; [[.55, 0], [.7, 4], [.9, -2]].forEach(([x, o]) => { c.beginPath(); c.ellipse(G.W * x, wy + 6 + o, 14, 4, 0, .3, TAU - .3); c.lineTo(G.W * x, wy + 6 + o); c.fill(); }); }); }
+  function fishD(c, fh, a) { const x = X(fh.x), y = wy + 30 + fh.d * (G.H - wy - 90), L = 16 + fh.w * 6, dir = fh === st.hooked && st.ph === 'fight' ? 1 : fh.vx >= 0 ? 1 : -1;
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(dir, 1); c.fillStyle = fh.sp.c; c.beginPath(); c.ellipse(0, 0, L / 2, L / 5, 0, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(-L / 2 + 2, 0); c.lineTo(-L / 2 - L / 4, -L / 6 + Math.sin(G.t * 10) * 2); c.lineTo(-L / 2 - L / 4, L / 6 + Math.sin(G.t * 10) * 2); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(L / 2 - 5, -1, 1.6, 0, TAU); c.fill(); c.restore(); }
+  g.draw = c => { if (!st) return; if (!bg) bg = lake(); c.drawImage(bg, 0, 0, G.W, G.H);
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const y = wy + 4 + i * 3; c.beginPath(); for (let x = 0; x <= G.W; x += 8) { const yy = y + Math.sin(x * .05 + G.t * 2 + i) * 1.5; x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.globalAlpha = .5 - i * .07; c.stroke(); } c.globalAlpha = 1;
+    st.fish.forEach(fh => fishD(c, fh, fh === st.hooked ? .9 : .38));
+    const bend = st.ph === 'fight' ? st.ten * 40 : 0, rx = G.W * .02, ry = G.H * .78, tx2 = tipX + bend * .6, ty2 = tipY + bend;
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx + (tx2 - rx) * .6, ty2 + (ry - ty2) * .2 + bend * .3, tx2, ty2); c.stroke();
+    let lx = null, ly = null; if (st.ph === 'fly') { const k = st.t / .7; lx = lerp(tx2, X(st.lure), k); ly = lerp(ty2, wy, k) - Math.sin(k * Math.PI) * G.H * .12; }
+    else if (st.ph !== 'ready') { lx = X(st.lure); ly = wy + (st.ph === 'fight' ? 20 : st.bob * 12) + Math.sin(G.t * 2) * 1.5; }
+    if (lx != null) { c.strokeStyle = st.ph === 'fight' && st.ten > .9 ? '#ff6b6b' : 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(tx2, ty2); c.quadraticCurveTo((tx2 + lx) / 2, Math.max(ty2, ly) + (st.ph === 'fight' ? 0 : 30), lx, ly); c.stroke();
+      if (st.ph !== 'fight') { c.fillStyle = '#e33'; c.beginPath(); c.arc(lx, ly - 4, 5, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(lx, ly - 4, 5, 0, Math.PI); c.fill(); } }
+    if (st.ph === 'bite') txt(c, G.mode === 'motion' ? 'Jerk the phone up!' : 'Tap now!', G.W / 2, G.H * .3, { s: 26, w: 900, c: '#ffd166', sh: 1 });
+    if (st.ph === 'ready' && !st.done) txt(c, G.mode === 'motion' ? 'Swing the phone forward to cast' : 'Swipe up to cast', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.8)' });
+    if (st.ph === 'wait') txt(c, 'Wait for the float to go under…', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.8)' });
+    if (st.ph === 'fight') { const bw = G.W - 60, bx = 30, by = G.H - 56; c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, bx - 4, by - 4, bw + 8, 22, 8); c.fill();
+      c.fillStyle = 'rgba(255,107,107,.35)'; c.fillRect(bx + bw * .87, by, bw * .13, 14); c.fillStyle = 'rgba(125,255,176,.3)'; c.fillRect(bx + bw * .16, by, bw * .71, 14); c.fillStyle = 'rgba(255,209,102,.3)'; c.fillRect(bx, by, bw * .16, 14);
+      c.fillStyle = '#fff'; c.fillRect(bx + cl(st.ten / 1.15, 0, 1) * bw - 2, by - 3, 4, 20); txt(c, 'LINE TENSION', G.W / 2, by - 14, { s: 10, w: 800, c: 'rgba(255,255,255,.7)' });
+      txt(c, (st.lure).toFixed(1) + ' m', X(st.lure), wy - 14, { s: 12, w: 700 }); txt(c, G.mode === 'motion' ? 'Tip the phone back to reel' : 'Hold to reel · let go to ease off', G.W / 2, G.H - 18, { s: 12, w: 600, c: 'rgba(255,255,255,.75)' }); }
+    scoreHud(c, ['CATCH', st.kg.toFixed(1) + ' kg', '#ffd166'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']); banner(c, st.ban); };
+  g.test = { get st() { return st; }, cast, strike };
+  return g;
+})();
+
+/* ======================= 11. Mini Golf ======================= */
+const golf = (() => {
+  const R = .022, CUP = .036; let s = 300, ox = 0, oy = 0, st = null, bg = null;
+  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], dia = (x, y, r) => [[x, y - r], [x + r, y], [x, y + r], [x - r, y]];
+  const HOLES = [
+    { par: 2, out: rect(.3, .1, .7, 1.5), obs: [], tee: [.5, 1.35], cup: [.5, .3] },
+    { par: 3, out: [[.1, .15], [.9, .15], [.9, .5], [.4, .5], [.4, 1.5], [.1, 1.5]], obs: [], tee: [.25, 1.35], cup: [.75, .32] },
+    { par: 2, out: rect(.2, .1, .8, 1.5), obs: [rect(.36, .72, .64, .86)], tee: [.5, 1.35], cup: [.5, .3] },
+    { par: 3, out: rect(.15, .1, .85, 1.5), obs: [rect(.15, .95, .6, 1.03), rect(.4, .5, .85, .58)], tee: [.3, 1.36], cup: [.72, .27] },
+    { par: 2, out: rect(.15, .1, .85, 1.5), obs: [dia(.35, .85, .07), dia(.65, .85, .07), dia(.5, .58, .07)], tee: [.5, 1.35], cup: [.5, .25] },
+    { par: 3, out: rect(.1, .1, .9, 1.5), obs: [rect(.47, .38, .53, 1.5)], tee: [.29, 1.36], cup: [.71, 1.33] },
+    { par: 2, out: rect(.2, .1, .8, 1.5), obs: [rect(.2, .78, .45, .84), rect(.55, .78, .8, .84)], tee: [.5, 1.35], cup: [.5, .3] },
+    { par: 2, out: [[.1, 1.5], [.9, 1.5], [.9, .9], [.6, .5], [.6, .1], [.4, .1], [.4, .5], [.1, .9]], obs: [], tee: [.5, 1.35], cup: [.5, .22] },
+    { par: 3, out: rect(.25, .1, .75, 1.5), obs: [], mill: [.5, .8, .2], tee: [.5, 1.36], cup: [.5, .28] },
+  ];
+  const g = { id: 'golf', n: 'Mini Golf', hue: '#3fbf6f', ic: 'ggolf', line: 'Nine holes of putting, ending at the windmill.',
+    tag: 'Nine holes: doglegs, bumpers, a narrow gate and a windmill to finish. Fewest strokes wins. Six strokes on a hole and you pick up.',
+    how: { touch: 'Touch the ball and pull back like a slingshot: the further you pull, the harder the putt. Let go to putt.', motion: 'Tilt left or right to turn your aim, then make a putting swing with the phone. A gentle swing is a gentle putt.' },
+    best: { fmt: b => 'Best round: ' + b + ' strokes', better: (a, b) => a < b } };
+  g.lay = () => { s = Math.min((G.W - 24), (G.H - 140) / 1.6); ox = (G.W - s) / 2; oy = 110 + (G.H - 130 - 1.6 * s) / 2; bg = null; };
+  const S_ = (x, y) => [ox + x * s, oy + y * s];
+  function hole(i) { st.i = i; st.h = HOLES[i]; st.b = { x: st.h.tee[0], y: st.h.tee[1], vx: 0, vy: 0 }; st.strokes = 0; st.aim = -Math.PI / 2; st.sunk = 0; st.drag = null; bg = null;
+    st.segs = []; [st.h.out, ...st.h.obs].forEach(P => P.forEach((p, k) => st.segs.push([p, P[(k + 1) % P.length]]))); st.ban = mkBanner('Hole ' + (i + 1), '#c9f7d9', { sub: 'Par ' + st.h.par, d: 1.2, z: 34 }); }
+  g.start = () => { st = { card: [], total: 0 }; hole(0); };
+  const moving = () => Math.hypot(st.b.vx, st.b.vy) > .004;
+  function putt(v, ang) { if (moving() || st.sunk || st.over) return; st.b.vx = Math.cos(ang) * v; st.b.vy = Math.sin(ang) * v; st.strokes++; SFX.clack(Math.min(1, .3 + v / 3)); buzz(10); }
+  g.down = p => { if (G.mode !== 'touch' || moving()) return; const [bx, by] = S_(st.b.x, st.b.y); if (Math.hypot(p.x - bx, p.y - by) < 90) st.drag = { p, q: p }; };
+  g.move = p => { if (st.drag) { st.drag.q = p; const dx = st.drag.p.x - p.x, dy = st.drag.p.y - p.y; if (Math.hypot(dx, dy) > 8) st.aim = Math.atan2(dy, dx); } };
+  g.up = () => { if (!st.drag) return; const d = st.drag; st.drag = null; const dx = d.p.x - d.q.x, dy = d.p.y - d.q.y, L = Math.min(170, Math.hypot(dx, dy)); if (L < 14) return; putt(L / 170 * 2.4, Math.atan2(dy, dx)); };
+  g.flick = pk => putt(cl(calib('golf_m', pk.m, 420) * 1.1, .15, 2.6), st.aim);
+  function millSegs() { const m = st.h.mill; if (!m) return []; const a = G.t * 1.3; return [0, 1].map(k => { const t = a + k * Math.PI / 2; return [[m[0] - Math.cos(t) * m[2], m[1] - Math.sin(t) * m[2]], [m[0] + Math.cos(t) * m[2], m[1] + Math.sin(t) * m[2]]]; }); }
+  g.step = dt => { if (!st) return; stepBanner(st, dt); const b = st.b;
+    if (G.mode === 'motion' && !moving() && !st.sunk) st.aim += MO.tx * 2.4 * dt;
+    if (st.sunk) { st.sunk += dt; if (st.sunk > 1.6) { st.card.push(st.strokes); st.total += st.strokes; if (st.i >= 8) { if (!st.over) { st.over = true; const par = HOLES.reduce((a, h) => a + h.par, 0), d = st.total - par;
+          G.end({ head: st.total + ' strokes', sub: (d === 0 ? 'Level par' : d > 0 ? d + ' over par' : -d + ' under par') + ' · ' + st.card.join(' · '), score: st.total }); } } else hole(st.i + 1); } return; }
+    const n = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / (R * .5))), h = dt / n, segs = st.segs.concat(millSegs());
+    for (let i = 0; i < n; i++) { b.x += b.vx * h; b.y += b.vy * h;
+      for (const [p, q] of segs) { const ex = q[0] - p[0], ey = q[1] - p[1], L2 = ex * ex + ey * ey, t = cl(((b.x - p[0]) * ex + (b.y - p[1]) * ey) / L2, 0, 1), cx2 = p[0] + ex * t, cy2 = p[1] + ey * t, dx = b.x - cx2, dy = b.y - cy2, d = Math.hypot(dx, dy);
+        if (d < R && d > 0) { const nx = dx / d, ny = dy / d; b.x = cx2 + nx * R; b.y = cy2 + ny * R; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= 1.75 * vn * nx; b.vy -= 1.75 * vn * ny; if (-vn > .15) SFX.thud(Math.min(1, -vn / 2)); } } }
+      const dc = Math.hypot(b.x - st.h.cup[0], b.y - st.h.cup[1]), sp = Math.hypot(b.vx, b.vy);
+      if (dc < CUP) { if (sp < 1.05) { st.sunk = .001; b.vx = b.vy = 0; b.x = st.h.cup[0]; b.y = st.h.cup[1]; SFX.thud(.5); SFX.chime(); const d = st.strokes - st.h.par;
+          st.ban = mkBanner(st.strokes === 1 ? 'HOLE IN ONE!' : d <= -2 ? 'Eagle!' : d === -1 ? 'Birdie!' : d === 0 ? 'Par' : d === 1 ? 'Bogey' : '+' + d, d < 0 || st.strokes === 1 ? '#ffd166' : '#fff', { d: 1.4, z: st.strokes === 1 ? 34 : 40 }); if (d < 0 || st.strokes === 1) { SFX.cheer(1); buzz(40); } break; }
+        else { const k = .05 * sp; b.vx += (b.x - st.h.cup[0]) / dc * k; b.vy += (b.y - st.h.cup[1]) / dc * k; } } }
+    const sp = Math.hypot(b.vx, b.vy); if (sp > 0) { const k = Math.max(0, sp - (.25 + sp * .9) * dt) / sp; b.vx *= k; b.vy *= k; }
+    if (!st.sunk && !moving() && st.strokes >= 6 && !st.picked) { st.picked = true; setTimeout(() => { st.picked = false; st.strokes = 6; st.sunk = .001; st.ban = mkBanner('Picked up: 6', '#ff9a9a', { d: 1.2, z: 30 }); }, 500); } };
+  function course() { return off(c => { const gr = c.createLinearGradient(0, 0, 0, G.H); gr.addColorStop(0, '#13261a'); gr.addColorStop(1, '#0a140e'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(${rnd(40, 90) | 0},${rnd(120, 170) | 0},${rnd(60, 100) | 0},.25)`; c.beginPath(); c.arc(rnd(0, G.W), rnd(90, G.H), rnd(4, 14), 0, TAU); c.fill(); }
+    const poly = (P, fill, stroke, lw) => { c.beginPath(); P.forEach((p, i) => { const q = S_(...p); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = stroke; c.stroke(); } };
+    poly(st.h.out, null, '#7a4e2a', 12); poly(st.h.out, '#2e9d4a', '#a8743f', 6);
+    c.save(); poly(st.h.out); c.clip(); for (let y = 0; y < 1.6; y += .1) { const a = S_(0, y), b2 = S_(1, y + .05); c.fillStyle = 'rgba(255,255,255,.03)'; c.fillRect(a[0], a[1], b2[0] - a[0], b2[1] - a[1]); } c.restore();
+    st.h.obs.forEach(P => poly(P, '#a8743f', '#7a4e2a', 3));
+    const [tx, ty] = S_(...st.h.tee); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(tx - 16, ty - 10, 32, 20);
+    const [cx2, cy2] = S_(...st.h.cup); c.fillStyle = '#0a0a0a'; c.beginPath(); c.arc(cx2, cy2, CUP * s, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.stroke(); }); }
+  g.draw = c => { if (!st) return; if (!bg) bg = course(); c.drawImage(bg, 0, 0, G.W, G.H); const b = st.b;
+    if (st.h.mill) { const m = S_(st.h.mill[0], st.h.mill[1]); c.fillStyle = '#c94a3a'; c.beginPath(); c.arc(m[0], m[1], 10, 0, TAU); c.fill(); c.strokeStyle = '#f2e6d0'; c.lineWidth = 8; c.lineCap = 'round'; millSegs().forEach(([p, q]) => { const a = S_(...p), q2 = S_(...q); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q2[0], q2[1]); c.stroke(); }); }
+    const [cx2, cy2] = S_(...st.h.cup); c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx2, cy2); c.lineTo(cx2, cy2 - 46); c.stroke(); c.fillStyle = '#ff4d4d'; c.beginPath(); c.moveTo(cx2, cy2 - 46); c.lineTo(cx2 + 24, cy2 - 39 + Math.sin(G.t * 4) * 2); c.lineTo(cx2, cy2 - 32); c.fill();
+    if (!st.sunk) { const [bx, by] = S_(b.x, b.y), r = R * s;
+      if (!moving()) { const pw = st.drag ? Math.min(170, Math.hypot(st.drag.p.x - st.drag.q.x, st.drag.p.y - st.drag.q.y)) / 170 : G.mode === 'motion' ? .6 : 0;
+        if (pw > 0) { c.setLineDash([3, 7]); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + Math.cos(st.aim) * (40 + pw * 160), by + Math.sin(st.aim) * (40 + pw * 160)); c.stroke(); c.setLineDash([]);
+          if (st.drag) { c.fillStyle = `hsl(${120 - pw * 120},90%,55%)`; c.fillRect(G.W / 2 - 60, G.H - 34, 120 * pw, 8); c.strokeStyle = 'rgba(255,255,255,.4)'; c.strokeRect(G.W / 2 - 60, G.H - 34, 120, 8); } }
+        else txt(c, 'Pull back from the ball to putt', G.W / 2, G.H - 30, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' }); }
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(bx + 2, by + 3, r, r * .8, 0, 0, TAU); c.fill(); const gr = c.createRadialGradient(bx - r * .3, by - r * .3, r * .1, bx, by, r); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#c8ccd2'); c.fillStyle = gr; c.beginPath(); c.arc(bx, by, Math.max(3, r), 0, TAU); c.fill(); }
+    txt(c, 'Hole ' + (st.i + 1) + ' · Par ' + st.h.par, G.W / 2, 92, { s: 13, w: 800, c: 'rgba(255,255,255,.8)' });
+    scoreHud(c, ['STROKES', st.strokes, '#ffd166'], ['ROUND', st.total + (st.card.length ? ' (' + (st.total - HOLES.slice(0, st.card.length).reduce((a, h) => a + h.par, 0) >= 0 ? '+' : '') + (st.total - HOLES.slice(0, st.card.length).reduce((a, h) => a + h.par, 0)) + ')' : '')]); banner(c, st.ban); };
+  g.test = { get st() { return st; }, putt, hole };
+  return g;
+})();
+
+const LIST = [hoops, toss, skee, darts, derby, pens, bowl, golf, hockey, fish, maze];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
+  gtoss: '<path d="M6 10h12l-1.4 10.2a1.5 1.5 0 0 1-1.5 1.3H8.9a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M5 10h14"/><circle cx="15.5" cy="4.5" r="2.4"/><path d="M14.4 3.6l1.6 1.2M16.4 3.4l-.8 2"/>',
+  gdart: '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><circle cx="11" cy="13" r="1.2"/><path d="M11 13l9.5-9.5M17.5 3.5h3v3"/>',
+  gskee: '<path d="M3 21l6-12h6l6 12z"/><circle cx="12" cy="5.5" r="2.8"/><circle cx="12" cy="5.5" r=".9"/><circle cx="12" cy="17" r="1.6"/>',
+  gfish: '<path d="M3 12c3-4.2 7.2-5.5 11.5-4.2 2.3.7 4 2.3 5 4.2-1 1.9-2.7 3.5-5 4.2C10.2 17.5 6 16.2 3 12z"/><path d="M3 12l-1.5-3M3 12l-1.5 3"/><circle cx="16" cy="11" r=".9"/>',
+  ggolf: '<path d="M8 21V3l9 3.5L8 10"/><ellipse cx="11" cy="21" rx="7" ry="1.6"/><circle cx="16.5" cy="17.5" r="1.5"/>',
   gpuck: '<ellipse cx="9" cy="15" rx="6" ry="2.6"/><path d="M3 15v1.8c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V15"/><circle cx="17.5" cy="6.5" r="3.3"/><circle cx="17.5" cy="6.5" r="1.1"/>',
   ghoop: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 2.8 3 9.2 0 12M18 6c-3 2.8-3 9.2 0 12"/>',
   gball: '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5c1.7 1.9 2.6 4.4 2.6 7s-.9 5.1-2.6 7M16.8 5c-1.7 1.9-2.6 4.4-2.6 7s.9 5.1 2.6 7"/><path d="M8.6 7.5l1.4-.4M9.6 10.5l1.4-.1M9.6 13.5l1.4.1M8.6 16.5l1.4.4M15.4 7.5l-1.4-.4M14.4 10.5l-1.4-.1M14.4 13.5l-1.4.1M15.4 16.5l-1.4.4"/>',
@@ -685,7 +998,7 @@ function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('o
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select to play.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
-  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.line = 'Six motion games, the wheel as an instrument, and more on the way.'; })();
+  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Eleven games you play by moving the phone, and FidgetSpin, the wheel as an instrument.'; })();
 return { open, card, list: LIST, G, MO };
 })();
 window.__gx = GAMES;   /* for the test scripts */
