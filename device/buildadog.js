@@ -40,10 +40,11 @@ function geo(d) { const L = LEGS[d.legs], [w, h] = BODY[d.body], G = 206, bot = 
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, '0')).join(''); };
 function dogSVG(d, o = {}) {
   const g = geo(d), c = C[d.col] || C.yellow, B = c.b, legC = c.l || B, headC = c.h || B, earC = c.e || shade(B, .85), tailC = c.t || B, OL = 'rgba(40,25,15,.55)', fur = d.fur;
-  const out = [], P = s => out.push(s), { front, rear, top, bot, cx, cy, w, h, G, hx, hy } = g;
+  let cur = ''; const out = [], P = s => out.push(cur ? s.replace(/^<(\w+)/, '<$1 data-bp="' + cur + '"') : s), { front, rear, top, bot, cx, cy, w, h, G, hx, hy } = g;
   const fluff = (cx0, cy0, rx, ry, col, r, n, from = 0, to = Math.PI * 2) => { for (let i = 0; i <= n; i++) { const a = from + (to - from) * i / n; P(`<circle cx="${(cx0 + Math.cos(a) * rx).toFixed(1)}" cy="${(cy0 + Math.sin(a) * ry).toFixed(1)}" r="${r}" fill="${col}"/>`); } };
   P(`<ellipse cx="${cx + 10}" cy="${G + 3}" rx="${w * .62}" ry="7" fill="rgba(0,0,0,.18)"/>`);
   /* tail (behind the body) */
+  cur = 'tail';
   const tx = rear + 6, ty = top + 10, tw = { otter: 0, up: 8, feather: 9, curl: 13, whip: 5, pom: 6 }[d.tail];
   if (d.tail === 'otter') P(`<path d="M${tx + 4},${ty - 8} Q${tx - 30},${ty - 4} ${tx - 52},${ty + 16} Q${tx - 30},${ty + 10} ${tx + 4},${ty + 14} Z" fill="${tailC}" stroke="${OL}" stroke-width="2"/>`);
   else if (d.tail === 'bob') P(`<ellipse cx="${tx - 6}" cy="${ty}" rx="9" ry="7" fill="${tailC}" stroke="${OL}" stroke-width="2"/>`);
@@ -54,9 +55,11 @@ function dogSVG(d, o = {}) {
     if (d.tail === 'pom') P(`<circle cx="${tx - 15}" cy="${ty - 38}" r="13" fill="${tailC}" stroke="${OL}" stroke-width="2"/>`);
     const tip = { up: [tx - 16, ty - 48], feather: [tx - 50, ty + 48], whip: [tx - 26, ty + 76] }[d.tail]; if (tip && c.tt) P(`<circle cx="${tip[0]}" cy="${tip[1]}" r="${tw / 2 + 2}" fill="${c.tt}"/>`); }
   /* far legs */
+  cur = 'legs';
   const lw = { regular: 16, long: 15, chunky: 21, slim: 12 }[d.body], leg = (x, col) => { P(`<rect x="${x - lw / 2}" y="${bot - 10}" width="${lw}" height="${G - bot + 6}" rx="${lw / 2}" fill="${col}" stroke="${OL}" stroke-width="2"/><ellipse cx="${x + 3}" cy="${G - 2}" rx="${lw / 2 + 4}" ry="5" fill="${col}" stroke="${OL}" stroke-width="2"/>`); };
   leg(front - 28, shade(legC, .82)); leg(rear + 30, shade(legC, .82));
   /* body */
+  cur = 'body';
   const belly = d.body === 'slim' ? `L${cx},${bot - h * .42} Q${rear + 30},${bot - h * .35} ${rear + 16},${bot - 4}` : `L${rear + 18},${bot}`;
   const body = `M${rear},${cy} C${rear},${top - 2} ${rear + w * .25},${top} ${cx},${top} L${front - 22},${top + 2} C${front + 8},${top + 4} ${front + 10},${bot - 6 + (d.body === 'chunky' ? 8 : 0)} ${front - 14},${bot + (d.body === 'chunky' ? 6 : 0)} ${belly} C${rear - 4},${bot} ${rear - 4},${cy} ${rear},${cy} Z`;
   if (fur !== 'smooth') fluff(cx, cy, w / 2 - 4, h / 2 - 2, B, fur === 'curly' ? 10 : 8, fur === 'curly' ? 22 : 16);
@@ -65,20 +68,22 @@ function dogSVG(d, o = {}) {
   if (c.w) P(`<ellipse cx="${front - 18}" cy="${bot - h * .3}" rx="${w * .16}" ry="${h * .34}" fill="${c.w}"/>`);
   if (fur === 'curly') for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; P(`<path d="M${(cx + Math.cos(a) * w * .28).toFixed(1)},${(cy + Math.sin(a) * h * .26).toFixed(1)} a5,5 0 1,1 6,0" fill="none" stroke="${shade(B, .82)}" stroke-width="2"/>`); }
   /* near legs */
+  cur = 'legs';
   leg(front - 14, legC); leg(rear + 44, legC); if (fur === 'curly') [front - 14, rear + 44].forEach(x => P(`<circle cx="${x}" cy="${G - 14}" r="11" fill="${legC}" stroke="${OL}" stroke-width="2"/>`));
   /* neck and head */
+  cur = 'body';
   P(`<path d="M${front - 30},${top + 6} L${hx - 14},${hy + 8} L${hx + 6},${hy + 18} L${front - 6},${top + h * .55} Z" fill="${headC === B ? B : headC}" stroke="none"/>`);
   if (fur === 'fluffy') fluff(front - 12, top + 8, 16, 14, c.w || B, 8, 7, -1.2, 1.8);
   const R = { muzzle: 30, long: 26, flat: 34, fox: 27 }[d.head], hc = headC, mz = c.m || hc;
   /* ears behind the head */
   const ex = hx - 8, ey = hy - R + 8, earBack = { drop: 1, fold: 1, pom: 1 }[d.ears];
-  const ear = () => { if (d.ears === 'prick') P(`<path d="M${ex - 10},${ey + 10} L${ex + 2},${ey - 34} L${ex + 18},${ey + 6} Z" fill="${earC}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M${ex - 2},${ey + 4} L${ex + 3},${ey - 20} L${ex + 11},${ey + 3} Z" fill="#f2b8b0"/>`);
+  const ear = () => { cur = 'ears'; if (d.ears === 'prick') P(`<path d="M${ex - 10},${ey + 10} L${ex + 2},${ey - 34} L${ex + 18},${ey + 6} Z" fill="${earC}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M${ex - 2},${ey + 4} L${ex + 3},${ey - 20} L${ex + 11},${ey + 3} Z" fill="#f2b8b0"/>`);
     if (d.ears === 'bat') P(`<path d="M${ex - 12},${ey + 10} Q${ex - 18},${ey - 42} ${ex + 4},${ey - 42} Q${ex + 28},${ey - 34} ${ex + 18},${ey + 8} Z" fill="${earC}" stroke="${OL}" stroke-width="2"/><path d="M${ex - 4},${ey + 4} Q${ex - 8},${ey - 30} ${ex + 4},${ey - 30} Q${ex + 18},${ey - 24} ${ex + 11},${ey + 4} Z" fill="#f2b8b0"/>`);
     if (d.ears === 'rose') P(`<path d="M${ex - 12},${ey + 6} Q${ex - 26},${ey - 8} ${ex - 8},${ey - 10} Q${ex + 8},${ey - 6} ${ex + 6},${ey + 8} Z" fill="${earC}" stroke="${OL}" stroke-width="2"/>`);
     if (d.ears === 'drop') P(`<path d="M${ex - 8},${ey + 2} C${ex - 18},${hy + 20} ${ex - 12},${hy + 46} ${ex + 4},${hy + 44} C${ex + 18},${hy + 42} ${ex + 18},${hy + 10} ${ex + 14},${ey + 4} Z" fill="${earC}" stroke="${OL}" stroke-width="2"/>`);
     if (d.ears === 'fold') P(`<path d="M${ex - 6},${ey + 2} C${ex + 6},${ey - 6} ${ex + 26},${ey} ${ex + 20},${ey + 8} C${ex + 18},${hy + 10} ${ex + 6},${hy + 16} ${ex},${hy + 10} C${ex - 6},${hy} ${ex - 8},${ey + 10} ${ex - 6},${ey + 2} Z" fill="${earC}" stroke="${OL}" stroke-width="2"/>`);
     if (d.ears === 'pom') { P(`<ellipse cx="${ex + 2}" cy="${hy + 14}" rx="17" ry="27" fill="${earC}" stroke="${OL}" stroke-width="2"/>`); fluff(ex + 2, hy + 14, 14, 24, earC, 7, 10); } };
-  const head = () => {
+  const head = () => { cur = 'head';
     if (d.head === 'muzzle') { P(`<circle cx="${hx}" cy="${hy}" r="${R}" fill="${hc}" stroke="${OL}" stroke-width="2.4"/><rect x="${hx + 8}" y="${hy - 2}" width="44" height="26" rx="12" fill="${mz}" stroke="${OL}" stroke-width="2.4"/>`); nose(hx + 50, hy + 5, 7); P(`<path d="M${hx + 30},${hy + 20} q6,6 14,0" fill="#e57373" stroke="${OL}" stroke-width="1.5"/>`); }
     if (d.head === 'long') { P(`<ellipse cx="${hx}" cy="${hy}" rx="${R + 2}" ry="${R - 2}" fill="${hc}" stroke="${OL}" stroke-width="2.4"/><path d="M${hx + 10},${hy - 8} L${hx + 64},${hy + 4} Q${hx + 68},${hy + 14} ${hx + 60},${hy + 18} L${hx + 10},${hy + 20} Z" fill="${mz}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`); nose(hx + 63, hy + 7, 6); }
     if (d.head === 'flat') { P(`<circle cx="${hx}" cy="${hy - 2}" r="${R}" fill="${hc}" stroke="${OL}" stroke-width="2.4"/><ellipse cx="${hx + 26}" cy="${hy + 12}" rx="15" ry="13" fill="${mz}" stroke="${OL}" stroke-width="2"/><path d="M${hx + 6},${hy - 18} q8,-5 16,0 M${hx + 8},${hy - 11} q7,-4 13,0" fill="none" stroke="${OL}" stroke-width="1.6"/>`); nose(hx + 36, hy + 6, 7); }
@@ -88,9 +93,10 @@ function dogSVG(d, o = {}) {
   const nose = (x, y, r) => P(`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .8}" fill="#1b1410"/><circle cx="${x - r * .35}" cy="${y - r * .3}" r="${r * .25}" fill="rgba(255,255,255,.6)"/>`);
   if (earBack && d.ears !== 'pom') { head(); ear(); } else { if (d.ears === 'pom') { head(); ear(); } else { ear(); head(); } }
   if (d.ears === 'pom' || d.fur === 'curly') P(`<circle cx="${hx - 4}" cy="${hy - R - 2}" r="13" fill="${B}" stroke="${OL}" stroke-width="2"/>`);
-  const vb = o.vb || '0 0 330 230';
+  const vb = o.vb || VB;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="${o.cls || ''}">${out.join('')}</svg>`;
 }
+const VB = '-4 -40 312 264';   /* fits every combination of parts (measured over 1,500 random dogs) */
 const crop = (d, part) => { const g = geo(d); return { head: `${g.hx - 55} ${g.hy - 60} 125 125`, ears: `${g.hx - 50} ${g.hy - 70} 110 110`, tail: `${g.rear - 68} ${g.top - 70} 120 120`, legs: `${g.rear - 10} ${g.bot - 30} ${g.w + 30} ${g.w + 30}`, body: `${g.rear - 30} ${g.top - 50} ${g.w + 120} ${g.w + 120}`, fur: `${g.rear - 30} ${g.top - 50} ${g.w + 120} ${g.w + 120}`, col: '-10 -10 350 250' }[part]; };
 const durl = svg => 'data:image/svg+xml,' + encodeURIComponent(svg);
 /* ---------- state ---------- */
@@ -125,14 +131,20 @@ function chips(dog) { return `<div class="badchk">${PARTS.concat([['col', 'Colou
 function card(t) {
   if (t.kind === 'bad') return `<div class="stub" style="--h:#ff9f43"><div class="glyph">${svgI('gbad')}</div></div><div class="card"><div class="k">Kids · Build It</div><h2>Build a Dog</h2><div class="s">Look at the picture, then use the wheel to give your dog the right head, ears, body, legs, tail, fur and colour. ${solved().length} of ${DOGS.length} dogs built.</div>${hintL('Press Select to start building.')}</div>`;
   const dog = t.dog, D = DOGS.find(x => x[0] === dog), s = stateOf(dog);
-  if (t.kind === 'badp') return `<div class="bad badp"><div class="badbig">${dogSVG(D[3], { vb: '0 0 330 230' })}</div><div class="badtitle">Build a ${esc(D[1])}${solved().includes(dog) ? ' <em>✓ built</em>' : ''}</div>${hintL('Press Select to build this dog.')}</div>`;
+  if (t.kind === 'badp') return `<div class="bad badp"><div class="badbig">${dogSVG(D[3])}</div><div class="badtitle">Build a ${esc(D[1])}${solved().includes(dog) ? ' <em>✓ built</em>' : ''}</div>${hintL('Press Select to build this dog.')}</div>`;
   const prev = t.kind === 'bado' ? { ...s, [t.part]: t.val } : s, isDone = won === dog, photo = IMG[D[2]];
   if (isDone) return `<div class="bad badwin"><div class="badconf">${'<i></i>'.repeat(18)}</div><div class="badtitle">You built a ${esc(D[1])}!</div><div class="badbig">${dogSVG(s)}</div>${photo ? `<div class="badphoto"><img src="${esc(String(photo).replace(/\/\d+px-([^/]+)$/, '/330px-$1'))}" alt=""><span>A real ${esc(D[1])}</span></div>` : ''}<p class="badfact">${esc(D[4])}</p>${hintL('Press Select to build the next dog.')}</div>`;
-  return `<div class="bad"><div class="badtop"><div class="badtgt">${dogSVG(D[3])}<span>Make it look like this ${esc(D[1])}</span></div>${chips(dog)}</div><div class="badbig${t.kind === 'bado' && s[t.part] !== t.val ? ' prev' : ''}">${dogSVG(prev)}</div>
-    <div class="badmsg">${t.kind === 'bado' ? esc(t.n) + (t.part === 'col' ? '' : '') + (s[t.part] === t.val ? ' · chosen' : ' · press Select to choose') : esc(PN[t.part]) + ' · press Select, then turn the middle ring'}</div></div>`; }
+  const cp = t.kind === 'bado' ? t.part : t.part, wrong = t.kind === 'bado' && s[t.part] !== t.val;
+  const btn = k => { const ok = good(dog, k), on = k === cp; const pic = k === 'col' ? `<i class="badsw" style="background:${(C[s.col] || C.yellow).b}"></i>` : dogSVG(s, { vb: crop(s, k) });
+    return `<button class="badpb${ok ? ' ok' : ''}${on ? ' on' : ''}" data-bpk="${k}" aria-label="${esc(k === 'col' ? 'Colour' : PN[k])}">${pic}${ok ? '<b>✓</b>' : ''}</button>`; };
+  const msg = t.kind === 'bado' ? (s[t.part] === t.val ? esc(t.n) + ' ✓' : esc(t.n) + '? Press Select') : 'Pick the ' + esc(PN[t.part].toLowerCase());
+  return `<div class="bad bad2"><div class="badbig${wrong ? ' prev' : ''}">${dogSVG(prev)}</div><div class="badtgt">${dogSVG(D[3])}<span>Match me</span></div>
+    <div class="badmsg">${msg}</div><div class="badparts">${PARTS.map(p => btn(p[0])).join('')}${btn('col')}</div></div>`; }
 const verb = t => ({ bad: 'Enter', badp: 'Build', badpart: 'Choose', bado: won === t.dog ? 'Next' : 'Pick' })[t.kind] || 'Open';
 Object.assign(P, { gbad: '<path d="M6 13c0-3 2.5-5.5 6-5.5h2l3-3 1 3.5c1.5 1 2.5 2.6 2.5 4.5v2c0 2-1.5 3.5-3.5 3.5H9.5C7.5 18 6 16.5 6 14.5z"/><circle cx="15" cy="11" r=".8"/><path d="M3 21h4M10 21v-3M15 21v-3"/>' });
 ROOTN.parent = 'k-build';   /* Build a Dog lives in Kids Mode only (kids.js puts it on the Build It ring) */
-return { kids, act, card, verb, dogSVG, DOGS, stateOf, tgtOf };
+function tap(k) { const m = /^bad(?:p|pt|o|c)-([a-z]+)/.exec(S.frame) || /^bad(?:p|pt|o|c)-([a-z]+)/.exec((sel(0) || {}).id || ''); const dog = m ? m[1] : (tgt(sel(S.focus)) || {}).dog; if (!dog) return false;
+  const part = k === 'col' ? (tgt(sel(0)) || {}).part || 'head' : k; jumpTo('badpt-' + dog + '-' + part, false); setFocus(k === 'col' ? 2 : 1); hap(); clunk(); S.viewId = null; commitView(true); return true; }
+return { tap, kids, act, card, verb, dogSVG, DOGS, stateOf, tgtOf };
 })();
 window.__bad = BAD;

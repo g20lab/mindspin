@@ -443,3 +443,14 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 .ksq{font-size:22px;font-weight:800;text-align:center;margin:10px 0 6px}
 .kin{display:flex;gap:10px;justify-content:center}.kin input{width:110px;font-size:26px;text-align:center;padding:8px;border-radius:12px;border:2px solid #4ea1ff}.kin button{font-size:18px;font-weight:700;padding:0 22px;border-radius:12px;background:#2a5fa8;color:#fff}
 .kcard.kshelf{justify-content:center}.kcard.kshelf .kph{background:var(--h);width:110px;height:110px}.kcard.kshelf h2{font-size:30px}
+#app.kids #bSize{display:none}
+#screen .bad2{position:relative;padding:0}
+#screen .bad2 .badbig{position:absolute;left:2%;right:2%;top:12%;bottom:24%;margin:0}
+#screen .bad2 .badtgt{position:absolute;left:8px;top:8px;width:27%;height:23%;padding:3px;box-sizing:border-box;border-radius:12px;z-index:2}#screen .bad2 .badtgt svg{height:calc(100% - 12px)}#screen .bad2 .badtgt span{font-size:10px;line-height:11px}
+#screen .bad2 .badmsg{position:absolute;right:10px;top:12px;left:33%;text-align:right;font-size:17px;line-height:1.2}
+#screen .badparts{position:absolute;left:6px;right:6px;bottom:8px;display:flex;justify-content:space-between;gap:4px}
+#screen .badpb{position:relative;flex:1;aspect-ratio:1;max-width:58px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);padding:4px;box-sizing:border-box;display:grid;place-items:center}
+#screen .badpb svg{width:100%;height:100%}#screen .badpb.ok{background:rgba(155,227,127,.3);box-shadow:inset 0 0 0 2px #9be37f}#screen .badpb.on{background:#ffd166;box-shadow:0 0 0 3px #fff;transform:scale(1.08)}
+#screen .badpb b{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#3cb043;color:#fff;font:900 12px/18px Inter,system-ui,sans-serif}
+#screen .badsw{display:block;width:70%;height:70%;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+#screen .badwin .badbig{flex:0 0 44%}#screen .badwin .badphoto img{height:84px;width:112px}#screen .badwin .badfact{font-size:15px}

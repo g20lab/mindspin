@@ -1469,6 +1469,7 @@ function closeSheet() { $('sheet').classList.remove('on'); $('scrim').classList.
 $('scrim').onclick = closeSheet;
 $('screen').addEventListener('click', e => {   // the screen opens what it shows, just like Select
   if (!SIMPLE || inFidget() || S.zoom || S.art) return;
+  { const bp = e.target.closest('[data-bpk], [data-bp]'); if (bp && typeof BAD !== 'undefined' && BAD.tap(bp.dataset.bpk || bp.dataset.bp)) return; }   /* Build a Dog: tap a part to go straight to it */
   if (e.target.closest('button, a, input, img.bgart, .frame img, [data-fx], [data-pk], [data-lp], #list, .lst')) return;
   /* a tap opens what you're reading (an article, a breed, a work, a game action) but never steps into a new wheel: the wheel and Select do that */
   settleNow(); const t = tgt(sel(S.focus)); if (!t) return;
@@ -1577,14 +1578,15 @@ function layout() {
   // First-preview arrangement with small moves: wheel just left of centre, cross bottom right tucked up into the
   // wheel's lower corner, Home + Screen stacked bottom left. Everything below the screen is packed to the bottom.
   const W = Math.min(window.innerWidth, 460), H = window.innerHeight, de = document.documentElement.style;
-  const D = Math.round(clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
+  const KM = typeof window.KIDS_ON === 'function' && KIDS_ON(), scr = KM ? 0 : S.scr;   /* Kids Mode: the wheel is always there to touch, a little smaller so the picture is bigger */
+  const D = Math.round(KM ? clamp(Math.min(W * .68, H * .37), 236, 280) : clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
   const WL = Math.round((W - D) / 2 - 14), cx = WL + D / 2, edge = dx => Math.sqrt(Math.max(0, R * R - dx * dx)) + 6;
   const x0 = W - 16 - C, cTop = Math.max(D / 2 + edge(Math.max(0, x0 + A - cx)), D / 2 + edge(Math.max(0, x0 - cx)) - A);
   const bTop = D / 2 + edge(Math.max(0, cx - 14 - BW));
   const span = Math.max(cTop + C, bTop + BH, D);              // wheel top → lowest control
   const WT = Math.round(H - 18 - span), SH = WT - 16;
-  const app = $('app'); app.classList.toggle('big', S.scr > 0); app.classList.toggle('ghost', S.scr === 1); app.classList.toggle('hidew', S.scr === 2);
-  de.setProperty('--SH', (S.scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
+  const app = $('app'); app.classList.toggle('big', scr > 0); app.classList.toggle('ghost', scr === 1); app.classList.toggle('hidew', scr === 2);
+  de.setProperty('--SH', (scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
   de.setProperty('--CT', Math.round(WT + cTop) + 'px'); de.setProperty('--BT', Math.round(WT + bTop) + 'px'); measure();
   setTimeout(measure, 360);
 }

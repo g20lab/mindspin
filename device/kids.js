@@ -35,6 +35,8 @@ if (NODES.bad) NODES.bad.parent = 'k-build';
 function apply(first) {
   const k = on(); ROOT.c = k ? KROOT : ADULT; $('app').classList.toggle('kids', k);
   const b = $('bKids'); if (b) { b.classList.toggle('on', k); b.innerHTML = svgI('star') + (k ? 'Kids ✓' : 'Kids'); b.setAttribute('aria-label', k ? 'Kids Mode is on' : 'Turn on Kids Mode'); }
+  const IR = k ? [19, 18, 17] : [15.5, 14.5, 13.5]; RG.forEach((r, i) => { r.ir = IR[i]; (r.els || []).forEach(e => e._k = null); });   /* bigger icons for small fingers */
+  if (!first) try { layout(); } catch (e) {}
   if (first) return; S.hist = []; S.mem.home = 0; S.art = null; try { closeSheet(); setList(false); hideArticle(); } catch (e) {}
   door(null, false, () => { S.frame = 'home'; S.mem.home = 0; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); try { refreshImages(); } catch (e) {} });
 }
