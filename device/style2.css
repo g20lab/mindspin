@@ -535,3 +535,11 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #mb .mbrec.on{background:#ff4d5e}#mb .mbrec.on i{background:#fff;animation:mbblink 1s steps(2) infinite}
 @keyframes mbblink{50%{opacity:.2}}
 #mb .mbplay.on{background:#fff;color:#111}
+/* FidgetSpin volume mixer */
+.fchips2{display:flex;gap:6px}
+.mixr{display:flex;flex-direction:column;gap:12px;margin:10px 0 14px}
+.mixrow{display:grid;grid-template-columns:118px 1fr 26px;align-items:center;gap:10px}
+.mixrow span{display:flex;flex-direction:column;line-height:1.2}.mixrow b{font-size:15px}.mixrow small{font-size:11.5px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mixrow em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.mixrow input{width:100%;accent-color:#4ea1ff;height:30px}
+.mixk .mixrow{grid-template-columns:110px 1fr 30px}.mixk .mixrow b{font-size:18px}.mixk .mixrow input{height:44px}

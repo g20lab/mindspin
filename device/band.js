@@ -178,3 +178,29 @@ function card(t) { const I = INST[t.inst] || INST.drums, hue = t.hue || I.hue;
 return { open, close, has, act, card, M, hit, record, V, NOTES };
 })();
 window.__band = BAND;   /* for the test scripts */
+
+/* ===== The entertainment wheel. MindSpin is now games, spinners and instruments you play by moving the phone. The home ring holds
+   FidgetSpin, Sound and the games in sections; the old content wheels (animals, art, science…) are kept in the code and come back
+   with one switch in Settings, but are off the wheel by default. Shuffle opens a random game. ===== */
+const ENT = (() => {
+  const classic = () => !!store.get('classic', false);
+  const CATS = [['arcade', 'Arcade', 'gbrick', '#7c8cff', 'Arcade classics, steered by tilting the phone.', ['brick', 'pong', 'rocket', 'maze']],
+    ['carnival', 'Carnival', 'gballoon', '#ff7ac8', 'The fairground booths: aim, throw, win.', ['gallery', 'balloons', 'cans', 'ringtoss', 'skee', 'toss']],
+    ['sports', 'Sports', 'ghoop', '#ff8a3d', 'Shoot, swing, bowl and putt.', ['hoops', 'derby', 'pens', 'bowl', 'golf', 'hockey', 'archery', 'darts']],
+    ['ride', 'Ride', 'gcar', '#ff4d4d', 'Race, ride, skate and surf. The phone is your wheel, bike or board.', ['race', 'tour', 'skate', 'surf']],
+    ['outdoors', 'Outdoors', 'gfish', '#4fb3a9', 'Fishing and the rodeo.', ['fish', 'rodeo']]];
+  const OLD = ROOT.c.slice(), play = NODES['sh-play'], fid = NODES.fidget;
+  const cats = CATS.map(([id, n, ic, hue, line, ids]) => { const sh = { id: 'sh-g-' + id, kind: 'shelf', n, ic: 'i:' + ic, hue, line, parent: 'home', c: [] }; NODES[sh.id] = sh;
+    ids.forEach(gid => { const gn = NODES['gm-' + gid]; if (gn) { gn.parent = sh.id; sh.c.push(gn); } }); return sh; });
+  const placed = new Set(cats.flatMap(s => s.c.map(x => x.id)));
+  ((play && play.c) || []).filter(x => x.kind === 'game' && !placed.has(x.id)).forEach(gn => { gn.parent = cats[0].id; cats[0].c.push(gn); });   /* any new game lands in Arcade until it's given a section */
+  function apply() { if (!DIRMODE) return; const on = !classic();
+    if (fid) fid.parent = on ? 'home' : (play ? play.id : 'home'); cats.forEach(sh => sh.c.forEach(gn => { gn.parent = sh.id; }));
+    ROOT.c.length = 0; [fid, NODES['sh-sound'], ...cats].filter(Boolean).forEach(x => ROOT.c.push(x));
+    if (!on) OLD.filter(x => x && x.id !== 'sh-play' && x.id !== 'sh-sound').forEach(x => ROOT.c.push(x)); }
+  apply();
+  function shuffle() { const L = GAMES.list.filter(g => NODES['gm-' + g.id]), cur = ((NODES[S.frame] || {}).game) || null; let g = L[(Math.random() * L.length) | 0];
+    for (let i = 0; i < 8 && g.id === cur; i++) g = L[(Math.random() * L.length) | 0]; jumpTo('gm-' + g.id, true); toast('Shuffle: ' + g.n, 1500); }
+  function setClassic(v) { store.set('classic', !!v); apply(); try { goHome(); } catch (e) { fillRings(0); } }
+  return { on: () => DIRMODE && !classic(), apply, shuffle, classic, setClassic, cats };
+})();

@@ -595,9 +595,16 @@ let GM = 1;   // gain multiplier: the backing beat plays a touch under your own 
 const VQ = [], VBUDGET = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) ? 72 : 140;
 /* Mix (preview): beats go through BEATMIX, which sits lower and ducks out of the way whenever you spin; ring sounds go through RINGMIX,
    a little louder, so your playing always cuts through the groove (the producer's sidechain trick). */
-let BEATMIX = null, RINGMIX = null; const BEATLVL = .5;
-function buses() { if (!BEATMIX && AC) { BEATMIX = AC.createGain(); BEATMIX.gain.value = BEATLVL; BEATMIX.connect(OUT || AC.destination); RINGMIX = AC.createGain(); RINGMIX.gain.value = 1.6; RINGMIX.connect(OUT || AC.destination); } }
-function duck() { if (!SIMPLE || !BEATMIX) return; const t = AC.currentTime, g = BEATMIX.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(BEATLVL * .35, t, .012); g.setTargetAtTime(BEATLVL, t + .09, .2); }
+let BEATMIX = null, RINGMIX = null, DRUMMIX = null, RB = []; const BEATLVL = .5;
+/* FidgetSpin mixer: every slider runs 0..10, 5 is the normal level (×1), 10 doubles it. Each ring has its own bus, so a ring's
+   live sound and its loop playback move together; the drum pads have theirs; the beat has its own; "Sounds" moves all the rings at once. */
+const MIXD = { beat: 6, sounds: 5, r0: 5, r1: 5, r2: 5, drums: 5, loop: 5 };
+let MIX = Object.assign({}, MIXD, store.get('fmix', null) || {});
+const mixv = k => (MIX[k] == null ? 5 : MIX[k]) / 5, beatLvl = () => BEATLVL * mixv('beat');
+function applyMix() { if (!BEATMIX) return; const t = AC.currentTime; BEATMIX.gain.setTargetAtTime(beatLvl(), t, .03); RINGMIX.gain.setTargetAtTime(1.6 * mixv('sounds'), t, .03); RB.forEach((g, i) => g.gain.setTargetAtTime(mixv('r' + i), t, .03)); DRUMMIX.gain.setTargetAtTime(mixv('drums'), t, .03); }
+function buses() { if (!BEATMIX && AC) { BEATMIX = AC.createGain(); BEATMIX.gain.value = beatLvl(); BEATMIX.connect(OUT || AC.destination); RINGMIX = AC.createGain(); RINGMIX.gain.value = 1.6 * mixv('sounds'); RINGMIX.connect(OUT || AC.destination);
+  RB = [0, 1, 2].map(i => { const g = AC.createGain(); g.gain.value = mixv('r' + i); g.connect(RINGMIX); return g; }); DRUMMIX = AC.createGain(); DRUMMIX.gain.value = mixv('drums'); DRUMMIX.connect(OUT || AC.destination); } }
+function duck() { if (!SIMPLE || !BEATMIX) return; const t = AC.currentTime, g = BEATMIX.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(beatLvl() * .75, t, .012); g.setTargetAtTime(beatLvl(), t + .09, .2); }   /* a light dip, not a dive: the beat stays under your spinning instead of vanishing */
 function vreg(src, g, t0) {
   VOICES++; const all = [].concat(src), v = { src: all, g, t0 }; VQ.push(v);
   all[0].onended = () => { VOICES--; const i = VQ.indexOf(v); if (i >= 0) VQ.splice(i, 1); };
@@ -681,7 +688,7 @@ const RTG = ['All rings', 'Outer', 'Middle', 'Inner'];
 function fidClick(ring) {
   const P = PACKS[rp(ring)], t = AC.currentTime; if (P.cont) return; if (t - ringLast[ring] < (P.gap || .028) || VOICES > (SIMPLE ? 900 : 90)) return;   /* preview: your own playing always sounds and records; dense mixes shorten tails instead (tone) */ ringLast[ring] = t;
   const amp = .8 + Math.min(.4, F.times.length / 90), det = RG[ring].lastDet; const dir = Math.sign(RG[ring].vel) || 1;
-  if (SIMPLE) { buses(); duck(); DEST = RINGMIX; } try { P.play(ring, det, amp, null, dir); } finally { DEST = null; } loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
+  if (SIMPLE) { buses(); duck(); DEST = RB[ring] || RINGMIX; } try { P.play(ring, det, amp, null, dir); } finally { DEST = null; } loopRec({ p: rp(ring), r: ring, d: det, a: amp, dir });
 }
 function click(ring, strong) {
   const fid = inFidget(), lvl = fid ? (S.fsnd ? 2 : 0) : S.nav;   // nav: 0 off, 1 soft, 2 on
@@ -737,7 +744,7 @@ const KITS = [
   { n: '808', p: { dUp: ['open', 'Open hat'], dLt: ['clap', 'Clap'], dRt: ['cow', 'Cowbell'], dDn: ['k808', '808'] } },
   { n: 'Acoustic', p: { dUp: ['ride', 'Ride'], dLt: ['asnare', 'Snare'], dRt: ['tom', 'Tom'], dDn: ['akick', 'Kick'] } },
   { n: 'Percussion', p: { dUp: ['shaker', 'Shaker'], dLt: ['rim', 'Rim'], dRt: ['bongo', 'Bongo'], dDn: ['conga', 'Conga'] } }];
-function drum(k) { if (KITS[S.kit || 0].p[k]) k = KITS[S.kit || 0].p[k][0]; loopRec({ k }); if (S.fsnd) { audioInit(); if (live_()) KIT[k](); } hap(); const l = $('lcd'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
+function drum(k) { if (KITS[S.kit || 0].p[k]) k = KITS[S.kit || 0].p[k][0]; loopRec({ k }); if (S.fsnd) { audioInit(); if (live_()) { if (SIMPLE) { buses(); DEST = DRUMMIX; } try { KIT[k](); } finally { DEST = null; } } } hap(); const l = $('lcd'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit'); }
 /* Backing beat (FidgetSpin): Select starts a basic beat on the chosen drum kit; each press moves to the next pattern, then off.
    Hold Select to stop it. A fling of the outer ring sets the tempo (until a loop is recorded, which locks it).
    With a beat running, loops snap to whole bars so everything stays in time. On the main site the beat is its own track; in the preview,
@@ -872,8 +879,8 @@ function loopRec(e) {
 }
 function loopFire(e) {
   if (!S.fsnd || !live_()) return;
-  const lg = SIMPLE ? Math.min(1, 1.15 / Math.sqrt(Math.max(1, L.layer))) : 1;   /* more layers, each a little lower: the sum stays clear and your live playing stays on top */
-  if (SIMPLE) { buses(); DEST = e.b ? BEATMIX : RINGMIX; }
+  const lg = (SIMPLE ? Math.min(1, 1.15 / Math.sqrt(Math.max(1, L.layer))) : 1) * mixv('loop');   /* more layers, each a little lower: the sum stays clear and your live playing stays on top */
+  if (SIMPLE) { buses(); DEST = e.b ? BEATMIX : e.k ? DRUMMIX : (RB[e.r] || RINGMIX); }
   try { if (e.k) { GM = (e.g || 1) * lg; KIT[e.k](e.m); } else if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a * lg, null, e.dir || 1); } catch (er) {} finally { GM = 1; DEST = null; }
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
@@ -1169,7 +1176,7 @@ function placement(id) {
 function jumpTo(id, push) { const pl = placement(id); if (!pl) return toast('Can’t reach that from here yet.'); if (push) pushHist();
   S.frame = pl.frame; S.shuffle = false; fillRings(0); setFocus(clamp(pl.focus, 0, 2)); commitView(true); }
 function shuffle() {
-  settleNow(); setList(false); if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) return KIDS.shuffle();
+  settleNow(); setList(false); if (SIMPLE && (typeof KIDS !== 'undefined' && KIDS.on())) return KIDS.shuffle(); if (typeof ENT !== 'undefined' && ENT.on()) return ENT.shuffle();
   // any portal, equally likely (never the same portal twice in a row), then a random spot inside it
   const rnd = arr => arr[(Math.random() * arr.length) | 0], curP = (chain(NODES[S.frame])[1] || {}).id;
   const POOL = PORTALS.filter(x => !x.fidget);   // Shuffle explores content; FidgetSpin's centre button is its drum-kit switch
@@ -1271,7 +1278,7 @@ function portalCard(t) {
 const F = { clicks: 0, times: [], best: store.get('fbest', 0), next: 0 };
 const MILES = [100, 250, 500, 1000, 2500, 5000, 10000, 25000];
 function fidgetHTML() {
-  return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></div>
+  return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><span class="fchips2">${SIMPLE ? '<button class="fchip fMix" data-fx="mix"><small>Volume</small>Mix</button>' : ''}<button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></span></div>
     <div class="floop" data-st="${L.st}"><div class="lpad${SIMPLE ? ' lpad5' : ''}">${SIMPLE ? '<button class="lb lLib" data-lp="lib" aria-label="My Sounds">♪<small>Mine</small></button>' : ''}<button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button>${SIMPLE ? '<button class="lb lSave" data-lp="save" aria-label="Save this loop">♥<small>Save</small></button>' : ''}</div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
     <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
@@ -1279,6 +1286,7 @@ function fidgetHTML() {
     <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
+  if (k === 'mix') return mixSheet();
   if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); if (B.on) beatSay(); else fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
     ['dLt', 'dUp', 'dRt', 'dDn'].forEach(id => { const el = $(id); el.lastChild.textContent = KITS[S.kit].p[id][1]; });
     audioInit(); hap(); if (live_() && S.fsnd) ['dDn', 'dLt', 'dRt', 'dUp'].forEach((id, i) => setTimeout(() => KIT[KITS[S.kit].p[id][0]](), i * 170)); return; }
@@ -1555,8 +1563,22 @@ function meterCol(name, i) {
    confirms, so the person knows they're kept (on this device, until accounts exist). */
 const SAVED = ['skin', 'meter', 'nav', 'fsnd', 'kids', 'fric', 'variant', 'scr', 'kit', 'pack'];
 function saveSettings() { SAVED.forEach(k => { if (S[k] !== undefined) store.set(k, S[k]); }); store.set('saved', Date.now()); }
+/* the FidgetSpin mixer: Kids Mode gets two big sliders, grown-ups get every channel */
+function mixSheet() {
+  const kidsM = typeof KIDS !== 'undefined' && KIDS.on(), pk = r => (PACKS[rp(r)] || {}).n || '';
+  const rows = kidsM ? [['beat', 'Beat', 'The drum groove'], ['sounds', 'Spin sounds', 'Everything the wheel plays']]
+    : [['beat', 'Beat', 'The groove that Select starts'], ['sounds', 'All spin sounds', 'Every ring together'], ['r0', 'Outer ring', pk(0)], ['r1', 'Middle ring', pk(1)], ['r2', 'Inner ring', pk(2)], ['drums', 'Drum pads', 'The cross arms'], ['loop', 'Loop playback', 'Everything you recorded']];
+  openSheet(`<h2>Volume mix</h2><p class="note">${kidsM ? 'Make the beat louder or the spinning sounds quieter.' : 'Set each sound on its own. 5 is normal, 10 is double, 0 is off. Your mix is kept on this phone.'}</p>
+    <div class="mixr${kidsM ? ' mixk' : ''}">${rows.map(([k, n, sub]) => `<label class="mixrow"><span><b>${esc(n)}</b><small>${esc(sub)}</small></span><input type="range" min="0" max="10" step="1" value="${MIX[k]}" data-mix="${k}"><em>${MIX[k]}</em></label>`).join('')}</div>
+    <div class="opts"><button data-mixreset="1">Back to normal</button></div>`);
+  let lastT = 0;
+  $('sheet').querySelectorAll('[data-mix]').forEach(el => el.oninput = () => { const k = el.dataset.mix; MIX[k] = +el.value; el.nextElementSibling.textContent = el.value; store.set('fmix', MIX); audioInit(); buses(); applyMix();
+    const t = performance.now(); if (t - lastT < 160 || !live_() || !S.fsnd) return; lastT = t;   /* a short taste of the channel you're setting */
+    try { if (k === 'beat' || k === 'drums') { DEST = k === 'beat' ? BEATMIX : DRUMMIX; KIT.kick(); } else if (k[0] === 'r') { DEST = RB[+k[1]]; PACKS[rp(+k[1])].play(+k[1], 3, 1); } else if (k === 'sounds') { DEST = RB[1]; PACKS[rp(1)].play(1, 3, 1); } } catch (e) {} finally { DEST = null; } });
+  $('sheet').querySelector('[data-mixreset]').onclick = () => { MIX = Object.assign({}, MIXD); store.set('fmix', MIX); buses(); applyMix(); mixSheet(); hap(); };
+}
 function settingsSheet() {
-  openSheet(`${SIMPLE ? `<h2>Kids Mode</h2><div class="opts"><button data-kmode="1">Turn on Kids Mode</button></div><p class="note">A safe wheel for little ones: Build a Dog, games on Easy, dog pages and music. Only our own content, nothing from the web. Turning it off needs a grown-up.</p><h2>Shell colour</h2><div class="skins">${SKINS.map(([n, c]) => `<button data-skin="${n}" class="${(S.skin || 'Graphite') === n ? 'on' : ''}" style="--c:${c ? c.split(',')[1] : '#2b2d31'}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div><h3>Depth meter</h3><div class="meters">${METERS.map(([n, d]) => `<button data-meter="${n}" class="${S.meter === n ? 'on' : ''}" aria-label="${n}: ${d}"><span class="mini" data-m="${n}">${[1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i};background:${meterCol(n, i)}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="note">The bars at the top of the screen show how deep you are: one bar per level, up to six. They bounce with every click.</p>` : ''}<h2>Instrument</h2>${ONE ? '' : `<h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}`}
+  openSheet(`${SIMPLE ? `<h2>Kids Mode</h2><div class="opts"><button data-kmode="1">Turn on Kids Mode</button></div><p class="note">A safe wheel for little ones: Build a Dog, games on Easy, dog pages and music. Only our own content, nothing from the web. Turning it off needs a grown-up.</p><h2>Learning wheels</h2><div class="opts"><button data-classic="0" class="${typeof ENT !== 'undefined' && !ENT.classic() ? 'on' : ''}">Hidden</button><button data-classic="1" class="${typeof ENT !== 'undefined' && ENT.classic() ? 'on' : ''}">Shown</button></div><p class="note">MindSpin is now games, spinners and instruments you play by moving the phone. The older content wheels (animals, art, science and more) are archived here and stay off the home wheel unless you show them.</p><h2>Shell colour</h2><div class="skins">${SKINS.map(([n, c]) => `<button data-skin="${n}" class="${(S.skin || 'Graphite') === n ? 'on' : ''}" style="--c:${c ? c.split(',')[1] : '#2b2d31'}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('')}</div><h3>Depth meter</h3><div class="meters">${METERS.map(([n, d]) => `<button data-meter="${n}" class="${S.meter === n ? 'on' : ''}" aria-label="${n}: ${d}"><span class="mini" data-m="${n}">${[1, 2, 3, 4, 5, 6].map(i => `<i style="--i:${i};background:${meterCol(n, i)}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="note">The bars at the top of the screen show how deep you are: one bar per level, up to six. They bounce with every click.</p>` : ''}<h2>Instrument</h2>${ONE ? '' : `<h3>Ergonomic variant</h3>${Object.entries(VAR).map(([k, v]) => `<button class="row ${k === S.variant ? 'on' : ''}" data-v="${k}"><span class="ck"></span><span class="t"><b>${k} · ${v[0]}</b><span>${v[1]}</span></span></button>`).join('')}`}
     <h3>Clicks while browsing</h3><div class="opts">${['Off', 'Soft', 'On'].map((n, i) => `<button data-n="${i}" class="${S.nav === i ? 'on' : ''}">${n}</button>`).join('')}</div>
     <h3>FidgetSpin sounds</h3><div class="opts"><button data-fs="1" class="${S.fsnd ? 'on' : ''}">On</button><button data-fs="0" class="${S.fsnd ? '' : 'on'}">Off</button></div>
     <p class="note">FidgetSpin has its own sounds: a ratchet on the outer ring, notes on the middle, pops on the inner. Try every button on the cross. If you hear nothing on iPhone, check Silent mode.</p>
@@ -1570,6 +1592,7 @@ function settingsSheet() {
   $('sheet').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { setVariant(b.dataset.v); settingsSheet(); });
   $('sheet').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { S.nav = +b.dataset.n; store.set('nav', S.nav); audioInit(); click(1, true); if (SIMPLE) { setTimeout(() => click(2), 120); soundCheck(); } settingsSheet(); });
   $('sheet').querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fsnd = b.dataset.fs === '1'; store.set('fsnd', S.fsnd); settingsSheet(); });
+  $('sheet').querySelectorAll('[data-classic]').forEach(b => b.onclick = () => { ENT.setClassic(b.dataset.classic === '1'); settingsSheet(); });
   $('sheet').querySelectorAll('[data-kmode]').forEach(b => b.onclick = () => { closeSheet(); KIDS.set(true); });
   $('sheet').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { S.kids = b.dataset.k === '1'; store.set('kids', S.kids); Object.values(NODES).forEach(n => { if (n.live && n.ok) { kidsCheck(n); refreshLive(n.id); } }); settingsSheet(); });
   $('sheet').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.fric = +b.dataset.f; store.set('fric', S.fric); settingsSheet(); });
