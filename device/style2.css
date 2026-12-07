@@ -498,3 +498,4 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxm button{height:28px;padding:0 11px;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.75);font:800 12px Inter,system-ui,sans-serif}
 #gx #gxm button.on{background:#ffd166;color:#3a2200}#gx #gxm [data-in=level]{display:none;padding:0 9px;font-size:15px;color:#7dffb0}#gx #gxm.mo [data-in=level]{display:block}#gx #gxm.nomo [data-in=motion]{display:none}
 #gx.kids #gxm{height:42px}#gx.kids #gxm button{height:36px;font-size:14px;padding:0 13px}
+#gx .gxmode{display:flex;flex-wrap:wrap}#gx .gxmode button{flex:1 1 30%;min-width:84px}
