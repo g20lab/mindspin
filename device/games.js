@@ -1517,8 +1517,137 @@ const archery = (() => {
   return g;
 })();
 
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze];
+/* ======================= Breakout ======================= */
+const brick = (() => {
+  let st = null, bg = null;
+  const g = { recentre: true, id: 'brick', n: 'Breakout', hue: '#7c8cff', ic: 'gbrick', line: 'Bounce the ball, break the wall. The arcade classic, steered by tilting.',
+    tag: 'Keep the ball in play with your paddle and break every brick. Clear the wall and a faster one appears. Where the ball hits your paddle sets its angle.',
+    how: { touch: 'Slide your finger left and right to move the paddle. Tap to launch the ball.', motion: 'Tilt the phone left and right to move the paddle. Flick the phone or tap to launch the ball.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  const D = () => [{ pw: .3, sp: .55, lives: 5 }, { pw: .22, sp: .7, lives: 3 }, { pw: .16, sp: .85, lives: 3 }][G.diff];
+  const COLS = ['#ff5c6c', '#ff9a4d', '#ffd24d', '#6fdc7a', '#4dc4ff', '#9a7cff'];
+  function wall() { const C = 8, R = 6, top = G.H * .17, m = 12, bw = (G.W - 2 * m) / C, bh = Math.min(24, G.H * .028); st.bricks = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) st.bricks.push({ x: m + c * bw + 2, y: top + r * (bh + 4), w: bw - 4, h: bh, col: COLS[r], pts: (R - r) * 10, hp: st.lv > 2 && r === 0 ? 2 : 1 }); }
+  function serve() { st.ball = { x: st.px, y: st.py - 14, vx: 0, vy: 0, stuck: true }; st.wait = 0; }
+  const pw = () => G.W * D().pw * (KM() ? 1.3 : 1);
+  function launch() { const b = st && st.ball; if (!b || !b.stuck || st.over) return; const s = G.H * D().sp * (1 + (st.lv - 1) * .08), a = rnd(-.5, .5); b.stuck = false; b.vx = Math.sin(a) * s; b.vy = -Math.cos(a) * s; SFX.beep(660); }
+  g.lay = () => { bg = null; if (st) { st.py = G.H * .86; if (st.bricks) wall(); } };
+  g.start = () => { st = { sc: 0, lv: 1, lives: D().lives, px: G.W / 2, py: G.H * .86, fx: null, ban: mkBanner('Break the wall', '#9aa8ff', { z: 30, d: 1.2 }) }; wall(); serve(); if (G.mode === 'motion') recenter(); };
+  g.down = p => { st.fx = p.x; st.tap = p; }; g.move = p => { st.fx = p.x; }; g.up = p => { if (st.tap && Math.abs(p.x - st.tap.x) < 14) launch(); st.tap = null; };
+  g.flick = () => launch();
+  g.step = dt => { if (!st) return; stepBanner(st, dt); const hp = pw() / 2;
+    const tx = G.mode === 'motion' ? G.W / 2 + MO.px * G.W / 2 : (st.fx == null ? st.px : st.fx); st.px = lerp(st.px, cl(tx, hp, G.W - hp), Math.min(1, dt * 16));
+    const b = st.ball; if (st.over) return;
+    if (b.stuck) { b.x = st.px; b.y = st.py - 14; st.wait += dt; if (st.wait > 3) launch(); return; }
+    const r = 8, n = Math.ceil(Math.hypot(b.vx, b.vy) * dt / 4) + 1, h = dt / n;
+    for (let i = 0; i < n; i++) { b.x += b.vx * h; b.y += b.vy * h;
+      if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx); SFX.tick(.5); } if (b.x > G.W - r) { b.x = G.W - r; b.vx = -Math.abs(b.vx); SFX.tick(.5); } if (b.y < G.H * .12 + r) { b.y = G.H * .12 + r; b.vy = Math.abs(b.vy); SFX.tick(.5); }
+      if (b.vy > 0 && b.y + r >= st.py - 6 && b.y + r <= st.py + 12 && Math.abs(b.x - st.px) <= hp + r) { const k = cl((b.x - st.px) / hp, -1, 1), s = Math.hypot(b.vx, b.vy) * 1.01, a = k * 1.05; b.vx = Math.sin(a) * s; b.vy = -Math.cos(a) * s; b.y = st.py - 6 - r; SFX.clack(.8); buzz(8); }
+      for (const k of st.bricks) { if (k.dead || b.x + r < k.x || b.x - r > k.x + k.w || b.y + r < k.y || b.y - r > k.y + k.h) continue;
+        const ox = Math.min(b.x + r - k.x, k.x + k.w - (b.x - r)), oy = Math.min(b.y + r - k.y, k.y + k.h - (b.y - r)); if (ox < oy) b.vx = -b.vx; else b.vy = -b.vy;
+        if (--k.hp <= 0) { k.dead = true; k.t = 0; st.sc += k.pts; SFX.pop(); } else SFX.clack(1); buzz(10); break; } }
+    if (b.y > G.H + 20) { st.lives--; SFX.drop(); buzz(40);
+      if (st.lives <= 0) { st.over = true; setTimeout(() => G.end({ head: st.sc + ' points', sub: 'You reached wall ' + st.lv + '.', score: st.sc }), 900); } else { st.ban = mkBanner(st.lives + (st.lives === 1 ? ' ball' : ' balls') + ' left', '#ff9a9a', { z: 30, d: 1 }); serve(); } }
+    st.bricks.forEach(k => { if (k.dead) k.t += dt; });
+    if (st.bricks.every(k => k.dead)) { st.lv++; st.sc += 100; SFX.chime(); st.ban = mkBanner('Wall ' + st.lv, '#9aa8ff', { z: 32, sub: '+100 · faster ball', d: 1.4 }); wall(); serve(); } };
+  function back() { return off(c => { const gr = c.createLinearGradient(0, 0, 0, G.H); gr.addColorStop(0, '#14163a'); gr.addColorStop(1, '#06070f'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    c.strokeStyle = 'rgba(120,140,255,.07)'; c.lineWidth = 1; for (let x = 0; x < G.W; x += 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, G.H); c.stroke(); } for (let y = 0; y < G.H; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(G.W, y); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, G.H * .12 - 2, G.W, 2); }); }
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = back(); c.drawImage(bg, 0, 0, G.W, G.H);
+    for (const k of st.bricks) { if (k.dead) { if (k.t < .25) { c.globalAlpha = 1 - k.t / .25; c.fillStyle = k.col; c.fillRect(k.x - k.t * 20, k.y - k.t * 10, k.w + k.t * 40, k.h + k.t * 20); c.globalAlpha = 1; } continue; }
+      const gr = c.createLinearGradient(0, k.y, 0, k.y + k.h); gr.addColorStop(0, '#fff'); gr.addColorStop(.15, k.col); gr.addColorStop(1, k.hp > 1 ? '#3a3a44' : k.col); c.fillStyle = gr; rr(c, k.x, k.y, k.w, k.h, 4); c.fill(); }
+    const hp = pw() / 2; c.shadowColor = '#9aa8ff'; c.shadowBlur = 16; c.fillStyle = '#e8ecff'; rr(c, st.px - hp, st.py - 6, hp * 2, 12, 6); c.fill();
+    const b = st.ball; c.shadowColor = '#fff'; c.shadowBlur = 14; c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 8, 0, TAU); c.fill(); c.shadowBlur = 0;
+    if (b.stuck && !st.over) txt(c, G.mode === 'motion' ? 'Flick or tap to launch' : 'Tap to launch', G.W / 2, st.py + 40, { s: 15, c: 'rgba(255,255,255,.75)' });
+    scoreHud(c, ['SCORE', st.sc, '#9aa8ff'], ['BALLS', st.lives]); banner(c, st.ban); };
+  g.test = { get st() { return st; }, launch };
+  return g;
+})();
+
+/* ======================= Pong ======================= */
+const pong = (() => {
+  let st = null, bg = null; const WIN = 7;
+  const g = { recentre: true, id: 'pong', n: 'Pong', hue: '#5fffc8', ic: 'gpong', line: 'The first video game: one paddle each, first to seven.',
+    tag: 'You at the bottom, the computer at the top. Get the ball past its paddle. Hit the ball with the edge of your paddle to send it at an angle. First to seven wins.',
+    how: { touch: 'Slide your finger left and right to move your paddle.', motion: 'Tilt the phone left and right to move your paddle.' },
+    best: { fmt: b => 'Biggest win: by ' + b, better: (a, b) => a > b } };
+  const D = () => [{ cpu: .45, sp: .55, pw: .3, err: .3 }, { cpu: .7, sp: .7, pw: .24, err: .18 }, { cpu: .95, sp: .85, pw: .2, err: .08 }][G.diff];
+  const pw = () => G.W * D().pw * (KM() ? 1.3 : 1), py = () => G.H * .88, cy = () => G.H * .16;
+  function serve(dir) { const s = G.H * D().sp, a = rnd(-.45, .45); st.ball = { x: G.W / 2, y: G.H * .52, vx: Math.sin(a) * s, vy: Math.cos(a) * s * dir, wait: .9 }; st.aim = rnd(-1, 1) * D().err; }
+  g.lay = () => { bg = null; };
+  g.start = () => { st = { me: 0, cpu: 0, px: G.W / 2, cx: G.W / 2, fx: null }; serve(1); if (G.mode === 'motion') recenter(); };
+  g.down = p => { st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => {};
+  g.step = dt => { if (!st) return; stepBanner(st, dt); const hp = pw() / 2;
+    const tx = G.mode === 'motion' ? G.W / 2 + MO.px * G.W / 2 : (st.fx == null ? st.px : st.fx); st.px = lerp(st.px, cl(tx, hp, G.W - hp), Math.min(1, dt * 16));
+    const b = st.ball; if (st.over) return;
+    const want = b.vy < 0 ? b.x + st.aim * hp * 2 : G.W / 2, mx = G.W * 1.4 * D().cpu * dt; st.cx = cl(st.cx + cl(want - st.cx, -mx, mx), hp, G.W - hp);
+    if (b.wait > 0) { b.wait -= dt; return; }
+    const r = 9, n = Math.ceil(Math.hypot(b.vx, b.vy) * dt / 4) + 1, h = dt / n;
+    const pad = (y, x, dir) => { if (Math.abs(b.y - y) < r + 6 && Math.abs(b.x - x) <= hp + r && Math.sign(b.vy) === -dir) { const k = cl((b.x - x) / hp, -1, 1), s = Math.min(G.H * 1.6, Math.hypot(b.vx, b.vy) * 1.06); b.vx = Math.sin(k) * s; b.vy = Math.cos(k) * s * dir; b.y = y + dir * (r + 6); return true; } return false; };
+    for (let i = 0; i < n; i++) { b.x += b.vx * h; b.y += b.vy * h; if (b.x < r || b.x > G.W - r) { b.vx = -b.vx; b.x = cl(b.x, r, G.W - r); SFX.tick(.5); }
+      if (pad(py(), st.px, -1)) { SFX.clack(.9); buzz(8); } if (pad(cy(), st.cx, 1)) { SFX.clack(.7); st.aim = rnd(-1, 1) * D().err; } }
+    if (b.y < 0 || b.y > G.H) { const pt = b.y < 0; if (pt) { st.me++; SFX.ding(); } else { st.cpu++; SFX.groan(); } buzz(30);
+      if (st.me >= WIN || st.cpu >= WIN) { st.over = true; const win = st.me > st.cpu; if (win) SFX.cheer(); setTimeout(() => G.end({ head: (win ? 'You win ' : 'You lose ') + st.me + '–' + st.cpu, sub: win ? 'Nice paddle work.' : 'Hit the ball with the edge of your paddle to beat it.', score: win ? st.me - st.cpu : 0 }), 900); }
+      else { st.ban = mkBanner(pt ? 'Point!' : 'Missed', '#5fffc8', { z: 30, d: .9 }); serve(pt ? -1 : 1); } } };
+  g.draw = c => { if (!st) return;
+    if (!bg || !bg.width) bg = off(c => { c.fillStyle = '#040807'; c.fillRect(0, 0, G.W, G.H); c.strokeStyle = 'rgba(95,255,200,.25)'; c.setLineDash([10, 12]); c.lineWidth = 3; c.beginPath(); c.moveTo(0, G.H * .52); c.lineTo(G.W, G.H * .52); c.stroke(); c.setLineDash([]); });
+    c.drawImage(bg, 0, 0, G.W, G.H); txt(c, String(st.cpu), G.W / 2, G.H * .38, { s: 72, w: 800, c: 'rgba(95,255,200,.16)' }); txt(c, String(st.me), G.W / 2, G.H * .66, { s: 72, w: 800, c: 'rgba(95,255,200,.16)' });
+    const hp = pw() / 2, b = st.ball; c.shadowColor = '#5fffc8'; c.shadowBlur = 18; c.fillStyle = '#5fffc8'; c.fillRect(st.px - hp, py() - 6, hp * 2, 12); c.fillRect(st.cx - hp, cy() - 6, hp * 2, 12); c.fillRect(b.x - 9, b.y - 9, 18, 18); c.shadowBlur = 0;
+    banner(c, st.ban); };
+  g.test = { get st() { return st; } };
+  return g;
+})();
+
+/* ======================= Rocket Landing ======================= */
+const rocket = (() => {
+  let st = null, bg = null; const N = 5;
+  const g = { recentre: true, id: 'rocket', n: 'Rocket Landing', hue: '#ff9f43', ic: 'grocket', line: 'A booster is coming home. Get the barge under it, right on the X.',
+    tag: 'Five boosters drop through gusty wind. Drive the barge so each one touches down on the X. Dead centre scores 100, anywhere on the deck lands it, and a miss splashes into the sea.',
+    how: { touch: 'Hold your finger where you want the barge to go. It has weight, so start moving early.', motion: 'Tilt the phone left and right to drive the barge. It has weight, so start moving early and ease off before you arrive.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  const D = () => [{ wind: .35, fall: .15, deck: .42 }, { wind: .7, fall: .19, deck: .34 }, { wind: 1.1, fall: .24, deck: .28 }][G.diff];
+  const sea = () => G.H * .8, dw = () => G.W * D().deck * (KM() ? 1.25 : 1);
+  function drop() { st.r = { x: rnd(.25, .75) * G.W, y: G.H * .1, vx: 0, vy: G.H * D().fall, ph: rnd(0, 6), t: 0 }; st.res = null; }
+  g.lay = () => { bg = null; };
+  g.start = () => { st = { n: 0, sc: 0, lands: 0, bx: G.W / 2, bv: 0, fx: null, ban: mkBanner('Booster 1', '#ffb96b', { z: 30, d: 1.2 }) }; drop(); if (G.mode === 'motion') recenter(); };
+  g.down = p => { st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
+  g.step = dt => { if (!st) return; stepBanner(st, dt);
+    const thr = G.mode === 'motion' ? cl(MO.tx * 2.2, -1, 1) : (st.fx == null ? 0 : cl((st.fx - st.bx) / (G.W * .2), -1, 1));
+    st.bv += (thr * G.W * .9 - st.bv) * Math.min(1, dt * 1.6); st.bx += st.bv * dt; const hw = dw() / 2; if (st.bx < hw) { st.bx = hw; st.bv = 0; } if (st.bx > G.W - hw) { st.bx = G.W - hw; st.bv = 0; }
+    const r = st.r;
+    if (st.res) { st.res.t += dt; if (st.res.t > 1.8 && !st.over) { st.n++; if (st.n >= N) { st.over = true; G.end({ head: st.sc + ' points', sub: st.lands + ' of ' + N + ' boosters landed.', score: st.sc }); } else { st.ban = mkBanner('Booster ' + (st.n + 1), '#ffb96b', { z: 30, d: 1 }); drop(); } } return; }
+    r.t += dt; const gust = Math.sin(r.t * .9 + r.ph) * .6 + Math.sin(r.t * 2.3 + r.ph * 2) * .4;
+    r.vx += (gust * D().wind * G.W * .25 - r.vx) * Math.min(1, dt * 1.2); r.x = cl(r.x + r.vx * dt, G.W * .08, G.W * .92);
+    const near = (sea() - r.y) / (sea() - G.H * .1); r.y += r.vy * (near < .25 ? .55 : 1) * dt;   /* the landing burn slows the last stretch */
+    if (r.y >= sea() - 10) { r.y = sea() - 10; const off = Math.abs(r.x - st.bx), hw2 = dw() / 2 * .9; let pts = 0, msg = 'Splash', col = '#ff9a9a';
+      if (off <= hw2) { pts = Math.round(100 - off / hw2 * 60); st.lands++; msg = off < hw2 * .1 ? 'Bullseye!' : 'Landed'; col = '#7dffb0'; SFX.thud(1); if (pts > 90) SFX.cheer(.6); } else SFX.drop();
+      st.sc += pts; st.res = { t: 0, ok: pts > 0 }; buzz(pts ? 30 : 60); st.ban = mkBanner(msg, col, { z: 34, sub: pts ? '+' + pts : '', d: 1.4 }); } };
+  function scene() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, sea()); gr.addColorStop(0, '#0b1a3a'); gr.addColorStop(.62, '#ff8a5c'); gr.addColorStop(1, '#ffd1a1'); c.fillStyle = gr; c.fillRect(0, 0, G.W, sea());
+    gr = c.createLinearGradient(0, sea(), 0, G.H); gr.addColorStop(0, '#1f4f7a'); gr.addColorStop(1, '#08213a'); c.fillStyle = gr; c.fillRect(0, sea(), G.W, G.H - sea());
+    c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) c.fillRect(Math.random() * G.W, Math.random() * sea() * .4, 1.5, 1.5); }); }
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = scene(); c.drawImage(bg, 0, 0, G.W, G.H);
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 2; for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = 0; x <= G.W; x += 10) c.lineTo(x, sea() + 10 + k * 18 + Math.sin(x * .04 + G.t * 2 + k) * 3); c.stroke(); }
+    const hw = dw() / 2, by = sea() - 2 + Math.sin(G.t * 1.7) * 1.5;
+    c.fillStyle = '#2b2f36'; c.beginPath(); c.moveTo(st.bx - hw, by); c.lineTo(st.bx + hw, by); c.lineTo(st.bx + hw * .92, by + 16); c.lineTo(st.bx - hw * .92, by + 16); c.fill();
+    c.fillStyle = '#5a626e'; c.fillRect(st.bx - hw, by - 6, hw * 2, 6); c.strokeStyle = '#ffd24d'; c.lineWidth = 3; c.beginPath(); c.moveTo(st.bx - 12, by - 14); c.lineTo(st.bx + 12, by - 2); c.moveTo(st.bx + 12, by - 14); c.lineTo(st.bx - 12, by - 2); c.stroke();
+    if (Math.abs(st.bv) > 25) { c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(st.bx - Math.sign(st.bv) * (hw + 14) - 12, by + 12, 24, 3); }
+    const r = st.r, L = G.H * .16, w = 14; let ry = r.y; if (st.res && !st.res.ok) ry = Math.min(r.y + st.res.t * G.H * .2, G.H + L);
+    c.save(); c.translate(r.x, ry); c.rotate(st.res && st.res.ok ? 0 : cl(r.vx / (G.W * .5), -.3, .3));
+    if (!st.res) { const fl = 14 + Math.random() * 10, fg = c.createLinearGradient(0, 0, 0, fl * 2); fg.addColorStop(0, '#fff6c2'); fg.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = fg; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.lineTo(0, fl * 2); c.fill(); }
+    c.fillStyle = '#eef1f5'; c.fillRect(-w / 2, -L, w, L); c.fillStyle = '#1d2129'; c.fillRect(-w / 2, -L, w, 6); c.fillRect(-w / 2, -14, w, 4);
+    c.strokeStyle = '#9aa3ad'; c.lineWidth = 2; c.beginPath(); c.moveTo(-w / 2, -4); c.lineTo(-w / 2 - 8, 8); c.moveTo(w / 2, -4); c.lineTo(w / 2 + 8, 8); c.stroke();
+    c.fillStyle = '#606873'; c.fillRect(-w / 2 - 5, -L + 8, 4, 8); c.fillRect(w / 2 + 1, -L + 8, 4, 8); c.restore();
+    if (!st.res && G.diff < 2) { c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(r.x, sea() - 24); c.lineTo(r.x - 6, sea() - 34); c.lineTo(r.x + 6, sea() - 34); c.fill(); }
+    scoreHud(c, ['SCORE', st.sc, '#ffb96b'], ['BOOSTER', Math.min(N, st.n + 1) + '/' + N]); banner(c, st.ban); };
+  g.test = { get st() { return st; } };
+  return g;
+})();
+
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
+  gbrick: '<rect x="3" y="4" width="5" height="3" rx=".5"/><rect x="9.5" y="4" width="5" height="3" rx=".5"/><rect x="16" y="4" width="5" height="3" rx=".5"/><rect x="6.2" y="8.5" width="5" height="3" rx=".5"/><rect x="12.8" y="8.5" width="5" height="3" rx=".5"/><circle cx="12" cy="15" r="1.5"/><path d="M7 20h10"/>',
+  gpong: '<path d="M4 5v6M20 13v6"/><rect x="10.6" y="10.6" width="2.8" height="2.8"/><path d="M12 2.5v2M12 7v2M12 15v2M12 19.5v2"/>',
+  grocket: '<path d="M12 2.5c2 1.5 3 4 3 7v7H9v-7c0-3 1-5.5 3-7z"/><path d="M9 13.5l-2.5 3v2.5H9M15 13.5l2.5 3v2.5H15M10.5 19.5l1.5 2 1.5-2"/>',
   ginfo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>', gsprout: '<path d="M12 20v-8M12 12c0-3.5-2.6-5.6-6.5-5.6 0 3.7 2.6 5.6 6.5 5.6zM12 14c0-3 2.2-4.8 5.6-4.8 0 3.2-2.2 4.8-5.6 4.8z"/>', gflame: '<path d="M12 21c3.6 0 6-2.4 6-6 0-4-3-6.2-4-9.5-1.6 2-2 3.6-1.8 5.4C10.6 10 10 8.4 10 7c-2.4 1.8-4 4.6-4 8 0 3.6 2.4 6 6 6z"/>',
   ggun: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   gballoon: '<path d="M12 3c3.6 0 6 2.8 6 6.3 0 4-3.2 7.2-6 7.2s-6-3.2-6-7.2C6 5.8 8.4 3 12 3z"/><path d="M11 16.6l1 1.4 1-1.4M12 18c0 1.5 1.5 2 0 3.5"/><path d="M9.5 7.5c.6-1 1.4-1.4 2.3-1.6"/>',
@@ -1662,7 +1791,7 @@ function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('o
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
-  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Sixteen games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
+  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
 return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO };
 })();
 window.__gx = GAMES;   /* for the test scripts */
