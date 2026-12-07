@@ -1,0 +1,91 @@
+# MindSpin: working notes for Claude
+
+Read this first in every session. It holds the founder's standing rules, how the project is built and tested, and the quality bar.
+The plan we work from is the "MindSpin: Version 1 Plan" doc (https://claude.ai/artifact/7jerxxGNgMUdzgTm1xp8Lj).
+
+## What MindSpin is now (since December 2026)
+
+A pocket toy box played by **moving the phone**, like a Wii remote: motion games, fidget spinners and instruments on an
+iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads, no tracking.
+
+- **Entertainment first.** Anything that can't be played by moving or touching the phone doesn't belong on the home wheel.
+- The old content wheels (ArtSpin, DogSpin, animals, science…) are **archived, not deleted**: Settings > Learning wheels shows
+  them. Never delete their code or content.
+- Home wheel: FidgetSpin, Sound (Motion Band), and the games in Arcade, Carnival, Sports, Ride, Outdoors (`ENT` in `device/band.js`).
+- The founder works from an **iPhone**. It must be a phone app; on a computer the site is just a pointer to the phone.
+
+## Founder's standing rules
+
+1. **Preview first.** All work goes to `/preview` (themindspin.com/preview). The live site (`docs/index.html`) is never changed
+   unless the founder says so; after every build run `git checkout docs/index.html`.
+2. **Propose before reshaping what's live.** Anything that visibly changes the live site (behaviour, data, UI): investigate,
+   propose the specific scoped change, get an explicit yes. Preview work the founder asked for can go ahead.
+3. **Pursuit of excellence.** No shortcuts, no minimal builds because of how a request was worded. Built in-house, cheaply.
+4. **Never send emails.** Drafts only; the founder sends.
+5. **Ask every time** before using computer-use / desktop control. Close any browser tabs opened by automation when done.
+6. **Motion is the default** in every game, every time (never remember "touch" as the last mode); touch must always work too.
+   A visible Motion | Touch switch and a ⟲ re-level button stay on screen.
+7. Never remove an established feature or redesign an approved component without the founder's say-so.
+8. Write for the founder in plain words: what changed and what to try on the phone, not code talk.
+
+## Build and run
+
+```bash
+python3 device/build.py --web --preview      # builds docs/preview/index.html (also writes docs/index.html: undo that next)
+git checkout docs/index.html                  # never ship a change to the live site by accident
+cd docs && python3 -m http.server 8766        # then http://localhost:8766/preview/
+```
+
+The app is one self-contained page. `device/build.py` inlines, in order: the content files, the engine (`device/engine.js`,
+with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `sound2.js`, `spins.js`, `buildadog.js`,
+`watch.js`, `stories.js`, `band.js`, `kids.js`. They all share the engine's scope (`AC`, `tone`, `hiss`, `KIT`, `NODES`,
+`store`, `toast`, `fillRings`…).
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `device/engine.js` | The wheel, rings, navigation, sound engine, FidgetSpin, loop pedal, volume mixer, settings |
+| `device/games/` | **One file per game.** `core.js` (motion, sounds, drawing helpers, opens the `GAMES` block), then each game, `road.js` (the shared arcade 3D road), and `wheel.js` (the game list, icons, menus, scores; closes the block). `ORDER.txt` is the join order |
+| `device/band.js` | Motion Band (Sound shelf) and `ENT`, the entertainment home wheel and Shuffle |
+| `device/kids.js` | Kids Mode (lock, its own wheel, Easy-only games) |
+| `device/style2.css` | Preview styles |
+| `tests/preview/` | Smoke tests (below) |
+
+### Adding a game
+
+1. Create `device/games/<id>.js` with `const <id> = (() => { … return g; })();`, modelled on a recent one (`rocket.js`, `tour.js`).
+   A game object has: `id, n, hue, ic, line, tag, how: { touch, motion }, best: { fmt, better }` (or `modes: [...]`), and
+   `start, step(dt), draw(c)`, optional `down/move/up` (touch), `flick(pk)` (motion fling), `lay` (resize), `test` (for scripts).
+   End with `G.end({ head, sub, score })`. Difficulty is `G.diff` (0 Easy, 1 Normal, 2 Hard; Kids Mode is always Easy); mode is `G.gm`.
+2. Add its file name to `ORDER.txt` (before `road.js` if it doesn't use the road, after it if it does), add it to `LIST` in
+   `wheel.js`, add a 24×24 stroked icon to the `P` icons there, and put it in a section in `ENT` (`device/band.js`).
+3. Motion: `MO.tx`/`MO.ty` are tilt (−1..1, ±24° full scale), `MO.px`/`MO.py` the pointer (reaches the edges at ~15°).
+   Smooth anything the player aims with (see Archery): raw tilt makes sights jitter.
+
+## Testing (WebKit = the iPhone's engine)
+
+```bash
+python3 -m playwright install webkit          # once per machine
+python3 tests/preview/games_smoke.py          # every game: on the wheel, opens, plays by motion and touch, no errors (~2 min)
+python3 tests/preview/games_smoke.py --kids   # the same in Kids Mode
+python3 tests/preview/band_smoke.py           # home wheel, Motion Band recording and snapping, FidgetSpin mixer
+```
+
+`tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets
+`window.__tb` / `__tg`. Test hooks: `window.__as` (wheel), `__gx` (games, each game's `g.test`), `__band`, `__kids`.
+Tests prove nothing crashes; only the founder's phone proves how it feels, so say so and ask.
+
+## The quality bar (every game, before it counts as done)
+
+Looks finished in one shared MindSpin style · alive (animation on every hit, miss, score) · its own sounds, switchable off ·
+clear in 3 seconds, no words needed · Easy winnable by a child or a grandparent, Hard still hard · motion and touch both good ·
+big and readable at arm's length · smooth on an older iPhone · fun to watch over someone's shoulder · tested by the founder.
+
+## Git
+
+- Small fixes and features the founder asked for: commit to `main` and push (`git -c push.negotiate=true push -q origin main`);
+  the preview updates in a minute or two.
+- **Bigger changes** (a game's visual overhaul, a new engine piece, restructuring): work on a branch (`git checkout -b <topic>`),
+  run the smoke tests, show the founder, merge to `main` only after a yes, or when the founder already asked for exactly that.
+- Commit messages say what changed in plain words. End them with the attribution lines the session provides.

@@ -1,0 +1,157 @@
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, skate, surf, rodeo];
+Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
+  gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
+  gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
+  gskate: '<path d="M3 15.5h18"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/><path d="M3 15.5c0-1 .5-1.8 1.5-1.8M21 15.5c0-1-.5-1.8-1.5-1.8"/><circle cx="12" cy="4" r="1.8"/><path d="M12 6v4.5l-3 3M12 10.5l3 3M9 8l3 1 3-1"/>',
+  gsurf: '<path d="M2.5 18c3-1 5.5-1 8 0s5 1 8 0 3-.5 3-.5"/><path d="M4 15c1-6 6-10.5 12.5-10.5C13 7 12 10.5 13.5 14"/><path d="M8 13.5l10-3.5"/>',
+  glasso: '<ellipse cx="14" cy="8" rx="6.5" ry="4"/><path d="M8 9.5c-1.5 2-2 5-1 8.5M7 18c1 1.5 3 2 4.5 1.5"/>',
+  gbrick: '<rect x="3" y="4" width="5" height="3" rx=".5"/><rect x="9.5" y="4" width="5" height="3" rx=".5"/><rect x="16" y="4" width="5" height="3" rx=".5"/><rect x="6.2" y="8.5" width="5" height="3" rx=".5"/><rect x="12.8" y="8.5" width="5" height="3" rx=".5"/><circle cx="12" cy="15" r="1.5"/><path d="M7 20h10"/>',
+  gpong: '<path d="M4 5v6M20 13v6"/><rect x="10.6" y="10.6" width="2.8" height="2.8"/><path d="M12 2.5v2M12 7v2M12 15v2M12 19.5v2"/>',
+  grocket: '<path d="M12 2.5c2 1.5 3 4 3 7v7H9v-7c0-3 1-5.5 3-7z"/><path d="M9 13.5l-2.5 3v2.5H9M15 13.5l2.5 3v2.5H15M10.5 19.5l1.5 2 1.5-2"/>',
+  ginfo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>', gsprout: '<path d="M12 20v-8M12 12c0-3.5-2.6-5.6-6.5-5.6 0 3.7 2.6 5.6 6.5 5.6zM12 14c0-3 2.2-4.8 5.6-4.8 0 3.2-2.2 4.8-5.6 4.8z"/>', gflame: '<path d="M12 21c3.6 0 6-2.4 6-6 0-4-3-6.2-4-9.5-1.6 2-2 3.6-1.8 5.4C10.6 10 10 8.4 10 7c-2.4 1.8-4 4.6-4 8 0 3.6 2.4 6 6 6z"/>',
+  ggun: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  gballoon: '<path d="M12 3c3.6 0 6 2.8 6 6.3 0 4-3.2 7.2-6 7.2s-6-3.2-6-7.2C6 5.8 8.4 3 12 3z"/><path d="M11 16.6l1 1.4 1-1.4M12 18c0 1.5 1.5 2 0 3.5"/><path d="M9.5 7.5c.6-1 1.4-1.4 2.3-1.6"/>',
+  gtoss: '<path d="M6 10h12l-1.4 10.2a1.5 1.5 0 0 1-1.5 1.3H8.9a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M5 10h14"/><circle cx="15.5" cy="4.5" r="2.4"/><path d="M14.4 3.6l1.6 1.2M16.4 3.4l-.8 2"/>',
+  gdart: '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><circle cx="11" cy="13" r="1.2"/><path d="M11 13l9.5-9.5M17.5 3.5h3v3"/>',
+  garrow: '<circle cx="15" cy="9" r="6"/><circle cx="15" cy="9" r="2.5"/><path d="M3 21l12-12M3 21l1-4M3 21l4-1"/>',
+  gcans: '<rect x="4" y="15" width="4.5" height="6" rx="1"/><rect x="9.75" y="15" width="4.5" height="6" rx="1"/><rect x="15.5" y="15" width="4.5" height="6" rx="1"/><rect x="6.9" y="8.5" width="4.5" height="6" rx="1"/><rect x="12.6" y="8.5" width="4.5" height="6" rx="1"/><circle cx="12" cy="4.5" r="2.5"/>',
+  grings: '<path d="M10 3h4v4l2 3v11H8V10l2-3z"/><ellipse cx="12" cy="12" rx="7" ry="2.6"/>',
+  gskee: '<path d="M3 21l6-12h6l6 12z"/><circle cx="12" cy="5.5" r="2.8"/><circle cx="12" cy="5.5" r=".9"/><circle cx="12" cy="17" r="1.6"/>',
+  gfish: '<path d="M3 12c3-4.2 7.2-5.5 11.5-4.2 2.3.7 4 2.3 5 4.2-1 1.9-2.7 3.5-5 4.2C10.2 17.5 6 16.2 3 12z"/><path d="M3 12l-1.5-3M3 12l-1.5 3"/><circle cx="16" cy="11" r=".9"/>',
+  ggolf: '<path d="M8 21V3l9 3.5L8 10"/><ellipse cx="11" cy="21" rx="7" ry="1.6"/><circle cx="16.5" cy="17.5" r="1.5"/>',
+  gpuck: '<ellipse cx="9" cy="15" rx="6" ry="2.6"/><path d="M3 15v1.8c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6V15"/><circle cx="17.5" cy="6.5" r="3.3"/><circle cx="17.5" cy="6.5" r="1.1"/>',
+  ghoop: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 2.8 3 9.2 0 12M18 6c-3 2.8-3 9.2 0 12"/>',
+  gball: '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5c1.7 1.9 2.6 4.4 2.6 7s-.9 5.1-2.6 7M16.8 5c-1.7 1.9-2.6 4.4-2.6 7s.9 5.1 2.6 7"/><path d="M8.6 7.5l1.4-.4M9.6 10.5l1.4-.1M9.6 13.5l1.4.1M8.6 16.5l1.4.4M15.4 7.5l-1.4-.4M14.4 10.5l-1.4-.1M14.4 13.5l-1.4.1M15.4 16.5l-1.4.4"/>',
+  ggoal: '<path d="M2.5 18.5V6.5h19v12"/><path d="M2.5 6.5l3 3h13l3-3M5.5 9.5v9M18.5 9.5v9M9 9.5v9M12 9.5v9M15 9.5v9M5.5 13h13M5.5 16h13"/>',
+  gpin: '<path d="M12 2.6c-1.5 0-2.2 1.2-2.2 2.5 0 1.4.9 2.2.9 3.2 0 1.3-3 3.7-3 7.8 0 2.7 1.6 5.3 4.3 5.3s4.3-2.6 4.3-5.3c0-4.1-3-6.5-3-7.8 0-1 .9-1.8.9-3.2 0-1.3-.7-2.5-2.2-2.5z"/><path d="M10.6 8.6h2.8"/>',
+  gmaze: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7.5 3v8.5H12M16.5 7.5V17h-5M7.5 15.5V21M12 7.5h0"/><circle cx="15" cy="12.5" r="1.4"/>' });
+
+/* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
+function dom() {
+  if (G.el) return; const d = document.createElement('div'); d.id = 'gx';
+  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
+  document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
+  const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+  G.cv.addEventListener('pointerdown', e => { e.preventDefault(); try { G.cv.setPointerCapture(e.pointerId); } catch (er) {} if (G.ptr != null) return; G.ptr = e.pointerId; const p = pt(e); G.hist = [p]; if (G.on && !G.panel && G.cur.down) G.cur.down(p); });
+  G.cv.addEventListener('pointermove', e => { if (e.pointerId !== G.ptr) return; const p = pt(e); G.hist.push(p); if (G.hist.length > 40) G.hist.shift(); if (G.on && !G.panel && G.cur.move) G.cur.move(p); });
+  const up = e => { if (e.pointerId !== G.ptr) return; G.ptr = null; const p = pt(e); G.hist.push(p); if (G.on && !G.panel && G.cur.up) G.cur.up(p, swipe()); };
+  G.cv.addEventListener('pointerup', up); G.cv.addEventListener('pointercancel', up);
+  d.querySelector('#gxx').onclick = close;
+  /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
+  d.querySelector('#gxm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
+    if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
+    if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch controls', 1200); return; }
+    if (G.mode === 'motion') { recenter(); return; }
+    motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else toast('Motion is blocked on this phone. Reload the page and choose Allow when it asks about motion.', 4200); }); };
+  d.querySelector('#gxp').addEventListener('click', e => { const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
+    const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
+    const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
+    if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
+    if (go === 'motion') return motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); begin(); } else { G.mode = 'touch'; toast('Motion sensors aren’t available on this device or were declined, so you’re playing by touch.', 3200); begin(); } });
+    if (go === 'again') begin();
+    if (go === 'resume') { hidePanel(); G.last = performance.now(); }
+    if (go === 'ini') { const inp = G.el.querySelector('#gxini'), v = (inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'YOU'; store.set('ginit', v); const t = top(G.cur); if (t[G.rank]) { t[G.rank].i = v; store.set('gt_' + skey(G.cur), t); }
+      const ol = G.el.querySelector('#gxp .gxtop'); if (ol) ol.outerHTML = topHTML(G.cur, G.rank); inp.blur(); inp.value = ''; inp.remove(); const box = G.el.querySelector('#gxp .gxini'); if (box) box.innerHTML = '<b>Saved as ' + esc(v) + ' at #' + (G.rank + 1) + ' ✓</b>'; SFX.chime(); } });
+  d.querySelector('#gxp').addEventListener('keydown', e => e.stopPropagation(), true);
+  d.querySelector('#gxp').addEventListener('click', e => { const rd = e.target.closest('[data-rdiff]'); if (!rd) return; e.stopPropagation(); G.diff = +rd.dataset.rdiff; store.set('gdiff_' + G.cur.id, G.diff); begin(); toast(G.cur.n + ' restarted on ' + DIFFN[G.diff] + '.', 1800); }, true);
+  d.querySelector('#gxt').addEventListener('click', () => { if (!G.on || G.panel) return; pausePanel(); });
+  addEventListener('resize', () => { if (G.on) size(); });
+  document.addEventListener('visibilitychange', () => { G.last = performance.now(); });
+  addEventListener('keydown', e => { if (G.on && e.key === 'Escape') close(); }, true);
+}
+function swipe() { const h = G.hist, a = h[0], b = h[h.length - 1]; let k = h.length - 1; while (k > 0 && b.t - h[k - 1].t < 90) k--; const r0 = h[Math.max(0, k - 1)], dt = Math.max(16, b.t - r0.t) / 1000;
+  const cx = b.x - a.x, cy = b.y - a.y, L = Math.hypot(cx, cy) || 1; let cur = 0; h.forEach(p => { const s = ((p.x - a.x) * cy - (p.y - a.y) * cx) / L; if (Math.abs(s) > Math.abs(cur)) cur = s; });
+  return { dx: cx, dy: cy, len: L, vx: (b.x - r0.x) / dt, vy: (b.y - r0.y) / dt, dur: (b.t - a.t) / 1000, curve: -cur / L, a, b }; }
+function size() { const vw = innerWidth, vh = innerHeight, w = Math.min(vw, Math.round(vh * .62)); G.W = w; G.H = vh; G.dpr = Math.min(3, devicePixelRatio || 1);
+  G.cv.width = Math.round(w * G.dpr); G.cv.height = Math.round(vh * G.dpr); G.cv.style.width = w + 'px'; G.cv.style.height = vh + 'px'; G.cur.lay && G.cur.lay(); }
+function chip() { const m = G.el.querySelector('#gxm'); m.classList.toggle('mo', G.mode === 'motion'); m.classList.toggle('nomo', !canMotion()); m.querySelectorAll('[data-in]').forEach(b => b.classList.toggle('on', b.dataset.in === G.mode)); }
+const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
+const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
+const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
+const diffRow = () => KM() ? '' : `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/* ---------- scores: every finished game goes into your history; good ones go on a Top 10 with initials ---------- */
+const skey = (g, d = G.diff, m = G.gm) => g.id + (g.modes && m ? '_m' + m : '') + (d === 1 ? '' : '_d' + d);
+const hist = (g, d, m) => store.get('gh_' + skey(g, d, m), []) || [], top = (g, d, m) => store.get('gt_' + skey(g, d, m), []) || [];
+const when = ts => { const d = new Date(ts), n = new Date(), days = Math.floor((n - d) / 864e5); return days < 1 && d.getDate() === n.getDate() ? 'Today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : days < 7 ? d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString(); };
+function record(g, r) { const k = skey(g), h = hist(g); h.unshift({ s: r.score, h: r.head, d: Date.now(), m: G.mode }); store.set('gh_' + k, h.slice(0, 60));
+  if (r.score == null || (!r.score && MD(g).best.better(1, 0))) return -1;   /* a zero is a try, not a high score */
+  const t = top(g), e = { s: r.score, i: store.get('ginit', '') || 'YOU', d: Date.now() }, better = MD(g).best.better;
+  let at = t.findIndex(x => better(e.s, x.s)); if (at < 0) at = t.length; if (at >= 10) return -1; t.splice(at, 0, e); store.set('gt_' + k, t.slice(0, 10)); return at; }
+const fmtS = (g, s) => { const f = MD(g).best.fmt(s); return f.replace(/^(Best|Best round|Best haul|High score|Most mazes cleared|Highest level beaten|Shootouts won):\s*/i, ''); };
+function topHTML(g, hi) { const t = top(g); if (!t.length) return ''; return `<ol class="gxtop">${t.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><b>${i + 1}</b><span>${esc(e.i)}</span><em>${esc(fmtS(g, e.s))}</em></li>`).join('')}</ol>`; }
+
+/* ---------- the games in the wheel: select a game and its rings hold Play, How to play, difficulty, modes, your scores, the Top 10 ---------- */
+const GN = {}, KM = () => typeof KIDS !== 'undefined' && KIDS.on(), gd = id => KM() ? 0 : store.get('gdiff_' + id, 1);   /* Kids Mode: every game stays on Easy */
+function node(id, kind, props, nameFn) { if (NODES[id]) return NODES[id]; const o = Object.assign({ id, kind }, props); if (nameFn) Object.defineProperty(o, 'n', { get: nameFn, enumerable: true }); NODES[id] = o; return o; }
+function kids(n) {
+  const g = LIST.find(x => x.id === n.game); if (!g) return [];
+  const d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0, base = 'ga-' + g.id + '-';
+  if (n.kind === 'game') { const out = [node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
+      node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' })];
+    if (!KM()) DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (gd(g.id) === i ? '  ✓' : ''))));
+    (g.modes || []).forEach((md, i) => out.push(node(base + 'm' + i, 'gact', { act: 'mode', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => md.n + ((store.get('gmode_' + g.id, 0) || 0) === i ? '  ✓' : ''))));
+    out.push(node(base + 'hist', 'gact', { act: 'hist', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, n: 'My scores' }), node(base + 'top', 'gact', { act: 'top', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, n: 'Top 10' }));
+    return out; }
+  if (n.act === 'hist') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const h = hist(g, d, m), out = h.map((e, i) => node('gh-' + g.id + '-' + skey(g, d, m) + '-' + e.d, 'gact', { act: 'row', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, row: e, n: (e.s == null ? e.h : fmtS(g, e.s)) + ' · ' + when(e.d) })); G.diff = dd; G.gm = mm; return out; }
+  if (n.act === 'top') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const t = top(g, d, m), out = t.map((e, i) => node('gt-' + g.id + '-' + skey(g, d, m) + '-' + i + '-' + e.d, 'gact', { act: 'trow', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, row: e, rank: i + 1, n: '#' + (i + 1) + ' ' + e.i + ' · ' + fmtS(g, e.s) })); G.diff = dd; G.gm = mm; return out; }
+  return [];
+}
+function rewheel() { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); } catch (e) {} }
+function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
+  if (t.act === 'play') return open(g.id, { direct: true });
+  if (t.act === 'how') return open(g.id);
+  if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
+  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n, 1400); return open(g.id, { direct: true }); }   /* picking a mode starts it */
+  if (t.act === 'hist' || t.act === 'top') { const k = kids(t); if (!k.length) return toast(t.act === 'hist' ? 'No games yet at this level. Select Play.' : 'The Top 10 is empty. Be the first on it.', 2600); return enter(t); }
+  if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
+function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
+  let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
+  if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
+  else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
+  else if (t.act === 'diff') { s = ['Gentler and more forgiving: made to be won.', 'The standard game.', 'For when Normal gets easy.'][t.val] + ' Best scores are kept separately for each level.'; hint = d === t.val ? 'This is the current level.' : 'Press Select to switch to ' + DIFFN[t.val] + '.'; }
+  else if (t.act === 'mode') { s = g.modes[t.val].tag; hint = m === t.val ? 'This is the current mode.' : 'Press Select to switch.'; }
+  else if (t.act === 'hist') { const hh = hist(g, d, m); s = hh.length ? hh.length + ' game' + (hh.length === 1 ? '' : 's') + ' on ' + DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + '. Most recent: ' + (hh[0].s == null ? hh[0].h : fmtS(g, hh[0].s)) + ', ' + when(hh[0].d) + '.' : 'No games yet on ' + DIFFN[d] + '.'; hint = hh.length ? 'Press Select to go through them one by one.' : ''; }
+  else if (t.act === 'top') { s = DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + ' on this device.'; extra = topHTML(g, -1) || 'No scores yet. The first game you finish puts you on it.'; hint = top(g, d, m).length ? 'Press Select to step through the board.' : ''; }
+  else if (t.act === 'row') { const e = t.row; s = (e.h || '') + ' · ' + when(e.d) + (e.m ? ' · played with ' + e.m : ''); }
+  else if (t.act === 'trow') { const e = t.row; s = 'Number ' + t.rank + ' on the ' + DIFFN[d] + ' board, by ' + e.i + ', ' + when(e.d) + '.'; }
+  G.diff = dd; G.gm = mm;
+  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">${esc(k)}</div><h2>${esc(h)}</h2><div class="s">${esc(s)}</div>${extra ? `<div class="src gxcardx">${extra}</div>` : ''}${hint ? hintL(hint) : ''}</div>`; }
+const verb = t => ({ play: 'Play', how: 'Open', diff: 'Set', mode: 'Set', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
+
+function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html; p.classList.add('on'); G.panel = true; }
+function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; }
+const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
+const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+/* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
+if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2', true); }
+function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${modeRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
+  <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
+  <div class="gxbtns">${canMotion() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
+function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
+function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
+  ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
+  <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && !(!r.score && MD(g).best.better(1, 0)) && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
+  if (nb) SFX.chime(); const ini = store.get('ginit', '') || ''; panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>
+  ${rank >= 0 ? `<div class="gxini"><b>You made the Top 10 at #${rank + 1}!</b><div><input id="gxini" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ABC" value="${esc(ini)}"><button data-go="ini">Save initials</button></div></div>` : ''}${topHTML(g, rank)}${modeRow(g)}${diffRow()}
+  <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${canMotion() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
+function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
+  MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
+  MO.px = cl((MO.tx + (MO.yaw || 0) / 28) * 1.65, -1, 1); MO.py = cl(MO.ty * 1.65, -1, 1);   /* the pointer reaches the edges with a small turn or tilt (about 15 degrees), not a big one */   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
+  MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
+  if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  if (!(opt && opt.direct)) return intro();
+  if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) toast('Motion is blocked, so this is touch for now. Reload and choose Allow when it asks about motion.', 4200); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+/* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
+   cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
+function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
+function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
+function card(t) { const g = LIST.find(x => x.id === t.game);
+  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
+(function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
+  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
+return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO };
+})();
+window.__gx = GAMES;   /* for the test scripts */
