@@ -433,7 +433,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #app.kids #sbar{background:linear-gradient(90deg,#ff9f43,#ff6fa5,#7b8cff)}#app.kids #sbar,#app.kids #sbar *{color:#fff}
 #app.kids .card h2{font-size:1.35em}#app.kids .card .s{font-size:1.12em;line-height:1.4}
 .kcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px 10px;text-align:center;height:100%;box-sizing:border-box;overflow:auto}
-.kcard img{width:100%;max-height:46%;object-fit:cover;border-radius:14px}
+.kcard img{width:100%;height:52%;flex:none;object-fit:contain;border-radius:14px;background:rgba(0,0,0,.18)}
 .kcard .kph{width:96px;height:96px;border-radius:50%;background:#ff7a59;display:grid;place-items:center;color:#fff}.kcard .kph svg{width:56px;height:56px}
 .kcard h2{margin:2px 0 0;font-size:24px;font-weight:800}.kcard h2 em{font-style:normal;font-size:14px;opacity:.65;font-weight:600}
 .kcard .kfact{font-size:21px;line-height:1.35;margin:4px 6px;font-weight:600}
@@ -454,7 +454,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #screen .badpb b{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#3cb043;color:#fff;font:900 12px/18px Inter,system-ui,sans-serif}
 #screen .badsw{display:block;width:70%;height:70%;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #screen .badwin .badbig{flex:0 0 44%}#screen .badwin .badphoto img{height:84px;width:112px}#screen .badwin .badfact{font-size:15px}
-#gx.kids #gxx{width:54px;height:54px;font-size:24px}#gx.kids #gxt{font-size:16px}#gx.kids #gxm{height:38px;font-size:13px;padding:0 14px}
+#gx.kids #gxx{width:54px;height:54px;font-size:24px}#gx.kids #gxt{font-size:14px}#gx.kids #gxm{height:38px;font-size:13px;padding:0 14px}
 #gx.kids .gxbtns button{height:58px;font-size:19px;border-radius:18px}#gx.kids #gxp h2{font-size:30px}#gx.kids #gxp p{font-size:17px;line-height:1.4}
 
 .klockb{display:block;width:100%;height:50px;margin:6px 0 10px;border-radius:25px;border:2px solid #ffd45c;background:rgba(255,212,92,.12);color:#ffd45c;font-size:16px;font-weight:800}
@@ -483,3 +483,14 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #app.immerse #screen .kread .krimg{flex-basis:62%}#app.immerse #screen .kread .krt{max-height:36%;font-size:21px}#app.immerse #screen .kread .krt.l2{font-size:19px}#app.immerse #screen .kread .krt.l3{font-size:17px}
 #screen .kread .krt span.ph{color:#2a1a08}#screen .kread .krt span.now{background:#ffd45c;color:#2a1a08;box-shadow:0 0 0 2px #ffd45c}
 #screen .kread .krt{scroll-behavior:smooth}
+
+:root{--sab:env(safe-area-inset-bottom)}
+#app.kids .lbtns,#app.kids #dpad{display:none}
+#kbtns{display:none}#app.kids #kbtns{display:block}
+#kbtns button{position:absolute;z-index:4;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#3a2200;background:#ffd45c;box-shadow:0 4px 12px rgba(0,0,0,.45);font:800 11px Inter,system-ui,sans-serif;padding:0}
+#kbtns button svg{width:24px;height:24px;margin-bottom:-6px}
+#kbtns #kBk{left:12px;bottom:calc(14px + env(safe-area-inset-bottom))}#kbtns #kHm{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#7bd4ff}
+#kbtns #kSz{left:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#ff9fc4}
+#screen .badwin .badphoto img{object-fit:contain;background:rgba(0,0,0,.2)}
+#app.kids .kcard .kfacts{font-size:17px}
+#gx #gxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}#gx #gxm{flex:none;white-space:nowrap}

@@ -4,7 +4,7 @@
 const GAMES = (() => {
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const G = { diff: 1, cur: null, on: false, raf: 0, last: 0, W: 0, H: 0, dpr: 1, cv: null, c: null, mode: 'touch', ptr: null, hist: [], el: null, t: 0, panel: false };
-const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, pk: null, lastF: 0, hist: [] };
+const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, pk: null, lastF: 0, hist: [], yaw: 0, yh: [] };
 const tiltBefore = ms => { const t = performance.now() - ms, h = MO.hist; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return h[i][1]; return h.length ? h[0][1] : MO.tx; };
 
 /* ---------- sound and touch feedback ---------- */
@@ -44,6 +44,9 @@ function onOri(e) { if (e.beta == null) return; MO.seen = true; MO.b = e.beta; M
 function onMot(e) {
   const r = e.rotationRate; if (!r || r.alpha == null) return; MO.seen = true;
   const a = r.alpha || 0, b = r.beta || 0, g = r.gamma || 0, m = Math.hypot(a, b, g), t = performance.now();
+  /* yaw: turning the phone left or right (around its long axis when held up, or its face axis when held flat), for pointing like a Wii remote */
+  const dt = MO.lt ? Math.min(.1, (t - MO.lt) / 1000) : 0; MO.lt = t; if (m < 200) { const yr = Math.abs(MO.b - 90) < 45 ? g : a; MO.yaw = cl((MO.yaw || 0) - yr * dt, -40, 40);   /* both axes: a positive rate is a turn to the left */ MO.yaw *= 1 - dt * .08; }
+  MO.yh.push([t, MO.yaw || 0]); if (MO.yh.length > 120) MO.yh.shift();
   if (MO.pk) {
     if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
     else if (m < MO.pk.m * .55 || t - MO.pk.t0 > 170) { const pk = MO.pk; MO.pk = null;
@@ -57,13 +60,21 @@ function motionAsk(cb) {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ps.push(DeviceOrientationEvent.requestPermission()); } catch (e) {}
   Promise.all(ps.map(p => p.catch(() => 'denied'))).then(r => { if (r.includes('denied')) return cb(false); listen(); if (MO.seen) return cb(true); setTimeout(() => cb(MO.seen), 800); });
 }
-const recenter = () => { MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; };
+const recenter = () => { MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.yaw = 0; };
+/* where the phone was pointing just before a swing (the swing itself twists it) */
+const aimBefore = ms => { const t = performance.now() - ms; let y = MO.yaw || 0; for (let i = MO.yh.length - 1; i >= 0; i--) if (MO.yh[i][0] <= t) { y = MO.yh[i][1]; break; } return cl(y / 30 + tiltBefore(ms) * .7, -1, 1); };
 /* Flick strength is measured against the player's own style: each game keeps a running estimate of a "normal" flick or swipe. */
 function calib(key, v, n0) { const k = 'gcal_' + key, c = store.get(k, null) || { v: n0, n: 0 }; const r = v / c.v; c.v = c.v * (c.n < 3 ? .7 : .93) + v * (c.n < 3 ? .3 : .07); c.n++; store.set(k, c); return r; }
 
 /* ---------- shared drawing ---------- */
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function off(draw) { const o = document.createElement('canvas'); o.width = Math.round(G.W * G.dpr); o.height = Math.round(G.H * G.dpr); const c = o.getContext('2d'); c.scale(G.dpr, G.dpr); draw(c); return o; }
+/* Backgrounds are drawn once into their own canvas. iPhones cap the total memory all canvases may use, and thirteen games'
+   worth of full-resolution backgrounds went over it: the next game then couldn't draw and never appeared. So backgrounds use
+   at most 2x resolution, and every one is released when a game closes (each game redraws its own next time it opens). */
+const OFFS = [];
+function off(draw) { const d = Math.min(2, G.dpr), o = document.createElement('canvas'); o.width = Math.round(G.W * d); o.height = Math.round(G.H * d); const c = o.getContext('2d');
+  if (!c) { o.width = o.height = 1; return o; } c.scale(d, d); try { draw(c); } catch (e) { console.warn('bg', e); } OFFS.push(o); return o; }
+function freeOffs() { OFFS.forEach(o => { o.width = 0; o.height = 0; }); OFFS.length = 0; }
 const FONT = (w, s) => `${w} ${s}px Inter, system-ui, -apple-system, sans-serif`;
 function txt(c, s, x, y, o = {}) { c.font = FONT(o.w || 700, o.s || 16); c.textAlign = o.a || 'center'; c.textBaseline = o.b || 'middle'; if (o.sh) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(s, x + 1.5, y + 2); } c.fillStyle = o.c || '#fff'; c.fillText(s, x, y); }
 function scoreHud(c, L, R) {   // two big scores either side of the top
@@ -154,7 +165,7 @@ const hockey = (() => {
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.25)'; c.stroke();
     c.beginPath(); c.arc(x, y, r * .62, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
     gr = c.createRadialGradient(x - r * .15, y - r * .2, 1, x, y, r * .4); gr.addColorStop(0, '#fff'); gr.addColorStop(1, c2); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r * .38, 0, TAU); c.fill(); }
-  const mDraw = c => { if (!st) return; if (!bg) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H);
+  const mDraw = c => { if (!st) return; if (!bg || !bg.width) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H);
     const p = st.pk, n = st.trail.length;
     st.trail.forEach((t, i) => { const [x, y] = S_(t[0], t[1]); c.fillStyle = `rgba(30,50,70,${(i / n) * .1})`; c.beginPath(); c.arc(x, y, RP * s * (.4 + i / n * .6), 0, TAU); c.fill(); });
     const [px, py] = S_(p.x, p.y), r = RP * s; c.fillStyle = 'rgba(0,30,60,.25)'; c.beginPath(); c.ellipse(px + 2, py + 4, r, r * .9, 0, 0, TAU); c.fill();
@@ -192,7 +203,7 @@ const hockey = (() => {
   g.flick = pk => { if (st.so) soShoot(cl(5 * calib('ahs_m', pk.m, 500), 2, 8.5), soAim()); };
   g.start = () => G.gm === 1 ? mStart() : soStart();
   g.step = dt => { if (!st) return; if (st.so) soStep(dt); else mStep(dt); };
-  g.draw = c => { if (!st) return; if (!st.so) return mDraw(c); if (!bg) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H); const p = st.pk, n = st.trail.length;
+  g.draw = c => { if (!st) return; if (!st.so) return mDraw(c); if (!bg || !bg.width) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H); const p = st.pk, n = st.trail.length;
     st.trail.forEach((t, i) => { const [x, y] = S_(t[0], t[1]); c.fillStyle = `rgba(30,50,70,${(i / n) * .1})`; c.beginPath(); c.arc(x, y, RP * s * (.4 + i / n * .6), 0, TAU); c.fill(); });
     if (st.ph === 'aim' && (G.mode === 'motion')) { let x = p.x, y = p.y, a = soAim(), vx = Math.cos(a), vy = Math.sin(a); c.fillStyle = 'rgba(255,154,60,.7)';
       for (let i = 0; i < 46; i++) { x += vx * .06; y += vy * .06; if (x < -X + RP || x > X - RP) { vx = -vx; x = cl(x, -X + RP, X - RP); } if (y < -Y) break; if (i % 2 === 0) { const q = S_(x, y); c.globalAlpha = 1 - i / 50; c.beginPath(); c.arc(q[0], q[1], 3, 0, TAU); c.fill(); } } c.globalAlpha = 1; }
@@ -297,7 +308,7 @@ const hoops = (() => {
     poly([Q(-.9, 3.95), Q(.9, 3.95), Q(.9, 2.85), Q(-.9, 2.85)]); c.fillStyle = 'rgba(220,235,255,.16)'; c.fill(); c.strokeStyle = '#f4f6fa'; c.lineWidth = 3; c.stroke();
     poly([Q(-.3, 3.5), Q(.3, 3.5), Q(.3, 3.07), Q(-.3, 3.07)]); c.strokeStyle = '#ff5a1f'; c.lineWidth = 2.5; c.stroke();
     const br = P3(bcx, HY, bcz), br2 = P3(st.hx + st.nx * RR, HY, st.hz + st.nz * RR); c.strokeStyle = '#c94a18'; c.lineWidth = 3; c.beginPath(); c.moveTo(br[0], br[1]); c.lineTo(br2[0], br2[1]); c.stroke(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = arena(); c.drawImage(bg, 0, 0, G.W, G.H); const hz = st.hz;
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = arena(); c.drawImage(bg, 0, 0, G.W, G.H); const hz = st.hz;
     const sorted = st.balls.slice().sort((p, q) => q.z - p.z), behind = st.nz * 1 > .3;
     sorted.filter(b => b.z > hz + .3).forEach(b => ball(c, b)); board(c); sorted.filter(b => b.z > hz && b.z <= hz + .3).forEach(b => ball(c, b));
     rim(c, false); net(c); rim(c, true); sorted.filter(b => b.z <= hz).forEach(b => ball(c, b));
@@ -418,12 +429,12 @@ const derby = (() => {
     [[-45, '330'], [-22, '375'], [0, '400'], [22, '375'], [45, '330']].forEach(([a, s]) => { const d = fence(a) / 3.281, r = a * Math.PI / 180, p = PO(d * Math.sin(r), 4.5, d * Math.cos(r)); txt(c, s, p[0], p[1], { s: 10, c: '#ffd166', w: 700 }); });
   }); }
   g.draw = c => { if (!st) return;
-    if (st.fl && st.ph === 'flight' || (st.fl && st.ph === 'result')) { if (!bgF) bgF = fieldView(); c.drawImage(bgF, 0, 0, G.W, G.H); const fl = st.fl, k = cl((fl.t - .15) / (fl.dur - .4), 0, 1), n = Math.max(1, Math.floor(k * fl.pts.length));
+    if (st.fl && st.ph === 'flight' || (st.fl && st.ph === 'result')) { if (!bgF || !bgF.width) bgF = fieldView(); c.drawImage(bgF, 0, 0, G.W, G.H); const fl = st.fl, k = cl((fl.t - .15) / (fl.dur - .4), 0, 1), n = Math.max(1, Math.floor(k * fl.pts.length));
       c.strokeStyle = fl.hr ? 'rgba(255,209,102,.8)' : 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < n; i++) { const p = PO(...fl.pts[i]); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke();
       const q = fl.pts[n - 1], p = PO(...q), sh = PO(q[0], 0, q[2]); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(sh[0], sh[1], 4, 1.6, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(p[0], p[1], 3.5, 0, TAU); c.fill();
       if (k >= 1) txt(c, fl.dist + ' ft', p[0], p[1] - 16, { s: 15, w: 800, c: fl.hr ? '#ffd166' : '#fff', sh: 1 });
     } else {
-      if (!bg) bg = park(); c.drawImage(bg, 0, 0, G.W, G.H);
+      if (!bg || !bg.width) bg = park(); c.drawImage(bg, 0, 0, G.W, G.H);
       const z1 = P3(-.216, 1.07, 0), z2 = P3(.216, .5, 0); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.strokeRect(z1[0], z1[1], z2[0] - z1[0], z2[1] - z1[1]); c.setLineDash([]);
       pitcher(c, st.ph === 'windup' ? 1 - st.t / 1.15 : st.ph === 'pitch' ? 1 : 0);
       const p = st.p; if (p && p.z > -1.2 && st.ph === 'pitch') { const [x, y, s] = P3(p.x, p.y, p.z), r = Math.max(1.6, s * .037), sh = P3(p.x, 0, p.z);
@@ -517,7 +528,7 @@ const pens = (() => {
     person(c, [fl, fr], hip, sh, hd, hands, st.turn === 'save' ? '#36a2ff' : '#ffcf3a', '#d9a77f'); }
   function shooter(c) { if (st.turn !== 'save' || st.ph !== 'run') return; const k = cl(st.run / 1.15, 0, 1), x = lerp(-1.7, -.35, k), z = lerp(-2.3, -.3, k), S = (y) => P3(x, y, z), st_ = Math.sin(st.run * 14);
     person(c, [P3(x - .15 + st_ * .15, 0, z - .1), P3(x + .15 - st_ * .15, 0, z + .1)], S(.95), S(1.45), S(1.7), [P3(x - .45, 1.1 + st_ * .1, z), P3(x + .45, 1.1 - st_ * .1, z)], '#e04848', '#a0704e'); }
-  g.draw = c => { if (!st) return; if (!bg) bg = stadium(); c.drawImage(bg, 0, 0, G.W, G.H); const b = st.ball;
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = stadium(); c.drawImage(bg, 0, 0, G.W, G.H); const b = st.ball;
     const ballD = () => { const [x, y, s] = P3(b.x, b.y, b.z), r = Math.max(2, s * BR), sh = P3(b.x, 0, b.z); c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(sh[0], sh[1], r, r * .32, 0, 0, TAU); c.fill();
       const gr = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#b9c0c8'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
       c.fillStyle = '#1d1f22'; for (let i = 0; i < 5; i++) { const a = b.spin + i * TAU / 5; c.beginPath(); c.arc(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .2, 0, TAU); c.fill(); } c.beginPath(); c.arc(x, y, r * .22, 0, TAU); c.fill(); };
@@ -683,7 +694,7 @@ const maze = (() => {
     c.fillStyle = 'rgba(0,0,0,.28)'; st.rects.forEach(([x, y, w, h]) => c.fillRect(x + 2, y + 3, w, h));
     st.rects.forEach(([x, y, w, h]) => { const g3 = c.createLinearGradient(x, y, x + w, y + h); g3.addColorStop(0, '#f1d6a8'); g3.addColorStop(1, '#c9a06a'); c.fillStyle = g3; c.fillRect(x, y, w, h); });
     const sx = ox + cs / 2, sy = oy + cs / 2; c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, cs * .3, 0, TAU); c.stroke(); }); }
-  g.draw = c => { if (!st || !st.m) return; if (!bg) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); const m = st.mb, gx = ox + (st.m.C - .5) * cs, gy = oy + (st.m.R - .5) * cs, pu = .5 + .5 * Math.sin(G.t * 5);
+  g.draw = c => { if (!st || !st.m) return; if (!bg || !bg.width) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); const m = st.mb, gx = ox + (st.m.C - .5) * cs, gy = oy + (st.m.R - .5) * cs, pu = .5 + .5 * Math.sin(G.t * 5);
     const g1 = c.createRadialGradient(gx, gy, 2, gx, gy, cs * .55); g1.addColorStop(0, `rgba(120,255,170,${.75 + pu * .2})`); g1.addColorStop(1, 'rgba(120,255,170,0)'); c.fillStyle = g1; c.beginPath(); c.arc(gx, gy, cs * .55, 0, TAU); c.fill();
     c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(gx, gy, cs * (.26 + pu * .05), 0, TAU); c.stroke();
     const [tx, ty] = tilt(), r = st.r * m.z; c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(m.x + 3 - tx * 3, m.y + 4 - ty * 3, r, r * .9, 0, 0, TAU); c.fill();
@@ -756,7 +767,7 @@ const toss = (() => {
   function paper(c, b) { const [x, y, s] = P3(b.x, b.y, b.z), r = Math.max(2, s * RB); const sh = P3(b.x, 0, b.z); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(sh[0], sh[1], r, r * .3, 0, 0, TAU); c.fill();
     c.save(); c.translate(x, y); c.rotate(b.rot || 0); c.fillStyle = '#f7f5ef'; c.beginPath(); for (let i = 0; i < 11; i++) { const a = i / 11 * TAU, rr2 = r * (.82 + ((i * 37) % 7) / 30); i ? c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : c.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } c.fill();
     c.strokeStyle = 'rgba(120,120,110,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * .5, -r * .2); c.lineTo(r * .1, r * .1); c.lineTo(r * .4, -r * .4); c.moveTo(-r * .2, r * .5); c.lineTo(r * .2, r * .2); c.stroke(); c.restore(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = office(); c.drawImage(bg, 0, 0, G.W, G.H);
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = office(); c.drawImage(bg, 0, 0, G.W, G.H);
     const fp = fanPos(), fx = fp[0] < G.W / 2 ? -.6 : .6, fr = fp[2] * .2; { c.fillStyle = '#2b2f36'; c.fillRect(fp[0] - 3, fp[1], 6, P3(fx, 0, 2.1)[1] - fp[1]); c.fillStyle = '#2b2f36'; c.beginPath(); c.ellipse(fp[0], P3(fx, 0, 2.1)[1], fr * .6, fr * .15, 0, 0, TAU); c.fill(); c.fillStyle = '#e8edf2'; c.beginPath(); c.arc(fp[0], fp[1], fr * .18, 0, TAU); c.fill(); c.strokeStyle = '#3a3f47'; c.lineWidth = 3; c.beginPath(); c.arc(fp[0], fp[1], fr, 0, TAU); c.stroke();
       c.fillStyle = 'rgba(200,210,220,.5)'; for (let i = 0; i < 4; i++) { const a = G.t * Math.abs(st.wind) * 9 + i * TAU / 4 + .3; c.beginPath(); c.ellipse(fp[0] + Math.cos(a) * fr * .5, fp[1] + Math.sin(a) * fr * .5, fr * .45, fr * .18, a, 0, TAU); c.fill(); } }
     c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; st.parts.forEach(q => { const a = P3(q.x, q.y, q.z), b = P3(q.x - Math.sign(st.wind) * .25, q.y, q.z); c.globalAlpha = Math.min(1, 3 - q.t) * .7; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }); c.globalAlpha = 1;
@@ -803,7 +814,7 @@ const darts = (() => {
       const b = (i * 18 - 90) * Math.PI / 180; txt(c, String(SEG[i]), cx + Math.cos(b) * .197 * s, cy + Math.sin(b) * .197 * s, { s: Math.max(10, s * .022), w: 800, c: '#f2f2f2' }); } }); }
   function dart(c, x, y, k) { const sx = cx + x * s, sy = cy - y * s; c.save(); c.translate(sx, sy); c.scale(k, k); c.strokeStyle = '#c9ccd1'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(10, 14); c.stroke();
     c.strokeStyle = '#2b2f36'; c.lineWidth = 5; c.beginPath(); c.moveTo(10, 14); c.lineTo(20, 28); c.stroke(); c.fillStyle = '#ff5c5c'; c.beginPath(); c.moveTo(20, 28); c.lineTo(34, 30); c.lineTo(24, 40); c.closePath(); c.fill(); c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(20, 28); c.lineTo(22, 44); c.lineTo(28, 36); c.fill(); c.restore(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); st.stuck.forEach(([x, y]) => dart(c, x, y, 1));
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); st.stuck.forEach(([x, y]) => dart(c, x, y, 1));
     if (st.fly) { const k = st.fly.t / .22, sx = lerp(0, st.fly.x, k), sy = lerp(-.7, st.fly.y, k); dart(c, sx, sy, 2.4 - k * 1.4); }
     else if (!st.wait && !st.over && (G.mode === 'motion' || st.touchAim)) { const [x, y] = aimPt(), sx = cx + x * s, sy = cy - y * s; c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 9, 0, TAU); c.moveTo(sx - 16, sy); c.lineTo(sx - 5, sy); c.moveTo(sx + 5, sy); c.lineTo(sx + 16, sy); c.moveTo(sx, sy - 16); c.lineTo(sx, sy - 5); c.moveTo(sx, sy + 5); c.lineTo(sx, sy + 16); c.stroke(); }
     else if (!st.wait && !st.over) txt(c, 'Touch and slide to aim, lift to throw', G.W / 2, G.H - 44, { s: 13, w: 600, c: 'rgba(255,255,255,.7)' });
@@ -856,7 +867,7 @@ const skee = (() => {
     [[.105, 50], [.175, 40], [.245, 30], [.315, 20]].forEach(([r, v]) => { const p = BP(0, WC + r); txt(c, String(v), p[0], p[1] - 2, { s: Math.max(9, p[2] * .045), w: 900, c: '#fff' }); }); const t10 = BP(0, -.02); txt(c, '10', t10[0], t10[1] - 6, { s: Math.max(9, t10[2] * .05), w: 900 });
     HOLES.forEach(([u, w]) => { const p = BP(u, w); c.fillStyle = '#ffd166'; c.beginPath(); c.ellipse(p[0], p[1], p[2] * .065, p[2] * .05, 0, 0, TAU); c.fill(); c.fillStyle = '#0b0f1a'; c.beginPath(); c.ellipse(p[0], p[1], p[2] * .045, p[2] * .035, 0, 0, TAU); c.fill(); txt(c, '100', p[0], p[1] - p[2] * .08, { s: Math.max(8, p[2] * .04), w: 900, c: '#ffd166' }); });
     c.strokeStyle = 'rgba(160,110,255,.8)'; c.lineWidth = 3; c.beginPath(); [BP(-.42, -.05), BP(-.42, .97), BP(.42, .97), BP(.42, -.05)].forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); }); }
-  g.draw = c => { if (!st) return; if (!bg) bg = cabinet(); c.drawImage(bg, 0, 0, G.W, G.H);
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = cabinet(); c.drawImage(bg, 0, 0, G.W, G.H);
     if (st.lights > 0) { c.fillStyle = `rgba(255,209,102,${(Math.sin(G.t * 30) * .5 + .5) * .18 * st.lights})`; c.fillRect(0, 0, G.W, G.H); }
     const b = st.ball; let pos = null, rad = .045;
     if (!b && st.left && !st.over) pos = P3(0, .07, .8);
@@ -872,72 +883,107 @@ const skee = (() => {
   return g;
 })();
 
-/* ======================= 10. Fishing ======================= */
+/* ======================= 10. Fishing =======================
+   First person, on the dock, looking out over the lake. Cast like a Wii remote: point the phone where you want the float to
+   land (turn or tilt it left and right), then flick it forward. A gentle flick drops it close, a big one sends it far out.
+   Bigger fish feed further out. When the float goes under, jerk the phone up to strike; then tip it back to reel, and lean
+   it against the fish's runs (left when it runs right) to tire it out without snapping the line. ===== */
 const fish = (() => {
-  let st = null, bg = null, wy = 300, tipX = 0, tipY = 0;
+  let st = null, bg = null, hz = 250, F = 300, cx = 0;
   const SP = [{ n: 'Bluegill', w: [.1, .4], c: '#5f8fbf', p: 30, s: .5 }, { n: 'Yellow perch', w: [.15, .6], c: '#c9b347', p: 24, s: .55 }, { n: 'Rainbow trout', w: [.4, 2.6], c: '#c98aa0', p: 16, s: .8 },
     { n: 'Largemouth bass', w: [.5, 3.2], c: '#5c8a4a', p: 14, s: .85 }, { n: 'Channel catfish', w: [1, 8], c: '#6b6458', p: 8, s: 1.1 }, { n: 'Northern pike', w: [1.5, 9], c: '#6f8f55', p: 6, s: 1.25 }, { n: 'Golden carp', w: [2, 6], c: '#f0b429', p: 2, s: 1 }];
-  const g = { id: 'fish', n: 'Fishing', hue: '#4fb3a9', ic: 'gfish', line: 'Cast, wait for the bite, hook it and reel it in.',
-    tag: 'Ninety seconds on the lake. Cast out, wait for a real bite, strike, then keep the line tight without snapping it. Seven kinds of fish, one of them golden.',
-    how: { touch: 'Swipe up to cast. When the float dips under, tap to strike. Hold your finger down to reel; let go when the line gets too tight.', motion: 'Swing the phone forward to cast. When the float dips under, jerk the phone up to strike. Tip the phone back towards you to reel, and ease off when the line gets too tight.' },
+  const g = { id: 'fish', n: 'Fishing', hue: '#4fb3a9', ic: 'gfish', line: 'Point, cast, wait for the bite, hook it and reel it in.',
+    tag: 'Ninety seconds on the lake. Aim, cast out near the fish, wait for a real bite, strike, then fight it in without snapping the line. Bigger fish live further out. Seven kinds, one of them golden.',
+    how: { touch: 'Drag to aim, then swipe up to cast: a quick swipe goes far, a slow one stays close. When the float goes under, tap to strike. Hold to reel; slide your finger the opposite way to the fish when it runs.',
+      motion: 'Hold the phone like a fishing rod. Point it left or right to aim, then flick it forward to cast: a gentle flick lands close, a big one goes far. When the float dips under, jerk the phone up to strike. Tip it back towards you to reel, and lean it against the fish when it runs left or right.' },
     best: { fmt: b => 'Best haul: ' + b.toFixed(1) + ' kg', better: (a, b) => a > b } };
-  g.lay = () => { wy = G.H * .4; tipX = G.W * .2; tipY = G.H * .24; bg = null; };
-  const X = m => G.W * .22 + m / 26 * G.W * .76, pickSp = () => { const t = SP.reduce((a, s) => a + s.p, 0); let r = Math.random() * t; return SP.find(s => (r -= s.p) < 0) || SP[0]; };
-  const newFish = () => { const sp = pickSp(); return { sp, x: rnd(2, 26), d: rnd(.15, .9), vx: rnd(-.6, .6), w: Math.round(rnd(...sp.w) * 10) / 10, turn: rnd(1, 4) }; };
-  g.start = () => { st = { left: 90, kg: 0, catches: [], fish: Array.from({ length: 8 }, newFish), ph: 'ready', lure: 0, bob: 0, t: 0, hooked: null, ten: .3, slack: 0, over: 0, ban: null, nib: 0, hold: false }; };
-  function cast(r) { if (st.ph !== 'ready') return; st.lure = cl(5 + 11 * r + rnd(-1, 1), 3, 25); st.ph = 'fly'; st.t = 0; SFX.whoosh(); buzz(8); }
-  function strike() { if (st.ph === 'bite') { st.ph = 'fight'; st.ten = .45; st.slack = 0; st.over = 0; st.hooked.stam = 1; SFX.clack(.7); buzz(30); st.ban = mkBanner('Fish on!', '#7dffb0', { z: 34, d: .9, y: G.H * .2 }); }
-    else if (st.ph === 'wait') { if (st.nib > 0 && st.hooked) { st.hooked.vx = 3; st.hooked = null; st.ban = mkBanner('Too early, it swam off', '#ff9a9a', { z: 22, d: 1.2, y: G.H * .2 }); } reel(); } }
-  function reel() { if (st.ph === 'wait') { st.ph = 'ready'; st.hooked = null; } }
-  g.down = p => { st.sw = p; if (G.mode === 'touch') { if (st.ph === 'bite' || st.ph === 'wait') strike(); st.hold = true; } };
-  g.up = (p, sw) => { st.hold = false; if (G.mode === 'touch' && st.ph === 'ready' && sw.dy < -40 && sw.vy < -200) cast(calib('fish_t', -sw.vy / G.H, 2.2)); };
-  g.flick = pk => { if (st.ph === 'ready') cast(calib('fish_m', pk.m, 480)); else if (st.ph === 'bite' || st.ph === 'wait') strike(); };
+  const Z0 = 2.4, ZMAX = 28, AIM = .46;   /* AIM: widest cast angle, in radians (about 26 degrees) */
+  g.lay = () => { hz = G.H * .3; F = G.W * .95; cx = G.W / 2; bg = null; };
+  const P = (x, z) => { const k = F / z; return [cx + x * k, hz + (G.H - hz) * (Z0 / z), k]; };
+  const pickSp = z => { const far = cl((z - 4) / 18, 0, 1), t = SP.reduce((a, s) => a + s.p * (1 + far * s.s * 1.6), 0); let r = Math.random() * t; return SP.find(s => (r -= s.p * (1 + far * s.s * 1.6)) < 0) || SP[0]; };
+  const newFish = () => { const z = rnd(4, 26), sp = pickSp(z); return { sp, z, x: rnd(-.42, .42) * z, vx: rnd(-.5, .5), vz: rnd(-.4, .4), w: Math.round(rnd(...sp.w) * (1 + cl((z - 6) / 20, 0, 1) * .5) * 10) / 10, turn: rnd(1, 4) }; };
+  g.start = () => { st = { left: 90, kg: 0, catches: [], fish: Array.from({ length: 10 }, newFish), ph: 'ready', lx: 0, lz: 8, fx0: 0, fz0: 0, bob: 0, t: 0, hooked: null, ten: .3, slack: 0, over: 0, ban: null, nib: 0, hold: false, aimT: 0, steer: 0, run: 0,
+    pads: Array.from({ length: 6 }, () => [rnd(-.4, .4), rnd(5, 20)]) }; };
+  /* where the phone points: turning it (the gyroscope's yaw) plus tilting it, both measured from when you re-levelled */
+  const aimNow = () => G.mode === 'motion' ? cl(MO.yaw / 30 + MO.tx * .7, -1, 1) : st.aimT;
+  function cast(r, aim) { if (st.ph !== 'ready') return; const z = cl(4 + 11.5 * r + rnd(-.6, .6), 3.6, ZMAX - 1), a = cl(aim, -1, 1) * AIM;
+    st.lz = z; st.lx = Math.tan(a) * z; st.ph = 'fly'; st.t = 0; st.fly = r; SFX.whoosh(); buzz(8); }
+  function strike() { if (st.ph === 'bite') { st.ph = 'fight'; st.ten = .45; st.slack = 0; st.over = 0; st.hooked.stam = 1; st.run = 0; SFX.clack(.7); buzz(30); st.ban = mkBanner('Fish on!', '#7dffb0', { z: 34, d: .9, y: G.H * .2 }); }
+    else if (st.ph === 'wait') { if (st.nib > 0 && st.hooked) { st.hooked.vx = 2; st.hooked = null; st.ban = mkBanner('Too early, it swam off', '#ff9a9a', { z: 22, d: 1.2, y: G.H * .2 }); } st.ph = 'ready'; st.hooked = null; } }
+  g.down = p => { st.sw = p; st.dx0 = p.x; st.a0 = st.aimT; if (G.mode === 'touch') { if (st.ph === 'bite' || st.ph === 'wait') strike(); st.hold = true; } };
+  g.move = p => { if (G.mode !== 'touch' || !st.sw) return; const d = (p.x - st.dx0) / (G.W * .4); if (st.ph === 'ready') st.aimT = cl(st.a0 + d, -1, 1); if (st.ph === 'fight') st.steer = cl(d * 1.4, -1, 1); };
+  g.up = (p, sw) => { st.hold = false; st.steer = 0;
+    if (G.mode === 'touch' && st.ph === 'ready' && sw.dy < -40 && sw.vy < -150) cast(calib('fish_t2', -sw.vy / G.H, 2.2), cl(st.aimT + sw.dx / (G.W * .6), -1, 1)); };
+  g.flick = pk => { if (st.ph === 'ready') cast(calib('fish_m2', pk.m, 480), aimBefore(260)); else if (st.ph === 'bite' || st.ph === 'wait') strike(); };
   function lose(msg) { st.ph = 'ready'; st.hooked = null; SFX.groan(); st.ban = mkBanner(msg, '#ff9a9a', { z: 26, d: 1.3, y: G.H * .2 }); }
   g.step = dt => { if (!st) return; stepBanner(st, dt); st.t += dt;
     if (!st.done) { st.left -= dt; if (st.left <= 0 && st.ph !== 'fight') { st.left = 0; st.done = true; SFX.buzzer(); const best = st.catches.slice().sort((a, b) => b.w - a.w)[0];
-      setTimeout(() => G.end({ head: st.kg.toFixed(1) + ' kg of fish', sub: st.catches.length ? st.catches.length + ' caught. Biggest: a ' + best.w.toFixed(1) + ' kg ' + best.sp.n.toLowerCase() + '.' : 'Nothing biting today. Try casting further out.', score: Math.round(st.kg * 10) / 10 }), 800); } }
-    st.fish.forEach(fh => { if (fh === st.hooked) return; fh.turn -= dt; if (fh.turn <= 0) { fh.turn = rnd(1.5, 4); fh.vx = rnd(-.7, .7) * (1.2 - fh.sp.s * .3); } fh.x += fh.vx * dt; if (fh.x < 1.5 || fh.x > 26) fh.vx = -fh.vx; });
-    if (st.ph === 'fly') { if (st.t > .7) { st.ph = 'wait'; st.t = 0; st.nib = 0; SFX.bounce(.4); } return; }
-    if (st.ph === 'wait') { if (!st.hooked) { const c = st.fish.filter(fh => Math.abs(fh.x - st.lure) < 5).sort((a, b) => Math.abs(a.x - st.lure) - Math.abs(b.x - st.lure))[0]; if (c && Math.random() < dt * .7) { st.hooked = c; st.nib = (Math.random() * 3 | 0) + 1; st.nt = rnd(.6, 1.4); } }
-      else { const fh = st.hooked; fh.vx = Math.sign(st.lure - fh.x) * .8; fh.x += fh.vx * dt * .5; fh.d = lerp(fh.d, .1, dt);
-        if (Math.abs(fh.x - st.lure) < .4) { st.nt -= dt; if (st.nt <= 0) { if (st.nib > 0) { st.nib--; st.bob = .35; SFX.tick(.5); st.nt = rnd(.5, 1.2); } else { st.ph = 'bite'; st.t = 0; st.bob = 1; SFX.thud(.6); buzz(20); } } } } }
+      setTimeout(() => G.end({ head: st.kg.toFixed(1) + ' kg of fish', sub: st.catches.length ? st.catches.length + ' caught. Biggest: a ' + best.w.toFixed(1) + ' kg ' + best.sp.n.toLowerCase() + '.' : 'Nothing biting today. Cast closer to the fish shadows.', score: Math.round(st.kg * 10) / 10 }), 800); } }
+    st.fish.forEach(fh => { if (fh === st.hooked) return; fh.turn -= dt; if (fh.turn <= 0) { fh.turn = rnd(1.5, 4); fh.vx = rnd(-.7, .7); fh.vz = rnd(-.5, .5); } fh.x += fh.vx * dt; fh.z = cl(fh.z + fh.vz * dt, 4, ZMAX - 1);
+      const lim = fh.z * .44; if (Math.abs(fh.x) > lim) { fh.x = Math.sign(fh.x) * lim; fh.vx = -fh.vx; } });
+    if (st.ph === 'ready') st.aim = lerp(st.aim || 0, aimNow(), Math.min(1, dt * 10));
+    if (st.ph === 'fly') { if (st.t > .55 + st.lz / 40) { st.ph = 'wait'; st.t = 0; st.nib = 0; SFX.bounce(.4); st.splash = 1; } return; }
+    st.splash = Math.max(0, (st.splash || 0) - dt * 1.6);
+    if (st.ph === 'wait') { if (!st.hooked) { const R = [5, 4, 3.2][G.diff], c = st.fish.map(fh => [fh, Math.hypot(fh.x - st.lx, fh.z - st.lz)]).filter(([, d]) => d < R).sort((a, b) => a[1] - b[1])[0];
+        if (c && Math.random() < dt * .8) { st.hooked = c[0]; st.nib = (Math.random() * 3 | 0) + 1; st.nt = rnd(.6, 1.4); } }
+      else { const fh = st.hooked, dx = st.lx - fh.x, dz = st.lz - fh.z, d = Math.hypot(dx, dz) || 1; fh.x += dx / d * Math.min(d, dt * 1.4); fh.z += dz / d * Math.min(d, dt * 1.4);
+        if (d < .4) { st.nt -= dt; if (st.nt <= 0) { if (st.nib > 0) { st.nib--; st.bob = .35; SFX.tick(.5); st.nt = rnd(.5, 1.2); } else { st.ph = 'bite'; st.t = 0; st.bob = 1; SFX.thud(.6); buzz(20); } } } } }
     if (st.ph === 'bite') { st.bob = 1; if (st.t > [1.2, .75, .5][G.diff]) { st.hooked.x += 2; st.hooked = null; st.ph = 'wait'; st.ban = mkBanner('Too slow, bait stolen', '#ff9a9a', { z: 22, d: 1.1, y: G.H * .2 }); } }
     st.bob = Math.max(0, st.bob - dt * 1.5);
-    if (st.ph === 'fight') { const fh = st.hooked, burst = .5 + .5 * Math.sin(st.t * (1.3 + fh.sp.s)) * Math.sin(st.t * .7 + 1), pull = cl(fh.w / 6, .2, 1) * fh.stam * (.4 + burst * .8) * [.75, 1, 1.25][G.diff];
-      const u = G.mode === 'motion' ? cl(MO.ty * 1.6 + .05, 0, 1) : st.hold ? 1 : 0, tgt = .12 + u * .62 + pull * .55; st.ten = lerp(st.ten, tgt, Math.min(1, dt * 4)); st.u = u; st.pull = pull;
-      st.lure = cl(st.lure - (u * 2.4 - pull * 2) * dt * (st.ten > .12 ? 1 : 0), .5, 27); fh.x = st.lure; fh.d = .25 + Math.sin(st.t * 3) * .05; fh.stam = Math.max(.15, fh.stam - st.ten * dt * .09 / Math.max(.4, fh.w / 3));
+    if (st.ph === 'fight') { const fh = st.hooked;
+      /* the fish makes runs to one side; leaning the rod against the run tires it and eases the line */
+      st.rt = (st.rt || 0) - dt; if (st.rt <= 0) { st.rt = rnd(1.2, 2.8); st.run = Math.random() < .3 ? 0 : (Math.random() < .5 ? -1 : 1) * rnd(.6, 1); }
+      const burst = .5 + .5 * Math.sin(st.t * (1.3 + fh.sp.s)) * Math.sin(st.t * .7 + 1), pull = cl(fh.w / 6, .2, 1) * fh.stam * (.4 + burst * .8) * [.75, 1, 1.25][G.diff];
+      const steer = G.mode === 'motion' ? cl(MO.tx * 1.4, -1, 1) : st.steer, counter = st.run ? cl(-steer * Math.sign(st.run), -1, 1) : 0;
+      const u = G.mode === 'motion' ? cl(MO.ty * 1.6 + .05, 0, 1) : st.hold ? 1 : 0, tgt = .12 + u * .58 + pull * .5 + Math.abs(st.run) * pull * .35 - Math.max(0, counter) * .16 + Math.max(0, -counter) * .12;
+      st.ten = lerp(st.ten, tgt, Math.min(1, dt * 4)); st.u = u; st.pull = pull; st.counter = counter;
+      const reel = (u * 2.6 - pull * 2) * dt * (st.ten > .12 ? 1 : 0); st.lz = cl(st.lz - reel, 2.6, ZMAX); st.lx += st.run * pull * dt * 2.2 * (1 - Math.max(0, counter) * .7); st.lx = cl(st.lx, -st.lz * .5, st.lz * .5); st.lx *= 1 - dt * .15 * Math.max(0, counter);
+      fh.x = st.lx; fh.z = st.lz; fh.stam = Math.max(.15, fh.stam - st.ten * dt * (.09 + Math.max(0, counter) * .08) / Math.max(.4, fh.w / 3));
       if (st.ten > 1) { st.over += dt; if (Math.random() < dt * 8) SFX.tick(.6); } else st.over = Math.max(0, st.over - dt); if (st.ten < .16) st.slack += dt; else st.slack = Math.max(0, st.slack - dt);
       if (st.over > [1.4, .8, .5][G.diff]) lose('Snap! The line broke'); else if (st.slack > 2.6) lose('Slack line, it got away');
-      else if (st.lure < 1.2) { st.kg += fh.w; st.catches.push(fh); st.fish[st.fish.indexOf(fh)] = newFish(); st.ph = 'ready'; st.hooked = null; SFX.chime(); if (fh.sp.n === 'Golden carp' || fh.w > 4) SFX.cheer(1); buzz(40);
+      else if (st.lz < 3.2) { st.kg += fh.w; st.catches.push(fh); st.fish[st.fish.indexOf(fh)] = newFish(); st.ph = 'ready'; st.hooked = null; SFX.chime(); if (fh.sp.n === 'Golden carp' || fh.w > 4) SFX.cheer(1); buzz(40);
         st.ban = mkBanner(fh.sp.n, '#ffd166', { sub: fh.w.toFixed(1) + ' kg', d: 1.8, z: 34, y: G.H * .2 }); }
       if (Math.random() < dt * 4 * u) SFX.tick(.3); } };
-  function lake() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, wy); gr.addColorStop(0, '#7ec3ef'); gr.addColorStop(1, '#f3d9b0'); c.fillStyle = gr; c.fillRect(0, 0, G.W, wy);
-    c.fillStyle = 'rgba(255,240,200,.9)'; c.beginPath(); c.arc(G.W * .78, wy * .38, 26, 0, TAU); c.fill();
-    c.fillStyle = '#5f7f8f'; c.beginPath(); c.moveTo(0, wy); for (let x = 0; x <= G.W; x += 20) c.lineTo(x, wy - 30 - Math.sin(x * .02) * 14 - Math.sin(x * .05) * 6); c.lineTo(G.W, wy); c.fill();
-    c.fillStyle = '#2f5a3a'; for (let x = 0; x <= G.W; x += 9) { const h = 10 + Math.random() * 22; c.beginPath(); c.moveTo(x - 6, wy); c.lineTo(x, wy - h); c.lineTo(x + 6, wy); c.fill(); }
-    gr = c.createLinearGradient(0, wy, 0, G.H); gr.addColorStop(0, '#2f7f8f'); gr.addColorStop(.5, '#1c5468'); gr.addColorStop(1, '#0c2433'); c.fillStyle = gr; c.fillRect(0, wy, G.W, G.H - wy);
-    for (let i = 0; i < 5; i++) { const x = rnd(0, G.W); c.fillStyle = 'rgba(255,255,255,.04)'; c.beginPath(); c.moveTo(x, wy); c.lineTo(x + 40, wy); c.lineTo(x - 60, G.H); c.lineTo(x - 120, G.H); c.fill(); }
-    c.fillStyle = '#6b4a2f'; c.fillRect(0, wy - 6, G.W * .2, 14); for (let x = 6; x < G.W * .2; x += 26) c.fillRect(x, wy + 8, 6, 60);
-    c.fillStyle = '#2e8f4a'; [[.55, 0], [.7, 4], [.9, -2]].forEach(([x, o]) => { c.beginPath(); c.ellipse(G.W * x, wy + 6 + o, 14, 4, 0, .3, TAU - .3); c.lineTo(G.W * x, wy + 6 + o); c.fill(); }); }); }
-  function fishD(c, fh, a) { const x = X(fh.x), y = wy + 30 + fh.d * (G.H - wy - 90), L = 16 + fh.w * 6, dir = fh === st.hooked && st.ph === 'fight' ? 1 : fh.vx >= 0 ? 1 : -1;
-    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(dir, 1); c.fillStyle = fh.sp.c; c.beginPath(); c.ellipse(0, 0, L / 2, L / 5, 0, 0, TAU); c.fill();
-    c.beginPath(); c.moveTo(-L / 2 + 2, 0); c.lineTo(-L / 2 - L / 4, -L / 6 + Math.sin(G.t * 10) * 2); c.lineTo(-L / 2 - L / 4, L / 6 + Math.sin(G.t * 10) * 2); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(L / 2 - 5, -1, 1.6, 0, TAU); c.fill(); c.restore(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = lake(); c.drawImage(bg, 0, 0, G.W, G.H);
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const y = wy + 4 + i * 3; c.beginPath(); for (let x = 0; x <= G.W; x += 8) { const yy = y + Math.sin(x * .05 + G.t * 2 + i) * 1.5; x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.globalAlpha = .5 - i * .07; c.stroke(); } c.globalAlpha = 1;
-    st.fish.forEach(fh => fishD(c, fh, fh === st.hooked ? .9 : .38));
-    const bend = st.ph === 'fight' ? st.ten * 40 : 0, rx = G.W * .02, ry = G.H * .78, tx2 = tipX + bend * .6, ty2 = tipY + bend;
-    c.strokeStyle = '#3a2a1a'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(rx, ry); c.quadraticCurveTo(rx + (tx2 - rx) * .6, ty2 + (ry - ty2) * .2 + bend * .3, tx2, ty2); c.stroke();
-    let lx = null, ly = null; if (st.ph === 'fly') { const k = st.t / .7; lx = lerp(tx2, X(st.lure), k); ly = lerp(ty2, wy, k) - Math.sin(k * Math.PI) * G.H * .12; }
-    else if (st.ph !== 'ready') { lx = X(st.lure); ly = wy + (st.ph === 'fight' ? 20 : st.bob * 12) + Math.sin(G.t * 2) * 1.5; }
-    if (lx != null) { c.strokeStyle = st.ph === 'fight' && st.ten > .9 ? '#ff6b6b' : 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(tx2, ty2); c.quadraticCurveTo((tx2 + lx) / 2, Math.max(ty2, ly) + (st.ph === 'fight' ? 0 : 30), lx, ly); c.stroke();
-      if (st.ph !== 'fight') { c.fillStyle = '#e33'; c.beginPath(); c.arc(lx, ly - 4, 5, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(lx, ly - 4, 5, 0, Math.PI); c.fill(); } }
-    if (st.ph === 'bite') txt(c, G.mode === 'motion' ? 'Jerk the phone up!' : 'Tap now!', G.W / 2, G.H * .3, { s: 26, w: 900, c: '#ffd166', sh: 1 });
-    if (st.ph === 'ready' && !st.done) txt(c, G.mode === 'motion' ? 'Swing the phone forward to cast' : 'Swipe up to cast', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.8)' });
-    if (st.ph === 'wait') txt(c, 'Wait for the float to go under…', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.8)' });
-    if (st.ph === 'fight') { const bw = G.W - 60, bx = 30, by = G.H - 56; c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, bx - 4, by - 4, bw + 8, 22, 8); c.fill();
+  function lake() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, '#6fb6ea'); gr.addColorStop(1, '#f6dcb4'); c.fillStyle = gr; c.fillRect(0, 0, G.W, hz + 2);
+    c.fillStyle = 'rgba(255,244,214,.95)'; c.beginPath(); c.arc(G.W * .78, hz * .42, 22, 0, TAU); c.fill();
+    c.fillStyle = '#7d93a3'; c.beginPath(); c.moveTo(0, hz); for (let x = 0; x <= G.W; x += 16) c.lineTo(x, hz - 26 - Math.sin(x * .018) * 16 - Math.sin(x * .05) * 5); c.lineTo(G.W, hz); c.fill();
+    c.fillStyle = '#2f5a3a'; for (let x = -4; x <= G.W + 4; x += 7) { const h = 8 + Math.random() * 18; c.beginPath(); c.moveTo(x - 5, hz + 1); c.lineTo(x, hz - h); c.lineTo(x + 5, hz + 1); c.fill(); }
+    gr = c.createLinearGradient(0, hz, 0, G.H); gr.addColorStop(0, '#9cc9cf'); gr.addColorStop(.18, '#3f8b98'); gr.addColorStop(.6, '#1f5a6c'); gr.addColorStop(1, '#0f3343'); c.fillStyle = gr; c.fillRect(0, hz, G.W, G.H - hz);
+    c.fillStyle = 'rgba(255,240,200,.12)'; c.beginPath(); c.moveTo(G.W * .74, hz); c.lineTo(G.W * .82, hz); c.lineTo(G.W * 1.05, G.H); c.lineTo(G.W * .55, G.H); c.fill();
+    /* the dock under your feet */
+    const dy = G.H * .9; gr = c.createLinearGradient(0, dy, 0, G.H); gr.addColorStop(0, '#8a6440'); gr.addColorStop(1, '#5a3d22'); c.fillStyle = gr; c.beginPath(); c.moveTo(G.W * .12, dy); c.lineTo(G.W * .88, dy); c.lineTo(G.W * 1.1, G.H); c.lineTo(-G.W * .1, G.H); c.fill();
+    c.strokeStyle = 'rgba(40,25,10,.45)'; c.lineWidth = 1.5; for (let i = 1; i < 9; i++) { const k = i / 9; c.beginPath(); c.moveTo(G.W * (.12 + .76 * k), dy); c.lineTo(G.W * (-.1 + 1.2 * k), G.H); c.stroke(); } }); }
+  function fishD(c, fh, a) { const [x, y, k] = P(fh.x, fh.z), L = (.55 + fh.w * .13) * k, dir = fh === st.hooked && st.ph === 'fight' ? Math.sign(st.run || 1) : fh.vx >= 0 ? 1 : -1;
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(dir, 1); c.fillStyle = fh === st.hooked && st.ph === 'fight' ? fh.sp.c : '#0b2733'; c.beginPath(); c.ellipse(0, 0, L / 2, L / 6, 0, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(-L / 2 + 1, 0); c.lineTo(-L / 2 - L / 4, -L / 7 + Math.sin(G.t * 10) * L * .05); c.lineTo(-L / 2 - L / 4, L / 7 + Math.sin(G.t * 10) * L * .05); c.fill(); c.restore(); }
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = lake(); c.drawImage(bg, 0, 0, G.W, G.H);
+    c.strokeStyle = 'rgba(255,255,255,.16)'; c.lineWidth = 1; [3, 3.8, 4.8, 6.2, 8, 10.5, 14, 19, 25].forEach((z, i) => { const y = P(0, z)[1]; if (y > G.H * .9) return; c.beginPath(); for (let x = 0; x <= G.W; x += 10) { const yy = y + Math.sin(x * .04 + G.t * 1.6 + i) * (6 / z); x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke(); });
+    st.pads.forEach(([u, z]) => { const [x, y, k] = P(u * z, z); c.fillStyle = '#2e8f4a'; c.beginPath(); c.ellipse(x, y, .7 * k, .2 * k, 0, .35, TAU - .35); c.lineTo(x, y); c.fill(); });
+    st.fish.slice().sort((a, b) => b.z - a.z).forEach(fh => fishD(c, fh, fh === st.hooked ? .9 : .5 + .2 * Math.sin(G.t * 1.3 + fh.z)));
+    const aim = st.ph === 'ready' ? st.aim || 0 : st.ph === 'fight' ? (G.mode === 'motion' ? cl(MO.tx * 1.4, -1, 1) : st.steer) * .6 : Math.atan2(st.lx, st.lz) / AIM;
+    const bend = st.ph === 'fight' ? st.ten * G.H * .08 : 0, hx = G.W * .62, hy = G.H + 6, tx = cx + aim * G.W * .3 + (st.ph === 'fight' ? st.run * st.ten * 18 : 0), ty = G.H * .5 + bend;
+    let fx = null, fy = null, fk = 0;
+    if (st.ph === 'fly') { const k = Math.min(1, st.t / (.55 + st.lz / 40)), [ex, ey, ek] = P(st.lx, st.lz); fx = lerp(tx, ex, k); fy = lerp(ty, ey, k) - Math.sin(k * Math.PI) * G.H * (.12 + st.lz / 140); fk = lerp(30, ek, k); }
+    else if (st.ph !== 'ready') { const [ex, ey, ek] = P(st.lx, st.lz); fx = ex; fy = ey + (st.ph === 'fight' ? 0 : st.bob * ek * .12) + Math.sin(G.t * 2) * .02 * ek; fk = ek; }
+    if (st.ph === 'ready' && !st.done) { /* where the cast is heading: a dotted path out over the water */
+      const [ax, ay] = P(Math.tan(aim * AIM) * 12, 12); c.setLineDash([4, 7]); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo((tx + ax) / 2, Math.min(ty, ay) - G.H * .14, ax, ay); c.stroke(); c.setLineDash([]);
+      [[5, 'near'], [12, ''], [22, 'far']].forEach(([z, l], i) => { const [x, y, k] = P(Math.tan(aim * AIM) * z, z); c.strokeStyle = 'rgba(125,255,176,' + (.85 - i * .2) + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, Math.max(8, .5 * k), Math.max(3, .15 * k), 0, 0, TAU); c.stroke(); if (l) txt(c, l, x, y - Math.max(6, .15 * k) - 6, { s: 11, w: 800, c: 'rgba(125,255,176,.9)', sh: 1 }); }); }
+    if (st.splash > 0) { const [x, y, k] = P(st.lx, st.lz); c.strokeStyle = 'rgba(255,255,255,' + st.splash * .8 + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, (1.2 - st.splash) * .9 * k, (1.2 - st.splash) * .27 * k, 0, 0, TAU); c.stroke(); }
+    if (fx != null) { c.strokeStyle = st.ph === 'fight' && st.ten > .9 ? '#ff6b6b' : 'rgba(255,255,255,.85)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo((tx + fx) / 2, Math.min(ty, fy) - (st.ph === 'fight' ? 0 : 20), fx, fy); c.stroke();
+      if (st.ph !== 'fight') { const r = Math.max(3, fk * .07); c.fillStyle = '#e33'; c.beginPath(); c.arc(fx, fy - r * .6, r, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(fx, fy - r * .6, r, 0, Math.PI); c.fill(); } }
+    c.strokeStyle = '#3a2a1a'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx, hy); c.quadraticCurveTo(lerp(hx, tx, .5), lerp(hy, ty, .5) + bend * .4, tx, ty); c.stroke();
+    c.strokeStyle = '#c9a36a'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx, hy); c.lineTo(lerp(hx, tx, .22), lerp(hy, ty, .22)); c.stroke();
+    c.fillStyle = '#d9d9d9'; c.beginPath(); c.arc(lerp(hx, tx, .16) + 10, lerp(hy, ty, .16), 9, 0, TAU); c.fill();   /* the reel */
+    const hint = (t, y) => txt(c, t, G.W / 2, y || G.H * .86, { s: KM() ? 17 : 14, w: 700, c: '#fff', sh: 1 });
+    if (st.ph === 'bite') txt(c, G.mode === 'motion' ? 'Jerk the phone up!' : 'Tap now!', G.W / 2, G.H * .3, { s: 28, w: 900, c: '#ffd166', sh: 1 });
+    if (st.ph === 'ready' && !st.done) hint(G.mode === 'motion' ? 'Point the phone, then flick it forward to cast' : 'Drag to aim · swipe up to cast');
+    if (st.ph === 'wait') hint('Wait for the float to go under…');
+    if (st.ph === 'fight') { const bw = G.W - 60, bx = 30, by = G.H * .8; c.fillStyle = 'rgba(0,0,0,.5)'; rr(c, bx - 4, by - 4, bw + 8, 22, 8); c.fill();
       c.fillStyle = 'rgba(255,107,107,.35)'; c.fillRect(bx + bw * .87, by, bw * .13, 14); c.fillStyle = 'rgba(125,255,176,.3)'; c.fillRect(bx + bw * .16, by, bw * .71, 14); c.fillStyle = 'rgba(255,209,102,.3)'; c.fillRect(bx, by, bw * .16, 14);
-      c.fillStyle = '#fff'; c.fillRect(bx + cl(st.ten / 1.15, 0, 1) * bw - 2, by - 3, 4, 20); txt(c, 'LINE TENSION', G.W / 2, by - 14, { s: 10, w: 800, c: 'rgba(255,255,255,.7)' });
-      txt(c, (st.lure).toFixed(1) + ' m', X(st.lure), wy - 14, { s: 12, w: 700 }); txt(c, G.mode === 'motion' ? 'Tip the phone back to reel' : 'Hold to reel · let go to ease off', G.W / 2, G.H - 18, { s: 12, w: 600, c: 'rgba(255,255,255,.75)' }); }
+      c.fillStyle = '#fff'; c.fillRect(bx + cl(st.ten / 1.15, 0, 1) * bw - 2, by - 3, 4, 20); txt(c, 'LINE TENSION', G.W / 2, by - 14, { s: 10, w: 800, c: 'rgba(255,255,255,.75)' });
+      if (st.run) { const right = st.run > 0, ok = st.counter > .3; txt(c, (right ? 'Fish running right → ' : '← Fish running left') + (ok ? '  ✓' : ''), G.W / 2, G.H * .22, { s: 17, w: 800, c: ok ? '#7dffb0' : '#ffd166', sh: 1 });
+        txt(c, G.mode === 'motion' ? 'Lean the phone ' + (right ? 'left' : 'right') : 'Slide ' + (right ? 'left' : 'right'), G.W / 2, G.H * .22 + 20, { s: 13, w: 700, c: '#fff', sh: 1 }); }
+      txt(c, st.lz.toFixed(1) + ' m', fx, fy - 16, { s: 12, w: 800, sh: 1 }); hint(G.mode === 'motion' ? 'Tip the phone back to reel' : 'Hold to reel · let go to ease off', G.H * .8 + 34); }
     scoreHud(c, ['CATCH', st.kg.toFixed(1) + ' kg', '#ffd166'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']); banner(c, st.ban); };
   g.test = { get st() { return st; }, cast, strike };
   return g;
@@ -996,7 +1042,7 @@ const golf = (() => {
     st.h.obs.forEach(P => poly(P, '#a8743f', '#7a4e2a', 3));
     const [tx, ty] = S_(...st.h.tee); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(tx - 16, ty - 10, 32, 20);
     const [cx2, cy2] = S_(...st.h.cup); c.fillStyle = '#0a0a0a'; c.beginPath(); c.arc(cx2, cy2, CUP * s, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.stroke(); }); }
-  g.draw = c => { if (!st) return; if (!bg) bg = course(); c.drawImage(bg, 0, 0, G.W, G.H); const b = st.b;
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = course(); c.drawImage(bg, 0, 0, G.W, G.H); const b = st.b;
     if (st.h.mill) { const m = S_(st.h.mill[0], st.h.mill[1]); c.fillStyle = '#c94a3a'; c.beginPath(); c.arc(m[0], m[1], 10, 0, TAU); c.fill(); c.strokeStyle = '#f2e6d0'; c.lineWidth = 8; c.lineCap = 'round'; millSegs().forEach(([p, q]) => { const a = S_(...p), q2 = S_(...q); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q2[0], q2[1]); c.stroke(); }); }
     const [cx2, cy2] = S_(...st.h.cup); c.strokeStyle = '#ddd'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx2, cy2); c.lineTo(cx2, cy2 - 46); c.stroke(); c.fillStyle = '#ff4d4d'; c.beginPath(); c.moveTo(cx2, cy2 - 46); c.lineTo(cx2 + 24, cy2 - 39 + Math.sin(G.t * 4) * 2); c.lineTo(cx2, cy2 - 32); c.fill();
     if (!st.sunk) { const [bx, by] = S_(b.x, b.y), r = R * s;
@@ -1058,7 +1104,7 @@ const gallery = (() => {
     c.fillStyle = col; c.beginPath(); c.ellipse(0, -w * .22, w * .5, w * .26, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(w * .32, -w * .55, w * .19, 0, TAU); c.fill();
     c.fillStyle = '#ff8c1a'; c.beginPath(); c.moveTo(w * .48, -w * .58); c.lineTo(w * .68, -w * .52); c.lineTo(w * .48, -w * .48); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(w * .36, -w * .6, w * .035, 0, TAU); c.fill();
     c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(-w * .08, -w * .22, w * .26, w * .12, -.2, 0, TAU); c.fill(); c.fillStyle = '#555'; c.fillRect(-3, 0, 6, 6); c.restore(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = booth(); c.drawImage(bg, 0, 0, G.W, G.H);
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = booth(); c.drawImage(bg, 0, 0, G.W, G.H);
     st.plates.forEach(p => { if (p.up <= 0) return; c.save(); c.translate(p.x, p.y + (1 - p.up) * 30); c.scale(1, p.up); c.fillStyle = '#f4f1ea'; c.beginPath(); c.arc(0, 0, p.w / 2, 0, TAU); c.fill(); c.fillStyle = '#e63946'; c.beginPath(); c.arc(0, 0, p.w * .33, 0, TAU); c.fill(); c.fillStyle = '#f4f1ea'; c.beginPath(); c.arc(0, 0, p.w * .17, 0, TAU); c.fill(); c.fillStyle = '#e63946'; c.beginPath(); c.arc(0, 0, p.w * .07, 0, TAU); c.fill(); c.restore(); });
     if (st.gold) drawDuck(c, st.gold.x, st.gold.y + 14, st.gold.w, '#ffd166', 0);
     st.ducks.forEach(d => { if (d.hit > 1.2) return; drawDuck(c, d.x, rows[d.row] + 4, d.w, d.kind === 'blue' ? '#5bc0eb' : '#f2c14e', d.hit); });
@@ -1110,7 +1156,7 @@ const balloons = (() => {
     c.beginPath(); c.ellipse(x, y, r * .86, r, 0, 0, TAU); c.fill(); c.fillStyle = `hsl(${b.h},80%,35%)`; c.beginPath(); c.moveTo(x - 4, y + r + 3); c.lineTo(x + 4, y + r + 3); c.lineTo(x, y + r - 2); c.fill();
     c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * .32, y - r * .4, r * .14, r * .24, -.5, 0, TAU); c.fill(); if (b.star) txt(c, '★', x, y + 1, { s: r * .9, w: 900, c: '#fff8c4' }); }
   function dart(c, x, y, k) { c.save(); c.translate(x, y); c.scale(k, k); c.strokeStyle = '#c9ccd1'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(8, 12); c.stroke(); c.strokeStyle = '#2b2f36'; c.lineWidth = 4; c.beginPath(); c.moveTo(8, 12); c.lineTo(16, 24); c.stroke(); c.fillStyle = '#7dffb0'; c.beginPath(); c.moveTo(16, 24); c.lineTo(28, 26); c.lineTo(20, 34); c.fill(); c.restore(); }
-  g.draw = c => { if (!st) return; if (!bg) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); st.b.forEach(b => { if (!b.pop) balloon(c, b); }); st.stuck.forEach(([x, y]) => dart(c, x, y, .8));
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = board(); c.drawImage(bg, 0, 0, G.W, G.H); st.b.forEach(b => { if (!b.pop) balloon(c, b); }); st.stuck.forEach(([x, y]) => dart(c, x, y, .8));
     st.parts.forEach(q => { c.fillStyle = `hsla(${q.h},85%,60%,${1 - q.t / .7})`; c.fillRect(q.x, q.y, 5, 3); });
     if (st.fly) { const k = st.fly.t / .2; dart(c, lerp(G.W / 2, st.fly.x, k), lerp(G.H * .95, st.fly.y, k), 2.2 - k * 1.4); }
     else { const sg = sight(); if (sg && !st.over) { c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(sg[0], sg[1], 9, 0, TAU); c.moveTo(sg[0] - 15, sg[1]); c.lineTo(sg[0] - 5, sg[1]); c.moveTo(sg[0] + 5, sg[1]); c.lineTo(sg[0] + 15, sg[1]); c.moveTo(sg[0], sg[1] - 15); c.lineTo(sg[0], sg[1] - 5); c.moveTo(sg[0], sg[1] + 5); c.lineTo(sg[0], sg[1] + 15); c.stroke(); }
@@ -1180,7 +1226,8 @@ const skey = (g, d = G.diff, m = G.gm) => g.id + (g.modes && m ? '_m' + m : '') 
 const hist = (g, d, m) => store.get('gh_' + skey(g, d, m), []) || [], top = (g, d, m) => store.get('gt_' + skey(g, d, m), []) || [];
 const when = ts => { const d = new Date(ts), n = new Date(), days = Math.floor((n - d) / 864e5); return days < 1 && d.getDate() === n.getDate() ? 'Today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : days < 7 ? d.toLocaleDateString([], { weekday: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString(); };
 function record(g, r) { const k = skey(g), h = hist(g); h.unshift({ s: r.score, h: r.head, d: Date.now(), m: G.mode }); store.set('gh_' + k, h.slice(0, 60));
-  if (r.score == null) return -1; const t = top(g), e = { s: r.score, i: store.get('ginit', '') || 'YOU', d: Date.now() }, better = MD(g).best.better;
+  if (r.score == null || (!r.score && MD(g).best.better(1, 0))) return -1;   /* a zero is a try, not a high score */
+  const t = top(g), e = { s: r.score, i: store.get('ginit', '') || 'YOU', d: Date.now() }, better = MD(g).best.better;
   let at = t.findIndex(x => better(e.s, x.s)); if (at < 0) at = t.length; if (at >= 10) return -1; t.splice(at, 0, e); store.set('gt_' + k, t.slice(0, 10)); return at; }
 const fmtS = (g, s) => { const f = MD(g).best.fmt(s); return f.replace(/^(Best|Best round|Best haul|High score|Most mazes cleared|Highest level beaten|Shootouts won):\s*/i, ''); };
 function topHTML(g, hi) { const t = top(g); if (!t.length) return ''; return `<ol class="gxtop">${t.map((e, i) => `<li class="${i === hi ? 'me' : ''}"><b>${i + 1}</b><span>${esc(e.i)}</span><em>${esc(fmtS(g, e.s))}</em></li>`).join('')}</ol>`; }
@@ -1235,24 +1282,24 @@ function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' ·
 function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
   ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
   <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
-G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
+G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && !(!r.score && MD(g).best.better(1, 0)) && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
   if (nb) SFX.chime(); const ini = store.get('ginit', '') || ''; panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>
   ${rank >= 0 ? `<div class="gxini"><b>You made the Top 10 at #${rank + 1}!</b><div><input id="gxini" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ABC" value="${esc(ini)}"><button data-go="ini">Save initials</button></div></div>` : ''}${topHTML(g, rank)}${modeRow(g)}${diffRow()}
   <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${canMotion() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
-function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
   if (store.get('gpm', 'touch') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
-function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; rewheel(); }
+function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Thirteen games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { open, card, kids, act, actCard, verb, list: LIST, G, MO };
+return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO };
 })();
 window.__gx = GAMES;   /* for the test scripts */

@@ -18,6 +18,13 @@ const AN = [
   ['dg-border-collie', 'Border Collie', ['Border Collies are sheepdogs. They help farmers move sheep.', 'They are very clever and need a job to do.', 'They have lots of energy and love to run.']],
   ['dg-siberian-husky', 'Siberian Husky', ['Huskies pull sleds through the snow.', 'Their thick fur keeps them warm when it is very, very cold.', 'Huskies often howl instead of barking.']],
   ['dg-pembroke-welsh-corgi', 'Corgi', ['Corgis helped farmers move cows.', 'Their short legs let them duck under a cow’s kick.', 'A queen of England had lots of Corgis.']]];
+/* where each dog's head is in its photo (x, y as fractions of the picture), the photo's width/height, and how far to zoom:
+   the wheel's round icons show the face instead of cutting it off. Checked by eye against each photo. */
+window.FOCAL = Object.assign(window.FOCAL || {}, {
+  'dg-beagle': [.6, .4, 1.505, 2], 'dg-border-collie': [.56, .38, 1.333, 1.6], 'dg-dachshund': [.3, .33, 1.488, 1.8], 'dg-french-bulldog': [.5, .45, 1.5, 1.6],
+  'dg-german-shepherd-dog': [.15, .3, 1.25, 1.8], 'dg-golden-retriever': [.86, .2, 1.266, 1.8], 'dg-labrador-retriever': [.24, .2, 1.498, 1.8],
+  'dg-pembroke-welsh-corgi': [.32, .43, 1.335, 1.7], 'dg-poodle': [.52, .3, .75, 1.4], 'dg-siberian-husky': [.55, .2, 1, 1.5],
+  'dg-greyhound': [.24, .15, 1.333, 1.9], 'dg-shiba-inu': [.5, .42, .849, 1.15] });
 const reg = (o, par) => { o.parent = par; NODES[o.id] = o; (o.c || []).forEach(k => { if (!k.ref && !k.portal && k.parent == null) reg(k, o.id); }); return o; };
 const img = (id, src) => { if (!Object.getOwnPropertyDescriptor(IMG, id)) Object.defineProperty(IMG, id, { get: () => IMG[src], configurable: true }); };
 const dogs = AN.map(([b, n, fs]) => { const o = { id: 'ka-' + b.slice(3), kind: 'kdog', kb: b, n, bimg: 1, hue: '#ff7a59',
@@ -97,12 +104,13 @@ function grownUp() {
 /* ---------- reading facts aloud ---------- */
 function say(text) { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.pitch = 1.1; s.speak(u); } catch (e) {} }
 const W = () => typeof WATCH !== 'undefined' ? WATCH : null, ST = () => typeof STORIES !== 'undefined' ? STORIES : null;
-const has = t => t && (t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid) || !!(W() && W().has(t)) || !!(ST() && ST().has(t)));
+const has = t => t && ((t.kind === 'game' && /^kg-/.test(t.id)) || t.kind === 'kdog' || t.kind === 'kfact' || (t.kind === 'shelf' && t.kid) || !!(W() && W().has(t)) || !!(ST() && ST().has(t)));
 function act(t) { if (W() && W().has(t)) return W().act(t); if (ST() && ST().has(t)) return ST().act(t); if (t.kind === 'kfact') { hap(); say(t.f); return true; } return false; }
-const pic = b => String(IMG[b] || '').replace(/\/\d+px-([^/]+)$/, '/400px-$1');
+const pic = b => String(IMG[b] || '');   /* the whole photo, never cropped */
 function card(t) {
   if (W() && W().has(t)) return W().card(t);
   if (ST() && ST().has(t)) return ST().card(t);
+  if (t.kind === 'game' && /^kg-/.test(t.id)) return `<div class="kcard kshelf" style="--h:${t.hue}"><div class="kph">${svgI(t.ic.slice(2))}</div><h2>${esc(t.n)}</h2><p class="kfact">${esc(t.line)}</p>${hintL('Press Select, then Select again on Play.')}</div>`;
   if (t.kind === 'shelf') { const cc = t.c, n = cc.filter(x => x.kind !== 'kwatch').length, w = t.id === 'k-games' ? 'game' : t.id === 'k-animals' ? 'dog' : t.id === 'k-build' ? 'puzzle' : t.id === 'k-watch' ? 'video' : t.id === 'k-stories' ? 'book' : 'toy';
     return `<div class="kcard kshelf" style="--h:${t.hue}"><div class="kph">${svgI(t.ic.slice(2))}</div><h2>${esc(t.n)}</h2><p class="kfact">${esc(t.line)}</p>${hintL(n ? n + ' ' + w + (n === 1 ? '' : 's') + ' inside. Turn the middle ring, then press Select.' : t.id === 'k-watch' ? 'Turn the middle ring to see what’s next.' : '')}</div>`; }
   const d = t.kind === 'kdog' ? t : NODES['ka-' + t.kb.slice(3)], p = pic(t.kb);
@@ -114,6 +122,17 @@ function fallback(n) { return KROOT.filter(x => x.id !== n.id).map(x => portal(n
 function shuffle() { const pool = games.map(g => g.id).concat(dogs.map(d => d.id), NODES.bad ? ['bad'] : []);
   const id = pool[(Math.random() * pool.length) | 0], pl = placement(id); if (!pl) return; pushHist(); clunk(); S.frame = pl.frame; fillRings(0); setFocus(Math.max(0, Math.min(2, pl.focus))); S.shuffle = true;
   RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (4 + i * 2); r.lastDet = Math.round(r.pos); animateTo(i, tp, 5.5 + i); }); flashBtn('dCt'); }
+/* Kids Mode's own buttons: big and round, beside the wheel: Back, Home, and the screen size */
+Object.assign(P, { khome: '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>' });
+function kbtns() { if ($('kbtns')) return; const d = document.createElement('div'); d.id = 'kbtns';
+  d.innerHTML = `<button id="kBk" aria-label="Back">${svgI('back')}<span>Back</span></button><button id="kHm" aria-label="Home">${svgI('khome')}<span>Home</span></button><button id="kSz"></button>`;
+  ($('app') || document.body).appendChild(d);
+  $('kBk').onclick = e => { e.stopPropagation(); hap(); try { back(); } catch (x) {} };
+  $('kHm').onclick = e => { e.stopPropagation(); hap(); try { goHome(); } catch (x) {} };
+  $('kSz').onclick = e => { e.stopPropagation(); hap(); store.set('kbig', !store.get('kbig', false)); szLabel(); try { layout(); } catch (x) {} setTimeout(() => { S.viewId = null; commitView(true); }, 380); };
+  szLabel(); }
+function szLabel() { const b = $('kSz'); if (!b) return; const big = store.get('kbig', false); b.innerHTML = svgI(big ? 'small' : 'big') + '<span>' + (big ? 'Smaller' : 'Bigger') + '</span>'; b.setAttribute('aria-label', big ? 'Smaller picture' : 'Bigger picture'); }
+kbtns();
 /* the switch sits on the screen's top bar, beside Settings, so it is always one tap away */
 (function mount() { const g = $('setBtn'); if (g && !$('bKids')) { const b = document.createElement('button'); b.className = 'kidsb'; b.id = 'bKids'; g.parentNode.insertBefore(b, g); b.onclick = e => { e.stopPropagation(); press(); }; } apply(true); })();
 return { on, set, press, lockSheet, lockGuide, OS, act, card, verb, has, fallback, shuffle, say, KROOT, AN };

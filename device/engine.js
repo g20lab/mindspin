@@ -535,7 +535,10 @@ function specOf(it) { const t = tgt(it); if (!t) return 'i:book'; if (t.bimg && 
 function iconSVG(spec, r, rc) {
   const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
   if (kind === 'img') {
-    const w = NODES[rest], id = 'ic' + (++clipN);
+    const w = NODES[rest], id = 'ic' + (++clipN), fp = w && window.FOCAL && FOCAL[w.kb || w.bk2 || w.id];
+    if (fp) {   /* a photo with a known face: zoom in on it so the wheel shows the dog's head, not its middle */
+      const [fx, fy, ar, z] = fp, H2 = 2 * r * z, W2 = H2 * ar, x = Math.min(-r, Math.max(r - W2, -fx * W2)), y = Math.min(-r, Math.max(r - H2, -fy * H2));
+      return `<clipPath id="${id}"><circle r="${r}"/></clipPath><image href="${thumbOf(w)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${W2.toFixed(1)}" height="${H2.toFixed(1)}" preserveAspectRatio="none" clip-path="url(#${id})"/><circle r="${r}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`; }
     return `<clipPath id="${id}"><circle r="${r}"/></clipPath><image href="${thumbOf(w)}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle r="${r}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`;
   }
   const disc = `<circle r="${r}" fill="url(#gIcon)" stroke="${rc || '#9aa0a8'}" stroke-opacity=".55" stroke-width="1.2"/>`;
@@ -1473,6 +1476,7 @@ $('screen').addEventListener('click', e => {   // the screen opens what it shows
   if (e.target.closest('button, a, input, img.bgart, .frame img, [data-fx], [data-pk], [data-lp], #list, .lst')) return;
   /* a tap opens what you're reading (an article, a breed, a work, a game action) but never steps into a new wheel: the wheel and Select do that */
   settleNow(); const t = tgt(sel(S.focus)); if (!t) return;
+  if (typeof KIDS !== 'undefined' && KIDS.on()) { hap(); return doSelect(); }   /* Kids Mode: tapping the picture is the same as pressing Select */
   if (t.kind === 'gact' && !/^(hist|top)$/.test(t.act)) return doSelect();
   if (t.kind === 'kpage') return doSelect();   /* Stories: tap the page to read or pause */
   if (/^(wiki|work|facet|chan|breed)$/.test(t.kind) || (t.kind === 'pick' && LIVE)) return $('dDn').onclick();
@@ -1580,14 +1584,19 @@ function layout() {
   // wheel's lower corner, Home + Screen stacked bottom left. Everything below the screen is packed to the bottom.
   const W = Math.min(window.innerWidth, 460), H = window.innerHeight, de = document.documentElement.style;
   const KM = typeof window.KIDS_ON === 'function' && KIDS_ON(), scr = KM ? 0 : S.scr;   /* Kids Mode: the wheel is always there to touch, a little smaller so the picture is bigger */
-  const D = Math.round(KM ? clamp(Math.min(W * .68, H * .37), 236, 280) : clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
+  const D = Math.round(KM ? clamp(Math.min(W * .64, H * .3), 224, 262) : clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
   const WL = Math.round((W - D) / 2 - 14), cx = WL + D / 2, edge = dx => Math.sqrt(Math.max(0, R * R - dx * dx)) + 6;
   const x0 = W - 16 - C, cTop = Math.max(D / 2 + edge(Math.max(0, x0 + A - cx)), D / 2 + edge(Math.max(0, x0 - cx)) - A);
   const bTop = D / 2 + edge(Math.max(0, cx - 14 - BW));
   const span = Math.max(cTop + C, bTop + BH, D);              // wheel top → lowest control
   let WT = Math.round(H - 18 - span), SH = WT - 16;
-  const IM = KM && window.__immerse; $('app').classList.toggle('immerse', !!IM);   /* Kids Mode story being read: the picture takes over, the wheel's top still peeks out */
-  if (IM) { SH = Math.round(H - 128); WT = SH + 34; }
+  /* Kids Mode: no side controls (Back, Home and screen size are big round buttons beside the wheel), so the wheel sits at the
+     bottom and the screen gets everything above it. 'Biggest' (or a story being read) lets the picture take over, with the
+     wheel's top peeking out to turn it; tapping the picture is Select. */
+  const safeB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
+  if (KM) { WT = Math.round(H - 12 - safeB - D); SH = WT - 10; }
+  const IM = KM && (window.__immerse || store.get('kbig', false)); $('app').classList.toggle('immerse', !!IM);
+  if (IM) { SH = Math.round(H - 118 - safeB); WT = SH + 26; }
   const app = $('app'); app.classList.toggle('big', scr > 0); app.classList.toggle('ghost', scr === 1); app.classList.toggle('hidew', scr === 2);
   de.setProperty('--SH', (scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
   de.setProperty('--CT', Math.round(WT + cTop) + 'px'); de.setProperty('--BT', Math.round(WT + bTop) + 'px'); measure();
@@ -1628,5 +1637,5 @@ buildWheel(); setScr(S.scr, true);
 S.mem.home = 0;
 if (SIMPLE) { $('app').classList.add('simple'); applySkin(); applyMeter(); } S.mem.art = ART.ERAS.findIndex(e => e.id === 'c19'); S.mem.c19 = NODES.c19.c.findIndex(m => m.id === 'postimp'); S.mem.postimp = NODES.postimp.c.findIndex(a => a.id === 'vangogh');
 fillRings(0); setFocus(0); commitView(true); boot();
-window.__as = { kick: () => kick(), quickView: i => quickView(i),  voices: () => VOICES, vq: () => VQ.length, outNode: () => OUT, ac: () => AC, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
+window.__as = { kick: () => kick(), setFocus, commitView, fillRings, layout, quickView: i => quickView(i),  voices: () => VOICES, vq: () => VQ.length, outNode: () => OUT, ac: () => AC, beatPick, STYLES, S, RG, sel, NODES, WORKS, F, kidsOfNode, doSelect, back, goHome, shuffle, jumpTo, setVariant, setScr, step, fidgetSet, B, beatNext, beatStop, launch, ensureObj, OBJ, wLoad, wPage, zoomOpen, fallbackKids, kidsRaw, hasKids, PACKS, RES, L, loopBtn, VERSION };
 }
