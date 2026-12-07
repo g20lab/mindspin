@@ -220,8 +220,15 @@ const RI = () => [0, 1, 2];
 function kidsOfNode(n) {
   if (!n) return [];
   if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home' || (n.kind === 'note' && String(n.id).startsWith('cart-'))) return kidsRaw(n);
+  if (n.kind === 'gact' && S.frame !== n.id) return otherGames(n);   /* inside a game the next ring is always the other games, whichever action is on top */
   const k = kidsRaw(n); return k && k.length ? k : fallbackKids(n);
 }
+const OG = {};
+function otherGames(n) { let gn = NODES[n.parent]; while (gn && gn.kind !== 'game') gn = NODES[gn.parent];   /* the game this action belongs to (grown-up or Kids) */
+  const sh = gn && NODES[gn.parent], c = sh ? (sh.c || []) : []; if (!gn) return [];
+  if (OG[gn.id] && OG[gn.id].len === c.length) return OG[gn.id].l;
+  const i = c.findIndex(x => (x.ref || x.id) === gn.id), l = c.slice(i + 1).concat(c.slice(0, Math.max(0, i))).map(x => portal('og-' + gn.id, x.ref || x.id));
+  OG[gn.id] = { len: c.length, l }; return l; }
 /* Nothing is ever a dead end: when a node has nothing of its own underneath, the ring fills with its nearest neighbours
    (same section, then the level above), and finally the portals themselves. */
 function fallbackKids(n) {
