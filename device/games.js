@@ -1643,8 +1643,200 @@ const rocket = (() => {
   return g;
 })();
 
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket];
+/* ======================= the road: a classic arcade 3D road (segments with curve and height), shared by the racing games ======================= */
+function mkRoad() {
+  const R = { L: 200, rw: 1000, camH: 1000, depth: .84, draw: 150, segs: [], len: 0 };
+  R.build = spec => { R.segs = []; let y = 0; for (const [n, cu, hi] of spec) { for (let i = 0; i < n; i++) { const e = k => (1 - Math.cos(Math.PI * k / n)) / 2; R.segs.push({ c: cu, y1: y + hi * e(i), y2: y + hi * e(i + 1), i: R.segs.length }); } y += hi; } R.len = R.segs.length * R.L; };
+  R.seg = z => R.segs[((Math.floor(z / R.L) % R.segs.length) + R.segs.length) % R.segs.length];
+  R.hAt = z => { const s = R.seg(z), f = (((z % R.L) + R.L) % R.L) / R.L; return s.y1 + (s.y2 - s.y1) * f; };
+  R.grade = z => { const s = R.seg(z); return (s.y2 - s.y1) / R.L; };
+  /* th: { sky: [top, bottom], grass: [a, b], road: [a, b], rumble: [a, b], lane, hills } */
+  R.render = (c, W, H, pos, px, th) => {
+    const N = R.segs.length, i0 = Math.floor(pos / R.L), pct = (pos % R.L) / R.L, camY = R.camH + R.hAt(pos), camX = px * R.rw;
+    let gr = c.createLinearGradient(0, 0, 0, H * .62); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    if (th.hills) { c.fillStyle = th.hills; const sh = R.seg(pos).c * 0; c.beginPath(); c.moveTo(0, H * .5); for (let x = 0; x <= W; x += 12) c.lineTo(x, H * .5 - 30 - Math.sin((x + pos * .002) * .015) * 18 - Math.sin(x * .041) * 9 + sh); c.lineTo(W, H); c.lineTo(0, H); c.fill(); }
+    let x = 0, dx = -R.segs[i0 % N].c * pct, maxy = H; const ldy = R.segs[N - 1].y2 - R.segs[0].y1;   /* a looping course that drops overall (downhill) keeps dropping past the seam */
+    for (let n = 0; n < R.draw; n++) {
+      const s = R.segs[(i0 + n) % N], yo = (Math.floor((i0 + n) / N) - Math.floor(i0 / N)) * ldy, z1 = Math.max(1, (n - pct) * R.L), z2 = (n + 1 - pct) * R.L, s1 = R.depth / z1, s2 = R.depth / z2;
+      const X1 = W / 2 + s1 * (x - camX) * W / 2, Y1 = H / 2 - s1 * (s.y1 + yo - camY) * H / 2, W1 = s1 * R.rw * W / 2;
+      const X2 = W / 2 + s2 * (x + dx - camX) * W / 2, Y2 = H / 2 - s2 * (s.y2 + yo - camY) * H / 2, W2 = s2 * R.rw * W / 2;
+      s.p = { X1, Y1, W1, s: s1, n, clip: maxy }; x += dx; dx += s.c;
+      if (Y2 >= maxy || Y2 >= Y1) { s.p.hid = true; continue; }
+      const alt = Math.floor((i0 + n) / 3) % 2, quad = (col, a1, b1, a2, b2) => { c.fillStyle = col; c.beginPath(); c.moveTo(a1, Y1); c.lineTo(b1, Y1); c.lineTo(b2, Y2); c.lineTo(a2, Y2); c.fill(); };
+      c.fillStyle = th.grass[alt]; c.fillRect(0, Y2, W, Math.min(Y1, maxy) - Y2 + 1);
+      quad(th.rumble[alt], X1 - W1 * 1.12, X1 + W1 * 1.12, X2 - W2 * 1.12, X2 + W2 * 1.12);
+      quad(th.road[alt], X1 - W1, X1 + W1, X2 - W2, X2 + W2);
+      if (!alt && th.lane) { const lw1 = W1 * .025, lw2 = W2 * .025; for (const k of th.lanes || [0]) quad(th.lane, X1 + k * W1 - lw1, X1 + k * W1 + lw1, X2 + k * W2 - lw2, X2 + k * W2 + lw2); }
+      maxy = Y2;
+    }
+  };
+  /* a thing standing on the road at distance z and side x (-1..1 is the road), of world width w: its screen box, or null if out of view */
+  R.spot = (pos, z, xo, w, W, H) => { let d = z - pos; if (d < 0) d += R.len; if (d < R.L * .5 || d > R.L * (R.draw - 2)) return null; const s = R.seg(z), p = s.p; if (!p || p.hid && p.n > 2) return null;
+    const sw = p.s * w * W / 2; return { x: p.X1 + p.s * xo * R.rw * W / 2, y: p.Y1, w: sw, clip: p.clip, d }; };
+  return R;
+}
+function carSprite(c, x, y, w, col, lean) {   // a car from behind
+  const h = w * .55; c.save(); c.translate(x, y); c.rotate((lean || 0) * .04);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, 0, w * .55, h * .12, 0, 0, TAU); c.fill();
+  c.fillStyle = '#111'; c.fillRect(-w * .48, -h * .3, w * .18, h * .3); c.fillRect(w * .3, -h * .3, w * .18, h * .3);
+  c.fillStyle = col; rr(c, -w * .5, -h * .85, w, h * .62, w * .08); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, -w * .5, -h * .45, w, h * .22, w * .05); c.fill();
+  c.fillStyle = col; rr(c, -w * .34, -h * 1.12, w * .68, h * .36, w * .1); c.fill(); c.fillStyle = '#9fd0ff'; rr(c, -w * .28, -h * 1.06, w * .56, h * .24, w * .06); c.fill();
+  c.fillStyle = '#ff3b3b'; c.fillRect(-w * .46, -h * .72, w * .16, h * .1); c.fillRect(w * .3, -h * .72, w * .16, h * .1); c.restore(); }
+function riderSprite(c, x, y, w, col, pedal, lean) {   // a cyclist from behind
+  c.save(); c.translate(x, y); c.rotate((lean || 0) * .12); const k = w / 40;
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, 14 * k, 3 * k, 0, 0, TAU); c.fill();
+  c.fillStyle = '#222'; c.fillRect(-1.5 * k, -26 * k, 3 * k, 26 * k);
+  const a = Math.sin(pedal) * 6 * k; c.strokeStyle = '#2b2b2b'; c.lineWidth = 4 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(-4 * k, -40 * k); c.lineTo(-5 * k, -22 * k + a); c.moveTo(4 * k, -40 * k); c.lineTo(5 * k, -22 * k - a); c.stroke();
+  c.fillStyle = col; rr(c, -9 * k, -62 * k, 18 * k, 24 * k, 6 * k); c.fill(); c.strokeStyle = col; c.lineWidth = 3.5 * k; c.beginPath(); c.moveTo(-8 * k, -58 * k); c.lineTo(-12 * k, -44 * k); c.moveTo(8 * k, -58 * k); c.lineTo(12 * k, -44 * k); c.stroke();
+  c.fillStyle = '#f0f0f0'; c.beginPath(); c.ellipse(0, -68 * k, 6.5 * k, 5.5 * k, 0, 0, TAU); c.fill(); c.restore(); }
+
+/* ======================= Car Racing ======================= */
+const race = (() => {
+  const RD = mkRoad(); let st = null;
+  const g = { recentre: true, id: 'race', n: 'Car Racing', hue: '#ff4d4d', ic: 'gcar', line: 'Hold the phone like a wheel. Race the pack, or weave through highway traffic.',
+    modes: [{ n: 'Grand Prix', tag: 'Three laps against five rivals. Take the corners clean, overtake without touching, and finish first.',
+        how: { touch: 'Press on the left or right of the screen to steer. You accelerate on your own; let go on the straights.', motion: 'Hold the phone like a steering wheel and tilt it to steer. Tip it back towards you to brake for a tight corner.' },
+        best: { fmt: b => 'Best finish: ' + ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][b], better: (a, b) => a < b } },
+      { n: 'Highway', tag: 'Ninety seconds of open road and traffic. Every car you pass is a point; hitting one costs you speed.',
+        how: { touch: 'Press on the left or right of the screen to steer between lanes.', motion: 'Tilt the phone like a steering wheel to change lanes. Tip it back to brake.' },
+        best: { fmt: b => 'Best: ' + b + ' cars passed', better: (a, b) => a > b } }] };
+  const D = () => [{ top: 11000, ai: .78, traffic: 18 }, { top: 12000, ai: .88, traffic: 26 }, { top: 13000, ai: .95, traffic: 34 }][G.diff];
+  const COLS = ['#3a8dff', '#ffd23a', '#36c26b', '#b45cff', '#ff8a2a', '#e8e8e8'];
+  const TH = { sky: ['#4a9fe8', '#cfe9ff'], hills: '#5f8f4e', grass: ['#4f9a3c', '#458a34'], road: ['#5c5f66', '#56595f'], rumble: ['#e8e8e8', '#d23b3b'], lane: '#f0f0f0', lanes: [-.33, .33] };
+  const TH2 = { sky: ['#1a1440', '#ff7e5f'], hills: '#2e2a4f', grass: ['#2d3a2a', '#283526'], road: ['#3c3e46', '#383a41'], rumble: ['#ddd', '#555'], lane: '#ffd23a', lanes: [-.5, 0, .5] };
+  g.lay = () => {};
+  g.start = () => {
+    const hw = G.gm === 1;
+    RD.build(hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
+      : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
+    st = { pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: mkBanner(hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
+    else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
+    if (G.mode === 'motion') recenter(); };
+  g.down = p => { st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
+  const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
+  g.step = dt => { if (!st) return; stepBanner(st, dt); if (st.over) return;
+    if (st.cd > 0) { const k = Math.ceil(st.cd); st.cd -= dt; if (Math.ceil(st.cd) !== k) { if (st.cd > 0) { SFX.beep(440); st.ban = mkBanner(String(Math.ceil(st.cd)), '#fff', { z: 60, d: .8 }); } else { SFX.beep(880); st.ban = mkBanner('GO!', '#7dffb0', { z: 60, d: .8 }); } } return; }
+    st.t += dt; const top = D().top, s = RD.seg(st.pos);
+    const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1));
+    const brake = G.mode === 'motion' && MO.ty > .35; st.steer = lerp(st.steer, steer, Math.min(1, dt * 8));
+    const off = Math.abs(st.px) > 1.05, target = brake ? top * .35 : off ? top * .35 : top;
+    st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6));
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(.25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6);
+    st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (G.gm === 0) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
+    for (const c of st.cars) { const cs = RD.seg(c.z); c.z += c.sp * dt * (G.gm === 0 ? (1 - Math.abs(cs.c) * .04) : 1); if (c.z >= RD.len) { c.z -= RD.len; if (c.lap) c.lap++; }
+      if (G.gm === 0) c.x = lerp(c.x, cl(-cs.c * .12 + (c.x > 0 ? .4 : -.4), -.7, .7), dt * .5);
+      let d = c.z - st.pos; if (d < -RD.len / 2) d += RD.len; if (d > RD.len / 2) d -= RD.len;
+      if (Math.abs(d) < RD.L * .5 && Math.abs(c.x - st.px) < .42 && st.sp > c.sp * .9) { st.sp = c.sp * .6; st.px += st.px > c.x ? .15 : -.15; SFX.thud(1); buzz(50); st.crash++; c.seen = true; }
+      if (G.gm === 1) { if (d < -RD.L * .6 && !c.seen) { c.seen = true; st.passed++; SFX.tick(.5); } if (d > RD.L * 30) c.seen = false; } }
+    if (G.gm === 1) { st.left -= dt; if (st.left <= 0) { st.left = 0; return finish(); } }
+    if (off && Math.random() < dt * 8) buzz(6); };
+  function finish() { st.over = true; const hw = G.gm === 1, p = place(); if (!hw && p === 1) SFX.cheer();
+    setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
+      : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.px, G.gm === 1 ? TH2 : TH);
+    const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
+    for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
+    const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; carSprite(c, W / 2, H * .92 + bounce, Math.min(W * .34, 150), '#ff3b3b', st.steer * 3);
+    const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
+    if (G.gm === 0) scoreHud(c, ['PLACE', place() + ' / 6', '#ff8a8a'], ['LAP', Math.min(st.lap, 3) + ' / 3']); else scoreHud(c, ['PASSED', st.passed, '#ffd23a'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']);
+    txt(c, kmh + ' km/h', W / 2, 118, { s: 15, w: 800, c: 'rgba(255,255,255,.85)', sh: 1 }); banner(c, st.ban); };
+  g.test = { get st() { return st; } };
+  return g;
+})();
+
+/* ======================= Cycling: a Tour stage ======================= */
+const tour = (() => {
+  const RD = mkRoad(); let st = null;
+  const g = { recentre: true, id: 'tour', n: 'Tour Stage', hue: '#ffd23a', ic: 'gbike', line: 'A mountain stage against four riders. Spend your energy wisely.',
+    tag: 'Climb, descend, and sprint for the line against four rivals. Pushing hard drains your energy bar; easing off and tucking on the descents lets it recover. Run it dry and you crawl. Win by knowing when to attack.',
+    how: { touch: 'Hold your finger down to pedal hard; let go to ride steady. Slide your finger left and right to steer through the bends.', motion: 'Tilt the phone back towards you to pedal harder, forward to ease off and tuck. Tilt left and right to steer through the bends.' },
+    best: { fmt: b => 'Best finish: ' + ['', '1st', '2nd', '3rd', '4th', '5th'][b], better: (a, b) => a < b } };
+  const D = () => [{ ai: .86, drain: .7 }, { ai: .95, drain: 1 }, { ai: 1.02, drain: 1.25 }][G.diff];
+  const TH = { sky: ['#6fb7ff', '#e8f4ff'], hills: '#7aa36a', grass: ['#8cc06a', '#80b35f'], road: ['#4b4d52', '#46484d'], rumble: ['#fff', '#2b6bd6'], lane: '#fff', lanes: [0] };
+  const COLS = ['#2b6bd6', '#36c26b', '#e84a4a', '#ff8a2a'];
+  g.lay = () => {};
+  g.start = () => {
+    RD.build([[80, 0, 0], [100, 1, 0], [240, .5, 18000], [80, -1.5, 6000], [120, 2, -12000], [160, 0, -12000], [80, 0, 0], [280, -.8, 24000], [80, 1.5, 0], [200, 0, -24000], [120, -1, 0], [120, 0, 0]]);
+    RD.draw = 120; st = { pos: 0, v: 0, px: 0, E: 100, eff: .5, t: 0, ped: 0, fx: null, touch: false, riders: COLS.map((col, i) => ({ z: RD.L * (2 + i * 1.5), x: [-.45, .45, -.15, .25][i], v: 0, col, base: (1 - i * .02) * D().ai, ped: rnd(0, 6) })), ban: mkBanner('Stage start', '#ffd23a', { z: 32, d: 1.2 }) };
+    if (G.mode === 'motion') recenter(); };
+  g.down = p => { st.fx = p.x; st.touch = true; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.touch = false; };
+  const speedFor = (eff, grade) => cl(5200 * eff + 2400 - grade * 8750, 600, 11000);   /* a simple bike: effort pushes, hills pull back, descents give speed */
+  g.step = dt => { if (!st || st.over) return; stepBanner(st, dt); st.t += dt; const gr = RD.grade(st.pos), s = RD.seg(st.pos);
+    let want = G.mode === 'motion' ? cl(.5 + MO.ty * 1.4, 0, 1) : (st.touch ? 1 : .45);
+    if (st.E <= 0) want = Math.min(want, .25);   /* out of energy: you can only crawl */
+    st.eff = lerp(st.eff, want, Math.min(1, dt * 3)); const tuck = st.eff < .3 && gr < 0;
+    st.E = cl(st.E - (st.eff > .55 ? (st.eff - .55) * 22 * D().drain : 0) * dt + (st.eff < .45 ? (.45 - st.eff) * 14 + (gr < 0 ? 3 : 0) : 0) * dt, 0, 100);
+    if (st.E <= 0 && !st.bonk) { st.bonk = true; st.ban = mkBanner('Out of energy!', '#ff9a9a', { z: 30, sub: 'Ease off to recover', d: 1.6 }); buzz(60); } if (st.E > 25) st.bonk = false;
+    const target = speedFor(st.eff, gr) * (tuck ? 1.12 : 1) * (Math.abs(st.px) > 1.05 ? .5 : 1); st.v += (target - st.v) * Math.min(1, dt * .8);
+    const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1)), sr = st.v / 9000;
+    st.px = cl(st.px + steer * dt * 1.8 - s.c * sr * dt * .8, -1.5, 1.5); st.pos += st.v * dt; st.ped += st.eff * dt * 9;
+    for (const r of st.riders) { const rg = RD.grade(r.z), surge = .9 + .2 * Math.sin(st.t * .3 + r.ped); r.v += (speedFor(.62 * r.base * surge + (r.z > RD.len * .9 ? .2 : 0), rg) - r.v) * Math.min(1, dt * .8); r.z += r.v * dt; r.ped += dt * 6;
+      if (Math.abs(r.z - st.pos) < RD.L * .4 && Math.abs(r.x - st.px) < .25) st.px += st.px > r.x ? dt * 1.5 : -dt * 1.5; }
+    if (st.pos >= RD.len - RD.L * 3) { st.over = true; const p = 1 + st.riders.filter(r => r.z > st.pos).length; if (p === 1) SFX.cheer(); setTimeout(() => G.end({ head: p === 1 ? 'Stage win!' : ['', '', '2nd', '3rd', '4th', '5th'][p] + ' place', sub: 'Stage time ' + Math.floor(st.t / 60) + ':' + String(Math.floor(st.t % 60)).padStart(2, '0') + (st.E > 30 ? '. You had energy left; you could have attacked sooner.' : st.E < 5 ? '. Empty at the line: well judged.' : '.'), score: p }), 900); } };
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.px, TH);
+    const vis = st.riders.map(r => ({ r, sp: RD.spot(st.pos, r.z, r.x, 150, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
+    for (const { r, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); riderSprite(c, sp.x, sp.y, sp.w, r.col, r.ped); c.restore(); }
+    riderSprite(c, W / 2, H * .95, Math.min(W * .3, 130), '#ffd23a', st.ped, (st.fx != null || G.mode === 'motion') ? cl(G.mode === 'motion' ? MO.tx : (st.fx - W / 2) / W, -1, 1) : 0);
+    const gr = RD.grade(st.pos) * 100 / 8, place = 1 + st.riders.filter(r => r.z > st.pos).length, left = Math.max(0, (RD.len - RD.L * 3 - st.pos) / (RD.len - RD.L * 3));
+    scoreHud(c, ['PLACE', place + ' / 5', '#ffd23a'], ['TO GO', (left * 12).toFixed(1) + ' km']);
+    const bw = Math.min(W * .6, 260), bx = (W - bw) / 2, by = 112; c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, bx, by, bw, 14, 7); c.fill();
+    c.fillStyle = st.E > 40 ? '#7dffb0' : st.E > 15 ? '#ffd23a' : '#ff5c5c'; rr(c, bx, by, bw * st.E / 100, 14, 7); c.fill(); txt(c, 'ENERGY', bx - 8, by + 7, { s: 10, a: 'right', c: 'rgba(255,255,255,.8)', sh: 1 });
+    txt(c, (gr >= 0 ? '+' : '') + gr.toFixed(0) + '% ' + (gr > 2 ? 'climb' : gr < -2 ? 'descent' : 'flat') + ' · effort ' + Math.round(st.eff * 100) + '%', W / 2, by + 32, { s: 13, w: 700, c: '#fff', sh: 1 }); banner(c, st.ban); };
+  g.test = { get st() { return st; } };
+  return g;
+})();
+
+/* ======================= Skateboarding: downhill ======================= */
+const skate = (() => {
+  const RD = mkRoad(); let st = null;
+  const g = { recentre: true, id: 'skate', n: 'Downhill Skate', hue: '#38d0c8', ic: 'gskate', line: 'Bomb the hill, carve the bends, ollie the cones, hit the ramps.',
+    tag: 'Ride down an endless hill. Carve round cones and rocks or ollie over them; hit a ramp and pop an ollie for big air and trick points. Three wipeouts and it’s over.',
+    how: { touch: 'Slide your finger to carve left and right. Tap to ollie.', motion: 'Tilt the phone left and right to carve. Flick it up to ollie. Tip it back towards you to drag a foot and slow down.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  const D = () => [{ top: 8200, obs: 14 }, { top: 9600, obs: 22 }, { top: 11000, obs: 30 }][G.diff];
+  const TH = { sky: ['#ffb36b', '#ffe1b8'], hills: '#c58a5c', grass: ['#d9b48a', '#cfa97f'], road: ['#6b6e75', '#666970'], rumble: ['#f2f2f2', '#f2f2f2'], lane: '#ffd23a', lanes: [0] };
+  g.lay = () => {};
+  function lay() { st.obs = []; const n = D().obs; for (let i = 0; i < n; i++) st.obs.push({ z: RD.L * 20 + i * (RD.len - RD.L * 30) / n + rnd(0, RD.L * 4), x: rnd(-.7, .7), k: Math.random() < .28 ? 'ramp' : Math.random() < .5 ? 'cone' : 'rock', hit: false }); }
+  g.start = () => { RD.build([[60, 0, -2000], [60, 2, -3000], [60, -2, -3000], [40, 0, -4000], [80, 3, -3000], [60, -3, -4000], [60, 1, -2000], [80, -1.5, -5000]]);
+    st = { pos: 0, sp: 3000, px: 0, air: 0, big: 0, sc: 0, lives: 3, dist: 0, fx: null, tap: null, spin: 0, ban: mkBanner('Drop in!', '#38d0c8', { z: 32, d: 1.2 }) }; lay(); if (G.mode === 'motion') recenter(); };
+  function ollie(big) { if (st.air > 0 || st.over) return; st.air = big ? 1.1 : .55; st.airT = st.air; st.big = big; SFX.clack(1); buzz(12); }
+  g.down = p => { st.fx = p.x; st.tap = p; }; g.move = p => { st.fx = p.x; }; g.up = p => { if (st.tap && Math.abs(p.x - st.tap.x) < 14 && Math.abs(p.y - st.tap.y) < 14) ollie(false); st.tap = null; st.fx = null; };
+  g.flick = () => ollie(false);
+  g.step = dt => { if (!st || st.over) return; stepBanner(st, dt); const s = RD.seg(st.pos), gr = RD.grade(st.pos);
+    const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1)), drag = G.mode === 'motion' && MO.ty > .35;
+    const target = cl(D().top * (gr < 0 ? 1 : .55), 2000, D().top) * (drag ? .55 : 1) * (Math.abs(st.px) > 1.05 ? .5 : 1); st.sp += (target - st.sp) * Math.min(1, dt * .5);
+    const sr = st.sp / D().top; if (st.air <= 0) st.px = cl(st.px + steer * dt * 2 - s.c * sr * dt * .9, -1.4, 1.4); st.pos += st.sp * dt; st.dist += st.sp * dt;
+    if (st.pos >= RD.len) { st.pos -= RD.len; lay(); }
+    if (st.air > 0) { st.air -= dt; if (st.big) st.spin += dt * 540 * (1 + Math.abs(steer)); if (st.air <= 0) { if (st.big) { const deg = Math.round(st.spin / 180) * 180, pts = 100 + deg; st.sc += pts; st.ban = mkBanner(deg >= 360 ? deg + '!' : 'Big air!', '#38d0c8', { z: 34, sub: '+' + pts, d: 1.2 }); SFX.chime(); } SFX.thud(.8); st.spin = 0; st.big = 0; } }
+    for (const o of st.obs) { let d = o.z - st.pos; if (d < 0 || d > RD.L * .6 || o.hit) continue; if (Math.abs(o.x - st.px) > .3) continue;
+      if (o.k === 'ramp') { o.hit = true; if (st.air <= 0) ollie(true); continue; }
+      if (st.air > 0) { o.hit = true; st.sc += 25; SFX.tick(.6); continue; }
+      o.hit = true; st.lives--; st.sp = 1500; SFX.crack(1); buzz(60); if (st.lives <= 0) { st.over = true; const sc = st.sc + Math.round(st.dist / 1000); setTimeout(() => G.end({ head: sc + ' points', sub: Math.round(st.dist / 1000) + ' m skated, plus tricks.', score: sc }), 900); } else st.ban = mkBanner('Wipeout!', '#ff9a9a', { z: 34, sub: st.lives + ' board' + (st.lives === 1 ? '' : 's') + ' left', d: 1.2 }); } };
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.px, TH);
+    const vis = st.obs.map(o => ({ o, sp: RD.spot(st.pos, o.z, o.x, o.k === 'ramp' ? 260 : 120, W, H) })).filter(v => v.sp && !(v.o.hit && v.o.k !== 'ramp')).sort((a, b) => b.sp.d - a.sp.d);
+    for (const { o, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); const w = sp.w;
+      if (o.k === 'cone') { c.fillStyle = '#ff7a1a'; c.beginPath(); c.moveTo(sp.x, sp.y - w * 1.1); c.lineTo(sp.x + w * .4, sp.y); c.lineTo(sp.x - w * .4, sp.y); c.fill(); c.fillStyle = '#fff'; c.fillRect(sp.x - w * .22, sp.y - w * .55, w * .44, w * .14); }
+      else if (o.k === 'rock') { c.fillStyle = '#7a6f66'; c.beginPath(); c.ellipse(sp.x, sp.y - w * .25, w * .5, w * .32, 0, 0, TAU); c.fill(); }
+      else { c.fillStyle = '#c9925a'; c.beginPath(); c.moveTo(sp.x - w * .5, sp.y); c.lineTo(sp.x + w * .5, sp.y); c.lineTo(sp.x + w * .5, sp.y - w * .35); c.lineTo(sp.x - w * .5, sp.y - w * .12); c.fill(); c.fillStyle = '#ffd23a'; c.fillRect(sp.x - w * .5, sp.y - w * .14, w, w * .04); }
+      c.restore(); }
+    const k = Math.min(W * .32, 140), lift = st.air > 0 ? Math.sin(Math.PI * (1 - st.air / st.airT)) * (st.big ? H * .16 : H * .07) : 0, x = W / 2, y = H * .93 - lift;
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, H * .935, k * .45, k * .07, 0, 0, TAU); c.fill();
+    c.save(); c.translate(x, y); c.rotate((G.mode === 'motion' ? MO.tx : st.fx == null ? 0 : (st.fx - W / 2) / W) * .25); c.scale(Math.cos(st.spin * Math.PI / 180) || .05, 1);
+    c.fillStyle = '#2b2b30'; rr(c, -k * .5, -k * .06, k, k * .08, k * .04); c.fill(); c.fillStyle = '#eee'; [-.32, .32].forEach(a => { c.beginPath(); c.arc(a * k, k * .03, k * .045, 0, TAU); c.fill(); });
+    c.strokeStyle = '#26364d'; c.lineWidth = k * .1; c.lineCap = 'round'; c.beginPath(); c.moveTo(-k * .18, -k * .08); c.lineTo(-k * .08, -k * .45); c.moveTo(k * .18, -k * .08); c.lineTo(k * .08, -k * .45); c.stroke();
+    c.fillStyle = '#38d0c8'; rr(c, -k * .16, -k * .8, k * .32, k * .4, k * .08); c.fill(); c.strokeStyle = '#38d0c8'; c.lineWidth = k * .07; c.beginPath(); c.moveTo(-k * .15, -k * .72); c.lineTo(-k * .38, -k * .55); c.moveTo(k * .15, -k * .72); c.lineTo(k * .38, -k * .6); c.stroke();
+    c.fillStyle = '#ffcf9e'; c.beginPath(); c.arc(0, -k * .9, k * .1, 0, TAU); c.fill(); c.fillStyle = '#e84a4a'; c.beginPath(); c.arc(0, -k * .93, k * .11, Math.PI, TAU); c.fill(); c.restore();
+    scoreHud(c, ['SCORE', st.sc + Math.round(st.dist / 1000), '#38d0c8'], ['BOARDS', st.lives]); txt(c, Math.round(st.sp / D().top * 60) + ' km/h', W / 2, 118, { s: 15, w: 800, c: '#fff', sh: 1 }); banner(c, st.ban); };
+  g.test = { get st() { return st; }, ollie };
+  return g;
+})();
+
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, skate];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
+  gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
+  gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
+  gskate: '<path d="M3 15.5h18"/><circle cx="7" cy="18.5" r="1.6"/><circle cx="17" cy="18.5" r="1.6"/><path d="M3 15.5c0-1 .5-1.8 1.5-1.8M21 15.5c0-1-.5-1.8-1.5-1.8"/><circle cx="12" cy="4" r="1.8"/><path d="M12 6v4.5l-3 3M12 10.5l3 3M9 8l3 1 3-1"/>',
   gbrick: '<rect x="3" y="4" width="5" height="3" rx=".5"/><rect x="9.5" y="4" width="5" height="3" rx=".5"/><rect x="16" y="4" width="5" height="3" rx=".5"/><rect x="6.2" y="8.5" width="5" height="3" rx=".5"/><rect x="12.8" y="8.5" width="5" height="3" rx=".5"/><circle cx="12" cy="15" r="1.5"/><path d="M7 20h10"/>',
   gpong: '<path d="M4 5v6M20 13v6"/><rect x="10.6" y="10.6" width="2.8" height="2.8"/><path d="M12 2.5v2M12 7v2M12 15v2M12 19.5v2"/>',
   grocket: '<path d="M12 2.5c2 1.5 3 4 3 7v7H9v-7c0-3 1-5.5 3-7z"/><path d="M9 13.5l-2.5 3v2.5H9M15 13.5l2.5 3v2.5H15M10.5 19.5l1.5 2 1.5-2"/>',
