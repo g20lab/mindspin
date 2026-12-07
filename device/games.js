@@ -1192,7 +1192,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
 /* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
 function dom() {
   if (G.el) return; const d = document.createElement('div'); d.id = 'gx';
-  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><button id="gxm"></button></div><div id="gxp"></div>';
+  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
   document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
   const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   G.cv.addEventListener('pointerdown', e => { e.preventDefault(); try { G.cv.setPointerCapture(e.pointerId); } catch (er) {} if (G.ptr != null) return; G.ptr = e.pointerId; const p = pt(e); G.hist = [p]; if (G.on && !G.panel && G.cur.down) G.cur.down(p); });
@@ -1200,7 +1200,12 @@ function dom() {
   const up = e => { if (e.pointerId !== G.ptr) return; G.ptr = null; const p = pt(e); G.hist.push(p); if (G.on && !G.panel && G.cur.up) G.cur.up(p, swipe()); };
   G.cv.addEventListener('pointerup', up); G.cv.addEventListener('pointercancel', up);
   d.querySelector('#gxx').onclick = close;
-  d.querySelector('#gxm').onclick = () => { if (G.mode === 'motion') { recenter(); toast('Level set. This is now flat.', 1600); } else motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s level.', 2400); } else toast('Motion sensors aren’t available here, so touch it is.', 2600); }); };
+  /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
+  d.querySelector('#gxm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
+    if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
+    if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch controls', 1200); return; }
+    if (G.mode === 'motion') { recenter(); return; }
+    motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else toast('Motion is blocked on this phone. Reload the page and choose Allow when it asks about motion.', 4200); }); };
   d.querySelector('#gxp').addEventListener('click', e => { const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
     const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
@@ -1222,7 +1227,7 @@ function swipe() { const h = G.hist, a = h[0], b = h[h.length - 1]; let k = h.le
   return { dx: cx, dy: cy, len: L, vx: (b.x - r0.x) / dt, vy: (b.y - r0.y) / dt, dur: (b.t - a.t) / 1000, curve: -cur / L, a, b }; }
 function size() { const vw = innerWidth, vh = innerHeight, w = Math.min(vw, Math.round(vh * .62)); G.W = w; G.H = vh; G.dpr = Math.min(3, devicePixelRatio || 1);
   G.cv.width = Math.round(w * G.dpr); G.cv.height = Math.round(vh * G.dpr); G.cv.style.width = w + 'px'; G.cv.style.height = vh + 'px'; G.cur.lay && G.cur.lay(); }
-function chip() { const m = G.el.querySelector('#gxm'); m.textContent = G.mode === 'motion' ? 'Motion · re-level' : 'Touch · try motion'; m.classList.toggle('on', G.mode === 'motion'); }
+function chip() { const m = G.el.querySelector('#gxm'); m.classList.toggle('mo', G.mode === 'motion'); m.classList.toggle('nomo', !canMotion()); m.querySelectorAll('[data-in]').forEach(b => b.classList.toggle('on', b.dataset.in === G.mode)); }
 const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
@@ -1280,6 +1285,8 @@ function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html;
 function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; }
 const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
 const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+/* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
+if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2', true); }
 function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${modeRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${canMotion() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
@@ -1299,7 +1306,7 @@ function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.class
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
-  if (store.get('gpm', 'motion') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+  if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) toast('Motion is blocked, so this is touch for now. Reload and choose Allow when it asks about motion.', 4200); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
