@@ -1582,7 +1582,10 @@ function boot() {
 function layout() {
   // First-preview arrangement with small moves: wheel just left of centre, cross bottom right tucked up into the
   // wheel's lower corner, Home + Screen stacked bottom left. Everything below the screen is packed to the bottom.
-  const W = Math.min(window.innerWidth, 460), H = window.innerHeight, de = document.documentElement.style;
+  /* the visible height: Safari's bars and the home indicator can sit over the bottom of the page, so measure the safe area and keep the wheel above it */
+  let pr = $('sabProbe'); if (!pr) { pr = document.createElement('div'); pr.id = 'sabProbe'; pr.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none'; document.body.appendChild(pr); }
+  const vv = window.visualViewport, safeB = pr.offsetHeight || 0;
+  const W = Math.min(window.innerWidth, 460), H = Math.round(Math.min(window.innerHeight, vv ? vv.height + vv.offsetTop : window.innerHeight)) - safeB, de = document.documentElement.style;
   const KM = typeof window.KIDS_ON === 'function' && KIDS_ON(), scr = KM ? 0 : S.scr;   /* Kids Mode: the wheel is always there to touch, a little smaller so the picture is bigger */
   const D = Math.round(KM ? clamp(Math.min(W * .64, H * .3), 224, 262) : clamp(Math.min(W * .76, H * .43), 250, 310)), R = D * .495, C = 132, A = C / 3, BW = 108, BH = 92;
   const WL = Math.round((W - D) / 2 - 14), cx = WL + D / 2, edge = dx => Math.sqrt(Math.max(0, R * R - dx * dx)) + 6;
@@ -1593,10 +1596,9 @@ function layout() {
   /* Kids Mode: no side controls (Back, Home and screen size are big round buttons beside the wheel), so the wheel sits at the
      bottom and the screen gets everything above it. 'Biggest' (or a story being read) lets the picture take over, with the
      wheel's top peeking out to turn it; tapping the picture is Select. */
-  const safeB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0;
-  if (KM) { WT = Math.round(H - 12 - safeB - D); SH = WT - 10; }
+  if (KM) { WT = Math.round(H - 14 - D); SH = WT - 10; }
   const IM = KM && (window.__immerse || store.get('kbig', false)); $('app').classList.toggle('immerse', !!IM);
-  if (IM) { SH = Math.round(H - 118 - safeB); WT = SH + 26; }
+  if (IM) { SH = Math.round(H - 118); WT = SH + 26; }
   const app = $('app'); app.classList.toggle('big', scr > 0); app.classList.toggle('ghost', scr === 1); app.classList.toggle('hidew', scr === 2);
   de.setProperty('--SH', (scr ? H - 12 : SH) + 'px'); de.setProperty('--D', D + 'px'); de.setProperty('--WL', WL + 'px'); de.setProperty('--WT', WT + 'px');
   de.setProperty('--CT', Math.round(WT + cTop) + 'px'); de.setProperty('--BT', Math.round(WT + bTop) + 'px'); measure();
@@ -1608,7 +1610,7 @@ function setScr(m, quiet) {
   if (!quiet) { click(1, true); toast(['Normal screen', 'Big screen · ghost wheel', 'Big screen · wheel hidden, still works'][m], 1600); }
   setTimeout(() => { S.viewId = null; commitView(true); }, 380);
 }
-window.addEventListener('resize', layout); window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+window.addEventListener('resize', layout); if (window.visualViewport) visualViewport.addEventListener('resize', layout); window.addEventListener('orientationchange', () => setTimeout(layout, 200));
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 $('bHome').onclick = () => { if (homeHeld) { homeHeld = false; return; } if (SIMPLE && inFidget() && S.hist.length) return back();   /* preview: in FidgetSpin this pill steps back to the wheel you came from */
   if (S.frame === 'home' && !S.hist.length && !S.art) return toast('You’re home.'); goHome(); };

@@ -484,7 +484,6 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #screen .kread .krt span.ph{color:#2a1a08}#screen .kread .krt span.now{background:#ffd45c;color:#2a1a08;box-shadow:0 0 0 2px #ffd45c}
 #screen .kread .krt{scroll-behavior:smooth}
 
-:root{--sab:env(safe-area-inset-bottom)}
 #app.kids .lbtns,#app.kids #dpad{display:none}
 #kbtns{display:none}#app.kids #kbtns{display:block}
 #kbtns button{position:absolute;z-index:4;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;color:#3a2200;background:#ffd45c;box-shadow:0 4px 12px rgba(0,0,0,.45);font:800 11px Inter,system-ui,sans-serif;padding:0}

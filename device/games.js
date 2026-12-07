@@ -1005,9 +1005,9 @@ const fish = (() => {
     if (G.mode === 'touch' && st.ph === 'ready' && sw.dy < -40 && sw.vy < -150) cast(calib('fish_t2', -sw.vy / G.H, 2.2), cl(st.aimT + sw.dx / (G.W * .6), -1, 1)); };
   g.flick = pk => { if (st.ph === 'ready') cast(calib('fish_m3', pk.m, 480), aimBefore(260)); else if (st.ph === 'bite') strike(); else if (st.ph === 'wait' && pk.m > 380) recast(); };
   function lose(msg) { st.ph = 'ready'; st.hooked = null; SFX.groan(); buzz(60); st.ban = mkBanner(msg, '#ff9a9a', { z: 26, d: 1.5, y: G.H * .2 }); }
-  function land(fh) { st.kg += fh.w; st.catches.push(fh); st.fish[st.fish.indexOf(fh)] = newFish(); st.ph = 'ready'; st.hooked = null; SFX.chime(); if (/Golden|Blue marlin|Bluefin|Tiger/.test(fh.sp.n) || fh.w > (sea() ? 150 : 4)) SFX.cheer(1); buzz(60);
-    st.ban = mkBanner(fh.sp.n, '#ffd166', { sub: (fh.w >= 100 ? Math.round(fh.w) : fh.w.toFixed(1)) + ' kg' + (M.n === 'Shark' ? ' · tagged and released' : ''), d: 2, z: 34, y: G.H * .2 }); }
-  g.step = dt => { if (!st) return; stepBanner(st, dt); st.t += dt; st.wake += dt * (1 + st.kn * .5);
+  function land(fh) { st.show = { fh, t: 2.6 }; st.kg += fh.w; st.catches.push(fh); st.fish[st.fish.indexOf(fh)] = newFish(); st.ph = 'ready'; st.hooked = null; SFX.chime(); if (/Golden|Blue marlin|Bluefin|Tiger/.test(fh.sp.n) || fh.w > (sea() ? 150 : 4)) SFX.cheer(1); buzz(60);
+    st.ban = null; }
+  g.step = dt => { if (!st) return; stepBanner(st, dt); st.t += dt; st.wake += dt * (1 + st.kn * .5); if (st.show) { st.show.t -= dt; if (st.show.t <= 0) st.show = null; }
     if (st.clock && !st.done) { st.left -= dt; if (st.left <= 0 && st.ph !== 'fight') { st.left = 0; st.done = true; SFX.buzzer(); const best = st.catches.slice().sort((a, b) => b.w - a.w)[0];
       setTimeout(() => G.end({ head: (st.kg >= 100 ? Math.round(st.kg) : st.kg.toFixed(1)) + ' kg of fish', sub: st.catches.length ? st.catches.length + ' caught. Biggest: a ' + (best.w >= 100 ? Math.round(best.w) : best.w.toFixed(1)) + ' kg ' + best.sp.n.toLowerCase() + '.' : sea() ? 'Nothing this time. Match the boat speed to the fish you’re after.' : 'Nothing this time. Cast closer to the fish shadows.', score: Math.round(st.kg * 10) / 10 }), 800); } }
     st.fish.forEach(fh => { if (fh === st.hooked) return; fh.turn -= dt; if (fh.turn <= 0) { fh.turn = rnd(1.5, 4); fh.vx = rnd(-.7, .7); fh.vz = rnd(-.5, .5); } fh.x += fh.vx * dt; fh.z = cl(fh.z + fh.vz * dt, M.z[0] + .5, M.z[1] - .5);
@@ -1071,6 +1071,20 @@ const fish = (() => {
     if (M.scene === 'river' && fh !== st.hooked && Math.sin(G.t * .8 + fh.lie) < .4) return;   /* trout hide in the current; you see them now and then */
     c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(dir, 1); c.fillStyle = fh === st.hooked && st.ph === 'fight' ? fh.sp.c : sea() ? '#031a2e' : '#0b2733'; c.beginPath(); c.ellipse(0, 0, L / 2, L / 6, 0, 0, TAU); c.fill();
     c.beginPath(); c.moveTo(-L / 2 + 1, 0); c.lineTo(-L / 2 - L / 4, -L / 7 + Math.sin(G.t * 10) * L * .05); c.lineTo(-L / 2 - L / 4, L / 7 + Math.sin(G.t * 10) * L * .05); c.fill(); c.restore(); }
+  /* a proper fish, drawn side-on: tuna (finlets, sickle tail), shark (tall dorsal, long upper tail), marlin and sailfish (bill), and the rest */
+  function art(c, sp, x, y, L, dir, alpha) { const n = sp.n, kind = /tuna|Albacore|Skipjack/i.test(n) ? 'tuna' : /shark|mako|Hammer|Thresher/i.test(n) ? 'shark' : /marlin|Sailfish/i.test(n) ? 'marlin' : 'fish';
+    c.save(); c.globalAlpha = alpha; c.translate(x, y); c.scale(dir, 1); const H = L * (kind === 'tuna' ? .27 : kind === 'shark' ? .2 : kind === 'marlin' ? .17 : .25), top = sp.c;
+    const gr = c.createLinearGradient(0, -H, 0, H); gr.addColorStop(0, top); gr.addColorStop(.48, top); gr.addColorStop(.56, '#cfd8e2'); gr.addColorStop(1, '#f2f5f8'); c.fillStyle = gr;
+    c.beginPath(); c.moveTo(L * .5, 0); c.bezierCurveTo(L * .42, -H * 1.1, -L * .15, -H * 1.1, -L * .38, -H * .18); c.lineTo(-L * .44, 0); c.lineTo(-L * .38, H * .18); c.bezierCurveTo(-L * .15, H * 1.05, L * .42, H * 1.05, L * .5, 0); c.fill();   /* body */
+    c.fillStyle = top; c.beginPath();
+    if (kind === 'shark') { c.moveTo(-L * .42, 0); c.lineTo(-L * .62, -H * 2.1); c.lineTo(-L * .54, -H * .1); c.lineTo(-L * .58, H * 1.1); c.closePath(); c.fill(); c.beginPath(); c.moveTo(L * .08, -H * .85); c.lineTo(-L * .06, -H * 2.2); c.lineTo(-L * .12, -H * .8); c.fill();
+      c.beginPath(); c.moveTo(L * .18, H * .6); c.lineTo(L * .02, H * 1.7); c.lineTo(-L * .02, H * .7); c.fill(); if (/Hammer/.test(n)) { c.fillRect(L * .44, -H * .9, L * .06, H * 1.8); } c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 5; i++) c.fillRect(L * (.28 - i * .03), -H * .35, 1.5, H * .7); }
+    else { c.moveTo(-L * .42, 0); c.lineTo(-L * .62, -H * (kind === 'tuna' ? 1.9 : 1.6)); c.lineTo(-L * .52, 0); c.lineTo(-L * .62, H * (kind === 'tuna' ? 1.9 : 1.6)); c.closePath(); c.fill();   /* forked tail */
+      if (kind === 'tuna') { c.beginPath(); c.moveTo(L * .08, -H * .85); c.lineTo(-L * .02, -H * 1.9); c.lineTo(-L * .1, -H * .85); c.fill(); c.fillStyle = /Yellowfin/.test(n) ? '#f3c623' : '#c9b23a'; for (let i = 0; i < 6; i++) { const fx = -L * (.16 + i * .035); c.beginPath(); c.moveTo(fx, -H * .62 + i * H * .06); c.lineTo(fx - L * .025, -H * .85 + i * H * .06); c.lineTo(fx - L * .03, -H * .55 + i * H * .06); c.fill(); c.beginPath(); c.moveTo(fx, H * .62 - i * H * .06); c.lineTo(fx - L * .025, H * .85 - i * H * .06); c.lineTo(fx - L * .03, H * .55 - i * H * .06); c.fill(); }
+        c.fillStyle = /Yellowfin/.test(n) ? '#f3c623' : top; c.beginPath(); c.moveTo(L * .2, H * .2); c.quadraticCurveTo(L * .0, H * .5, -L * .14, H * .25); c.lineTo(L * .14, H * .1); c.fill(); }
+      else if (kind === 'marlin') { c.beginPath(); c.moveTo(L * .5, -H * .1); c.lineTo(L * .82, -H * .25); c.lineTo(L * .5, H * .05); c.fill(); c.beginPath(); c.moveTo(L * .3, -H * .9); c.quadraticCurveTo(L * .2, -H * (n === 'Sailfish' ? 4 : 2.4), -L * .05, -H * .9); c.fill(); c.strokeStyle = 'rgba(160,200,255,.5)'; c.lineWidth = 1.2; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(L * (.25 - i * .07), -H * .8); c.lineTo(L * (.25 - i * .07), H * .3); c.stroke(); } }
+      else { c.beginPath(); c.moveTo(L * .1, -H * .9); c.lineTo(-L * .05, -H * 1.5); c.lineTo(-L * .15, -H * .8); c.fill(); c.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(L * (.3 - (i % 7) * .09), -H * (.2 + (i / 7 | 0) * .35), Math.max(1, L * .012), 0, TAU); c.fill(); } } }
+    c.fillStyle = '#111'; c.beginPath(); c.arc(L * .4, -H * .2, Math.max(1.5, L * .022), 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(L * .405, -H * .23, Math.max(.6, L * .007), 0, TAU); c.fill(); c.restore(); }
   function leap(c, fh) { const k1 = 1 - st.jump / 1.2, [x, y, k] = P(fh.x, fh.z), L = (.9 + Math.cbrt(fh.w) * .4) * k, h = Math.sin(k1 * Math.PI) * L * 1.1;
     c.save(); c.translate(x, y - h); c.rotate(-.9 + k1 * 1.8); c.fillStyle = fh.sp.c; c.beginPath(); c.ellipse(0, 0, L / 2, L / 7, 0, 0, TAU); c.fill(); c.fillStyle = '#e9f0f6'; c.beginPath(); c.ellipse(0, L / 18, L / 2.2, L / 16, 0, 0, Math.PI); c.fill();
     c.fillStyle = fh.sp.c; c.beginPath(); c.moveTo(-L / 2, 0); c.lineTo(-L * .72, -L / 5); c.lineTo(-L * .72, L / 5); c.fill(); if (/marlin|Sailfish/.test(fh.sp.n)) { c.strokeStyle = fh.sp.c; c.lineWidth = Math.max(1.5, L * .03); c.beginPath(); c.moveTo(L / 2, -2); c.lineTo(L * .85, -6); c.stroke(); }
@@ -1087,6 +1101,8 @@ const fish = (() => {
       st.pads.forEach(([u, z]) => { const [x, y, k] = P(u * z, z); c.fillStyle = '#2e8f4a'; c.beginPath(); c.ellipse(x, y, .7 * k, .2 * k, 0, .35, TAU - .35); c.lineTo(x, y); c.fill(); }); }
     st.fish.slice().sort((a, b) => b.z - a.z).forEach(fh => { if (fh === st.hooked && st.jump > 0) return; fishD(c, fh, fh === st.hooked ? .9 : (sea() ? .35 : .5) + .2 * Math.sin(G.t * 1.3 + fh.z)); });
     if (st.hooked && st.jump > 0) leap(c, st.hooked);
+    else if (st.ph === 'fight' && st.hooked) { const fh = st.hooked, [x, y, k] = P(fh.x, fh.z), near = cl(1 - (fh.z - (sea() ? 6 : 3)) / (sea() ? 30 : 12), 0, 1);   /* up close you see it properly */
+      if (near > .05) { const L = (sea() ? 1 + Math.cbrt(fh.w) * .45 : .6 + fh.w * .16) * k * (1 + near * .6); art(c, fh.sp, x, y + L * .08, L, st.run < 0 ? -1 : 1, .35 + near * .6); c.strokeStyle = 'rgba(255,255,255,' + (.3 + near * .4) + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y + L * .1, L * .55, L * .08, 0, 0, TAU); c.stroke(); } }
     const aim = st.ph === 'ready' ? st.aim || 0 : st.ph === 'fight' ? (G.mode === 'motion' ? cl(MO.tx * 1.4, -1, 1) : st.steer) * .6 : Math.atan2(st.lx, st.lz) / AIM;
     const bend = st.ph === 'fight' ? st.ten * G.H * .08 : 0, hx = G.W * .62, hy = G.H + 6, tx = cx + aim * G.W * .3 + (st.ph === 'fight' ? (st.run === 2 ? 0 : st.run) * st.ten * 18 : 0), ty = G.H * .5 + bend;
     let fx = null, fy = null, fk = 0;
@@ -1115,6 +1131,10 @@ const fish = (() => {
       txt(c, Math.round(st.lz) + ' m' + (sea() ? ' / ' + M.line + ' m of line' : ''), fx || G.W / 2, (fy || G.H * .5) - 16, { s: 12, w: 800, sh: 1 }); hint(G.mode === 'motion' ? 'Tip the phone back to reel' : 'Hold to reel · let go to ease off', by + 36); }
     btns().forEach(b => { c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; rr(c, b.x, b.y, b.w, b.h, 14); c.stroke(); txt(c, b.t, b.x + b.w / 2, b.y + b.h / 2 + (b.t.length < 2 ? 9 : 5), { s: b.t.length < 2 ? 28 : 15, w: 800 }); });
     if (sea()) { const bx2 = G.W - 64; txt(c, st.kn.toFixed(0) + ' kn', bx2 + 25, G.H * .46 + 72, { s: 16, w: 900, c: '#ffd166', sh: 1 }); txt(c, 'BOAT', bx2 + 25, G.H * .46 - 10, { s: 10, w: 800, c: 'rgba(255,255,255,.8)', sh: 1 }); }
+    if (st.show) { const fh = st.show.fh, a = Math.min(1, st.show.t * 2, (2.6 - st.show.t) * 6 + .3), L = G.W * (sea() ? .86 : .6) * (sea() ? cl(.65 + Math.cbrt(fh.w) / 14, .65, 1) : cl(.55 + fh.w / 12, .55, 1));   /* the catch, held up for you to see */
+      c.fillStyle = 'rgba(0,10,20,' + .72 * a + ')'; c.fillRect(0, 0, G.W, G.H); const gl = c.createRadialGradient(G.W / 2, G.H * .5, 10, G.W / 2, G.H * .5, G.W * .7); gl.addColorStop(0, 'rgba(255,240,200,' + .35 * a + ')'); gl.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = gl; c.fillRect(0, 0, G.W, G.H);
+      c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; art(c, fh.sp, G.W / 2, G.H * .5 + Math.sin(G.t * 3) * 4, L, 1, a); c.restore();
+      txt(c, fh.sp.n, G.W / 2, G.H * .5 + L * .42, { s: 24, w: 900, c: 'rgba(255,209,102,' + a + ')', sh: 1 }); txt(c, (fh.w >= 100 ? Math.round(fh.w) : fh.w.toFixed(1)) + ' kg' + (M.n === 'Shark' ? ' · tagged and released' : sea() ? ' · brought aboard' : ''), G.W / 2, G.H * .5 + L * .42 + 26, { s: 15, w: 800, c: 'rgba(255,255,255,' + a + ')', sh: 1 }); }
     scoreHud(c, ['CATCH', (st.kg >= 100 ? Math.round(st.kg) : st.kg.toFixed(1)) + ' kg', '#ffd166'], ['TIME', st.clock ? Math.ceil(st.left) : 'practice', st.clock && st.left < 10 ? '#ff6b6b' : '#fff']); banner(c, st.ban); };
   g.test = { get st() { return st; }, cast, strike, recast, get M() { return M; } };
   return g;
@@ -1389,7 +1409,7 @@ function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'play') return open(g.id, { direct: true });
   if (t.act === 'how') return open(g.id);
   if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
-  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n + '.', 2000); return rewheel(); }
+  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n, 1400); return open(g.id, { direct: true }); }   /* picking a mode starts it */
   if (t.act === 'hist' || t.act === 'top') { const k = kids(t); if (!k.length) return toast(t.act === 'hist' ? 'No games yet at this level. Select Play.' : 'The Top 10 is empty. Be the first on it.', 2600); return enter(t); }
   if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
 function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
