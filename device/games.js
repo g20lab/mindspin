@@ -4,8 +4,8 @@
 const GAMES = (() => {
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const G = { diff: 1, cur: null, on: false, raf: 0, last: 0, W: 0, H: 0, dpr: 1, cv: null, c: null, mode: 'touch', ptr: null, hist: [], el: null, t: 0, panel: false };
-const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, pk: null, lastF: 0, hist: [], yaw: 0, yh: [] };
-const tiltBefore = ms => { const t = performance.now() - ms, h = MO.hist; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return h[i][1]; return h.length ? h[0][1] : MO.tx; };
+const MO = { seen: false, listening: false, b: 45, g: 0, b0: 45, g0: 0, tx: 0, ty: 0, px: 0, py: 0, pk: null, lastF: 0, hist: [], yaw: 0, yh: [] };
+const tiltBefore = ms => { const t = performance.now() - ms, h = MO.hist; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return h[i][1]; return h.length ? h[0][1] : MO.px; };
 
 /* ---------- sound and touch feedback ---------- */
 function gsnd(f) { try { audioInit(); if (AC) { if (AC.state === 'suspended') AC.resume(); f(); } } catch (e) {} }
@@ -45,7 +45,7 @@ function onMot(e) {
   const r = e.rotationRate; if (!r || r.alpha == null) return; MO.seen = true;
   const a = r.alpha || 0, b = r.beta || 0, g = r.gamma || 0, m = Math.hypot(a, b, g), t = performance.now();
   /* yaw: turning the phone left or right (around its long axis when held up, or its face axis when held flat), for pointing like a Wii remote */
-  const dt = MO.lt ? Math.min(.1, (t - MO.lt) / 1000) : 0; MO.lt = t; if (m < 200) { const yr = Math.abs(MO.b - 90) < 45 ? g : a; MO.yaw = cl((MO.yaw || 0) - yr * dt, -40, 40);   /* both axes: a positive rate is a turn to the left */ MO.yaw *= 1 - dt * .08; }
+  const dt = MO.lt ? Math.min(.1, (t - MO.lt) / 1000) : 0; MO.lt = t; if (m < 200) { const yr = Math.abs(MO.b - 90) < 45 ? g : a; MO.yaw = cl((MO.yaw || 0) - yr * dt, -40, 40);   /* both axes: a positive rate is a turn to the left */ MO.yaw *= 1 - dt * .03; }
   MO.yh.push([t, MO.yaw || 0]); if (MO.yh.length > 120) MO.yh.shift();
   if (MO.pk) {
     if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
@@ -60,9 +60,12 @@ function motionAsk(cb) {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ps.push(DeviceOrientationEvent.requestPermission()); } catch (e) {}
   Promise.all(ps.map(p => p.catch(() => 'denied'))).then(r => { if (r.includes('denied')) return cb(false); listen(); if (MO.seen) return cb(true); setTimeout(() => cb(MO.seen), 800); });
 }
-const recenter = () => { MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.yaw = 0; };
+const recenter = () => { MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
 /* where the phone was pointing just before a swing (the swing itself twists it) */
-const aimBefore = ms => { const t = performance.now() - ms; let y = MO.yaw || 0; for (let i = MO.yh.length - 1; i >= 0; i--) if (MO.yh[i][0] <= t) { y = MO.yh[i][1]; break; } return cl(y / 30 + tiltBefore(ms) * .7, -1, 1); };
+const yawBefore = ms => { const t = performance.now() - ms; let y = MO.yaw || 0; for (let i = MO.yh.length - 1; i >= 0; i--) if (MO.yh[i][0] <= t) { y = MO.yh[i][1]; break; } return cl(y / 28, -1, 1); };
+const aimBefore = ms => tiltBefore(ms);   /* the pointer just before a swing (the swing itself twists the phone) */
+/* twist: how much the wrist rolled during a swing, -1..1 (for hooks, curls and slices) */
+const twist = pk => cl((Math.abs(MO.b - 90) < 45 ? pk.g : pk.a) / Math.max(1, pk.m) * 1.6, -1, 1);
 /* Flick strength is measured against the player's own style: each game keeps a running estimate of a "normal" flick or swipe. */
 function calib(key, v, n0) { const k = 'gcal_' + key, c = store.get(k, null) || { v: n0, n: 0 }; const r = v / c.v; c.v = c.v * (c.n < 3 ? .7 : .93) + v * (c.n < 3 ? .3 : .07); c.n++; store.set(k, c); return r; }
 
@@ -94,10 +97,10 @@ const hockey = (() => {
   const S_ = (x, y) => [cx + x * s, cy + y * s];
   const g = { id: 'hockey', n: 'Air Hockey', hue: '#4ec3ff', ic: 'gpuck', line: 'Shoot the puck past a goalie, or play a full match.',
     modes: [{ n: 'Shootout', tag: 'Ten shots at a goalie. Pick a corner, bank it off the side wall, beat the save. The goalie gets quicker and smarter on Normal and Hard.',
-        how: { touch: 'Swipe the puck towards the goal: a faster swipe is a harder shot. Bounce it off the side walls to wrong-foot the goalie.', motion: 'Tilt to aim (the dotted line shows the shot, walls included), then flick the phone forward to fire.' },
+        how: { touch: 'Swipe the puck towards the goal: a faster swipe is a harder shot. Bounce it off the side walls to wrong-foot the goalie.', motion: 'Point the phone to aim, by turning it or tilting it (the dotted line shows the shot, walls included), then flick it forward to fire. A harder flick is a harder shot.' },
         best: { fmt: b => 'Best: ' + b + ' goals from 10', better: (a, b) => a > b } },
       { n: 'Match', tag: 'First to seven goals against the computer. Beat it and it comes back sharper next time.',
-        how: { touch: 'Drag your mallet with a finger and drive the puck into the goal at the top. Your mallet stays in your half.', motion: 'Tilt to glide your mallet: tip forward to attack, back to defend, side to side to cover the goal.' },
+        how: { touch: 'Drag your mallet with a finger and drive the puck into the goal at the top. Your mallet stays in your half.', motion: 'Tilt to glide your mallet: tip forward to attack, back to defend, side to side to cover the goal. When the puck reaches your mallet, flick the phone to smash it.' },
         best: { fmt: b => 'Highest level beaten: ' + b, better: (a, b) => a > b } }] };
   g.lay = () => { const top = 98, bot = 22, av = G.H - top - bot; s = Math.min((G.W - 30) / (2 * X), av / (2 * Y + .3)); cx = G.W / 2; cy = top + av / 2; bg = null; };
   const mStart = () => { GW = .36; bg = null; const lv = cl(Math.min(8, (store.get(bkey(g), 0) || 0) + 1) + [-1, 0, 2][G.diff], 1, 10);
@@ -177,7 +180,7 @@ const hockey = (() => {
   const SO = () => [{ re: .45, sp: .8, err: .3 }, { re: .32, sp: 1.15, err: .2 }, { re: .24, sp: 1.35, err: .15 }][G.diff], GY = -Y + RM + .07;
   function soStart() { GW = .54; bg = null; st = { so: true, n: 0, goals: 0, log: [], pk: null, ai: { x: 0, y: GY, vx: 0, vy: 0 }, trail: [], ban: mkBanner('Ten shots', '#9fe3ff', { d: 1.1, z: 32 }), ph: 'aim', t: 0, aim: -Math.PI / 2 }; soNew(); }
   function soNew() { st.pk = { x: rnd(-.55, .55), y: 1.15, vx: 0, vy: 0 }; st.ph = 'aim'; st.t = 0; st.trail = []; st.saved = false; st.err = rnd(-1, 1) * SO().err; if (G.mode === 'motion') recenter(); }
-  const soAim = () => G.mode === 'motion' ? -Math.PI / 2 + cl(MO.tx, -1, 1) * .95 : st.aim;
+  const soAim = () => G.mode === 'motion' ? -Math.PI / 2 + cl(MO.px, -1, 1) * .95 : st.aim;
   function soShoot(v, ang) { if (st.ph !== 'aim') return; st.pk.vx = Math.cos(ang) * v; st.pk.vy = Math.sin(ang) * v; st.ph = 'fly'; st.t = 0; st.react = SO().re; SFX.clack(1); buzz(12); }
   function fold(x) { const lo = -X + RP, hi = X - RP, w = hi - lo; let u = ((x - lo) % (2 * w) + 2 * w) % (2 * w); return lo + (u > w ? 2 * w - u : u); }
   function soEnd(res) { if (st.ph === 'done') return; st.ph = 'done'; st.t = 0; st.n++; st.log.push(res === 'goal');
@@ -200,7 +203,9 @@ const hockey = (() => {
   g.down = p => { if (!st.so) return mDown(p); st.sw = p; if (st.ph === 'aim') { const [px, py] = S_(st.pk.x, st.pk.y); st.aim = Math.atan2(py - p.y, px - p.x) || st.aim; } };
   g.move = p => { if (!st.so) return mMove(p); };
   g.up = (p, sw) => { if (!st.so) return mUp(p); if (G.mode !== 'touch' || st.ph !== 'aim' || sw.dy > -25 || sw.vy > -150) return; const ang = Math.atan2(sw.vy, sw.vx); if (ang > -.2 || ang < -Math.PI + .2) return; soShoot(cl(5 * calib('ahs_t', Math.hypot(sw.vx, sw.vy) / G.H, 2.5), 2, 8.5), ang); };
-  g.flick = pk => { if (st.so) soShoot(cl(5 * calib('ahs_m', pk.m, 500), 2, 8.5), soAim()); };
+  g.flick = pk => { if (st.so) return soShoot(cl(5 * calib('ahs_m', pk.m, 500), 2, 8.5), soAim());
+    const p = st.pk, me = st.me; if (!p || !me) return; const dx = p.x - me.x, dy = p.y - me.y, d = Math.hypot(dx, dy) || 1; if (d > (RP + RM) * 2.6) return;   /* match: flick to smash the puck when it's at your mallet */
+    const v = cl(7 * calib('ahm_m', pk.m, 500), 4, 13) + MO.px * 0; p.vx = dx / d * v + MO.px * 3; p.vy = dy / d * v; SFX.clack(1); buzz(18); };
   g.start = () => G.gm === 1 ? mStart() : soStart();
   g.step = dt => { if (!st) return; if (st.so) soStep(dt); else mStep(dt); };
   g.draw = c => { if (!st) return; if (!st.so) return mDraw(c); if (!bg || !bg.width) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H); const p = st.pk, n = st.trail.length;
@@ -226,7 +231,7 @@ const hoops = (() => {
     { n: 'Top of the key', d: 6.75, a: 0, p: 3 }, { n: 'Left wing', d: 6.75, a: -45, p: 3 }, { n: 'Right wing', d: 6.75, a: 45, p: 3 }, { n: 'Left corner', d: 6.75, a: -80, p: 3 }, { n: 'Right corner', d: 6.75, a: 80, p: 3 }];
   const g = { id: 'hoops', n: 'Hoops', hue: '#ff8a3d', ic: 'ghoop', line: 'Shoot from the free-throw line, the wings and the corners. Beat the clock.',
     tag: 'Shoot from ten real spots: free throws, elbows, the block, wings, the top of the key and both corner threes. Threes score three, swishes score extra, three in a row sets you on fire.',
-    how: { touch: 'Flick the ball up towards the hoop: a faster flick throws further, an angled one aims. Tap the spot name at the bottom to move around the court.', motion: 'Hold the phone like a ball and flick it up and forward. Tilt left or right to aim. Tap the spot name at the bottom to move around the court.' },
+    how: { touch: 'Flick the ball up towards the hoop: a faster flick throws further, an angled one aims. Tap the spot name at the bottom to move around the court.', motion: 'Hold the phone like a ball, point it at the hoop (turn or tilt it to aim), then flick it up and forward: a harder flick throws further. Tap the spot name at the bottom to move around the court.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
   g.lay = () => { f0 = Math.min(G.W * 1.3, G.H * .74); hor = G.H * .5; cxs = G.W / 2; setZoom(); bg = null; };
   function setZoom() { if (!st) { f = f0; return; } f = f0 * Math.sqrt((st.sp.d + 1.25) / 4.75); }
@@ -249,7 +254,7 @@ const hoops = (() => {
   g.up = (p, sw) => { if (!st.sw || !st.ready || G.mode !== 'touch') return; const [bx, by, bs] = P3(st.ready.x, st.ready.y, st.ready.z);
     if (Math.hypot(st.sw.x - bx, st.sw.y - by) > bs * RB * 3.2 + 30 || sw.dy > -30 || sw.vy > -200) return; st.sw = null;
     launch(calib('hoops_t', -sw.vy / G.H, 2.6), Math.atan2(sw.vx, -sw.vy) * .4); };
-  g.flick = pk => launch(calib('hoops_m', pk.m, 520), MO.tx * .32);
+  g.flick = pk => launch(calib('hoops_m', pk.m, 520), aimBefore(220) * .32);
   function score(b) { b.scored = true; st.made++; st.streak++; let pts = b.sp.p; const sw = !b.rim && !b.board; if (sw) pts++; const fire = st.streak >= 3; if (fire) pts *= 2;
     st.sc += pts; st.net = 1; SFX.swish(); if (sw || b.sp.p === 3) SFX.cheer(.5); buzz(20);
     st.ban = mkBanner((b.sp.p === 3 ? 'THREE! ' : sw ? 'SWISH! ' : '') + '+' + pts, fire ? '#ff6b3d' : '#ffd166', { d: 1, z: 36, y: G.H * .3, sub: fire ? 'ON FIRE ×2' : st.streak === 2 ? 'One more for fire' : '' }); }
@@ -313,7 +318,7 @@ const hoops = (() => {
     sorted.filter(b => b.z > hz + .3).forEach(b => ball(c, b)); board(c); sorted.filter(b => b.z > hz && b.z <= hz + .3).forEach(b => ball(c, b));
     rim(c, false); net(c); rim(c, true); sorted.filter(b => b.z <= hz).forEach(b => ball(c, b));
     if (st.ready) { ball(c, st.ready);
-      if (G.mode === 'motion' && !st.over) { const r = st.ready, ang = Math.atan2(st.hx - r.x, hz - r.z) + MO.tx * .32 * (4.2 / Math.max(3.5, hz)); c.fillStyle = 'rgba(255,255,255,.55)';
+      if (G.mode === 'motion' && !st.over) { const r = st.ready, ang = Math.atan2(st.hx - r.x, hz - r.z) + MO.px * .32 * (4.2 / Math.max(3.5, hz)); c.fillStyle = 'rgba(255,255,255,.55)';
         for (let i = 1; i < 9; i++) { const d = i * .3, p = P3(r.x + Math.sin(ang) * d, r.y + d * 1.1 - d * d * .14, r.z + Math.cos(ang) * d); c.globalAlpha = 1 - i / 9; c.beginPath(); c.arc(p[0], p[1], 3, 0, TAU); c.fill(); } c.globalAlpha = 1; } }
     c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, G.W / 2 - 120, G.H - 56, 240, 38, 19); c.fill(); txt(c, '‹', G.W / 2 - 104, G.H - 37, { s: 22, w: 800, c: 'rgba(255,255,255,.7)' }); txt(c, '›', G.W / 2 + 104, G.H - 37, { s: 22, w: 800, c: 'rgba(255,255,255,.7)' });
     txt(c, st.sp.n + ' · ' + st.sp.p + ' pts', G.W / 2, G.H - 37, { s: 14, w: 800, c: st.sp.p === 3 ? '#ffd166' : '#fff' });
@@ -336,7 +341,7 @@ const derby = (() => {
   const fence = sp => 400 - 72 * Math.pow(Math.min(1, Math.abs(sp) / 45), 1.6);
   const g = { id: 'derby', n: 'Home Run Derby', hue: '#6fcf6f', ic: 'gball', line: 'Ten outs to hit as many home runs as you can.',
     tag: 'Fastballs, changeups, curves and sliders. Any swing that isn’t a home run is an out, and so is a called strike. Ten outs.',
-    how: { touch: 'Tap the moment the ball reaches the plate, on the ball itself. Tap under it to lift it, over it to drive it low.', motion: 'Hold the phone like a bat handle and swing it when the ball arrives. Swing early to pull it, late to go the other way.' },
+    how: { touch: 'Tap the moment the ball reaches the plate, on the ball itself. Tap under it to lift it, over it to drive it low.', motion: 'Hold the phone like a bat handle and swing it when the ball arrives. Swing harder to hit it further; tip the phone up for an uppercut, down to drive it low. Swing early to pull it, late to go the other way.' },
     best: { fmt: b => 'Best: ' + b + ' home runs', better: (a, b) => a > b } };
   g.lay = () => { f = Math.min(G.W * 1.65, G.H * .95); hor = G.H * .46; cxs = G.W / 2; fo = G.W * 1.15; bg = null; bgF = null; };
   g.start = () => { st = { outs: 0, hr: 0, long: 0, ph: 'wait', t: 1.2, p: null, sw: null, swA: 0, ts: [.52, .62, .74][G.diff], ban: null, fl: null, last: '', pitches: 0, log: [] }; };
@@ -344,18 +349,18 @@ const derby = (() => {
     const tx = strike ? rnd(-.19, .19) : rnd(.27, .45) * (Math.random() < .5 ? -1 : 1), ty = strike ? rnd(.55, 1.05) : (Math.random() < .5 ? rnd(.2, .42) : rnd(1.15, 1.35));
     const ax = rnd(...k.ax), ay = rnd(...k.ay), x0 = -.35, y0 = 1.78, T = PZ / V;
     return { k, mph, x: x0, y: y0, z: PZ, vx: (tx - x0) / T - .5 * ax * T, vy: (ty - y0) / T - .5 * (ay - 9.8) * T, vz: -V, ax, ay, T, t: 0, tx, ty, strike: Math.abs(tx) < .25 && ty > .48 && ty < 1.12 }; }
-  function swing(how, tapY) {
+  function swing(how, tapY, pk) {
     if (st.sw || (st.ph !== 'pitch' && !(st.ph === 'windup' && st.t < .3))) return; st.sw = { t: st.ph === 'pitch' ? st.p.t : -1, a: 0 }; SFX.whoosh(); buzz(8);
     if (st.ph !== 'pitch') return result('whiff', 'Way too early');
     const p = st.p, tc = p.t + .15 * st.ts, e = tc - p.T, W = [.095, .075, .06][G.diff], reach = Math.abs(p.tx) < .55 && p.ty > .22 && p.ty < 1.4;
     let dy = 0; if (how === 'touch') { const ps = P3(p.tx, p.ty, 0); dy = (tapY - ps[1]) / (f * .55 / -Z0); }
     if (Math.abs(e) > W || !reach || Math.abs(dy) > .8) { st.pend = { kind: 'whiff', at: p.T, msg: !reach ? 'Couldn’t reach it' : Math.abs(dy) > .8 ? (dy > 0 ? 'Swung under it' : 'Swung over it') : e < 0 ? 'Too early' : 'Too late' }; return; }
-    const q = 1 - Math.abs(e) / W, qv = 1 - Math.min(1, Math.abs(dy) / .8), Q = how === 'touch' ? q * .65 + qv * .35 : q * .9 + rnd(0, .1);
-    const la = how === 'touch' ? 24 + dy * 48 + rnd(-5, 5) : 24 + rnd(-13, 13) + (1 - q) * rnd(-15, 15), ev = 60 + 53 * Math.pow(Q, .85) + (p.mph - 85) * .25 + rnd(-2.5, 2.5), sp = e / W * 50 + rnd(-4, 4);
+    const q = 1 - Math.abs(e) / W, qv = 1 - Math.min(1, Math.abs(dy) / .8), pw = pk ? cl((calib('derby_m', pk.m, 520) - .55) / .7, 0, 1) : 1, Q = how === 'touch' ? q * .65 + qv * .35 : q * .62 + pw * .38;   /* motion: timing plus how hard you swing */
+    const la = how === 'touch' ? 24 + dy * 48 + rnd(-5, 5) : 22 + cl(-MO.py, -1, 1) * 22 + rnd(-6, 6) + (1 - q) * rnd(-12, 12),   /* tip the phone up for an uppercut, down to chop it */ ev = 60 + 53 * Math.pow(Q, .85) + (p.mph - 85) * .25 + rnd(-2.5, 2.5), sp = e / W * 50 + rnd(-4, 4);
     st.pend = { kind: 'hit', at: Math.max(p.t, tc), la, ev, sp };
   }
   g.down = p => { if (G.mode === 'touch') swing('touch', p.y); };
-  g.flick = pk => swing('motion');
+  g.flick = pk => swing('motion', 0, pk);
   function fly(ev, la, sp) {   // the ball's flight with air drag and backspin lift; returns its path and where it lands
     const v = ev * .447, r = Math.PI / 180; let vx = v * Math.cos(la * r) * Math.sin(sp * r), vy = v * Math.sin(la * r), vz = v * Math.cos(la * r) * Math.cos(sp * r), x = 0, y = .9, z = 0, t = 0;
     const pts = [], fd = fence(sp) / 3.281; let atWall = null;
@@ -458,7 +463,7 @@ const pens = (() => {
   const toGoal = (sx, sy) => { const d = GZ - Z0; return [(sx - cxs) * d / f, Y0 + (hor - sy) * d / f]; };
   const g = { id: 'pens', n: 'Penalty Shootout', hue: '#5fd38d', ic: 'ggoal', line: 'Five kicks each against the computer. Score, then save.',
     tag: 'Five penalties each, then sudden death. You take one, then you go in goal for theirs.',
-    how: { touch: 'Shooting: swipe from the ball towards the goal; a faster swipe goes higher, and a curved swipe bends the ball. Saving: tap where you want to dive.', motion: 'Shooting: aim by tilting the phone, then flick it to strike; flick too hard and it flies over. Saving: tilt hard left or right to dive, tipped back to go high.' },
+    how: { touch: 'Shooting: swipe from the ball towards the goal; a faster swipe goes higher, and a curved swipe bends the ball. Saving: tap where you want to dive.', motion: 'Shooting: point the phone where you want it to go (tip it up for height), then flick it to strike; roll your wrist as you flick to bend it, and flick too hard and it flies over. Saving: tilt hard left or right to dive, tipped back to go high.' },
     best: { fmt: b => 'Shootouts won: ' + b, better: (a, b) => a > b } };
   g.lay = () => { f = Math.min(G.W * 1.7, G.H * .95); hor = G.H * .4; cxs = G.W / 2; bg = null; };
   const KEEP = () => ({ x: 0, y: 1.25, tx: 0, ty: 1.25, go: false, t: 0 });
@@ -474,7 +479,7 @@ const pens = (() => {
   g.up = (p, sw) => { if (st.turn !== 'shoot' || G.mode !== 'touch' || st.ph !== 'aim' || !st.sw) return; const [bx, by, bs] = P3(0, BR, 0);
     if (Math.hypot(st.sw.x - bx, st.sw.y - by) > bs * BR * 4 + 40 || sw.dy > -25) return; const u = -sw.vy / G.H, a = Math.atan2(sw.dx, -sw.dy);
     strike(Math.tan(cl(a, -1.2, 1.2)) * 6.2, (u - .9) * 1.3, cl(18 + u * 4.5, 17, 32), cl(sw.curve, -.4, .4) * 24); };
-  g.flick = pk => { if (st.turn === 'shoot' && st.ph === 'aim') { const r = calib('pens_m', pk.m, 520), over = Math.max(0, r - 1.55) * 2.2; strike(MO.tx * 4.4, cl(1.2 + MO.ty * 1.6, .15, 2.6) + over, cl(20 + r * 6, 16, 32), 0); }
+  g.flick = pk => { if (st.turn === 'shoot' && st.ph === 'aim') { const r = calib('pens_m', pk.m, 520), over = Math.max(0, r - 1.55) * 2.2; strike(aimBefore(200) * 4.4, cl(1.2 + MO.py * 1.6, .15, 2.6) + over, cl(20 + r * 6, 16, 32), cl(twist(pk) * 12, -9.6, 9.6)); }   /* point to aim, flick to strike, roll your wrist to bend it */
     else if (st.turn === 'save' && !st.kp.go) dive(MO.tx * 3.6, 1.05 + MO.ty * 1.4); };
   function dive(x, y) { const kp = st.kp; if (kp.go) return; Object.assign(kp, { tx: cl(x, -3.5, 3.5), ty: cl(y, .2, 2.4), go: true, t: 0 }); SFX.whoosh(); }
   function rec(goal) { (st.turn === 'shoot' ? st.me : st.cpu).push(goal); const m = st.me.filter(Boolean).length, c = st.cpu.filter(Boolean).length, nm = st.me.length, nc = st.cpu.length;
@@ -533,7 +538,7 @@ const pens = (() => {
       const gr = c.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#b9c0c8'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
       c.fillStyle = '#1d1f22'; for (let i = 0; i < 5; i++) { const a = b.spin + i * TAU / 5; c.beginPath(); c.arc(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .2, 0, TAU); c.fill(); } c.beginPath(); c.arc(x, y, r * .22, 0, TAU); c.fill(); };
     const behind = b.z > GZ - .15; if (behind) ballD(); keeper(c); if (!behind) ballD(); shooter(c);
-    if (st.turn === 'shoot' && st.ph === 'aim' && G.mode === 'motion') { const [rx, ry] = P3(MO.tx * 4.4, cl(1.2 + MO.ty * 1.6, .15, 2.6), GZ); c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.beginPath(); c.arc(rx, ry, 12, 0, TAU); c.moveTo(rx - 18, ry); c.lineTo(rx + 18, ry); c.moveTo(rx, ry - 18); c.lineTo(rx, ry + 18); c.stroke(); }
+    if (st.turn === 'shoot' && st.ph === 'aim' && G.mode === 'motion') { const [rx, ry] = P3(MO.px * 4.4, cl(1.2 + MO.py * 1.6, .15, 2.6), GZ); c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.beginPath(); c.arc(rx, ry, 12, 0, TAU); c.moveTo(rx - 18, ry); c.lineTo(rx + 18, ry); c.moveTo(rx, ry - 18); c.lineTo(rx, ry + 18); c.stroke(); }
     if (st.ph === 'aim' && st.turn === 'shoot') txt(c, G.mode === 'motion' ? 'Aim with the phone, then flick to shoot' : 'Swipe from the ball to shoot', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' });
     if (st.turn === 'save' && st.ph === 'run' && !st.kp.go) txt(c, G.mode === 'motion' ? 'Tilt hard to dive' : 'Tap where to dive', G.W / 2, G.H - 40, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' });
     const dots = (arr, x, a) => { const n = Math.max(5, arr.length); for (let i = 0; i < n; i++) { const v = arr[i], cx2 = a === 'left' ? x + i * 14 : x - i * 14; c.beginPath(); c.arc(cx2, 92, 5, 0, TAU); c.fillStyle = v == null ? 'rgba(255,255,255,.18)' : v ? '#4cd471' : '#ff5c5c'; c.fill(); } };
@@ -549,7 +554,7 @@ const bowl = (() => {
   const PO = (x, y, z) => { const Yc = y - CYc, Zc = z - st.camZ, zc = Math.max(.1, Zc * Math.cos(PHc) - Yc * Math.sin(PHc)), yc = Yc * Math.cos(PHc) + Zc * Math.sin(PHc); return [G.W / 2 + f * x / zc, G.H * .43 - f * yc / zc, f / zc]; };
   const g = { id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, real scoring.',
     tag: 'A full game of ten frames with strikes, spares and the tenth-frame bonus. The pocket is just right of the head pin.',
-    how: { touch: 'Slide the ball left or right to line up, then swipe up to roll. Swipe faster for speed; curve your swipe to hook the ball.', motion: 'Line up with your finger, then swing the phone forward like a bowling arm. Tilt to aim; twist your wrist as you swing to hook it.' },
+    how: { touch: 'Slide the ball left or right to line up, then swipe up to roll. Swipe faster for speed; curve your swipe to hook the ball.', motion: 'Lean the phone left or right to step along the line, turn it to aim at the pins, then swing it forward like a bowling arm. Swing harder for speed; roll your wrist as you let go to hook it.' },
     best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } };
   g.lay = () => { f = G.W * 1.55; };
   const PINS = () => { const out = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) out.push({ x: (i - r / 2) * .3048, z: LZ + r * .264, vx: 0, vz: 0, up: true, gone: false, fall: 0, fd: 0, x0: (i - r / 2) * .3048, z0: LZ + r * .264, hit: false }); return out; };
@@ -559,7 +564,7 @@ const bowl = (() => {
   g.move = p => { if (!st.drag || st.ph !== 'aim') return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
   g.up = (p, sw) => { if (!st.drag || st.ph !== 'aim') return; st.drag = null; if (G.mode !== 'touch' || sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
     throwBall(cl(5.5 + u * 1.5, 5.5, 10.5), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][G.diff], cl(sw.curve, -.4, .4) * 5); };
-  g.flick = pk => { if (st.ph !== 'aim') return; const r = calib('bowl_m', pk.m, 480); throwBall(cl(5.5 + 3.2 * r, 5.5, 10.5), tiltBefore(380) * .025, 0); };   /* the aim is the tilt from before the swing began; the swing itself twists the phone */
+  g.flick = pk => { if (st.ph !== 'aim') return; const r = calib('bowl_m', pk.m, 480); throwBall(cl(5.5 + 3.2 * r, 5.5, 10.5), yawBefore(380) * .03, cl(twist(pk) * 2.2, -2, 2)); };   /* the aim is the tilt from before the swing began; the swing itself twists the phone */
   function coll(a, ra, ma, b, rb, mb, e) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = ra + rb; if (d >= R || d === 0) return 0; const nx = dx / d, nz = dz / d, ov = R - d, tm = ma + mb;
     a.x -= nx * ov * mb / tm; a.z -= nz * ov * mb / tm; b.x += nx * ov * ma / tm; b.z += nz * ov * ma / tm; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
     const j = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return -rv; }
@@ -587,6 +592,7 @@ const bowl = (() => {
     st.ban = mkBanner(msg, col, { d: 1.5, y: G.H * .3 }); st.ph = 'sweep'; st.t = 1.6; st.after = next ? 'next' : reset ? 'reset' : 'keep'; }
   g.step = dt => {
     if (!st) return; stepBanner(st, dt); const b = st.ball;
+    if (G.mode === 'motion' && st.ph === 'aim' && !st.drag && Math.abs(MO.tx) > .18) st.bx = cl(st.bx + (MO.tx - Math.sign(MO.tx) * .18) * dt * .38, -.44, .44);   /* lean the phone to step along the line */
     const tgtZ = b && st.ph === 'roll' ? Math.min(10.2, b.z - 4) : st.ph === 'sweep' ? 10.2 : -3; st.camZ = lerp(st.camZ, Math.max(-3, tgtZ), Math.min(1, dt * (st.ph === 'aim' ? 4 : 2.2)));
     if (st.ph === 'sweep') { st.t -= dt; if (st.t <= 0) { const a = st.after; st.ball = null; st.ph = 'aim';
         if (a === 'next') { st.frame++; st.roll = 0; st.pins = PINS(); if (st.frame >= 10 && !st.ended) { st.ended = true; const tot = frames(st.rolls)[9].s; G.end({ head: tot + ' points', sub: st.rolls.filter((v, i) => v === 10).length + ' strikes', score: tot }); } }
@@ -631,7 +637,7 @@ const bowl = (() => {
     const ro = b.rot || 0; c.fillStyle = 'rgba(10,0,20,.8)'; [[0, -.45], [-.18, -.15], [.18, -.15]].forEach(([dx, dy]) => { const yy = y + (dy * Math.cos(ro)) * r, vis = Math.cos(ro) > -.2; if (vis) { c.beginPath(); c.arc(x + dx * r, yy, r * .1, 0, TAU); c.fill(); } }); }
   g.draw = c => { if (!st) return; st.shake = Math.max(0, (st.shake || 0) - 1 / 30); c.save(); if (st.shake) c.translate(rnd(-1, 1) * st.shake * 7, rnd(-1, 1) * st.shake * 5); lane(c); const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null);
     const items = st.pins.filter(p => !p.gone).map(p => ({ z: p.z, d: () => pin(c, p) })); if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
-    if (st.ph === 'aim') { const a = PO(st.bx, 0, .5), q = PO(st.bx + (G.mode === 'motion' ? MO.tx * .055 * 18 : 0), 0, LZ); c.setLineDash([4, 8]); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
+    if (st.ph === 'aim') { const a = PO(st.bx, 0, .5), q = PO(st.bx + (G.mode === 'motion' ? (MO.yaw || 0) / 28 * .03 * 18 : 0), 0, LZ); c.setLineDash([4, 8]); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
       txt(c, G.mode === 'motion' ? 'Slide to line up · swing the phone to roll' : 'Slide to line up · swipe up to roll', G.W / 2, G.H - 36, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' }); }
     const F = frames(st.rolls), w = (G.W - 16) / 10, y0 = 52; c.font = FONT(700, 11);
     F.forEach((fr, i) => { const x = 8 + i * w; c.fillStyle = i === st.frame ? 'rgba(192,139,255,.28)' : 'rgba(255,255,255,.07)'; c.fillRect(x + 1, y0, w - 2, 44); c.strokeStyle = 'rgba(255,255,255,.18)'; c.strokeRect(x + 1, y0, w - 2, 44);
@@ -712,7 +718,7 @@ const toss = (() => {
   const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
   const g = { id: 'toss', n: 'Paper Toss', hue: '#9fd3ff', ic: 'gtoss', line: 'Flick crumpled paper into the bin. Mind the fan.',
     tag: 'Flick paper balls into the bin across the office. Tap the fan to switch the wind on, up or round the other side, and drag the bin wherever you want it. On Normal and Hard the fan comes on by itself. Three misses and you’re out.',
-    how: { touch: 'Swipe the paper up towards the bin. Angle your swipe to aim into the wind.', motion: 'Tilt to aim into the wind, then flick the phone forward like a gentle toss.' },
+    how: { touch: 'Swipe the paper up towards the bin. Angle your swipe to aim into the wind.', motion: 'Point the phone to aim into the wind (turn or tilt it), then flick it forward like a gentle toss.' },
     best: { fmt: b => 'Best: ' + b + ' in the bin', better: (a, b) => a > b } };
   g.lay = () => { f = Math.min(G.W * 1.6, G.H * .9); hor = G.H * .4; cxs = G.W / 2; bg = null; };
   const READY = () => ({ x: 0, y: 1.15, z: -.15, rot: 0 });
@@ -731,7 +737,7 @@ const toss = (() => {
     st.sw = p; };
   g.move = p => { if (!st.drag) return; const sy = Math.max(hor + 6, p.y), d = f * Y0 / (sy - hor); st.dist = cl(d + Z0, 1.5, 5.5); st.bx = cl((p.x - cxs) * d / f, -1.3, 1.3); st.binMoved = true; };
   g.up = (p, sw) => { if (st.drag) { st.drag = false; SFX.thud(.3); return; } if (!st.sw || G.mode !== 'touch' || sw.dy > -30 || sw.vy > -200) return; st.sw = null; launch(calib('toss_t', -sw.vy / G.H, 2.4), Math.atan2(sw.vx, -sw.vy) * .55); };
-  g.flick = pk => launch(calib('toss_m', pk.m, 480), MO.tx * .5);
+  g.flick = pk => launch(calib('toss_m', pk.m, 480), aimBefore(220) * .5);
   function done(ok) { st.balls = []; if (ok) { st.made++; SFX.cheer(.55); buzz(25); st.ban = mkBanner(['Nice!', 'In!', 'Swish!', 'Perfect!'][st.made % 4], '#ffd166', { d: 1, z: 40, sub: st.made + ' in' }); newRound(); }
     else { st.miss++; SFX.groan(); st.ban = mkBanner('Missed', '#ff9a9a', { d: 1, z: 36, sub: (3 - st.miss) + ' miss' + (3 - st.miss === 1 ? '' : 'es') + ' left' });
       if (st.miss >= 3) { st.over = true; setTimeout(() => G.end({ head: st.made + ' in the bin', sub: st.made >= 10 ? 'Office champion.' : 'The fan wins this time.', score: st.made }), 1100); } else st.ready = READY(); } }
@@ -774,7 +780,7 @@ const toss = (() => {
     bin(c, false); st.balls.filter(b => b.in).forEach(b => paper(c, b)); bin(c, true); st.balls.filter(b => !b.in).forEach(b => paper(c, b)); if (st.ready) paper(c, st.ready);
     const wl = st.wind ? (st.wind > 0 ? 'Wind →  ' : 'Wind ←  ') + Math.abs(st.wind).toFixed(1) : 'No wind';
     if (st.hint > 0 && !st.over) { st.hint -= 1 / 60; txt(c, 'Tap the fan for wind · drag the bin to move it', G.W / 2, G.H - 30, { s: 12, w: 600, c: 'rgba(255,255,255,.85)', sh: 1 }); } txt(c, wl, G.W / 2, 108, { s: 15, w: 800, c: st.wind ? '#9fd3ff' : 'rgba(255,255,255,.7)', sh: 1 });
-    if (st.ready && G.mode === 'motion') { const a = P3(Math.sin(MO.tx * .5) * 1.2, .02, st.ready.z + Math.cos(MO.tx * .5) * 1.2), b = P3(0, .02, .4); c.strokeStyle = 'rgba(255,209,102,.7)'; c.setLineDash([4, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(a[0], a[1]); c.stroke(); c.setLineDash([]); }
+    if (st.ready && G.mode === 'motion') { const a = P3(Math.sin(MO.px * .5) * 1.2, .02, st.ready.z + Math.cos(MO.px * .5) * 1.2), b = P3(0, .02, .4); c.strokeStyle = 'rgba(255,209,102,.7)'; c.setLineDash([4, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(a[0], a[1]); c.stroke(); c.setLineDash([]); }
     scoreHud(c, ['IN THE BIN', st.made, '#ffd166'], ['MISSES', st.miss + ' / 3', st.miss === 2 ? '#ff8a8a' : '#fff']); banner(c, st.ban); };
   g.test = { get st() { return st; }, launch };
   return g;
@@ -785,14 +791,14 @@ const darts = (() => {
   const SEG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], RBD = .2255; let s = 1000, cx = 0, cy = 0, bg = null, st = null;
   const g = { id: 'darts', n: 'Darts', hue: '#ff5c5c', ic: 'gdart', line: 'Eight rounds of three darts. Aim steady, throw clean.',
     tag: 'A real board with doubles, trebles and the bull. Your aim drifts the way a real hand does, so pick your moment. Eight rounds of three darts.',
-    how: { touch: 'Hold your finger on the screen and slide to aim (the sight sits above your finger). Lift to throw.', motion: 'Tilt the phone to aim, then flick it forward to throw. Too soft drops the dart low, too hard sends it high.' },
+    how: { touch: 'Hold your finger on the screen and slide to aim (the sight sits above your finger). Lift to throw.', motion: 'Point the phone at the board to aim (turn or tilt it, tip it up and down), then flick it forward to throw. Too soft drops the dart low, too hard sends it high.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
   g.lay = () => { s = Math.min(G.W * .47, G.H * .3) / RBD; cx = G.W / 2; cy = G.H * .45; bg = null; };
   g.start = () => { st = { round: 1, dart: 0, sc: 0, rsc: 0, stuck: [], fly: null, aim: [0, 0], touchAim: null, ban: mkBanner('Round 1', '#ffd6d6', { z: 30, d: 1 }), over: false, last: '' }; };
   function scoreAt(x, y) { const r = Math.hypot(x, y); if (r < .00635) return [50, 'Bull!']; if (r < .0159) return [25, 'Outer bull']; if (r > .170) return [0, 'Missed the board'];
     const a = (Math.atan2(x, y) * 180 / Math.PI + 360 + 9) % 360, n = SEG[Math.floor(a / 18)]; if (r > .099 && r < .107) return [n * 3, 'Treble ' + n]; if (r > .162) return [n * 2, 'Double ' + n]; return [n, String(n)]; }
   const sway = () => { const k = [.5, 1, 1.6][G.diff]; return [(Math.sin(G.t * 1.7) * .007 + Math.sin(G.t * 3.1 + 1) * .005) * k, (Math.sin(G.t * 1.3 + 2) * .007 + Math.sin(G.t * 2.7) * .004) * k]; };
-  function aimPt() { const w = sway(); if (G.mode === 'motion') return [MO.tx * .2 + w[0], MO.ty * .2 + w[1]]; const a = st.touchAim || [0, -.3]; return [a[0] + w[0], a[1] + w[1]]; }
+  function aimPt() { const w = sway(); if (G.mode === 'motion') return [MO.px * .2 + w[0], MO.py * .2 + w[1]]; const a = st.touchAim || [0, -.3]; return [a[0] + w[0], a[1] + w[1]]; }
   function throwAt(x, y) { if (st.fly || st.over || st.wait) return; st.fly = { x, y, t: 0 }; SFX.whoosh(); buzz(8); }
   g.down = p => { if (G.mode === 'touch') st.touchAim = [(p.x - cx) / s, (cy - (p.y - 80)) / s]; };
   g.move = p => { if (G.mode === 'touch' && st.touchAim) st.touchAim = [(p.x - cx) / s, (cy - (p.y - 80)) / s]; };
@@ -833,7 +839,7 @@ const skee = (() => {
   const RINGS = [[.07, 50], [.14, 40], [.21, 30], [.28, 20]], WC = .32, HOLES = [[-.25, .7], [.25, .7]];
   const g = { id: 'skee', n: 'Skee-Ball', hue: '#ffb35c', ic: 'gskee', line: 'Nine balls up the ramp and into the rings.',
     tag: 'Roll nine balls up the lane and off the ramp. The rings score 10 to 50, and the two little corner pockets are worth 100.',
-    how: { touch: 'Swipe the ball up the lane. Faster goes higher up the board; angle your swipe for the corner pockets.', motion: 'Hold the phone like the ball and bowl it forward with an underarm swing. Tilt to aim left or right.' },
+    how: { touch: 'Swipe the ball up the lane. Faster goes higher up the board; angle your swipe for the corner pockets.', motion: 'Hold the phone like the ball, point it at the rings, and bowl it forward with an underarm swing. A harder swing rolls further up the board.' },
     best: { fmt: b => 'Best: ' + b, better: (a, b) => a > b } };
   g.lay = () => { f = Math.min(G.W * 1.5, G.H * .85); hor = G.H * .3; cxs = G.W / 2; bg = null; };
   g.start = () => { st = { left: 9, sc: 0, ball: null, ban: null, lights: 0, over: false, log: [] }; };
@@ -841,7 +847,7 @@ const skee = (() => {
     st.ball = { t: 0, k, u: cl(u, -.6, .6), w, x0: 0, ph: 'lane' }; SFX.roll(.8); buzz(8); }
   g.down = p => { st.sw = p; };
   g.up = (p, sw) => { if (!st.sw || G.mode !== 'touch' || sw.dy > -40 || sw.vy > -200) return; st.sw = null; roll(calib('skee_t', -sw.vy / G.H, 2.3), Math.atan2(sw.vx, -sw.vy) * .22); };
-  g.flick = pk => roll(calib('skee_m', pk.m, 450), MO.tx * .1);
+  g.flick = pk => roll(calib('skee_m', pk.m, 450), aimBefore(300) * .1);
   function land(b) { let pts = 0, nm = ''; const { u, w } = b;
     if (w < -.02) { nm = 'Didn’t make the ramp'; } else if (w > .86 || Math.abs(u) > .38) { nm = 'Bounced out'; }
     else { const hole = HOLES.find(([hu, hw]) => Math.hypot(u - hu, w - hw) < .05); if (hole) { pts = 100; nm = '100!'; }
@@ -876,7 +882,7 @@ const skee = (() => {
       else if (b.ph === 'back') { const k = b.t / .9, q = Math.sin(k * Math.PI); pos = P3(b.u * .6 * q, .07 + .4 * q, lerp(.8, 1.7, q)); }
       else if (b.ph === 'drop') { const e = b.w >= -.02 && b.w <= .86 ? BP(b.u, b.w) : P3(b.u, .1, 1.6); pos = [e[0], e[1] + b.t * 20, e[2]]; rad = .045 * Math.max(0, 1 - b.t / .5); } }
     if (pos && rad > 0) { const r = Math.max(2, pos[2] * rad); const gr = c.createRadialGradient(pos[0] - r * .3, pos[1] - r * .35, r * .1, pos[0], pos[1], r); gr.addColorStop(0, '#fff5e8'); gr.addColorStop(1, '#a9773f'); c.fillStyle = gr; c.beginPath(); c.arc(pos[0], pos[1], r, 0, TAU); c.fill(); }
-    if (G.mode === 'motion' && !st.ball && !st.over) { const p = BP(Math.tan(MO.tx * .1) * 3.4, WC); c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 10, 0, TAU); c.stroke(); }
+    if (G.mode === 'motion' && !st.ball && !st.over) { const p = BP(Math.tan(MO.px * .1) * 3.4, WC); c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 10, 0, TAU); c.stroke(); }
     for (let i = 0; i < 9; i++) { c.fillStyle = i < st.left ? '#ffb35c' : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(G.W / 2 - 64 + i * 16, G.H - 30, 5, 0, TAU); c.fill(); }
     scoreHud(c, ['SCORE', st.sc, '#ffd166'], ['BALLS', st.left]); banner(c, st.ban); };
   g.test = { get st() { return st; }, roll };
@@ -905,7 +911,7 @@ const fish = (() => {
   g.start = () => { st = { left: 90, kg: 0, catches: [], fish: Array.from({ length: 10 }, newFish), ph: 'ready', lx: 0, lz: 8, fx0: 0, fz0: 0, bob: 0, t: 0, hooked: null, ten: .3, slack: 0, over: 0, ban: null, nib: 0, hold: false, aimT: 0, steer: 0, run: 0,
     pads: Array.from({ length: 6 }, () => [rnd(-.4, .4), rnd(5, 20)]) }; };
   /* where the phone points: turning it (the gyroscope's yaw) plus tilting it, both measured from when you re-levelled */
-  const aimNow = () => G.mode === 'motion' ? cl(MO.yaw / 30 + MO.tx * .7, -1, 1) : st.aimT;
+  const aimNow = () => G.mode === 'motion' ? MO.px : st.aimT;
   function cast(r, aim) { if (st.ph !== 'ready') return; const z = cl(4 + 11.5 * r + rnd(-.6, .6), 3.6, ZMAX - 1), a = cl(aim, -1, 1) * AIM;
     st.lz = z; st.lx = Math.tan(a) * z; st.ph = 'fly'; st.t = 0; st.fly = r; SFX.whoosh(); buzz(8); }
   function strike() { if (st.ph === 'bite') { st.ph = 'fight'; st.ten = .45; st.slack = 0; st.over = 0; st.hooked.stam = 1; st.run = 0; SFX.clack(.7); buzz(30); st.ban = mkBanner('Fish on!', '#7dffb0', { z: 34, d: .9, y: G.H * .2 }); }
@@ -1006,7 +1012,7 @@ const golf = (() => {
   ];
   const g = { id: 'golf', n: 'Mini Golf', hue: '#3fbf6f', ic: 'ggolf', line: 'Nine holes of putting, ending at the windmill.',
     tag: 'Nine holes: doglegs, bumpers, a narrow gate and a windmill to finish. Fewest strokes wins. Six strokes on a hole and you pick up.',
-    how: { touch: 'Touch the ball and pull back like a slingshot: the further you pull, the harder the putt. Let go to putt.', motion: 'Tilt left or right to turn your aim, then make a putting swing with the phone. A gentle swing is a gentle putt.' },
+    how: { touch: 'Touch the ball and pull back like a slingshot: the further you pull, the harder the putt. Let go to putt.', motion: 'Point the phone left or right to turn your aim, then make a putting swing with the phone. A gentle swing is a gentle putt.' },
     best: { fmt: b => 'Best round: ' + b + ' strokes', better: (a, b) => a < b } };
   g.lay = () => { s = Math.min((G.W - 24), (G.H - 140) / 1.6); ox = (G.W - s) / 2; oy = 110 + (G.H - 130 - 1.6 * s) / 2; bg = null; };
   const S_ = (x, y) => [ox + x * s, oy + y * s];
@@ -1021,7 +1027,7 @@ const golf = (() => {
   g.flick = pk => putt(cl(calib('golf_m', pk.m, 420) * 1.1, .15, 2.6), st.aim);
   function millSegs() { const m = st.h.mill; if (!m) return []; const a = G.t * 1.3; return [0, 1].map(k => { const t = a + k * Math.PI / 2; return [[m[0] - Math.cos(t) * m[2], m[1] - Math.sin(t) * m[2]], [m[0] + Math.cos(t) * m[2], m[1] + Math.sin(t) * m[2]]]; }); }
   g.step = dt => { if (!st) return; stepBanner(st, dt); const b = st.b;
-    if (G.mode === 'motion' && !moving() && !st.sunk) st.aim += MO.tx * 2.4 * dt;
+    if (G.mode === 'motion' && !moving() && !st.sunk) st.aim += MO.px * 2.4 * dt;
     if (st.sunk) { st.sunk += dt; if (st.sunk > 1.6) { st.card.push(st.strokes); st.total += st.strokes; if (st.i >= 8) { if (!st.over) { st.over = true; const par = HOLES.reduce((a, h) => a + h.par, 0), d = st.total - par;
           G.end({ head: st.total + ' strokes', sub: (d === 0 ? 'Level par' : d > 0 ? d + ' over par' : -d + ' under par') + ' · ' + st.card.join(' · '), score: st.total }); } } else hole(st.i + 1); } return; }
     const n = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / (R * .5))), h = dt / n, segs = st.segs.concat(millSegs());
@@ -1063,7 +1069,7 @@ const gallery = (() => {
   let st = null, bg = null, rows = [];
   const g = { id: 'gallery', n: 'Shooting Gallery', hue: '#ff6b6b', ic: 'ggun', line: 'A carnival cork-gun booth: tin ducks, pop-up plates, a golden duck.',
     tag: 'The carnival booth. Three rows of tin ducks slide past, plates pop up for a moment, and now and then a golden duck races by. Forty-five seconds, limited corks.',
-    how: { touch: 'Tap a target to shoot it, or slide your finger to aim (the sight sits above your finger) and lift to fire.', motion: 'Point the phone to move the sight: tilt left and right, tip it up and down. Flick it to fire.' },
+    how: { touch: 'Tap a target to shoot it, or slide your finger to aim (the sight sits above your finger) and lift to fire.', motion: 'Point the phone to move the sight, like a light gun: turn or tilt it left and right, tip it up and down. Flick it to fire.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
   const GD = () => [{ sp: .7, sway: 0, ammo: 32 }, { sp: 1, sway: .5, ammo: 26 }, { sp: 1.35, sway: 1.1, ammo: 22 }][G.diff];
   g.lay = () => { bg = null; rows = [G.H * .33, G.H * .47, G.H * .61]; };
@@ -1072,7 +1078,7 @@ const gallery = (() => {
     rows = [G.H * .33, G.H * .47, G.H * .61]; for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) st.ducks.push(duck(r, i * G.W / 4.2 + rnd(0, 20))); };
   const rowV = r => [70, -110, 85][r] * GD().sp;
   const sight = () => { const k = GD().sway, w = [(Math.sin(G.t * 1.9) * 9 + Math.sin(G.t * 3.3) * 5) * k, (Math.sin(G.t * 1.4 + 1) * 8 + Math.sin(G.t * 2.9) * 4) * k];
-    if (G.mode === 'motion') return [G.W / 2 + MO.tx * G.W * .5 + w[0], G.H * .47 - MO.ty * G.H * .32 + w[1]]; return st.aim ? [st.aim[0] + w[0], st.aim[1] + w[1]] : null; };
+    if (G.mode === 'motion') return [G.W / 2 + MO.px * G.W * .5 + w[0], G.H * .47 - MO.py * G.H * .32 + w[1]]; return st.aim ? [st.aim[0] + w[0], st.aim[1] + w[1]] : null; };
   function fire(x, y) { if (st.over || st.ammo <= 0 || st.left <= 0) return; st.ammo--; st.shots++; st.rec = 1; SFX.shot(); buzz(14);
     const tg = [...(st.gold ? [st.gold] : []), ...st.plates.filter(p => p.up > .6 && !p.hit), ...st.ducks.filter(d => !d.hit).sort((a, b) => b.row - a.row)];
     const hit = tg.find(t => { const ty = t.kind === 'plate' ? t.y : t.kind === 'gold' ? t.y : rows[t.row] - 14; return Math.abs(x - t.x) < t.w / 2 + 3 && Math.abs(y - ty) < (t.kind === 'plate' ? t.w / 2 : t.w * .42); });
@@ -1125,7 +1131,7 @@ const balloons = (() => {
   const HUES = [0, 30, 50, 120, 200, 260, 310];
   const g = { id: 'balloons', n: 'Balloon Darts', hue: '#ff7ac8', ic: 'gballoon', line: 'Pop the balloon wall at the carnival. Stars score big.',
     tag: 'A wall of balloons and fifteen darts. Every pop scores, star balloons score five times as much, and clearing the wall fills it up again.',
-    how: { touch: 'Slide your finger to aim (the sight sits above your finger) and lift to throw. Your aim drifts a little, so pick your moment.', motion: 'Point the phone to aim, then flick it forward to throw. Too soft and the dart drops low; too hard and it flies high.' },
+    how: { touch: 'Slide your finger to aim (the sight sits above your finger) and lift to throw. Your aim drifts a little, so pick your moment.', motion: 'Point the phone to aim (turn or tilt it, tip it up and down), then flick it forward to throw. Too soft and the dart drops low; too hard and it flies high.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
   const BD = () => [{ r: .5, sway: .5, v: .06 }, { r: .43, sway: 1, v: .12 }, { r: .36, sway: 1.6, v: .17 }][G.diff];
   g.lay = () => { cw = Math.min((G.W - 30) / cols, (G.H * .56) / rws); ox = (G.W - cw * cols) / 2; oy = Math.max(150, G.H * .19); bg = null; };
@@ -1133,7 +1139,7 @@ const balloons = (() => {
   g.start = () => { st = { darts: 15, sc: 0, pops: 0, ban: null, fly: null, stuck: [], parts: [], aim: null, over: false }; wall(); };
   const pos = b => [ox + (b.c + .5) * cw + Math.sin(G.t * 1.3 + b.ph) * 2, oy + (b.r + .5) * cw + Math.sin(G.t * 1.7 + b.ph) * 3];
   const sight = () => { const k = BD().sway, w = [(Math.sin(G.t * 1.7) * 7 + Math.sin(G.t * 3.1 + 1) * 5) * k, (Math.sin(G.t * 1.3 + 2) * 7 + Math.sin(G.t * 2.7) * 4) * k];
-    if (G.mode === 'motion') return [G.W / 2 + MO.tx * G.W * .55 + w[0], oy + rws * cw / 2 - MO.ty * G.H * .38 + w[1]]; return st.aim ? [st.aim[0] + w[0], st.aim[1] + w[1]] : null; };
+    if (G.mode === 'motion') return [G.W / 2 + MO.px * G.W * .55 + w[0], oy + rws * cw / 2 - MO.py * G.H * .38 + w[1]]; return st.aim ? [st.aim[0] + w[0], st.aim[1] + w[1]] : null; };
   function throwAt(x, y) { if (st.fly || st.over || st.darts <= 0) return; st.darts--; st.fly = { x, y, t: 0 }; SFX.whoosh(); buzz(8); }
   g.down = p => { if (G.mode === 'touch') st.aim = [p.x, p.y - 70]; };
   g.move = p => { if (G.mode === 'touch' && st.aim) st.aim = [p.x, p.y - 70]; };
@@ -1287,11 +1293,13 @@ G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null)
   ${rank >= 0 ? `<div class="gxini"><b>You made the Top 10 at #${rank + 1}!</b><div><input id="gxini" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ABC" value="${esc(ini)}"><button data-go="ini">Save initials</button></div></div>` : ''}${topHTML(g, rank)}${modeRow(g)}${diffRow()}
   <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${canMotion() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
-  MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35); MO.hist.push([t, MO.tx]); if (MO.hist.length > 90) MO.hist.shift();
+  MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
+  MO.px = cl(MO.tx + (MO.yaw || 0) / 28, -1, 1); MO.py = MO.ty;   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
+  MO.hist.push([t, MO.px]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
-  if (store.get('gpm', 'touch') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+  if (store.get('gpm', 'motion') === 'motion' && canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
