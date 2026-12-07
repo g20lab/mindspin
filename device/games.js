@@ -50,7 +50,7 @@ function onMot(e) {
   if (MO.pk) {
     if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
     else if (m < MO.pk.m * .55 || t - MO.pk.t0 > 170) { const pk = MO.pk; MO.pk = null;
-      if (t - MO.lastF > 420) { MO.lastF = t; if (G.on && !G.panel && G.mode === 'motion' && G.cur.flick) { G.cur.flick(pk); if (G.cur.recentre) { MO.yaw = 0; MO.yh.length = 0; } } } }   /* throwing games: straight ahead is wherever the phone points before each throw */
+      if (t - MO.lastF > 420) { MO.lastF = t; if (G.on && !G.panel && G.mode === 'motion' && G.cur.flick) { /* aim with where the phone pointed just before the throw, not mid-swing */ const keep = [MO.px, MO.py], h = MO.hist, t0 = t - 240; let q = null; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t0) { q = h[i]; break; } if (q) { MO.px = q[1]; MO.py = q[2]; } G.cur.flick(pk); MO.px = keep[0]; MO.py = keep[1]; if (G.cur.recentre) { MO.yaw = 0; MO.yh.length = 0; } } } }   /* throwing games: straight ahead is wherever the phone points before each throw */
   } else if (m > ((G.cur && G.cur.flickMin) || 230)) MO.pk = { m, a, b, g, t0: t };
 }
 function listen() { if (MO.listening) return; MO.listening = true; addEventListener('deviceorientation', onOri); addEventListener('devicemotion', onMot); }
@@ -1317,13 +1317,134 @@ const balloons = (() => {
   return g;
 })();
 
-const LIST = [hoops, toss, skee, gallery, balloons, darts, derby, pens, bowl, golf, hockey, fish, maze];
+
+/* ======================= 14. Knock 'Em Down =======================
+   The carnival can pyramids: three stacks of six on a shelf, left, centre and right, and nine balls. Point the phone at a
+   stack and pitch it forward: hit the bottom row and the whole stack comes down. ===== */
+const cans = (() => {
+  let st = null, bg = null, f = 500, hor = 300, cx = 0;
+  const Z0 = -1, Y0 = 1.3, SZ = 4, SY = .92, CW = .12, CH = .17, BR = .05;
+  const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cx + f * x / d, hor - f * (y - Y0) / d, f / d]; };
+  const toPlane = (sx, sy) => { const d = SZ - Z0; return [(sx - cx) * d / f, Y0 + (hor - sy) * d / f]; };
+  const g = { recentre: true, id: 'cans', n: 'Knock ’Em Down', hue: '#ff8f4a', ic: 'gcans', line: 'Three can pyramids, nine balls. Pitch it and bring them down.',
+    tag: 'Three pyramids of six cans on the shelf: left, centre and right. Nine balls. Every can off the shelf scores, and clearing a whole stack with one ball is a big bonus.',
+    how: { touch: 'Put your finger down to aim (the sight sits above it), then swipe up to throw: a faster swipe throws harder and higher.', motion: 'Point the phone at a stack to aim (turn or tilt it, tip it up and down), then pitch it forward. A soft throw drops low, a hard one flies high. Aim for the bottom row.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  const D = () => [{ err: .06, jit: .02, spread: .75 }, { err: .11, jit: .035, spread: .55 }, { err: .17, jit: .05, spread: .4 }][G.diff];
+  g.lay = () => { f = Math.min(G.W * 2.05, G.H * 1.1); hor = G.H * .4; cx = G.W / 2; bg = null; };
+  function stack() { st.cans = []; [-.78, 0, .78].forEach((sx, si) => { [[-1, 0], [0, 0], [1, 0], [-.5, 1], [.5, 1], [0, 2]].forEach(([u, row], k) => st.cans.push({ si, row, x: sx + u * (CW + .01), y: SY + row * CH, z: SZ, alive: true, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, k, hue: [8, 200, 48][si] })); }); }
+  g.start = () => { st = { balls: 9, sc: 0, ban: null, fly: null, aim: null, over: false, parts: [], cleared: [false, false, false] }; stack(); };
+  const sight = () => { if (G.mode === 'motion') { const [x, y] = [MO.px * 1.25, 1.12 + MO.py * .5]; return P3(x, y, SZ); } return st.aim; };
+  function throwAt(tx, ty, r) { if (st.fly || st.over || st.balls <= 0) return; const d = D(); st.balls--; ty += cl((r - 1) * d.err * 2.2, -.35, .35) + rnd(-d.jit, d.jit); tx += rnd(-d.jit, d.jit);
+    st.fly = { x0: .3, y0: 1.05, z0: .2, tx, ty, t: 0, T: .5, pw: cl(r, .5, 1.6) }; SFX.whoosh(); buzz(10); }
+  g.down = p => { if (G.mode === 'touch') st.aim = [p.x, p.y - 80]; };
+  g.move = p => { if (G.mode === 'touch' && st.aim) st.aim = [p.x, p.y - 80]; };
+  g.up = (p, sw) => { if (G.mode !== 'touch' || !st.aim) return; const [x, y] = toPlane(st.aim[0], st.aim[1]); st.aim = null; if (sw.dy > -30) return; throwAt(x, y, calib('cans_t', -sw.vy / G.H, 2.2)); };
+  g.flick = pk => { const [sx, sy] = sight(), [x, y] = toPlane(sx, sy); throwAt(x, y, calib('cans_m', pk.m, 480)); };
+  function knock(c, vx, vy, vz) { if (!c.alive) return; c.alive = false; c.vx = vx; c.vy = vy; c.vz = vz; c.vr = rnd(-12, 12); st.sc += 10; SFX.clack(.7); }
+  function hit(b) { const d = D(); let any = false;
+    st.cans.forEach(c => { if (!c.alive) return; const dx = b.x - c.x, dy = b.y - (c.y + CH / 2); if (Math.abs(dx) < CW / 2 + BR && Math.abs(dy) < CH / 2 + BR) { knock(c, -dx * 6 + rnd(-.5, .5), rnd(.5, 2), rnd(2, 4) * b.pw); any = true; } });
+    if (any) { /* the hit spreads through the stack, harder throws knock more */
+      for (let pass = 0; pass < 3; pass++) st.cans.forEach(c => { if (!c.alive) return; const near = st.cans.some(o => !o.alive && o.si === c.si && o.vz > 0 && Math.hypot(o.x - c.x, o.y - c.y) < CW * 1.25); if (near && Math.random() < d.spread * b.pw) knock(c, rnd(-1.5, 1.5), rnd(0, 1.5), rnd(1, 3)); });
+      SFX.thud(.8); buzz(25); }
+    else { SFX.thud(.3); }
+    return any; }
+  function support() { /* a can with nothing under it falls */ st.cans.forEach(c => { if (!c.alive || c.row === 0) return; const below = st.cans.filter(o => o.si === c.si && o.row === c.row - 1 && Math.abs(o.x - c.x) < CW * .7); if (below.some(o => !o.alive)) knock(c, rnd(-1, 1), 0, rnd(.3, 1)); }); }
+  g.step = dt => { if (!st) return; stepBanner(st, dt);
+    st.cans.forEach(c => { if (c.alive) return; c.vy -= 9.8 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.rot += c.vr * dt; if (c.y < 0) { c.y = 0; c.vy = Math.abs(c.vy) * .3; c.vx *= .6; c.vz *= .5; c.vr *= .5; } });
+    if (st.fly) { const b = st.fly; b.t += dt; const k = Math.min(1, b.t / b.T); b.x = lerp(b.x0, b.tx, k); b.z = lerp(b.z0, SZ, k); b.y = lerp(b.y0, b.ty, k) + Math.sin(k * Math.PI) * .35;
+      if (k >= 1) { const before = st.cans.filter(c => c.alive).length, cl0 = [0, 1, 2].map(i => st.cans.some(c => c.si === i && c.alive)); hit(b); for (let i = 0; i < 3; i++) support(); st.fly = null; st.last = { x: b.x, y: b.y, t: .3 };
+        const n = before - st.cans.filter(c => c.alive).length; [0, 1, 2].forEach(i => { if (cl0[i] && !st.cans.some(c => c.si === i && c.alive)) { const one = n >= 6; st.sc += one ? 100 : 30; st.ban = mkBanner(one ? 'One-ball knockdown! +100' : 'Stack cleared +30', '#ffd166', { z: one ? 22 : 26, d: 1.4, y: G.H * .2 }); SFX.cheer(one ? 1 : .6); } });
+        if (!st.ban && n) st.ban = mkBanner(n + (n === 1 ? ' can' : ' cans'), '#fff', { z: 28, d: .8, y: G.H * .22 }); else if (!n) st.ban = mkBanner(b.y < SY ? 'Too low' : b.y > SY + CH * 3.4 ? 'Over the top' : 'Missed', '#ff9a9a', { z: 24, d: .8, y: G.H * .22 });
+        if (st.cans.every(c => !c.alive)) { st.balls += 3; setTimeout(() => { stack(); st.ban = mkBanner('All down! New stacks, +3 balls', '#7dffb0', { z: 22, d: 1.6, y: G.H * .22 }); }, 900); }
+        if (st.balls <= 0 && !st.over) { st.over = true; setTimeout(() => G.end({ head: st.sc + ' points', sub: st.cans.filter(c => !c.alive).length + ' cans down. ' + (st.sc >= 250 ? 'Win the big bear!' : 'Aim for the bottom row.'), score: st.sc }), 1300); } } }
+    if (st.last) { st.last.t -= dt; if (st.last.t <= 0) st.last = null; } };
+  function booth() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, G.H); gr.addColorStop(0, '#24102e'); gr.addColorStop(1, '#0d0612'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    const [x0, y0] = P3(-1.6, 2.4, SZ + .3), [x1, y1] = P3(1.6, 0, SZ + .3); for (let i = 0; i < 10; i++) { c.fillStyle = i % 2 ? '#c8283c' : '#f4ead6'; c.fillRect(x0 + (x1 - x0) * i / 10, y0, (x1 - x0) / 10 + 1, y1 - y0); }   /* striped back curtain */
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+    const [sx0, sy0] = P3(-1.4, SY, SZ - .2), [sx1, sy1] = P3(1.4, SY - .06, SZ + .2); gr = c.createLinearGradient(0, sy0, 0, sy1); gr.addColorStop(0, '#c48a52'); gr.addColorStop(1, '#7a4f2a'); c.fillStyle = gr; c.fillRect(sx0, sy0, sx1 - sx0, sy1 - sy0 + 6);   /* the shelf */
+    c.fillStyle = '#3d2614'; const [a0, ay0] = P3(-1.4, SY - .06, SZ), [a1, ay1] = P3(1.4, 0, SZ); c.fillRect(a0, ay0, a1 - a0, ay1 - ay0);
+    gr = c.createLinearGradient(0, ay1, 0, G.H); gr.addColorStop(0, '#2b1a10'); gr.addColorStop(1, '#5a3a22'); c.fillStyle = gr; c.fillRect(0, ay1, G.W, G.H - ay1);
+    c.fillStyle = '#f7d46a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(G.W * (i + .5) / 9, 104, 5, 0, TAU); c.fill(); }   /* bulbs */ }); }
+  function can(c2, cn) { const [x, y, k] = P3(cn.x, cn.y + CH / 2, cn.z), w = CW * k, h = CH * k; c2.save(); c2.translate(x, y); c2.rotate(cn.rot);
+    const gr = c2.createLinearGradient(-w / 2, 0, w / 2, 0); gr.addColorStop(0, `hsl(${cn.hue},70%,32%)`); gr.addColorStop(.35, `hsl(${cn.hue},80%,62%)`); gr.addColorStop(1, `hsl(${cn.hue},70%,28%)`); c2.fillStyle = gr; c2.fillRect(-w / 2, -h / 2, w, h);
+    c2.fillStyle = '#d8dde2'; c2.fillRect(-w / 2, -h / 2, w, h * .1); c2.fillRect(-w / 2, h / 2 - h * .1, w, h * .1); c2.fillStyle = 'rgba(255,255,255,.85)'; c2.fillRect(-w * .3, -h * .15, w * .6, h * .22); c2.restore(); }
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = booth(); c.drawImage(bg, 0, 0, G.W, G.H);
+    st.cans.slice().sort((a, b) => b.z - a.z).forEach(cn => can(c, cn));
+    if (st.fly) { const b = st.fly, [x, y, k] = P3(b.x, b.y, b.z), r = Math.max(3, BR * k); c.fillStyle = '#f4f1e8'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = '#c33'; c.lineWidth = Math.max(1, r * .15); c.beginPath(); c.arc(x - r * .5, y, r * .8, -1, 1); c.stroke(); }
+    const s2 = !st.fly && !st.over ? sight() : null; if (s2) { const [sx, sy] = s2; c.strokeStyle = '#7dffb0'; c.lineWidth = 2.5; c.beginPath(); c.arc(sx, sy, 14, 0, TAU); c.moveTo(sx - 22, sy); c.lineTo(sx - 6, sy); c.moveTo(sx + 6, sy); c.lineTo(sx + 22, sy); c.moveTo(sx, sy - 22); c.lineTo(sx, sy - 6); c.moveTo(sx, sy + 6); c.lineTo(sx, sy + 22); c.stroke(); }
+    for (let i = 0; i < Math.min(st.balls, 12); i++) { c.fillStyle = '#f4f1e8'; c.beginPath(); c.arc(24 + i * 18, G.H - 30, 6.5, 0, TAU); c.fill(); }
+    if (!st.fly && !st.over) txt(c, G.mode === 'motion' ? 'Point at a stack, then pitch the phone forward' : 'Finger down to aim, swipe up to throw', G.W / 2, G.H - 56, { s: KM() ? 16 : 13, w: 700, c: 'rgba(255,255,255,.85)' });
+    scoreHud(c, ['SCORE', st.sc, '#ffd166'], ['BALLS', st.balls]); banner(c, st.ban); };
+  g.test = { get st() { return st; }, throwAt, P3 };
+  return g;
+})();
+
+/* ======================= 15. Ring Toss =======================
+   Bottles on a table, ten rings. Point the phone where you want the ring to land (left and right, tip it up to go further
+   back) and flick it underarm. A ringer has to drop right over the neck. ===== */
+const ringtoss = (() => {
+  let st = null, bg = null, f = 500, hor = 300, cx = 0;
+  const Z0 = -.8, Y0 = 1.85, TY = .78, NH = .3;   /* standing at the counter, looking down onto the table */
+  const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cx + f * x / d, hor - f * (y - Y0) / d, f / d]; };
+  const toTable = (sx, sy) => { const z = Z0 + f * (Y0 - TY) / Math.max(1, sy - hor); return [(sx - cx) * (z - Z0) / f, z]; };
+  const g = { recentre: true, id: 'ringtoss', n: 'Ring Toss', hue: '#62d6c4', ic: 'grings', line: 'Ten rings, a table of bottles. Ring the gold one.',
+    tag: 'Twenty bottles on the table and ten rings. A ringer has to drop right over a bottle neck: green scores 10, red 30, and the single gold bottle 100.',
+    how: { touch: 'Put your finger on the table where you want the ring to land (the sight sits above it), then swipe up to toss: a quicker swipe goes further.', motion: 'Point the phone at a bottle: turn or tilt it left and right, tip it up to reach the back rows. Then flick it forward underarm. Too soft falls short, too hard goes long.' },
+    best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
+  const D = () => [{ tol: .075, err: .14, jit: .02 }, { tol: .055, err: .22, jit: .03 }, { tol: .04, err: .3, jit: .04 }][G.diff];
+  g.lay = () => { f = Math.min(G.W * 1.55, G.H * .8); hor = G.H * .36; cx = G.W / 2; bg = null; };
+  function table() { st.bot = []; const gold = (Math.random() * 20) | 0, reds = new Set(); while (reds.size < 4) { const r = (Math.random() * 20) | 0; if (r !== gold) reds.add(r); }
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) { const i = r * 5 + k; st.bot.push({ x: (k - 2) * .28, z: 2.1 + r * .38, kind: i === gold ? 'gold' : reds.has(i) ? 'red' : 'green', ring: null }); } }
+  g.start = () => { st = { rings: 10, sc: 0, ringers: 0, ban: null, fly: null, flat: [], aim: null, over: false }; table(); };
+  const sightTable = () => G.mode === 'motion' ? [MO.px * .78, 2.75 + MO.py * 1.1] : st.aim ? toTable(st.aim[0], st.aim[1]) : null;
+  function toss(x, z, r) { if (st.fly || st.over || st.rings <= 0) return; const d = D(); st.rings--; z += cl((r - 1) * d.err * 1.8, -.6, .6) + rnd(-d.jit, d.jit); x += rnd(-d.jit, d.jit);
+    st.fly = { x0: .15, y0: 1.0, z0: .2, tx: x, tz: z, t: 0, T: .65, spin: 0, hue: [180, 330, 50, 270][st.rings % 4] }; SFX.whoosh(); buzz(8); }
+  g.down = p => { if (G.mode === 'touch') st.aim = [p.x, p.y - 70]; };
+  g.move = p => { if (G.mode === 'touch' && st.aim) st.aim = [p.x, p.y - 70]; };
+  g.up = (p, sw) => { if (G.mode !== 'touch' || !st.aim) return; const [x, z] = toTable(st.aim[0], st.aim[1]); st.aim = null; if (sw.dy > -30) return; toss(x, z, calib('rt_t', -sw.vy / G.H, 2.2)); };
+  g.flick = pk => { const a = sightTable(); if (a) toss(a[0], a[1], calib('rt_m', pk.m, 460)); };
+  const PTS = { green: 10, red: 30, gold: 100 };
+  g.step = dt => { if (!st) return; stepBanner(st, dt);
+    if (st.fly) { const b = st.fly; b.t += dt; b.spin += dt * 9; const k = Math.min(1, b.t / b.T); b.x = lerp(b.x0, b.tx, k); b.z = lerp(b.z0, b.tz, k); b.y = lerp(b.y0, TY + NH + .02, k) + Math.sin(k * Math.PI) * .55;
+      if (k >= 1) { st.fly = null; const near = st.bot.map(o => [o, Math.hypot(o.x - b.x, o.z - b.z)]).sort((p1, p2) => p1[1] - p2[1])[0], tol = D().tol;
+        if (near && near[1] < tol && !near[0].ring) { const o = near[0]; o.ring = { hue: b.hue, t: 0 }; const pts = PTS[o.kind]; st.sc += pts; st.ringers++; SFX.ding(o.kind === 'gold' ? 1 : .8); if (o.kind !== 'green') SFX.cheer(o.kind === 'gold' ? 1.2 : .6); buzz(30);
+          st.ban = mkBanner(o.kind === 'gold' ? 'GOLD RINGER! +100' : 'Ringer! +' + pts, o.kind === 'gold' ? '#ffd166' : o.kind === 'red' ? '#ff8a8a' : '#7dffb0', { z: o.kind === 'gold' ? 30 : 32, d: 1.3, y: G.H * .2 }); }
+        else { const clink = near && near[1] < .13; if (clink) { SFX.ding(.35); const o = near[0], a = Math.atan2(b.z - o.z, b.x - o.x); st.flat.push({ x: o.x + Math.cos(a) * .13, z: o.z + Math.sin(a) * .13, hue: b.hue }); st.ban = mkBanner('Clink! So close', '#fff', { z: 26, d: .9, y: G.H * .2 }); }
+          else { SFX.thud(.3); st.flat.push({ x: b.x, z: b.z, hue: b.hue }); st.ban = mkBanner(b.z < 1.9 ? 'Short' : b.z > 3.4 ? 'Long' : 'Missed', '#ff9a9a', { z: 24, d: .8, y: G.H * .2 }); } }
+        if (st.rings <= 0 && !st.over) { st.over = true; setTimeout(() => G.end({ head: st.sc + ' points', sub: st.ringers + ' ringer' + (st.ringers === 1 ? '' : 's') + ' from 10. ' + (st.ringers >= 3 ? 'Prize winner!' : 'Tip the phone up to reach the back rows.'), score: st.sc }), 1100); } } }
+    st.bot.forEach(o => { if (o.ring && o.ring.t < 1) o.ring.t = Math.min(1, o.ring.t + dt * 3); }); };
+  function stall() { return off(c => { let gr = c.createLinearGradient(0, 0, 0, G.H); gr.addColorStop(0, '#122236'); gr.addColorStop(1, '#070c14'); c.fillStyle = gr; c.fillRect(0, 0, G.W, G.H);
+    const [x0, y0] = P3(-1.2, 2.2, 4.1), [x1, y1] = P3(1.2, TY, 4.1); for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#1d8a7c' : '#f2e9d8'; c.fillRect(x0 + (x1 - x0) * i / 12, y0, (x1 - x0) / 12 + 1, y1 - y0); }
+    const q = [P3(-.9, TY, 1.8), P3(.9, TY, 1.8), P3(.9, TY, 3.9), P3(-.9, TY, 3.9)]; c.fillStyle = '#6a3b1f'; c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; for (let z = 2; z < 3.9; z += .19) { const a = P3(-.9, TY, z), b = P3(.9, TY, z); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    const fr = P3(-.9, TY, 1.8), fr2 = P3(.9, TY - .22, 1.8); c.fillStyle = '#c8283c'; c.fillRect(fr[0], fr[1], fr2[0] - fr[0], fr2[1] - fr[1]); c.fillStyle = '#f7d46a'; c.fillRect(fr[0], fr[1], fr2[0] - fr[0], 3); c.fillStyle = '#f7d46a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(G.W * (i + .5) / 9, 104, 5, 0, TAU); c.fill(); } }); }
+  function ringAt(c, x, y, z, hue, flat) { const [sx, sy, k] = P3(x, y, z), R = .085 * k; c.strokeStyle = `hsl(${hue},85%,60%)`; c.lineWidth = Math.max(2, .022 * k); c.beginPath(); c.ellipse(sx, sy, R, R * (flat ? .32 : .38), 0, 0, TAU); c.stroke(); }
+  function bottle(c, o) { const [bx, by, k] = P3(o.x, TY, o.z), w = .07 * k, h = .2 * k, nw = .022 * k, nh = NH * k - h, col = o.kind === 'gold' ? '#e8b923' : o.kind === 'red' ? '#c93a3a' : '#2f8a4a';
+    const gr = c.createLinearGradient(bx - w, 0, bx + w, 0); gr.addColorStop(0, col); gr.addColorStop(.35, '#ffffffaa'); gr.addColorStop(.5, col); gr.addColorStop(1, '#00000066'); c.fillStyle = gr;
+    c.beginPath(); c.moveTo(bx - w, by); c.lineTo(bx - w, by - h); c.quadraticCurveTo(bx - w, by - h - nh * .3, bx - nw, by - h - nh * .45); c.lineTo(bx - nw, by - h - nh); c.lineTo(bx + nw, by - h - nh); c.lineTo(bx + nw, by - h - nh * .45); c.quadraticCurveTo(bx + w, by - h - nh * .3, bx + w, by - h); c.lineTo(bx + w, by); c.fill();
+    if (o.ring) ringAt(c, o.x, TY + NH * (1 - o.ring.t * .55), o.z, o.ring.hue); }
+  g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = stall(); c.drawImage(bg, 0, 0, G.W, G.H);
+    st.flat.forEach(r => ringAt(c, r.x, TY + .01, r.z, r.hue, true));
+    const a = !st.fly && !st.over ? sightTable() : null; if (a) { const [sx, sy, k] = P3(a[0], TY + NH, a[1]); c.strokeStyle = '#7dffb0'; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.ellipse(sx, sy, .085 * k, .085 * k * .38, 0, 0, TAU); c.stroke(); c.setLineDash([]); }
+    st.bot.slice().sort((p1, p2) => p2.z - p1.z).forEach(o => bottle(c, o));
+    if (st.fly) { const b = st.fly, [sx, sy, k] = P3(b.x, b.y, b.z), R = .085 * k; c.strokeStyle = `hsl(${b.hue},85%,60%)`; c.lineWidth = Math.max(2.5, .024 * k); c.beginPath(); c.ellipse(sx, sy, R, R * (.3 + .25 * Math.abs(Math.sin(b.spin))), Math.sin(b.spin) * .3, 0, TAU); c.stroke(); }
+    for (let i = 0; i < st.rings; i++) { c.strokeStyle = `hsl(${[180, 330, 50, 270][i % 4]},85%,60%)`; c.lineWidth = 3; c.beginPath(); c.ellipse(24 + i * 22, G.H - 30, 8, 4, 0, 0, TAU); c.stroke(); }
+    if (!st.fly && !st.over) txt(c, G.mode === 'motion' ? 'Point at a bottle (tip up for the back), flick to toss' : 'Finger on the table to aim, swipe up to toss', G.W / 2, G.H - 56, { s: KM() ? 16 : 13, w: 700, c: 'rgba(255,255,255,.85)' });
+    scoreHud(c, ['SCORE', st.sc, '#ffd166'], ['RINGS', st.rings]); banner(c, st.ban); };
+  g.test = { get st() { return st; }, toss, P3 };
+  return g;
+})();
+
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, darts, derby, pens, bowl, golf, hockey, fish, maze];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
   ginfo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/>', gsprout: '<path d="M12 20v-8M12 12c0-3.5-2.6-5.6-6.5-5.6 0 3.7 2.6 5.6 6.5 5.6zM12 14c0-3 2.2-4.8 5.6-4.8 0 3.2-2.2 4.8-5.6 4.8z"/>', gflame: '<path d="M12 21c3.6 0 6-2.4 6-6 0-4-3-6.2-4-9.5-1.6 2-2 3.6-1.8 5.4C10.6 10 10 8.4 10 7c-2.4 1.8-4 4.6-4 8 0 3.6 2.4 6 6 6z"/>',
   ggun: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   gballoon: '<path d="M12 3c3.6 0 6 2.8 6 6.3 0 4-3.2 7.2-6 7.2s-6-3.2-6-7.2C6 5.8 8.4 3 12 3z"/><path d="M11 16.6l1 1.4 1-1.4M12 18c0 1.5 1.5 2 0 3.5"/><path d="M9.5 7.5c.6-1 1.4-1.4 2.3-1.6"/>',
   gtoss: '<path d="M6 10h12l-1.4 10.2a1.5 1.5 0 0 1-1.5 1.3H8.9a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M5 10h14"/><circle cx="15.5" cy="4.5" r="2.4"/><path d="M14.4 3.6l1.6 1.2M16.4 3.4l-.8 2"/>',
   gdart: '<circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><circle cx="11" cy="13" r="1.2"/><path d="M11 13l9.5-9.5M17.5 3.5h3v3"/>',
+  gcans: '<rect x="4" y="15" width="4.5" height="6" rx="1"/><rect x="9.75" y="15" width="4.5" height="6" rx="1"/><rect x="15.5" y="15" width="4.5" height="6" rx="1"/><rect x="6.9" y="8.5" width="4.5" height="6" rx="1"/><rect x="12.6" y="8.5" width="4.5" height="6" rx="1"/><circle cx="12" cy="4.5" r="2.5"/>',
+  grings: '<path d="M10 3h4v4l2 3v11H8V10l2-3z"/><ellipse cx="12" cy="12" rx="7" ry="2.6"/>',
   gskee: '<path d="M3 21l6-12h6l6 12z"/><circle cx="12" cy="5.5" r="2.8"/><circle cx="12" cy="5.5" r=".9"/><circle cx="12" cy="17" r="1.6"/>',
   gfish: '<path d="M3 12c3-4.2 7.2-5.5 11.5-4.2 2.3.7 4 2.3 5 4.2-1 1.9-2.7 3.5-5 4.2C10.2 17.5 6 16.2 3 12z"/><path d="M3 12l-1.5-3M3 12l-1.5 3"/><circle cx="16" cy="11" r=".9"/>',
   ggolf: '<path d="M8 21V3l9 3.5L8 10"/><ellipse cx="11" cy="21" rx="7" ry="1.6"/><circle cx="16.5" cy="17.5" r="1.5"/>',
@@ -1447,7 +1568,7 @@ G.end = r => { G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null)
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
   MO.px = cl(MO.tx + (MO.yaw || 0) / 28, -1, 1); MO.py = MO.ty;   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
-  MO.hist.push([t, MO.px]); if (MO.hist.length > 90) MO.hist.shift();
+  MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
   if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
@@ -1459,7 +1580,7 @@ function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('o
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
-  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Thirteen games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
+  ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = 'Fifteen games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
 return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO };
 })();
 window.__gx = GAMES;   /* for the test scripts */
