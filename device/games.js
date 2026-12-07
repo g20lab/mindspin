@@ -50,7 +50,7 @@ function onMot(e) {
   if (MO.pk) {
     if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
     else if (m < MO.pk.m * .55 || t - MO.pk.t0 > 170) { const pk = MO.pk; MO.pk = null;
-      if (t - MO.lastF > 420) { MO.lastF = t; if (G.on && !G.panel && G.mode === 'motion' && G.cur.flick) G.cur.flick(pk); } }
+      if (t - MO.lastF > 420) { MO.lastF = t; if (G.on && !G.panel && G.mode === 'motion' && G.cur.flick) { G.cur.flick(pk); if (G.cur.recentre) { MO.yaw = 0; MO.yh.length = 0; } } } }   /* throwing games: straight ahead is wherever the phone points before each throw */
   } else if (m > 230) MO.pk = { m, a, b, g, t0: t };
 }
 function listen() { if (MO.listening) return; MO.listening = true; addEventListener('deviceorientation', onOri); addEventListener('devicemotion', onMot); }
@@ -95,21 +95,22 @@ function stepBanner(st, dt) { if (st.ban) { st.ban.t -= dt; if (st.ban.t <= 0) s
 const hockey = (() => {
   const X = 1, Y = 1.7, RP = .085, RM = .145; let GW = .36, s = 1, cx = 0, cy = 0, bg = null, st = null;
   const S_ = (x, y) => [cx + x * s, cy + y * s];
-  const g = { id: 'hockey', n: 'Air Hockey', hue: '#4ec3ff', ic: 'gpuck', line: 'Shoot the puck past a goalie, or play a full match.',
+  const g = { recentre: true, id: 'hockey', n: 'Air Hockey', hue: '#4ec3ff', ic: 'gpuck', line: 'Shoot the puck past a goalie, or play a full match.',
     modes: [{ n: 'Shootout', tag: 'Ten shots at a goalie. Pick a corner, bank it off the side wall, beat the save. The goalie gets quicker and smarter on Normal and Hard.',
         how: { touch: 'Swipe the puck towards the goal: a faster swipe is a harder shot. Bounce it off the side walls to wrong-foot the goalie.', motion: 'Point the phone to aim, by turning it or tilting it (the dotted line shows the shot, walls included), then flick it forward to fire. A harder flick is a harder shot.' },
         best: { fmt: b => 'Best: ' + b + ' goals from 10', better: (a, b) => a > b } },
       { n: 'Match', tag: 'First to seven goals against the computer. Beat it and it comes back sharper next time.',
         how: { touch: 'Drag your mallet with a finger and drive the puck into the goal at the top. Your mallet stays in your half.', motion: 'Tilt to glide your mallet: tip forward to attack, back to defend, side to side to cover the goal. When the puck reaches your mallet, flick the phone to smash it.' },
         best: { fmt: b => 'Highest level beaten: ' + b, better: (a, b) => a > b } }] };
-  g.lay = () => { const top = 98, bot = 22, av = G.H - top - bot; s = Math.min((G.W - 30) / (2 * X), av / (2 * Y + .3)); cx = G.W / 2; cy = top + av / 2; bg = null; };
+  g.lay = () => { const top = 98, bot = 22, av = G.H - top - bot; if (G.gm !== 1) { s = Math.min((G.W - 30) / (2 * X), av / (Y + 1.05)); cx = G.W / 2; cy = top + (Y + .75) * s; bg = null; return; }   /* shootout: the attacking half fills the screen */
+    s = Math.min((G.W - 30) / (2 * X), av / (2 * Y + .3)); cx = G.W / 2; cy = top + av / 2; bg = null; };
   const mStart = () => { GW = .36; bg = null; const lv = cl(Math.min(8, (store.get(bkey(g), 0) || 0) + 1) + [-1, 0, 2][G.diff], 1, 10);
     st = { sc: [0, 0], lvl: lv, pk: { x: 0, y: .55, vx: 0, vy: 0 }, me: { x: 0, y: 1.3, vx: 0, vy: 0 }, ai: { x: 0, y: -1.35, vx: 0, vy: 0, tx: 0, ty: -1.35 }, react: 0, pause: .8, ban: mkBanner('Level ' + lv, '#9fe3ff', { d: 1.1, z: 34 }), trail: [], tgt: null, over: false, endIn: 0, lastHit: 0 }; };
   const toT = p => [(p.x - cx) / s, (p.y - 24 - cy) / s];   // the mallet sits just above your fingertip so you can see it
   const mDown = p => { st.tgt = toT(p); }, mMove = p => { st.tgt = toT(p); }, mUp = () => { st.tgt = null; };
   function mv(m, tx, ty, vmax, dt, y0, y1) { tx = cl(tx, -X + RM, X - RM); ty = cl(ty, y0, y1); const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), mx = vmax * dt, k = d > mx ? mx / d : 1;
     const nx = m.x + dx * k, ny = m.y + dy * k; m.vx = (nx - m.x) / dt; m.vy = (ny - m.y) / dt; m.x = nx; m.y = ny; }
-  function hitM(p, m) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), R = RP + RM; if (d >= R || d === 0) return 0;
+  function hitM(p, m, rm) { const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), R = RP + (rm || RM); if (d >= R || d === 0) return 0;
     const nx = dx / d, ny = dy / d; p.x = m.x + nx * R; p.y = m.y + ny * R; const vn = (p.vx - m.vx) * nx + (p.vy - m.vy) * ny;
     if (vn < 0) { p.vx -= 1.9 * vn * nx; p.vy -= 1.9 * vn * ny; return -vn; } return 0; }
   function goal(who) { st.sc[who]++; st.pause = 1.1; st.trail = []; const pk = st.pk; Object.assign(pk, { x: 0, y: who === 0 ? -.55 : .55, vx: 0, vy: 0 });
@@ -161,8 +162,15 @@ const hockey = (() => {
     c.restore();
     [-1, 1].forEach(k => { const yy = cy + k * Y * s; c.fillStyle = '#020304'; c.fillRect(cx - GW * s, k < 0 ? yy - rail - 1 : yy, 2 * GW * s, rail + 1);
       c.fillStyle = k < 0 ? '#33c6ff' : '#ff9a3c'; c.fillRect(cx - GW * s - 4, k < 0 ? yy - rail : yy + rail - 3, 4, 3); c.fillRect(cx + GW * s, k < 0 ? yy - rail : yy + rail - 3, 4, 3); });
+    if (st && st.so) { /* shootout: a proper goal behind the far rail: red posts, a net, a goal line */
+      const gx0 = cx - GW * s, gx1 = cx + GW * s, gy = cy - Y * s, d = .42 * s; c.fillStyle = 'rgba(10,14,20,.92)'; c.beginPath(); c.moveTo(gx0, gy - rail); c.lineTo(gx0 + d * .25, gy - rail - d); c.lineTo(gx1 - d * .25, gy - rail - d); c.lineTo(gx1, gy - rail); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; for (let i = 1; i < 12; i++) { const u = i / 12; c.beginPath(); c.moveTo(lerp(gx0, gx1, u), gy - rail); c.lineTo(lerp(gx0 + d * .25, gx1 - d * .25, u), gy - rail - d); c.stroke(); }
+      for (let j = 1; j < 4; j++) { const v = j / 4; c.beginPath(); c.moveTo(lerp(gx0, gx0 + d * .25, v), gy - rail - d * v); c.lineTo(lerp(gx1, gx1 - d * .25, v), gy - rail - d * v); c.stroke(); }
+      c.fillStyle = '#e8283c'; c.fillRect(gx0 - 6, gy - rail - 4, 8, rail + 8); c.fillRect(gx1 - 2, gy - rail - 4, 8, rail + 8); c.fillRect(gx0 + d * .25 - 3, gy - rail - d - 3, gx1 - gx0 - d * .5 + 6, 5);
+      c.strokeStyle = '#e8283c'; c.lineWidth = 3; c.beginPath(); c.moveTo(gx0, gy + 1); c.lineTo(gx1, gy + 1); c.stroke(); c.fillStyle = 'rgba(232,40,60,.12)'; c.fillRect(gx0, gy, gx1 - gx0, .12 * s);
+      txt(c, 'GOAL', cx, gy - rail - d - 12, { s: 13, w: 900, c: '#ff6b7a' }); }
   }); }
-  function mallet(c, m, c1, c2) { const [x, y] = S_(m.x, m.y), r = RM * s;
+  function mallet(c, m, c1, c2, rm) { const [x, y] = S_(m.x, m.y), r = (rm || RM) * s;
     c.fillStyle = 'rgba(0,30,60,.22)'; c.beginPath(); c.ellipse(x + 3, y + 6, r, r * .92, 0, 0, TAU); c.fill();
     let gr = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, c1); gr.addColorStop(1, c2);
     c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(0,0,0,.25)'; c.stroke();
@@ -177,9 +185,9 @@ const hockey = (() => {
     mallet(c, st.ai, '#5fd4ff', '#0a6c98'); mallet(c, st.me, '#ffb066', '#b3500a');
     scoreHud(c, ['YOU', st.sc[0], '#ffb35c'], ['CPU · LEVEL ' + st.lvl, st.sc[1], '#7fd8ff']); banner(c, st.ban); };
   /* ---- Shootout: ten shots at a goalie who reads the puck's path, walls and all ---- */
-  const SO = () => [{ re: .45, sp: .8, err: .3 }, { re: .32, sp: 1.15, err: .2 }, { re: .24, sp: 1.35, err: .15 }][G.diff], GY = -Y + RM + .07;
-  function soStart() { GW = .54; bg = null; st = { so: true, n: 0, goals: 0, log: [], pk: null, ai: { x: 0, y: GY, vx: 0, vy: 0 }, trail: [], ban: mkBanner('Ten shots', '#9fe3ff', { d: 1.1, z: 32 }), ph: 'aim', t: 0, aim: -Math.PI / 2 }; soNew(); }
-  function soNew() { st.pk = { x: rnd(-.55, .55), y: 1.15, vx: 0, vy: 0 }; st.ph = 'aim'; st.t = 0; st.trail = []; st.saved = false; st.err = rnd(-1, 1) * SO().err; if (G.mode === 'motion') recenter(); }
+  const SO = () => [{ re: .45, sp: .8, err: .4 }, { re: .3, sp: 1.15, err: .26 }, { re: .24, sp: 1.3, err: .2 }][G.diff], RG = .1, GY = -Y + RG + .05;   /* the goalie's mallet is barely bigger than the puck */
+  function soStart() { GW = .5; bg = null; st = { so: true, n: 0, goals: 0, log: [], pk: null, ai: { x: 0, y: GY, vx: 0, vy: 0 }, trail: [], ban: mkBanner('Ten shots', '#9fe3ff', { d: 1.1, z: 32 }), ph: 'aim', t: 0, aim: -Math.PI / 2 }; soNew(); }
+  function soNew() { st.pk = { x: rnd(-.3, .3), y: .2, vx: 0, vy: 0 };   /* shoot from centre ice */ st.ph = 'aim'; st.t = 0; st.trail = []; st.saved = false; st.err = rnd(-1, 1) * SO().err; if (G.mode === 'motion') recenter(); }
   const soAim = () => G.mode === 'motion' ? -Math.PI / 2 + cl(MO.px, -1, 1) * .95 : st.aim;
   function soShoot(v, ang) { if (st.ph !== 'aim') return; st.pk.vx = Math.cos(ang) * v; st.pk.vy = Math.sin(ang) * v; st.ph = 'fly'; st.t = 0; st.react = SO().re; SFX.clack(1); buzz(12); }
   function fold(x) { const lo = -X + RP, hi = X - RP, w = hi - lo; let u = ((x - lo) % (2 * w) + 2 * w) % (2 * w); return lo + (u > w ? 2 * w - u : u); }
@@ -189,7 +197,7 @@ const hockey = (() => {
     if (st.ph === 'done') { if (st.t > 1.2) { if (st.n >= 10) { if (!st.ended) { st.ended = true; G.end({ head: st.goals + ' goals from 10', sub: st.goals >= 8 ? 'The goalie wants a word.' : st.goals >= 5 ? 'Solid shooting.' : 'Try the side walls: bank shots beat goalies.', score: st.goals }); } } else soNew(); } return; }
     let tx = p.x * .35;
     if (st.ph === 'fly') { st.react -= dt; if (st.react <= 0 && p.vy < -.2) { const tt = (p.y - GY) / -p.vy; tx = fold(p.x + p.vx * tt) + st.err; } else if (st.react > 0) tx = ai.x; }
-    mv(ai, cl(tx, -GW - .12, GW + .12), GY, d.sp, dt, GY, GY);
+    mv(ai, cl(tx, -GW + RG * .6, GW - RG * .6), GY, d.sp, dt, GY, GY);
     if (st.ph !== 'fly') return; st.trail.push([p.x, p.y]); if (st.trail.length > 10) st.trail.shift();
     const n = 5, h = dt / n;
     for (let i = 0; i < n; i++) { p.x += p.vx * h; p.y += p.vy * h;
@@ -197,7 +205,7 @@ const hockey = (() => {
       if (p.x > X - RP) { p.x = X - RP; if (p.vx > 0) { SFX.thud(Math.min(1, p.vx / 4)); p.vx = -p.vx * .9; } }
       if (p.y < -Y + RP) { if (Math.abs(p.x) < GW - RP * .3) { p.x = cl(p.x, -GW + RP, GW - RP); if (p.y < -Y - RP) return soEnd('goal'); } else { p.y = -Y + RP; if (p.vy < 0) { SFX.thud(.6); p.vy = -p.vy * .85; } } }
       if (p.y > Y - RP) { p.y = Y - RP; p.vy = -Math.abs(p.vy) * .8; }
-      const imp = hitM(p, ai); if (imp) { st.saved = true; SFX.clack(Math.min(1, .4 + imp / 5)); } }
+      const imp = hitM(p, ai, RG); if (imp) { st.saved = true; SFX.clack(Math.min(1, .4 + imp / 5)); } }
     const fr = Math.exp(-.25 * dt); p.vx *= fr; p.vy *= fr;
     if (st.t > 3.2 || (p.vy > 0 && p.y > .2) || Math.hypot(p.vx, p.vy) < .25) soEnd(st.saved ? 'save' : 'miss'); }
   g.down = p => { if (!st.so) return mDown(p); st.sw = p; if (st.ph === 'aim') { const [px, py] = S_(st.pk.x, st.pk.y); st.aim = Math.atan2(py - p.y, px - p.x) || st.aim; } };
@@ -210,11 +218,11 @@ const hockey = (() => {
   g.step = dt => { if (!st) return; if (st.so) soStep(dt); else mStep(dt); };
   g.draw = c => { if (!st) return; if (!st.so) return mDraw(c); if (!bg || !bg.width) bg = table(); c.drawImage(bg, 0, 0, G.W, G.H); const p = st.pk, n = st.trail.length;
     st.trail.forEach((t, i) => { const [x, y] = S_(t[0], t[1]); c.fillStyle = `rgba(30,50,70,${(i / n) * .1})`; c.beginPath(); c.arc(x, y, RP * s * (.4 + i / n * .6), 0, TAU); c.fill(); });
-    if (st.ph === 'aim' && (G.mode === 'motion')) { let x = p.x, y = p.y, a = soAim(), vx = Math.cos(a), vy = Math.sin(a); c.fillStyle = 'rgba(255,154,60,.7)';
+    if (st.ph === 'aim' && G.mode === 'motion') { let x = p.x, y = p.y, a = soAim(), vx = Math.cos(a), vy = Math.sin(a); c.fillStyle = 'rgba(255,154,60,.7)';
       for (let i = 0; i < 46; i++) { x += vx * .06; y += vy * .06; if (x < -X + RP || x > X - RP) { vx = -vx; x = cl(x, -X + RP, X - RP); } if (y < -Y) break; if (i % 2 === 0) { const q = S_(x, y); c.globalAlpha = 1 - i / 50; c.beginPath(); c.arc(q[0], q[1], 3, 0, TAU); c.fill(); } } c.globalAlpha = 1; }
     const [px, py] = S_(p.x, p.y), r = RP * s; c.fillStyle = 'rgba(0,30,60,.25)'; c.beginPath(); c.ellipse(px + 2, py + 4, r, r * .9, 0, 0, TAU); c.fill();
     c.fillStyle = '#16191d'; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); c.lineWidth = r * .22; c.strokeStyle = '#3b424b'; c.beginPath(); c.arc(px, py, r * .8, 0, TAU); c.stroke();
-    mallet(c, st.ai, '#5fd4ff', '#0a6c98');
+    mallet(c, st.ai, '#5fd4ff', '#0a6c98', RG);
     if (st.ph === 'aim' && G.mode === 'touch') txt(c, 'Swipe the puck at the goal', G.W / 2, G.H - 34, { s: 13, w: 600, c: 'rgba(255,255,255,.75)' });
     for (let i = 0; i < 10; i++) { const v = st.log[i]; c.beginPath(); c.arc(G.W / 2 - 72 + i * 16, 104, 5, 0, TAU); c.fillStyle = v == null ? 'rgba(255,255,255,.18)' : v ? '#ffb35c' : '#5c6b7a'; c.fill(); }
     scoreHud(c, ['GOALS', st.goals, '#ffb35c'], ['SHOT', Math.min(10, st.n + 1) + ' / 10']); banner(c, st.ban); };
@@ -229,7 +237,7 @@ const hoops = (() => {
   const R = Math.PI / 180, SPOTS = [
     { n: 'Free throw', d: 4.19, a: 0, p: 2 }, { n: 'Left elbow', d: 4.8, a: -32, p: 2 }, { n: 'Right elbow', d: 4.8, a: 32, p: 2 }, { n: 'Left block', d: 2.3, a: -62, p: 2 }, { n: 'Right block', d: 2.3, a: 62, p: 2 },
     { n: 'Top of the key', d: 6.75, a: 0, p: 3 }, { n: 'Left wing', d: 6.75, a: -45, p: 3 }, { n: 'Right wing', d: 6.75, a: 45, p: 3 }, { n: 'Left corner', d: 6.75, a: -80, p: 3 }, { n: 'Right corner', d: 6.75, a: 80, p: 3 }];
-  const g = { id: 'hoops', n: 'Hoops', hue: '#ff8a3d', ic: 'ghoop', line: 'Shoot from the free-throw line, the wings and the corners. Beat the clock.',
+  const g = { recentre: true, id: 'hoops', n: 'Hoops', hue: '#ff8a3d', ic: 'ghoop', line: 'Shoot from the free-throw line, the wings and the corners. Beat the clock.',
     tag: 'Shoot from ten real spots: free throws, elbows, the block, wings, the top of the key and both corner threes. Threes score three, swishes score extra, three in a row sets you on fire.',
     how: { touch: 'Flick the ball up towards the hoop: a faster flick throws further, an angled one aims. Tap the spot name at the bottom to move around the court.', motion: 'Hold the phone like a ball, point it at the hoop (turn or tilt it to aim), then flick it up and forward: a harder flick throws further. Tap the spot name at the bottom to move around the court.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
@@ -245,7 +253,7 @@ const hoops = (() => {
     const b = st.ready; if (!b || st.over || st.cd > 0) return; st.ready = null; st.readyIn = .32; st.shots++; st.shotSp = st.sp;
     const hx = st.hx, hz = st.hz, D = Math.hypot(hx - b.x, hz - b.z) + .05, h = HY - b.y, vOf = t => Math.sqrt(GRAV * D * D / (2 * Math.cos(t) ** 2 * (D * Math.tan(t) - h)));
     let th = 74 * R; for (let d = 50; d <= 74; d++) { const t = d * R; if (D * Math.tan(t) <= h) continue; const v0 = vOf(t), x = D - .05 - RR, tt = x / (v0 * Math.cos(t)); if (b.y + v0 * Math.sin(t) * tt - GRAV * tt * tt / 2 - HY > .2) { th = t; break; } }   /* the flattest arc that still clears the front of the rim */
-    const v = vOf(th), pf = 1 + (Math.sqrt(cl(r, .2, 3)) - 1) * DIF().pf;
+    const v = vOf(th), pf = 1 + (Math.sqrt(cl(r, .2, 3)) - 1) * DIF().pf * [.45, .6, 1][G.diff];   /* Easy and Normal forgive a too-soft or too-hard flick */
     const ang = Math.atan2(hx - b.x, hz - b.z) + lat * (4.2 / Math.max(3.5, D)), vh = v * Math.cos(th) * pf;
     st.balls.push({ x: b.x, y: b.y, z: b.z, py: b.y, vx: vh * Math.sin(ang), vy: v * Math.sin(th) * pf, vz: vh * Math.cos(ang), t: 0, rim: false, board: false, scored: false, rot: 0, bounces: 0, sp: st.sp });
     SFX.whoosh(); buzz(8);
@@ -254,7 +262,7 @@ const hoops = (() => {
   g.up = (p, sw) => { if (!st.sw || !st.ready || G.mode !== 'touch') return; const [bx, by, bs] = P3(st.ready.x, st.ready.y, st.ready.z);
     if (Math.hypot(st.sw.x - bx, st.sw.y - by) > bs * RB * 3.2 + 30 || sw.dy > -30 || sw.vy > -200) return; st.sw = null;
     launch(calib('hoops_t', -sw.vy / G.H, 2.6), Math.atan2(sw.vx, -sw.vy) * .4); };
-  g.flick = pk => launch(calib('hoops_m', pk.m, 520), aimBefore(220) * .32);
+  g.flick = pk => launch(calib('hoops_m', pk.m, 420), aimBefore(220) * .32 * [.3, .5, .85][G.diff]);   /* aim errors count less on Easy and Normal */
   function score(b) { b.scored = true; st.made++; st.streak++; let pts = b.sp.p; const sw = !b.rim && !b.board; if (sw) pts++; const fire = st.streak >= 3; if (fire) pts *= 2;
     st.sc += pts; st.net = 1; SFX.swish(); if (sw || b.sp.p === 3) SFX.cheer(.5); buzz(20);
     st.ban = mkBanner((b.sp.p === 3 ? 'THREE! ' : sw ? 'SWISH! ' : '') + '+' + pts, fire ? '#ff6b3d' : '#ffd166', { d: 1, z: 36, y: G.H * .3, sub: fire ? 'ON FIRE ×2' : st.streak === 2 ? 'One more for fire' : '' }); }
@@ -461,7 +469,7 @@ const pens = (() => {
   const GZ = 11, GW2 = 3.66, GH = 2.44, BR = .11, Z0 = -3.6, Y0 = 1.5; let f = 600, hor = 350, cxs = 200, bg = null, st = null;
   const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
   const toGoal = (sx, sy) => { const d = GZ - Z0; return [(sx - cxs) * d / f, Y0 + (hor - sy) * d / f]; };
-  const g = { id: 'pens', n: 'Penalty Shootout', hue: '#5fd38d', ic: 'ggoal', line: 'Five kicks each against the computer. Score, then save.',
+  const g = { recentre: true, id: 'pens', n: 'Penalty Shootout', hue: '#5fd38d', ic: 'ggoal', line: 'Five kicks each against the computer. Score, then save.',
     tag: 'Five penalties each, then sudden death. You take one, then you go in goal for theirs.',
     how: { touch: 'Shooting: swipe from the ball towards the goal; a faster swipe goes higher, and a curved swipe bends the ball. Saving: tap where you want to dive.', motion: 'Shooting: point the phone where you want it to go (tip it up for height), then flick it to strike; roll your wrist as you flick to bend it, and flick too hard and it flies over. Saving: tilt hard left or right to dive, tipped back to go high.' },
     best: { fmt: b => 'Shootouts won: ' + b, better: (a, b) => a > b } };
@@ -552,7 +560,7 @@ const pens = (() => {
 const bowl = (() => {
   const LW = .53, LZ = 18.29, BR = .109, PR = .06, MB = 7, MPN = 1.55, CYc = 1.05, PHc = .085; let f = 600, st = null;
   const PO = (x, y, z) => { const Yc = y - CYc, Zc = z - st.camZ, zc = Math.max(.1, Zc * Math.cos(PHc) - Yc * Math.sin(PHc)), yc = Yc * Math.cos(PHc) + Zc * Math.sin(PHc); return [G.W / 2 + f * x / zc, G.H * .43 - f * yc / zc, f / zc]; };
-  const g = { id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, real scoring.',
+  const g = { recentre: true, id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, real scoring.',
     tag: 'A full game of ten frames with strikes, spares and the tenth-frame bonus. The pocket is just right of the head pin.',
     how: { touch: 'Slide the ball left or right to line up, then swipe up to roll. Swipe faster for speed; curve your swipe to hook the ball.', motion: 'Lean the phone left or right to step along the line, turn it to aim at the pins, then swing it forward like a bowling arm. Swing harder for speed; roll your wrist as you let go to hook it.' },
     best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } };
@@ -716,7 +724,7 @@ const maze = (() => {
 const toss = (() => {
   const RB = .045, BR = .2, BH = .45, GRAV = 9.8, Z0 = -.7, Y0 = 1.45; let f = 500, hor = 400, cxs = 200, bg = null, st = null;
   const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
-  const g = { id: 'toss', n: 'Paper Toss', hue: '#9fd3ff', ic: 'gtoss', line: 'Flick crumpled paper into the bin. Mind the fan.',
+  const g = { recentre: true, id: 'toss', n: 'Paper Toss', hue: '#9fd3ff', ic: 'gtoss', line: 'Flick crumpled paper into the bin. Mind the fan.',
     tag: 'Flick paper balls into the bin across the office. Tap the fan to switch the wind on, up or round the other side, and drag the bin wherever you want it. On Normal and Hard the fan comes on by itself. Three misses and you’re out.',
     how: { touch: 'Swipe the paper up towards the bin. Angle your swipe to aim into the wind.', motion: 'Point the phone to aim into the wind (turn or tilt it), then flick it forward like a gentle toss.' },
     best: { fmt: b => 'Best: ' + b + ' in the bin', better: (a, b) => a > b } };
@@ -789,7 +797,7 @@ const toss = (() => {
 /* ======================= 8. Darts ======================= */
 const darts = (() => {
   const SEG = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], RBD = .2255; let s = 1000, cx = 0, cy = 0, bg = null, st = null;
-  const g = { id: 'darts', n: 'Darts', hue: '#ff5c5c', ic: 'gdart', line: 'Eight rounds of three darts. Aim steady, throw clean.',
+  const g = { recentre: true, id: 'darts', n: 'Darts', hue: '#ff5c5c', ic: 'gdart', line: 'Eight rounds of three darts. Aim steady, throw clean.',
     tag: 'A real board with doubles, trebles and the bull. Your aim drifts the way a real hand does, so pick your moment. Eight rounds of three darts.',
     how: { touch: 'Hold your finger on the screen and slide to aim (the sight sits above your finger). Lift to throw.', motion: 'Point the phone at the board to aim (turn or tilt it, tip it up and down), then flick it forward to throw. Too soft drops the dart low, too hard sends it high.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
@@ -837,7 +845,7 @@ const skee = (() => {
   const P3 = (x, y, z) => { const d = Math.max(.05, z - Z0); return [cxs + f * x / d, hor - f * (y - Y0) / d, f / d]; };
   const BP = (u, w) => P3(u, .45 + w * .8, 2.25 + w * .55);   // a point on the sloping target board
   const RINGS = [[.07, 50], [.14, 40], [.21, 30], [.28, 20]], WC = .32, HOLES = [[-.25, .7], [.25, .7]];
-  const g = { id: 'skee', n: 'Skee-Ball', hue: '#ffb35c', ic: 'gskee', line: 'Nine balls up the ramp and into the rings.',
+  const g = { recentre: true, id: 'skee', n: 'Skee-Ball', hue: '#ffb35c', ic: 'gskee', line: 'Nine balls up the ramp and into the rings.',
     tag: 'Roll nine balls up the lane and off the ramp. The rings score 10 to 50, and the two little corner pockets are worth 100.',
     how: { touch: 'Swipe the ball up the lane. Faster goes higher up the board; angle your swipe for the corner pockets.', motion: 'Hold the phone like the ball, point it at the rings, and bowl it forward with an underarm swing. A harder swing rolls further up the board.' },
     best: { fmt: b => 'Best: ' + b, better: (a, b) => a > b } };
@@ -1081,7 +1089,7 @@ const golf = (() => {
     { par: 2, out: [[.1, 1.5], [.9, 1.5], [.9, .9], [.6, .5], [.6, .1], [.4, .1], [.4, .5], [.1, .9]], obs: [], tee: [.5, 1.35], cup: [.5, .22] },
     { par: 3, out: rect(.25, .1, .75, 1.5), obs: [], mill: [.5, .8, .2], tee: [.5, 1.36], cup: [.5, .28] },
   ];
-  const g = { id: 'golf', n: 'Mini Golf', hue: '#3fbf6f', ic: 'ggolf', line: 'Nine holes of putting, ending at the windmill.',
+  const g = { recentre: true, id: 'golf', n: 'Mini Golf', hue: '#3fbf6f', ic: 'ggolf', line: 'Nine holes of putting, ending at the windmill.',
     tag: 'Nine holes: doglegs, bumpers, a narrow gate and a windmill to finish. Fewest strokes wins. Six strokes on a hole and you pick up.',
     how: { touch: 'Touch the ball and pull back like a slingshot: the further you pull, the harder the putt. Let go to putt.', motion: 'Point the phone left or right to turn your aim, then make a putting swing with the phone. A gentle swing is a gentle putt.' },
     best: { fmt: b => 'Best round: ' + b + ' strokes', better: (a, b) => a < b } };
@@ -1200,7 +1208,7 @@ const gallery = (() => {
 const balloons = (() => {
   let st = null, bg = null, cols = 5, rws = 6, cw = 60, ox = 0, oy = 0;
   const HUES = [0, 30, 50, 120, 200, 260, 310];
-  const g = { id: 'balloons', n: 'Balloon Darts', hue: '#ff7ac8', ic: 'gballoon', line: 'Pop the balloon wall at the carnival. Stars score big.',
+  const g = { recentre: true, id: 'balloons', n: 'Balloon Darts', hue: '#ff7ac8', ic: 'gballoon', line: 'Pop the balloon wall at the carnival. Stars score big.',
     tag: 'A wall of balloons and fifteen darts. Every pop scores, star balloons score five times as much, and clearing the wall fills it up again.',
     how: { touch: 'Slide your finger to aim (the sight sits above your finger) and lift to throw. Your aim drifts a little, so pick your moment.', motion: 'Point the phone to aim (turn or tilt it, tip it up and down), then flick it forward to throw. Too soft and the dart drops low; too hard and it flies high.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
