@@ -1448,7 +1448,8 @@ const archery = (() => {
     how: { touch: 'Put your finger on the bow and pull down to draw (further is a harder draw), slide left or right to aim, then let go to loose.',
       motion: 'Hold the phone up like a bow. Tilt it back towards you to draw the string (all the way back for a full draw), point it left or right to aim at the gold, then fling it forward to loose. A half-drawn bow drops the arrow low. Don’t hold a full draw too long: your arms start to shake.' },
     best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } };
-  const D = () => [{ wind: 0, shake: .35, hold: 4.5 }, { wind: 2.2, shake: .6, hold: 3 }, { wind: 4, shake: .9, hold: 2.2 }][G.diff];
+  const D = () => [{ wind: 0, shake: .2, hold: 4.5, span: 1.5 }, { wind: 2.2, shake: .4, hold: 3, span: 2.2 }, { wind: 4, shake: .8, hold: 2.2, span: 3 }][G.diff];
+  const SPAN = () => TR * D().span;   /* the whole aiming range covers this much of the target at every distance: a small wobble is a small miss */
   g.lay = () => { hor = G.H * .38; cx = G.W / 2; bg = null; setF(); };
   const dist = () => { let n = st.n; for (const [d, k] of ENDS) { if (n < k) return d; n -= k; } return 50; };
   function setF() { if (!st) return; f = G.W * dist() * .4; }   /* the view zooms like a sight, so the target stays a good size */
@@ -1457,19 +1458,20 @@ const archery = (() => {
     newEnd(); nock(); setF(); };
   function newEnd() { st.wind = rnd(-1, 1) * D().wind; bg = null; }
   function nock() { st.ph = 'nock'; st.t = 0; st.draw = 0; st.hold = 0; st.ty0 = Math.min(MO.ty, st.rest == null ? MO.ty : st.rest); st.px0 = 0; }   /* rest = the most upright you've held the bow; drawing is measured from there */
-  const aimX = () => G.mode === 'motion' ? cl(MO.px - st.px0, -1, 1) : st.taim || 0;
+  const aimRaw = () => G.mode === 'motion' ? cl(MO.tx + (MO.yaw || 0) / 28 - st.px0, -1, 1) : st.taim || 0;
+  const aimX = () => st.ax || 0;   /* smoothed in step(), so the sight glides instead of jumping with every tremor */
   const drawNow = () => G.mode === 'motion' ? cl((MO.ty - st.ty0) * 1.5, 0, 1) : st.tdraw || 0;
   function loose(draw, ax) { if (st.ph !== 'nock' || st.fly) return; if (draw < .2) { st.ban = mkBanner('Draw the bow first', '#ffd166', { z: 22, d: 1, y: G.H * .2 }); return; }
     const Dm = dist(), v = 30 + 52 * draw, tof = Dm / v, drop = .5 * 9.8 * (tof * tof - Math.pow(Dm / 82, 2)) , sway = st.sway;
-    const x = Math.tan(ax * .1) * Dm + st.wind * tof * .45 + sway[0] * .25, y = Y0 - drop + sway[1] * .25;
+    const x = ax * SPAN() + st.wind * tof * .45 + sway[0] * .25, y = Y0 - drop + sway[1] * .25;
     st.fly = { x, y, Dm, t: 0, T: Math.max(.25, tof * 1.3), draw }; st.ph = 'fly'; SFX.whoosh(); buzz(15); }
   g.down = p => { if (G.mode !== 'touch' || st.ph !== 'nock') return; st.tp = p; st.tdraw = 0; };
   g.move = p => { if (G.mode !== 'touch' || !st.tp) return; st.tdraw = cl((p.y - st.tp.y) / (G.H * .25), 0, 1); st.taim = cl((p.x - st.tp.x) / (G.W * .45), -1, 1); };
-  g.up = () => { if (G.mode !== 'touch' || !st.tp) return; st.tp = null; loose(st.tdraw, st.taim); st.tdraw = 0; };
-  g.flick = pk => { if (st.ph === 'nock') loose(cl((MO.py - st.ty0) * 1.5, 0, 1), cl(MO.px - st.px0, -1, 1)); };   /* the draw and aim from just before the fling */
+  g.up = () => { if (G.mode !== 'touch' || !st.tp) return; st.tp = null; st.ax = st.taim; loose(st.tdraw, st.taim); st.tdraw = 0; };
+  g.flick = pk => { if (st.ph === 'nock') loose(cl((MO.py - st.ty0) * 1.5, 0, 1), aimX()); };   /* the draw and aim from just before the fling */
   const ring = (x, y) => { const r = Math.hypot(x, y - Y0) / TR; if (r > 1) return 0; return Math.max(1, 10 - Math.floor(r * 10)); };
   g.step = dt => { if (!st) return; stepBanner(st, dt); st.t += dt;
-    if (st.ph === 'nock') { if (G.mode === 'motion' && MO.ty < st.ty0) st.ty0 = MO.ty; st.rest = st.ty0; const d = drawNow(); st.draw = lerp(st.draw, d, Math.min(1, dt * 12)); if (st.draw > .8) st.hold += dt; else st.hold = Math.max(0, st.hold - dt * 2);
+    if (st.ph === 'nock') { st.ax = lerp(st.ax || 0, aimRaw(), Math.min(1, dt * 7)); if (G.mode === 'motion' && MO.ty < st.ty0) st.ty0 = MO.ty; st.rest = st.ty0; const d = drawNow(); st.draw = lerp(st.draw, d, Math.min(1, dt * 12)); if (st.draw > .8) st.hold += dt; else st.hold = Math.max(0, st.hold - dt * 2);
       const sh = D().shake * (.15 + st.draw * .3 + Math.max(0, st.hold - D().hold) * 1.2); st.sway = [Math.sin(st.t * 2.3) * sh * .6 + Math.sin(st.t * 5.1) * sh * .3, Math.sin(st.t * 1.9 + 1) * sh * .5 + Math.sin(st.t * 4.3) * sh * .25];
       if (st.draw > .25 && Math.random() < dt * 3) SFX.tick(.15 * st.draw); }
     if (st.fly) { const a = st.fly; a.t += dt; if (a.t >= a.T) { st.fly = null; const pts = ring(a.x, a.y), X = Math.hypot(a.x, a.y - Y0) < TR * .05; st.arrows.push({ x: a.x, y: a.y, d: a.Dm, end: st.n < 3 ? 0 : st.n < 6 ? 1 : 2 }); st.n++;
@@ -1503,7 +1505,7 @@ const archery = (() => {
   g.draw = c => { if (!st) return; if (!bg || !bg.width) bg = range(); c.drawImage(bg, 0, 0, G.W, G.H); target(c);
     if (st.fly) { const a = st.fly, k = Math.min(1, a.t / a.T), z = lerp(a.Dm * .35, a.Dm, k), [x, y, kk] = P(lerp(0, a.x, k), lerp(Y0 - .25, a.y, k) + Math.sin(k * Math.PI) * .25 * a.Dm / 30, z), L = Math.max(4, kk * .7);
       c.strokeStyle = '#3b2a1a'; c.lineWidth = Math.max(1.5, kk * .01); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + L * .3); c.stroke(); c.fillStyle = '#ff4f6a'; c.beginPath(); c.arc(x, y + L * .3, Math.max(1.5, kk * .012), 0, TAU); c.fill(); }
-    if (st.ph === 'nock') { const Dm = dist(), ax = aimX(), d = st.draw, sway = st.sway, [sx, sy] = P(Math.tan(ax * .1) * Dm + sway[0] * .25, Y0 + sway[1] * .25, Dm), col = st.hold > D().hold ? '#ff6b6b' : d > .85 ? '#7dffb0' : '#ffd166';
+    if (st.ph === 'nock') { const Dm = dist(), ax = aimX(), d = st.draw, sway = st.sway, [sx, sy] = P(ax * SPAN() + sway[0] * .25, Y0 + sway[1] * .25, Dm), col = st.hold > D().hold ? '#ff6b6b' : d > .85 ? '#7dffb0' : '#ffd166';
       c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(sx, sy, 16, 0, TAU); c.moveTo(sx - 26, sy); c.lineTo(sx - 8, sy); c.moveTo(sx + 8, sy); c.lineTo(sx + 26, sy); c.moveTo(sx, sy - 26); c.lineTo(sx, sy - 8); c.moveTo(sx, sy + 8); c.lineTo(sx, sy + 26); c.stroke();   /* your sight pin */
       const bw = G.W * .5, bx = G.W * .25, by = G.H * .88; c.fillStyle = 'rgba(0,0,0,.45)'; rr(c, bx - 3, by - 3, bw + 6, 14, 6); c.fill(); c.fillStyle = col; rr(c, bx, by, bw * d, 8, 4); c.fill(); txt(c, d > .85 ? 'FULL DRAW' : 'DRAW', G.W / 2, by - 10, { s: 11, w: 800, c: 'rgba(255,255,255,.85)', sh: 1 });
       txt(c, G.mode === 'motion' ? (d < .2 ? 'Tilt the phone back to draw' : d > .85 ? 'Aim… then fling it forward' : 'Keep drawing…') : (d < .2 ? 'Finger on the bow, pull down to draw' : 'Slide to aim, let go to loose'), G.W / 2, by + 30, { s: KM() ? 16 : 13, w: 700, c: '#fff', sh: 1 }); }

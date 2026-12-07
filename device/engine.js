@@ -1127,7 +1127,7 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.verb(t); if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (t.kind === 'band' || t.kind === 'bandi') return 'Play'; if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.verb(t); if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
   const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
@@ -1140,7 +1140,7 @@ function doSelect() {
   settleNow(); clunk(); setList(false); selFlash();
   if (inFidget()) return beatNext();
   const it = sel(S.focus); if (!it) return toast('Nothing on this ring yet.');
-  const t0 = tgt(it); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.act(t0); if (t0 && typeof KIDS !== 'undefined' && KIDS.has(t0) && KIDS.act(t0)) return; if (t0 && (t0.kind === 'badpart' || t0.kind === 'bado') && typeof BAD !== 'undefined') return BAD.act(t0);   /* inside a game: Play, How to play, difficulty, modes, scores */
+  const t0 = tgt(it); if (t0 && typeof BAND !== 'undefined' && BAND.has(t0)) return BAND.act(t0); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.act(t0); if (t0 && typeof KIDS !== 'undefined' && KIDS.has(t0) && KIDS.act(t0)) return; if (t0 && (t0.kind === 'badpart' || t0.kind === 'bado') && typeof BAD !== 'undefined') return BAD.act(t0);   /* inside a game: Play, How to play, difficulty, modes, scores */
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (hasKids(t)) return enter(t);
@@ -1207,6 +1207,7 @@ function screenHTML(it) {
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
   if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.card(t);
+  if (typeof BAND !== 'undefined' && BAND.has(t)) return BAND.card(t);
   if (t.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.card(t);
   if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.actCard(t);
   if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.card(t);
