@@ -1000,20 +1000,23 @@ function buildWheel() {
     for (let j = 0; j <= r.slots; j++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ic.appendChild(e); r.els.push(e); } });
 }
 function dispPos(r) { const a = FRIC[S.fric].a; return r.pos - a * Math.sin(2 * Math.PI * r.pos) / (2 * Math.PI); }
+/* how many places the ring has: a full ring of slots for long lists; a shorter list is spread evenly all the way round
+   (each item once), and a very short one is repeated so the ring never has an empty stretch */
+function ringM(r) { const N = r.list.length, S0 = r.slots; let M = S0; if (SIMPLE && N && N < S0) M = N >= Math.ceil(S0 / 2) ? N : N * Math.floor(S0 / N); r.step = 360 / M; return M; }
 function renderRing(i, force) {
-  const r = RG[i], dp = dispPos(r); if (!force && r.drawn === dp) return; r.drawn = dp;
+  const r = RG[i]; ringM(r); const dp = dispPos(r); if (!force && r.drawn === dp) return; r.drawn = dp;
   r.tex.setAttribute('transform', `rotate(${(dp * r.step).toFixed(2)})`);
-  const N = r.list.length, base = Math.round(r.pos), half = Math.floor(r.slots / 2);
+  const N = r.list.length, M = ringM(r), base = Math.round(r.pos), half = Math.floor(M / 2);
   for (let j = 0; j <= r.slots; j++) {
     const el = r.els[j], k = base - half + j;
-    if (!N || (SIMPLE && N < r.slots && (k - base < -Math.floor((N - 1) / 2) || k - base > Math.ceil((N - 1) / 2)))) { el.style.display = 'none'; continue; } el.style.display = '';   /* preview: a short list shows each item once instead of repeating it round the ring */
+    if (!N || j > M) { el.style.display = 'none'; continue; } el.style.display = '';
     const it = r.list[mod(k, N)], key = it.id;
     if (el._k !== key) { const tt = tgt(it); el.style.opacity = tt && tt.kind === 'cart' && !(tt.c || []).some(x => x.kind !== 'note') ? .45 : ''; el.innerHTML = '<g class="icn">' + iconSVG(specOf(it), r.ir, r.col) + (it.portal ? `<circle cx="${r.ir * .72}" cy="${-r.ir * .72}" r="4" fill="#4ea1ff" stroke="#0b0c0d" stroke-width="1.2"/>` : '') + '</g>'; el._k = key; }
     const ang = (dp - k) * r.step;
     el.setAttribute('transform', `rotate(${ang.toFixed(2)}) translate(0 ${-r.rc}) rotate(${(-ang).toFixed(2)})${k === base ? ' scale(1.16)' : ''}`);
     const lit = k === base && (i === 0 || i <= S.focus), hot = lit && r.mode !== 'idle', act = k === base && i === S.focus;   // act: the ring you're turning - its icon fills with colour   // outer ring always; deeper rings once you've moved onto them; brighter while spinning
     if (el._lit !== lit) { el._lit = lit; el.classList.toggle('lit', lit); } if (el._hot !== hot) { el._hot = hot; el.classList.toggle('hot', hot); } if (el._act !== act) { el._act = act; el.classList.toggle('act', act); } if (lit) { const tt = tgt(it) || {}; el.style.setProperty('--h', (tt.hue) || ((tt.pt || {}).hue) || (NODES[S.frame] && (NODES[S.frame].pt || {}).hue) || '#8fb8ff'); }
-    el.style.opacity = clamp((182 - Math.abs(ang)) / 22, 0, 1);
+    el.style.opacity = clamp((180 + r.step * .5 - Math.abs(ang)) / (r.step * .5), 0, 1);   /* only the item crossing the very bottom fades, as it wraps round */
   }
 }
 const selAt = (i, p) => { const r = RG[i]; return r.list.length ? r.list[mod(Math.round(p == null ? r.pos : p), r.list.length)] : null; };
@@ -1021,7 +1024,7 @@ const sel = i => selAt(i);
 function fillRings(from, positions) {
   for (let i = from; i <= 2; i++) {
     const r = RG[i], par = i === 0 ? NODES[S.frame] : DIRMODE ? tgt(sel(i - 1)) : sel(i - 1);
-    r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null;
+    r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null; ringM(r);
     let p = positions && positions[i] != null ? positions[i] : (S.mem[r.key] || 0);
     if (PIN[r.key] != null) { p = PIN[r.key]; delete PIN[r.key]; }   // a list just grew: stay on the same artist
     r.pos = p; r.target = p; r.mode = 'idle'; r.vel = 0; r.lastDet = Math.round(p);
