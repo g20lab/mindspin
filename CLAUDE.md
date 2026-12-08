@@ -78,7 +78,12 @@ Tests prove nothing crashes; only the founder's phone proves how it feels, so sa
 
 ## The quality bar (every game, before it counts as done)
 
-Looks finished in one shared MindSpin style · alive (animation on every hit, miss, score) · its own sounds, switchable off ·
+Every game comes in six worlds the player picks: three for everyone (**Sunlit**, **Neon**, **Toy Box**) and three for Kids Mode
+(**Farm**, **Space**, **Penguins**). The reference for all six is `docs/preview/bowling-looks/` (themindspin.com/preview/bowling-looks/).
+The Kids worlds are not reskins: own characters, a shorter, closer, simpler game, no reading needed.
+
+
+Looks finished in all six MindSpin worlds · alive (animation on every hit, miss, score) · its own sounds, switchable off ·
 clear in 3 seconds, no words needed · Easy winnable by a child or a grandparent, Hard still hard · motion and touch both good ·
 big and readable at arm's length · smooth on an older iPhone · fun to watch over someone's shoulder · tested by the founder.
 
