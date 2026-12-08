@@ -160,8 +160,8 @@ const aimAt = ms => { const t = performance.now() - ms, h = st.aimH; for (let i 
 function throwBall(V, ang, spin) { if (!st || st.ph !== 'aim' || st.intro > 0) return; const d = DIFF();
   ang = finalAng(ang); spin *= G.kids ? 0 : [0, .35, 1][d];
   st.spd = V; st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0, tr: [] }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SF().thr(); buzz(10); }
-/* a gentle swing rolls at 6.3 m/s (14 mph), a hard one up to 10.7 (24 mph), about real bowling pace; the square root gives most of the speed early, so nobody needs to swing hard */
-function flick(pk) { if (!st || st.ph !== 'aim') return; const k = cl((pk.m - 170) / 650, 0, 1); throwBall(6.3 + Math.sqrt(k) * 4.4, aimAt(250) * .03, cl(twist(pk) * 2.2, -2, 2)); }
+/* a gentle swing rolls at 6.3 m/s (14 mph); a normal swing reaches about real bowling pace (20 mph) without effort, and a really hard flick keeps adding speed, up to 14.1 m/s (32 mph) */
+function flick(pk) { if (!st || st.ph !== 'aim') return; const k = cl((pk.m - 170) / 430, 0, 1), k2 = cl((pk.m - 600) / 900, 0, 1); throwBall(6.3 + Math.sqrt(k) * 3.4 + k2 * 4.4, aimAt(250) * .03, cl(twist(pk) * 2.2, -2, 2)); }
 function coll(a, ra, ma, b, rb, mb, e) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = ra + rb; if (d >= R || d === 0) return 0; const nx = dx / d, nz = dz / d, ov = R - d, tm = ma + mb;
   a.x -= nx * ov * mb / tm; a.z -= nz * ov * mb / tm; b.x += nx * ov * ma / tm; b.z += nz * ov * ma / tm; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
   const j = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return -rv; }
@@ -820,7 +820,7 @@ function banner(c) { const b = st.ban; if (!b) return; const w = WD(), [fill, ed
 function speed(c) { if (st.ph !== 'roll' || !st.spd || st.t > 2.2) return; const w = WD(), a = cl(st.t * 4, 0, 1) * cl((2.2 - st.t) * 2, 0, 1), mph = Math.round(st.spd * 2.237), loud = G.kids || w.ban[2] === 'outline';
   c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${G.kids ? 40 : 34}px ${G.font}`; c.lineJoin = 'round';
   if (loud) { c.lineWidth = 7; c.strokeStyle = w.lane.ol || INK; c.strokeText(mph + ' mph', G.W / 2, G.H - 128); } c.fillStyle = w.lane.neon ? '#3ef3ff' : loud ? '#ffe066' : w.hud.tot; c.fillText(mph + ' mph', G.W / 2, G.H - 128);
-  if (!G.kids) { c.font = `700 14px ${G.font}`; c.fillStyle = loud ? '#fff' : w.hud.ink; c.globalAlpha = a * .9; if (loud) { c.lineWidth = 4; c.strokeStyle = w.lane.ol || INK; c.strokeText(mph < 17 ? 'swing harder for more speed' : mph < 21 ? 'good pace' : 'full power!', G.W / 2, G.H - 100); } c.fillText(mph < 17 ? 'swing harder for more speed' : mph < 21 ? 'good pace' : 'full power!', G.W / 2, G.H - 100); } c.restore(); }
+  if (!G.kids) { c.font = `700 14px ${G.font}`; c.fillStyle = loud ? '#fff' : w.hud.ink; c.globalAlpha = a * .9; if (loud) { c.lineWidth = 4; c.strokeStyle = w.lane.ol || INK; c.strokeText(mph < 17 ? 'swing harder for more speed' : mph < 22 ? 'good pace' : mph < 28 ? 'power throw!' : 'full power!', G.W / 2, G.H - 100); } c.fillText(mph < 17 ? 'swing harder for more speed' : mph < 22 ? 'good pace' : mph < 28 ? 'power throw!' : 'full power!', G.W / 2, G.H - 100); } c.restore(); }
 function draw() { const c = C; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); if (!st) return; const w = WD(); c.save(); if (st.shake) c.translate(rnd(-1, 1) * st.shake * 7, rnd(-1, 1) * st.shake * 5); lane(c);
   const dancers = st.dance ? Array.from({ length: 10 }, (_, i) => { const r = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3][i], k = i - [0, 1, 3, 6][r]; return { idx: i, x: (k - r / 2) * .3048, z: LZ + r * .264, up: true, dance: true, wob: .6, ph: i * .7 }; }) : null;   /* every character comes back for a strike dance */
   const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = (dancers || st.pins.filter(p => !p.gone)).map(p => ({ z: p.z, d: () => drawPinAt(c, p) }));
@@ -837,7 +837,7 @@ CV.addEventListener('pointermove', e => { if (e.pointerId !== ptr || !st.drag) r
 const up = e => { if (e.pointerId !== ptr) return; ptr = null; if (!st.drag) return; hist.push(pt(e)); st.drag = null; const h = hist, a = h[0], b = h[h.length - 1]; let k = h.length - 1; while (k > 0 && b.t - h[k - 1].t < 90) k--; const r0 = h[Math.max(0, k - 1)], dt = Math.max(16, b.t - r0.t) / 1000;
   const cx = b.x - a.x, cy = b.y - a.y, L = Math.hypot(cx, cy) || 1; let cur = 0; h.forEach(p => { const s = ((p.x - a.x) * cy - (p.y - a.y) * cx) / L; if (Math.abs(s) > Math.abs(cur)) cur = s; });
   const sw = { dy: cy, vx: (b.x - r0.x) / dt, vy: (b.y - r0.y) / dt, curve: -cur / L }; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
-  throwBall(cl(6 + u * 2, 6.3, 10.7), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
+  throwBall(cl(6 + u * 2.6, 6.3, 14.1), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 CV.addEventListener('pointerup', up); CV.addEventListener('pointercancel', up);
 
 /* ================= panels and switches ================= */
