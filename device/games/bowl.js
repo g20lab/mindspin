@@ -211,9 +211,9 @@ WORLDS[1] = { name: 'Neon', desc: 'Cosmic bowling at midnight: a synthwave sun, 
     [-1, 1].forEach(s => { const e0 = PO(s * .72, .62, LZ + 1.2), e1 = PO(s * 1.5, 1.36, LZ + 1.2), xa = Math.min(e0[0], e1[0]), ww = Math.abs(e1[0] - e0[0]), n = 9, bw = ww / n; for (let i = 0; i < n; i++) { const hh = (e0[1] - e1[1]) * (.25 + .75 * Math.abs(Math.sin(G.t * (2 + i * .37) + i * 1.3 + s))); c.fillStyle = i % 2 ? '#3ef3ff' : '#ff3df0'; c.fillRect(xa + i * bw + bw * .15, e0[1] - hh, bw * .7, hh); } }); },
   ceil(c) { [5, 10.5, 16].forEach((z, j) => { if (z < st.camZ + 2.4) return; const Y = 2.7, a = PO(-3.6, Y, z), b = PO(3.6, Y, z), a2 = PO(-3.6, Y - .16, z), b2 = PO(3.6, Y - .16, z);   /* lighting trusses with sweeping spotlights */
       c.strokeStyle = '#4a3a9a'; c.lineWidth = Math.max(1, a[2] * .012); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); for (let i = 0; i <= 24; i++) { const x = -3.6 + i * .3, p = PO(x, i % 2 ? Y : Y - .16, z); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke();
-      c.save(); c.globalCompositeOperation = 'lighter'; [-1.5, -.5, .5, 1.5].forEach((x, i) => { const sw = Math.sin(G.t * .9 + i * 1.7 + j) * .7, s0 = PO(x, Y - .2, z), f1 = PO(x + sw - .45, 0, z + 1.6), f2 = PO(x + sw + .45, 0, z + 1.6), col = (i + j) % 2 ? '62,243,255' : '255,61,240';
-        const g = c.createLinearGradient(s0[0], s0[1], (f1[0] + f2[0]) / 2, f1[1]); g.addColorStop(0, `rgba(${col},.32)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(f1[0], f1[1]); c.lineTo(f2[0], f2[1]); c.closePath(); c.fill();
-        c.fillStyle = `rgb(${col})`; c.beginPath(); c.arc(s0[0], s0[1], Math.max(1.5, s0[2] * .05), 0, TAU); c.fill(); }); c.restore(); }); },
+      c.save(); c.globalCompositeOperation = 'lighter'; (z === SPOTZ ? SPOTX : [-1.5, -.5, .5, 1.5]).forEach((x, i) => { const hot = z === SPOTZ ? SPOTF[i] : 0, sw = Math.sin(G.t * .9 + i * 1.7 + j) * .7 * (1 - hot * .8), s0 = PO(x, Y - .2, z), f1 = PO(x + sw - .45, 0, z + 1.6), f2 = PO(x + sw + .45, 0, z + 1.6), col = (i + j) % 2 ? '62,243,255' : '255,61,240';
+        const g = c.createLinearGradient(s0[0], s0[1], (f1[0] + f2[0]) / 2, f1[1]); g.addColorStop(0, `rgba(${col},${.32 + hot * .6})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(f1[0], f1[1]); c.lineTo(f2[0], f2[1]); c.closePath(); c.fill();
+        c.fillStyle = hot > .1 ? '#fff' : `rgb(${col})`; c.beginPath(); c.arc(s0[0], s0[1], Math.max(1.5, s0[2] * (.05 + hot * .05)), 0, TAU); c.fill(); }); c.restore(); }); },
   backW: 1.6, pit: '#020108',
   pin(c, W, H, p) { if (p.up) { const hg = c.createRadialGradient(0, -H * .45, 0, 0, -H * .45, H * .7); hg.addColorStop(0, 'rgba(180,160,255,.4)'); hg.addColorStop(1, 'rgba(180,160,255,0)'); c.fillStyle = hg; c.fillRect(-H * .7, -H * 1.15, H * 1.4, H * 1.4); }
     pinPath(c, W, H); const g = c.createLinearGradient(-W, 0, W, 0); g.addColorStop(0, '#b7b0ff'); g.addColorStop(.4, '#fff'); g.addColorStop(1, '#9a8ff0'); c.fillStyle = g; c.fill();
@@ -858,7 +858,7 @@ const padsLive = () => !KM() && G.look === 1 && st && st.ph === 'aim' && !(st.in
 function padTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false;
   let q = null, best = 22; for (const k of CELLS) { if (!seen(k.z0) || (!MUS.M.found && k.kind === 'note')) continue; const pts = cellPts(k); if (inPoly(p.x, p.y, pts)) { q = k; break; } const d = edgeD(p.x, p.y, pts); if (d < best) { best = d; q = k; } }
   if (q) {
-    if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? curSound().v : null);
+    const cs = curSound(); if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? cs.v : cs.d && cs.d[q.i]);
     const m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2; for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
     buzz(8); return true; }
   return false; }
@@ -880,11 +880,16 @@ function drawLow(c) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return; con
   c.restore(); }
 /* the Neon sun's stripes are a chord instrument: each band between the dark bars plays a chord, from home at the top down the
    scale; slide down or up the sun to run through them */
+const SPOTX = [-1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75], SPOTZ = 5, SPOTY = 2.5, SPOTN = new Array(8).fill(0), SPOTF = new Array(8).fill(0);
+const spotPts = () => SPOTX.map((x, i) => { const p = PO(x, SPOTY, SPOTZ); return { i, x: p[0], y: p[1], r: Math.max(16, p[2] * .14) }; });
+function spotTouch(p) { if (G.look !== 1 || G.kids || !padsLive() || (MUS.M.found && !MUS.M.on) || SPOTZ < st.camZ + 2.4) return false; const q = spotPts().find(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 8); if (!q) return false;
+  const n = SPOTN[q.i]++, step = [0, 2, 4, 2][n % 4] + (n % 8 >= 4 ? 1 : 0), deg = (q.i % 4) + step;   /* up and down the chord, a step further each tap */
+  MUS.hit(4 + (deg % 8), 'synthwave', curSound().a, (q.i >= 4 ? 1 : 0) + Math.floor(deg / 8), 's' + q.i); SPOTF[q.i] = 1; buzz(6); return true; }
 function sunBands() { const sr = G.W * .36, sy = G.H * .43 - G.W * .02, ys = [sy - sr]; for (let i = 0; i < 7; i++) { const y = sy - sr * .55 + i * i * sr * .012 + i * sr * .06; ys.push(y, y + 2 + i * 1.3); } ys.push(sy);
   const out = []; for (let k = 0; k < 8; k++) out.push({ k, y0: ys[k * 2], y1: ys[k * 2 + 1] }); return { sr, sy, b: out }; }
 function sunAt(p) { const S = sunBands(), dx = p.x - G.W / 2, dy = S.sy - p.y; if (dy < 0 || dx * dx + dy * dy > (S.sr + 8) * (S.sr + 8)) return null; let best = null, bd = 1e9; S.b.forEach(q => { const d = p.y < q.y0 ? q.y0 - p.y : p.y > q.y1 ? p.y - q.y1 : 0; if (d < bd) { bd = d; best = q; } }); return best; }
 const SUNC = ['#ffe14d', '#ffc23d', '#ffa03a', '#ff7a3d', '#ff5a6a', '#ff4aa0', '#ff3dd0', '#ff3df0'];
-function sunPlay(q) { MUS.chord(7 - q.k, 'synthwave', 'stab', 'c' + q.k); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + rnd(-60, 60), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
+function sunPlay(q) { MUS.chord(7 - q.k, 'synthwave', curSound().c, 'c' + q.k); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + rnd(-60, 60), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
 function sunStart(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const q = sunAt(p); if (!q) return false; st.sun = { k: q.k }; sunPlay(q); buzz(8); return true; }
 function sunMove(p) { const q = sunAt(p); if (q && q.k !== st.sun.k) { st.sun.k = q.k; sunPlay(q); buzz(4); } }
 function sunGlow(c, sr, sy) { if (!st || KM()) return; const S = sunBands(), found = MUS.M.found, live = padsLive() && (!found || MUS.M.on); c.save(); c.globalCompositeOperation = 'lighter';
@@ -913,14 +918,15 @@ const IWORLD = [
 /* each world's sound sets, switched in the beat picker: what its notes play (v) and, where it has them, its low notes (lo) */
 const SOUNDS = [
   [{ n: 'Electric piano', v: 'rhodes' }, { n: 'Organ', v: 'organ' }, { n: 'Vibes', v: 'bell' }],
-  [{ n: 'Synth lead', v: 'lead' }, { n: 'Arcade', v: 'chipL' }, { n: 'Pluck', v: 'arp' }],
+  [{ n: 'Synthwave', v: 'lead', a: 'arp', c: 'stab', d: ['hk', 'ds', 'chh', 'clap'] }, { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab', d: ['k808', 'clap', 'chh', 'open'] },
+   { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL', d: ['ck', 'ns', 'chh', 'cow'] }, { n: 'Dream', v: 'bell', a: 'arp', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker'] }],
   [{ n: 'Thumb piano', v: 'kal', lo: 'upright' }, { n: 'Bamboo marimba', v: 'marim', lo: 'marim' }, { n: 'Strings', v: 'oud', lo: 'oud' }],
   [{ n: 'Thumb piano', v: 'kal' }, { n: 'Marimba', v: 'marim' }, { n: 'Ukulele', v: 'strum' }],
   [{ n: 'Arcade', v: 'chipL' }, { n: 'Bells', v: 'bell' }, { n: 'Synth', v: 'lead' }],
   [{ n: 'Bells', v: 'bell' }, { n: 'Marimba', v: 'marim' }, { n: 'Steel drum', v: 'steel' }] ];
 const wk = () => (KM() ? 3 : 0) + G.look;
-const sndI = () => cl(store.get('bsnd' + wk(), 0) | 0, 0, 2);
-const curSound = () => { const o = SOUNDS[wk()][sndI()]; return { v: KIT[o.v] ? o.v : 'lead', lo: o.lo && KIT[o.lo] ? o.lo : (KIT[o.v] ? o.v : 'lead') }; };
+const sndI = () => cl(store.get('bsnd' + wk(), 0) | 0, 0, SOUNDS[wk()].length - 1);
+const curSound = () => { const o = SOUNDS[wk()][sndI()], ok = v => v && KIT[v]; return { v: ok(o.v) ? o.v : 'lead', lo: ok(o.lo) ? o.lo : (ok(o.v) ? o.v : 'lead'), a: ok(o.a) ? o.a : (ok(o.v) ? o.v : 'arp'), c: ok(o.c) ? o.c : 'stab', d: o.d ? o.d.map(x => ok(x) ? x : null) : null }; };
 const jSound = curSound;
 const IU = [[.075, .185, .295, .405], [.13, .235, .335, .435]], IZC = 7;   /* the second row sits between the first, so threads and cords never cross a key */
 const IV = () => KM() ? [.245, .318] : [.205, .3];
@@ -1028,14 +1034,14 @@ function trophy(c) { const tr = st.trophy, w = WD(), t = tr.t, ol = w.hud.ol || 
   c.restore(); }
 
 /* ---------- the game object the arcade runs ---------- */
-const g = { recentre: true, id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, six worlds.',
+const g = { recentre: true, music: true, id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, six worlds.',
   tag: 'A full game of ten frames with strikes, spares and the tenth-frame bonus, in the world you choose. Kids play five frames against chicks, aliens or penguins.',
   how: { touch: 'Slide the ball left or right to line up, then swipe up to roll. Swipe faster for speed; curve your swipe to hook the ball.', motion: 'Tilt the phone left or right to aim the arrow, then swing it forward like a bowling arm: the harder the swing, the faster the ball. Drag a finger to move along the line.' },
   best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } };
 g.worlds = () => WNAMES[KM() ? 1 : 0];
 g.sounds = () => SOUNDS[wk()].map(o => o.n);
 g.sound = () => sndI();
-g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, 2));
+g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, SOUNDS[wk()].length - 1));
 g.world = () => LOOK();
 /* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
 g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
@@ -1043,15 +1049,15 @@ g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
-g.step = dt => { if (!st) return; VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
+g.step = dt => { if (!st) return; SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) return;   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
+g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (spotTouch(p) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) return;   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
 g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
 g.up = (p, sw) => { if (st && st.strum) { st.strum = null; return; } if (st && st.sun) { st.sun = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
   throwBall(cl(6 + u * 2.3, 6.3, 11.65), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 g.flick = pk => flick(pk);
-g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), sun: () => sunBands().b.map(q => ({ k: q.k, y: (q.y0 + q.y1) / 2, x: G.W / 2 })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
+g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), spots: () => spotPts(), sun: () => sunBands().b.map(q => ({ k: q.k, y: (q.y0 + q.y1) / 2, x: G.W / 2 })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
 return g;
 })(G);

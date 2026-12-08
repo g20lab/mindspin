@@ -29,7 +29,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
 /* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
 function dom() {
   if (G.el) return; const d = document.createElement('div'); d.id = 'gx';
-  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxmw"><button id="gxgr" hidden></button><button id="gxmu" hidden aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg></button></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
+  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxmw"><button id="gxmu" hidden aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg></button><button id="gxgr" hidden aria-label="Sounds and beat"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2.4"/><circle cx="12" cy="15" r="2.4"/><circle cx="19" cy="7" r="2.4"/></svg></button><button id="gxlp" hidden aria-label="Loop pedal"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
   document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
   const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   G.cv.addEventListener('pointerdown', e => { e.preventDefault(); try { G.cv.setPointerCapture(e.pointerId); } catch (er) {} if (G.ptr != null) return; G.ptr = e.pointerId; const p = pt(e); G.hist = [p]; if (G.on && !G.panel && G.cur.down) G.cur.down(p); });
@@ -39,6 +39,10 @@ function dom() {
   d.querySelector('#gxx').onclick = close;
   d.querySelector('#gxmu').onclick = e => { e.stopPropagation(); MUS.setOn(!MUS.M.on); hap(); };
   d.querySelector('#gxgr').onclick = e => { e.stopPropagation(); MUS.sheet(); };
+  { const lp = d.querySelector('#gxlp'); let hold = 0, held = false;   /* tap: record / loop / record on top; hold: clear */
+    lp.addEventListener('pointerdown', e => { e.stopPropagation(); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; MUS.lpClear(); hap(); toast('Loop cleared', 1400); }, 700); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => lp.addEventListener(ev, () => clearTimeout(hold)));
+    lp.onclick = e => { e.stopPropagation(); if (held) return; MUS.loop(); hap(); }; }
   /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
   d.querySelector('#gxm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
     if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
@@ -156,7 +160,7 @@ function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; 
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
-function close() { try { MUS.stop(); if (G.cur && G.cur.stop) G.cur.stop(); const ms = G.el && G.el.querySelector('#gxms'); if (ms) ms.classList.remove('on'); MUS.M.sheet = false; } catch (e) {} G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
+function close() { try { MUS.quit(); if (G.cur && G.cur.stop) G.cur.stop(); const ms = G.el && G.el.querySelector('#gxms'); if (ms) ms.classList.remove('on'); MUS.M.sheet = false; } catch (e) {} G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));

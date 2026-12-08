@@ -8,6 +8,7 @@ const MUS = (() => {
   const M = { found: !!store.get('mus_found', false), on: store.get('mus_on', true) !== false, mine: false, flash: {}, sheet: false };
   const live = () => M.found && M.on;
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
+  function quit() { stop(); lpClear(); }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); if (B.on) try { beatStop(); } catch (e) {}
@@ -25,24 +26,49 @@ const MUS = (() => {
   /* a play pad: 0–3 are drum hits from the current groove's own kit, 4–11 are notes in the key of the chord playing right now */
   function hit(i, def, voice, oct = 0, fk = null) {   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     let v, m, gain = .9;
-    if (i < 4) { const kit = [...new Set(g.tr.filter(t => t.t === 'h').map(t => t.v))].concat(['akick', 'asnare', 'chh', 'clap']); v = kit[i % kit.length]; }
+    if (i < 4) { const kit = [...new Set(g.tr.filter(t => t.t === 'h').map(t => t.v))].concat(['akick', 'asnare', 'chh', 'clap']); v = voice && KIT[voice] ? voice : kit[i % kit.length]; }
     else { const c = chordNow(), sc = /^m/.test(c.q) ? PENTA.minor : PENTA.major, mel = g.tr.find(t => t.t === 'n' && (t.o || 0) >= 0);
       v = voice && KIT[voice] ? voice : mel && KIT[mel.v] ? mel.v : 'lead';   /* a world can give the notes its own voice */ m = c.root + 12 + sc[(i - 4) % 8] + 12 * oct; gain = oct < 0 ? 1 : .8; }
-    try { AT0 = wait(); GM = gain; KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; }
+    play(v, m, gain, wait());
     M.flash[fk || 'p' + i] = 1; }
   /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
   function chord(k, def, voice, fk) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     const sc = /^m/.test(g.prog[0][1]) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], deg = d => sc[d % 7] + 12 * Math.floor(d / 7), v = voice && KIT[voice] ? voice : 'stab';
-    try { AT0 = wait(); [0, 2, 4].forEach(j => { GM = .5; KIT[v](g.key + 12 + deg(k + j)); }); } catch (e) {} finally { AT0 = 0; GM = 1; }
+    const w = wait(); [0, 2, 4].forEach(j => play(v, g.key + 12 + deg(k + j), .5, w));
     M.flash[fk || 'c' + k] = 1; }
+  function play(v, m, gain, at) { try { AT0 = at; GM = gain; KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
+
+  /* ---- the loop pedal: record what you play on the scenery, then it keeps playing while you add more on top ----
+     Tap: arm (recording starts at your first sound) → tap again to close the loop, which then plays → tap to record over it
+     (overdub) → tap to just play. Hold for a second to clear it. With the beat on, loops are whole bars and start on the bar. */
+  const LP = { st: 'empty', ev: [], len: 0, t0: 0, start: 0, from: 0, timer: 0, layer: 0 };
+  const bar = () => { const g = GS(); return 60 / B.bpm * (g.bpb || 4); };
+  function lpRec(e, at) { if (LP.st === 'armed') { LP.st = 'rec'; LP.layer = 1; LP.t0 = B.on ? B.start + Math.floor((at - B.start) / bar() + .15) * bar() : at; ui(); }
+    if (LP.st === 'rec') LP.ev.push({ ...e, t: at - LP.t0, l: LP.layer });
+    else if (LP.st === 'dub') LP.ev.push({ ...e, t: ((at - LP.start) % LP.len + LP.len) % LP.len, l: LP.layer }); }
+  function lpTick() { if (!AC || !LP.len || !M.on) return; const end = AC.currentTime + .12;
+    for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); GM = e.g * .9; KIT[e.v](e.m); } catch (er) {} finally { AT0 = 0; GM = 1; } }
+    LP.from = end; }
+  function lpRun(at) { clearInterval(LP.timer); LP.start = at; LP.from = Math.max(AC.currentTime, at); LP.timer = setInterval(lpTick, 25); lpTick(); }
+  function lpClear() { clearInterval(LP.timer); Object.assign(LP, { st: 'empty', ev: [], len: 0, timer: 0, layer: 0 }); ui(); }
+  function loop() { audioInit(); if (!AC) return; if (!M.on) setOn(true);
+    if (LP.st === 'empty') { LP.st = 'armed'; if (!store.get('mus_lp_tip')) { store.set('mus_lp_tip', 1); toast('Recording starts when you play. Tap again to loop it. Hold to clear.', 3200); } }
+    else if (LP.st === 'armed') LP.st = 'empty';
+    else if (LP.st === 'rec') { let len = AC.currentTime - LP.t0; if (B.on) len = Math.max(bar(), Math.round(len / bar()) * bar());
+      if (len < .4 || !LP.ev.length) return lpClear(); LP.len = len; LP.ev = LP.ev.map(e => e.t < 0 ? { ...e, t: e.t + len } : e).filter(e => e.t < len); LP.st = 'play'; lpRun(LP.t0 + len); }
+    else if (LP.st === 'play') { LP.st = 'dub'; LP.layer++; }
+    else if (LP.st === 'dub') LP.st = 'play';
+    ui(); }
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }
-  function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) stop(); ui(); }
+  function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) { stop(); clearInterval(LP.timer); LP.timer = 0; } else if (LP.len && !LP.timer) lpRun(AC.currentTime + .05); ui(); }
   function setGroove(id) { store.set('mus_groove', id); if (B.on && M.mine) { const i = STYLES.findIndex(s => s.id === id); if (i >= 0) beatPick(i); } ui(); }
   function setTempo(i) { S.tempo = i; store.set('tempo', i); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } ui(); }
   /* the music switch in the game's top bar: hidden until the instrument is found */
   function ui(sparkle) { const el = typeof G !== 'undefined' && G.el, b = el && el.querySelector('#gxmu'); if (!b) return;
-    b.hidden = !M.found; b.classList.toggle('on', M.found && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
-    const gb = el.querySelector('#gxgr'); if (gb) { gb.hidden = !(M.found && M.on && M.mine);   /* the beat name shows only while the music is playing */ const g = STYLES.find(s => s.id === store.get('mus_groove', 'synthwave')); gb.textContent = (g ? g.n : 'Beat') + ((S.tempo || 0) ? ' · ' + TEMPO[S.tempo][0] : ''); }
+    const has = !!(G.cur && G.cur.music);   /* only games with a hidden instrument show the music buttons */
+    b.hidden = !M.found || !has; b.classList.toggle('on', M.found && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
+    const on = M.found && M.on && has, gb = el.querySelector('#gxgr'), lb = el.querySelector('#gxlp'); el.classList.toggle('musf', M.found && has);
+    if (gb) gb.hidden = !on; if (lb) { lb.hidden = !on; ['armed', 'rec', 'play', 'dub'].forEach(k => lb.classList.toggle(k, LP.st === k)); lb.setAttribute('aria-label', { empty: 'Loop pedal: tap to record', armed: 'Loop pedal: waiting for your first sound', rec: 'Recording: tap to loop it', play: 'Loop playing: tap to record on top, hold to clear', dub: 'Recording on top: tap to stop recording' }[LP.st]); }
     if (sparkle) { b.classList.remove('spark'); void b.offsetWidth; b.classList.add('spark'); }
     const sh = el.querySelector('#gxms'); if (sh && M.sheet) sheet(); }
   /* the groove picker: every style, grouped by family, and the tempo steps */
@@ -57,5 +83,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { chord, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { chord, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

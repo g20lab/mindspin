@@ -570,3 +570,14 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx.kids #gxwd button{padding:12px 16px;font-size:15px}
 
 #gx .gxmss{margin:8px 0 6px;font-size:12px;opacity:.6}
+
+/* the music buttons: music on/off, sounds and beat, loop pedal. Once the music is found the title makes room for them */
+#gx.musf #gxt{display:none}
+#gx #gxgr{width:38px;padding:0;display:grid;place-items:center}#gx #gxgr svg,#gx #gxlp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gx #gxgr svg circle{fill:currentColor}
+#gx #gxlp{width:38px;height:38px;border:0;border-radius:19px;background:rgba(24,16,48,.42);color:#fff;display:grid;place-items:center;padding:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#gx #gxlp[hidden]{display:none}#gx #gxlp .dot{fill:#ff4d5e;stroke:none;opacity:.55}
+#gx #gxlp.armed{animation:gxarm 1s ease-in-out infinite}#gx #gxlp.armed .dot{opacity:1}
+#gx #gxlp.rec,#gx #gxlp.dub{background:#ff3b4e;box-shadow:0 0 14px rgba(255,59,78,.75)}#gx #gxlp.rec .dot,#gx #gxlp.dub .dot{fill:#fff;opacity:1}
+#gx #gxlp.play{background:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.65)}#gx #gxlp.play .dot{fill:#fff;opacity:.9}
+@keyframes gxarm{50%{box-shadow:0 0 0 6px rgba(255,59,78,.45)}}
