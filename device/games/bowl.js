@@ -77,6 +77,7 @@ function finishRoll() {
   else if (down === st.standBefore && (r === 1 || (tenth && r === 2))) { msg = w.words.spare; SF().spare(); buzz(25); celebrate(30); st.marks[st.frame] = Math.max(st.marks[st.frame] || 0, 1); }
   else if (b.gutter && down === 0) { msg = G.kids ? 'Try again!' : 'Gutter ball'; if (G.kids) SF().yay(); else SF().gutter(); }
   else { msg = G.kids ? down + ' ' + (down === 1 ? w.words.one : w.words.many) + '!' : down + ' pin' + (down === 1 ? '' : 's'); if (G.kids && down) { SF().yay(); celebrate(14); } }
+  try { const cs = curSound(); if (big) MUS.solo('strike', 10, wDef(), cs.a); else if (msg === w.words.spare) MUS.solo('spare', 0, wDef(), cs.a); else if (b.gutter && down === 0) MUS.solo('gutter', 0, wDef(), cs.v); else if (down > 0) MUS.solo('pins', down, wDef(), cs.v); } catch (e) {}
   if (!tenth) { if (r === 0 && down === 10) next = true; else if (r === 1) next = true; else st.roll = 1; }
   else { const rs = first; if (r === 0) { st.roll = 1; if (down === 10) reset = true; } else if (r === 1) { if (rs[0] === 10 || rs[0] + rs[1] === 10) { st.roll = 2; if (st.pins.every(p => !p.up || p.gone)) reset = true; } else next = true; } else next = true; }
   if (!G.kids && r === 0 && st.standBefore === 10 && down < 10 && !tenth) { const lf = st.pins.filter(p => p.up && !p.gone).map(p => p.idx); if (!lf.includes(0) && lf.length >= 2) { const xs = lf.map(i => st.pins.find(p => p.idx === i).x0); if (Math.max(...xs) - Math.min(...xs) > .5) sub = 'split'; } }
@@ -303,9 +304,10 @@ const jLive = () => !KM() && G.look === 2 && st && st.ph === 'aim' && !(st.intro
 /* which playable stalk is under a finger, by its drawn position: within a stalk's width (plus a little), between its foot and the top of the screen */
 function stalkAt(p) { let best = null, bd = 1e9; STALKS.forEach(q => { if (!q.play || q.z < st.camZ + .5) return; const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); if (p.y > b[1] + 10 || p.y < Math.max(0, t[1])) return; const k = (b[1] - p.y) / (b[1] - t[1]), x = b[0] + (t[0] - b[0]) * k, d = Math.abs(p.x - x); if (d < Math.max(14, q.w * b[2] * .8) && d < bd) { bd = d; best = q; } }); return best; }
 function pluck(q, v = 1) { const IW = IWORLD[2], vi = jSound(); VIB[q.s < 0 ? 0 : 1][q.i] = Math.min(1.4, VIB[q.s < 0 ? 0 : 1][q.i] + v);
-  if (q.s > 0) MUS.hit(4 + q.i, IW.def, vi.v, 0, 'sr' + q.i); else MUS.hit(4 + q.i, IW.def, vi.lo, -1, 'sl' + q.i); }
+  if (q.s > 0) MUS.hit(4 + q.i, IW.def, vi.v, 0, 'sr' + q.i); else MUS.hit(4 + q.i, IW.def, vi.lo, -1, 'sl' + q.i);
+  const b0 = PO(q.x, 1.2, q.z); keyLast('bb' + q.s + q.i, { kind: 'n', v: q.s > 0 ? vi.v : vi.lo, pat: arpPat(q.i), oct: q.s > 0 ? 0 : -1, gain: .55 }, b0[0], b0[1], 20, q.s < 0 ? '#ffd166' : '#b8ff7a'); }
 function strumStart(p) { if (!jLive()) return false; const q = stalkAt(p); if (!q) return false; st.strum = { s: q.s, i: q.i }; pluck(q); buzz(6); return true; }
-function strumMove(p) { const S = st.strum; if (!S) return false; const q = stalkAt(p); if (q && q.s === S.s && q.i !== S.i) { const d = q.i > S.i ? 1 : -1; for (let i = S.i + d; i !== q.i + d; i += d) pluck(STALKS.find(k => k.play && k.s === S.s && k.i === i), .7); S.i = q.i; buzz(4); } return true; }
+function strumMove(p) { const S = st.strum; if (!S) return false; const q = stalkAt(p); if (q && q.s === S.s && q.i !== S.i) { const d = q.i > S.i ? 1 : -1; for (let i = S.i + d; i !== q.i + d; i += d) pluck(STALKS.find(k => k.play && k.s === S.s && k.i === i), .7); S.i = q.i; st.hold = null; buzz(4); } return true; }
 WORLDS[2] = { name: 'Jungle', desc: 'A bamboo lane through the rainforest to an old stone temple, with a waterfall and fireflies.', page: '#173a24', font: 'Cinzel',
   lane: { appr: '#7d7a5c', l0: '#c9a660', l1: '#e3c88a', deck: '#d9bd82', gut: '#5d5a48', gutIn: '#46442f', board: 'rgba(90,60,15,.3)', arrow: '#2f7a3c', foul: '#c0392b', bump: '#6b8e3a', ol: null, bamboo: true },
   hud: { box: 'rgba(40,38,28,.85)', cur: '#c9a64a', ink: '#f3e9c6', dim: 'rgba(243,233,198,.5)', tot: '#ffd166', deck: '#e8a33d' }, ban: ['#ffd166', '#2c4d20', 'shadow'], conf: ['#ff5a3c', '#ffd166', '#3fbf6a', '#2fa3d6', '#ff8ad1'], pk: 'leaf',
@@ -836,10 +838,23 @@ function draw(c) { if (!st) return; const w = WD(); c.save(); if (st.shake) c.tr
   const dancers = st.dance ? Array.from({ length: 10 }, (_, i) => { const r = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3][i], k = i - [0, 1, 3, 6][r]; return { idx: i, x: (k - r / 2) * .3048, z: LZ + r * .264, up: true, dance: true, wob: .6, ph: i * .7 }; }) : null;   /* every character comes back for a strike dance */
   const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = (dancers || st.pins.filter(p => !p.gone)).map(p => ({ z: p.z, d: () => drawPinAt(c, p) }));
   if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.push({ z: LZ - .35, d: () => sweepBar(c) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
-  if (st.ph === 'aim' && !G.panel) aim(c); c.restore(); if (w.fg) w.fg(c); if (G.look === 1 && !G.kids) drawLow(c); speed(c);
+  if (st.ph === 'aim' && !G.panel) aim(c); c.restore(); if (w.fg) w.fg(c); if (G.look === 1 && !G.kids) drawLow(c); drawLatch(c); speed(c);
   if (st.flash) { c.fillStyle = w.lane.neon ? `rgba(255,61,240,${st.flash * .25})` : `rgba(255,255,255,${st.flash * .35})`; c.fillRect(0, 0, G.W, G.H); }
   if (st.fx) drawFx(c); drawP(c); hud(c); banner(c); }
 
+
+/* ---------- keep it going: hold any key for half a second, or tap it twice quickly, and it repeats its own little part in
+   time and in key with the beat (a drum keeps its beat, a note becomes an arpeggio from that note, a chord a rhythm). Do it again
+   to stop it. A key that is repeating wears a pulsing ring. ---------- */
+let LAST = null; const LATCH = {};
+const DRUMPAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '..x...x...x..x.x'];
+const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
+const bassPat = d => { const a = d % 10; return `${a}..${a}..${a}.${a}..${a}..${a}.`; };
+const wDef = () => (IWORLD[wk()] || {}).def || 'synthwave';
+const keyLast = (id, spec, x, y, r, col) => { LAST = { id, spec, x, y, r: r || 22, col: col || '#fff' }; };
+function latchToggle(k) { if (!k.spec || !k.spec.v || !KIT[k.spec.v]) return; const on = MUS.riff('lt' + k.id, wDef(), k.spec); if (on) LATCH[k.id] = k; else delete LATCH[k.id]; buzz(on ? [10, 40, 10] : 20); }
+function drawLatch(c) { if (!st || st.ph !== 'aim') return; for (const id in LATCH) { if (!MUS.riffOn('lt' + id)) { delete LATCH[id]; continue; } const k = LATCH[id], bt = MUS.riffBeat('lt' + id);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = k.col; c.globalAlpha = .55 + bt * .45; c.lineWidth = 2.5 + bt * 2; c.beginPath(); c.arc(k.x, k.y, k.r + 6 + bt * 6, 0, TAU); c.stroke(); c.restore(); } }
 
 /* ---------- the Neon floor grid as an instrument ----------
    Beside the lane, the grid's squares light up under the ball as it rolls. While you aim they are playable: on the left, the
@@ -860,7 +875,8 @@ function padTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return fal
   let q = null, best = 22; for (const k of CELLS) { if (!seen(k.z0) || (!MUS.M.found && k.kind === 'note')) continue; const pts = cellPts(k); if (inPoly(p.x, p.y, pts)) { q = k; break; } const d = edgeD(p.x, p.y, pts); if (d < best) { best = d; q = k; } }
   if (q) {
     const cs = curSound(); if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? cs.v : cs.d && cs.d[q.i]);
-    const m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2; for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
+    const m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2;
+    if (q.kind === 'drum') keyLast('gd' + q.i, { kind: 'h', v: (cs.d && cs.d[q.i]) || ['hk', 'ds', 'chh', 'clap'][q.i], pat: DRUMPAT[q.i], gain: .8 }, cx, cy, 24, q.col); else if (q.kind === 'note') keyLast('gn' + q.i, { kind: 'n', v: cs.v, pat: arpPat(q.i), gain: .5 }, cx, cy, 24, q.col); for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
     buzz(8); return true; }
   return false; }
 /* Neon also has squares in the two bottom corners, under the thumbs: four bass notes on the left, eight high notes on the
@@ -872,8 +888,10 @@ function lowKeys() { const W = G.W, H = G.H, y0 = H * .64, y1 = H - 74, out = []
   const rh2 = (y1 - y0 - 40) / 2; for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) mk(8 + k * 68, 8 + k * 68 + 62, y0 + 40 + r * rh2, y0 + 40 + r * rh2 + rh2 - 6, 'bass', r * 2 + k, PADC[(r * 2 + k + 2) % 4]);
   return out; }
 function lowTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const k = lowKeys().find(q => inPoly(p.x, p.y, q.pts)); if (!k) return false;
-  if (k.kind === 'bass') MUS.hit(4 + [0, 2, 3, 5][k.i], 'synthwave', 'sbass', -2, 'b' + k.i, 2); else MUS.hit(4 + k.i, 'synthwave', curSound().v, 1, 'h' + k.i);
-  const cx = (k.pts[0][0] + k.pts[2][0]) / 2, cy = (k.pts[0][1] + k.pts[2][1]) / 2; for (let n = 0; n < 8; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: k.col }); }
+  const cx = (k.pts[0][0] + k.pts[2][0]) / 2, cy = (k.pts[0][1] + k.pts[2][1]) / 2, BD = [0, -1, 2, 5];   /* bottom-left: bass, KICK, bass (the green's old note), bass */
+  if (k.kind === 'bass' && BD[k.i] < 0) { MUS.hit(0, 'synthwave', KIT.k808 ? 'k808' : 'hk', 0, 'b' + k.i, 2.2); keyLast('kick', { kind: 'h', v: KIT.k808 ? 'k808' : 'hk', pat: 'x...x...x...x...', gain: 1.6 }, cx, cy, 30, k.col); }
+  else if (k.kind === 'bass') { MUS.hit(4 + BD[k.i], 'synthwave', 'sbass', -2, 'b' + k.i, 2); keyLast('lb' + k.i, { kind: 'n', v: 'sbass', pat: bassPat(BD[k.i]), oct: -2, gain: 1.6 }, cx, cy, 30, k.col); }
+  else { MUS.hit(4 + k.i, 'synthwave', curSound().v, 1, 'h' + k.i); keyLast('lh' + k.i, { kind: 'n', v: curSound().v, pat: arpPat(k.i), oct: 1, gain: .45 }, cx, cy, 30, k.col); } for (let n = 0; n < 8; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: k.col }); }
   buzz(8); return true; }
 function drawLow(c) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return; const found = MUS.M.found; c.save(); c.globalCompositeOperation = 'lighter';
   lowKeys().forEach((q, n) => { const fl = MUS.flash((q.kind === 'bass' ? 'b' : 'h') + q.i), a = Math.min(.9, (!found ? .06 + .06 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : .14) + fl * .7);
@@ -883,9 +901,9 @@ function drawLow(c) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return; con
    scale; slide down or up the sun to run through them */
 const SPOTX = [-1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75], SPOTZ = 5, SPOTY = 2.5, SPOTN = new Array(8).fill(0), SPOTF = new Array(8).fill(0);
 const spotPts = () => SPOTX.map((x, i) => { const p = PO(x, SPOTY, SPOTZ); return { i, x: p[0], y: p[1], r: Math.max(16, p[2] * .14) }; });
-function spotTouch(p) { if (G.look !== 1 || G.kids || !padsLive() || (MUS.M.found && !MUS.M.on) || SPOTZ < st.camZ + 2.4) return false; const q = spotPts().find(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 8); if (!q) return false;
+function spotTouch(p) { if (G.look !== 1 || G.kids || !padsLive() || (MUS.M.found && !MUS.M.on) || SPOTZ < st.camZ + 2.4) return false; const q = spotPts().find(k => Math.hypot(p.x - k.x, p.y - k.y) < k.r + 3); if (!q) return false;
   const n = SPOTN[q.i]++, step = [0, 2, 4, 2][n % 4] + (n % 8 >= 4 ? 1 : 0), deg = (q.i % 4) + step;   /* up and down the chord, a step further each tap */
-  MUS.hit(4 + (deg % 8), 'synthwave', curSound().a, (q.i >= 4 ? 1 : 0) + Math.floor(deg / 8), 's' + q.i); SPOTF[q.i] = 1; buzz(6); return true; }
+  MUS.hit(4 + (deg % 8), 'synthwave', curSound().a, (q.i >= 4 ? 1 : 0) + Math.floor(deg / 8), 's' + q.i); SPOTF[q.i] = 1; keyLast('sp' + q.i, { kind: 'n', v: curSound().a, pat: arpPat(q.i % 4), oct: q.i >= 4 ? 1 : 0, gain: .45 }, q.x, q.y, q.r, (q.i % 2 ? '#3ef3ff' : '#ff3df0')); buzz(6); return true; }
 /* ---------- Neon's ball racks: a tower of balls on each side, like an alley's ball return ----------
    Each ball switches a repeating part on or off, in time and in key with the beat: rhythm on the left (shaker, congas,
    claps, cowbell, open hat), tunes on the right (an arpeggio up, one down, a bassline, chord stabs, high bells). */
@@ -909,14 +927,23 @@ function drawRacks(c) { if (!rackLive()) return; const found = MUS.M.found, pts 
     c.strokeStyle = on ? '#fff' : col; c.lineWidth = on ? 2 : 1.2; c.globalAlpha = found ? 1 : .7; c.stroke(); c.globalAlpha = 1;
     c.fillStyle = 'rgba(11,6,32,.85)'; const ro = G.t * (on ? 3 : 0) + q.i; [[0, -.42], [-.17, -.14], [.17, -.14]].forEach(([dx, dy]) => { const ca = Math.cos(ro), sa = Math.sin(ro); c.beginPath(); c.arc(q.x + (dx * ca - dy * sa) * r, q.y + (dx * sa + dy * ca) * r, r * .1, 0, TAU); c.fill(); }); }); }
 const glow2 = (c, x, y, r, col, a) => { c.save(); c.translate(x, y); glow(c, r, col, a); c.restore(); };
+/* ---------- the pins as an instrument: tap the pin deck and the pins ring like tuned wooden chimes, a note further each tap ---------- */
+let PINN = 0;
+function pinsBox() { const a = PO(-.62, 0, LZ + .1), b = PO(.62, .55, LZ + .9); return { x0: Math.min(a[0], b[0]) - 10, x1: Math.max(a[0], b[0]) + 10, y0: Math.min(a[1], b[1]) - 14, y1: Math.max(a[1], b[1]) + 8 }; }
+function pinsTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on) || G.kids) return false; const B2 = pinsBox(); if (p.x < B2.x0 || p.x > B2.x1 || p.y < B2.y0 || p.y > B2.y1) return false;
+  const n = PINN++, deg = [0, 2, 4, 7, 4, 2, 5, 9][n % 8]; MUS.hit(4 + (deg % 8), wDef(), 'marim', 1 + Math.floor(deg / 8), 'pins', 1.2); if (KIT.rim) MUS.hit(0, wDef(), 'rim', 0, 'pins2', .6);
+  st.pins.forEach(q => { if (q.up && !q.gone) q.wob = Math.min(1, q.wob + .6); }); keyLast('pins', { kind: 'n', v: 'marim', pat: '0.4.2.7.4.2.0.5.', oct: 1, gain: .7 }, (B2.x0 + B2.x1) / 2, (B2.y0 + B2.y1) / 2, 34, '#ffffff'); buzz(8); return true; }
 function sunBands() { const sr = G.W * .36, sy = G.H * .43 - G.W * .02, ys = [sy - sr]; for (let i = 0; i < 7; i++) { const y = sy - sr * .55 + i * i * sr * .012 + i * sr * .06; ys.push(y, y + 2 + i * 1.3); } ys.push(sy);
   const out = []; for (let k = 0; k < 8; k++) out.push({ k, y0: ys[k * 2], y1: ys[k * 2 + 1] }); return { sr, sy, b: out }; }
 function sunAt(p) { const S = sunBands(), dx = p.x - G.W / 2, dy = S.sy - p.y; if (dy < -6 || dx * dx + dy * dy > (S.sr + 10) * (S.sr + 10)) return null; let best = null, bd = 1e9; S.b.forEach(q => { const d = p.y < q.y0 ? q.y0 - p.y : p.y > q.y1 ? p.y - q.y1 : 0; if (d < bd) { bd = d; best = q; } }); return best && { k: best.k, y0: best.y0, y1: best.y1, r: dx >= 0 }; }   /* every part of every band plays, the dark bars included; r is the right half */
 const SUNC = ['#ffe14d', '#ffc23d', '#ffa03a', '#ff7a3d', '#ff5a6a', '#ff4aa0', '#ff3dd0', '#ff3df0'];
-function sunPlay(q) { const cs = curSound(); if (q.r) MUS.chord(7 - q.k, 'synthwave', cs.a, 'cr' + q.k, true); else MUS.chord(7 - q.k, 'synthwave', cs.c, 'c' + q.k); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + (q.r ? 1 : -1) * rnd(10, 110), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
-function sunStart(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const q = sunAt(p); if (!q) return false; st.sun = { k: q.k, r: q.r }; sunPlay(q); buzz(8); return true; }
-function sunMove(p) { const q = sunAt(p); if (q && (q.k !== st.sun.k || q.r !== st.sun.r)) { st.sun.k = q.k; st.sun.r = q.r; sunPlay(q); buzz(4); } }
-function sunGlow(c, sr, sy) { if (!st || KM()) return; const S = sunBands(), found = MUS.M.found, live = padsLive() && (!found || MUS.M.on); c.save(); c.globalCompositeOperation = 'lighter';
+function sunPlay(q) { const cs = curSound(), dg = Math.min(5, 7 - q.k); if (q.r) MUS.chord(7 - q.k, 'synthwave', cs.a, 'cr' + q.k, true); else MUS.chord(7 - q.k, 'synthwave', cs.c, 'c' + q.k);
+  keyLast((q.r ? 'sr' : 'sl') + q.k, q.r ? { kind: 'n', v: cs.a, pat: arpPat(dg), gain: .45 } : { kind: 'c', v: cs.c, deg: dg, pat: 'x.......x...x...', gain: .4 }, G.W / 2 + (q.r ? 1 : -1) * 70, (q.y0 + q.y1) / 2, 18, SUNC[q.k]); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + (q.r ? 1 : -1) * rnd(10, 110), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
+function sunStart(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const S = sunBands();
+  if (p.y < S.sy - S.sr * .8 && Math.hypot(p.x - G.W / 2, S.sy - p.y) < S.sr + 12) { MUS.discover(); MUS.solo('flare', 0, 'synthwave', curSound().a); st.flare = 1; keyLast('flare', { kind: 'n', v: curSound().a, pat: '0247024702470247', oct: 1, gain: .4 }, G.W / 2, S.sy - S.sr * .9, 30, '#ffe14d'); buzz([10, 30, 10]); MUS.ui(true); return true; }   /* the top of the sun: a flare and a little solo */
+  const q = sunAt(p); if (!q) return false; st.sun = { k: q.k, r: q.r }; sunPlay(q); buzz(8); return true; }
+function sunMove(p) { const q = sunAt(p); if (q && (q.k !== st.sun.k || q.r !== st.sun.r)) { st.hold = null; st.sun.k = q.k; st.sun.r = q.r; sunPlay(q); buzz(4); } }
+function sunGlow(c, sr, sy) { if (!st || KM()) return; if (st.flare > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = st.flare; const g = c.createRadialGradient(G.W / 2, sy - sr, 0, G.W / 2, sy - sr, sr * 1.6); g.addColorStop(0, '#fff6c0'); g.addColorStop(.4, 'rgba(255,225,77,.6)'); g.addColorStop(1, 'rgba(255,61,240,0)'); c.fillStyle = g; c.fillRect(0, 0, G.W, sy); c.restore(); } const S = sunBands(), found = MUS.M.found, live = padsLive() && (!found || MUS.M.on); c.save(); c.globalCompositeOperation = 'lighter';
   if (live && found) { c.globalAlpha = .5; c.fillStyle = '#1c0b44'; c.fillRect(G.W / 2 - 1, sy - sr, 2, sr); }
   S.b.forEach(q => [0, 1].forEach(side => { const fl = MUS.flash((side ? 'cr' : 'c') + q.k), a = fl * .85 + (live ? (found ? .06 : .03 + .03 * Math.sin(G.t * 2 + q.k + side)) : 0); if (a < .01) return; c.globalAlpha = a; c.fillStyle = fl > .05 ? '#fff' : SUNC[q.k]; c.fillRect(side ? G.W / 2 + 1 : G.W / 2 - sr, q.y0, sr - 1, q.y1 - q.y0);
     if (fl > .02) { const ym = (q.y0 + q.y1) / 2, h = (q.y1 - q.y0) * (1 + fl), g = c.createLinearGradient(0, 0, G.W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, SUNC[q.k]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = fl * .75; c.fillStyle = g; c.fillRect(side ? G.W / 2 : 0, ym - h / 2, G.W / 2, h); } }));   /* a played band throws a beam of light across the sky */
@@ -970,6 +997,7 @@ function instPts() { const jg = !KM() && G.look === 2; return IPADS.filter(q => 
 function instTouch(p) { if (!instLive() || (MUS.M.found && !MUS.M.on)) return false; const IW = IWORLD[(KM() ? 3 : 0) + G.look];
   let q = null, best = 1e9; instPts().forEach(k => { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d < k.R * 1.3 + 10 && d < best) { best = d; q = k; } }); if (!q) return false;
   if (q.kind === 'layer') MUS.layer(q.i, IW.def); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, IW.def, q.kind === 'note' ? curSound().v : null);
+  if (q.kind === 'drum') keyLast('id' + q.i, { kind: 'h', v: ['akick', 'asnare', 'chh', 'clap'][q.i], pat: DRUMPAT[q.i], gain: .8 }, q.x, q.y, q.R, q.col); else if (q.kind === 'note') keyLast('in' + q.i, { kind: 'n', v: curSound().v, pat: arpPat(q.i), gain: .5 }, q.x, q.y, q.R, q.col);
   for (let k = 0; k < 10; k++) { const a = rnd(0, TAU), v = rnd(60, 170); P.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .55, L: .55, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
   buzz(8); return true; }
 function drawInst(c) { const k = (KM() ? 3 : 0) + G.look, D = IDRAW[k]; if (!D || !st || !IPADS.length) return; const pts = instPts(); if (!pts.length) return;
@@ -1074,15 +1102,18 @@ g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
-g.step = dt => { if (!st) return; SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
+g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t > 480) { latchToggle(st.hold.k); st.hold = null; st.tap = null; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (rackTouch(p) || spotTouch(p) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) return;   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
+g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null;
+  if (rackTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) {
+    if (LAST) { const now = performance.now(); if (st.tap && st.tap.id === LAST.id && now - st.tap.t < 320) { latchToggle(LAST); st.tap = null; st.hold = null; } else { st.tap = { id: LAST.id, t: now }; st.hold = { k: LAST, t: now }; } }
+    return; }   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
 g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
-g.up = (p, sw) => { if (st && st.strum) { st.strum = null; return; } if (st && st.sun) { st.sun = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
+g.up = (p, sw) => { if (st) st.hold = null; if (st && st.strum) { st.strum = null; return; } if (st && st.sun) { st.sun = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
   throwBall(cl(6 + u * 2.3, 6.3, 11.65), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 g.flick = pk => flick(pk);
-g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), spots: () => spotPts(), racks: () => rackPts(), sun: () => sunBands().b.map(q => ({ k: q.k, y: (q.y0 + q.y1) / 2, x: G.W / 2 })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
+g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), spots: () => spotPts(), racks: () => rackPts(), pins: () => pinsBox(), latched: () => Object.keys(LATCH), sun: () => sunBands().b.map(q => ({ k: q.k, y: (q.y0 + q.y1) / 2, x: G.W / 2 })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
 return g;
 })(G);

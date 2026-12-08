@@ -71,7 +71,7 @@ const MUS = (() => {
         try { AT0 = Math.max(0, at - AC.currentTime); GM = r.gain || .8;
           if (r.kind === 'h') KIT[r.v]();
           else { const c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
-            if (r.kind === 'c') [0, 2, 4].forEach(j => KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[j])); else KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[+ch]); }
+            if (r.kind === 'c') [0, 2, 4].forEach(j => KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[(r.deg || 0) + j])); else KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[+ch]); }
         } catch (e) {} finally { AT0 = 0; GM = 1; }
         r.hitAt = at; }); }
     RF.from = end; }
@@ -80,6 +80,15 @@ const MUS = (() => {
     if (!B.on || !M.mine) begin(def); RF.on[id] = Object.assign({}, spec); RF.from = AC.currentTime + .02; if (!RF.timer) RF.timer = setInterval(rfTick, 25); M.flash[id] = 1; return true; }
   const riffOn = id => !!RF.on[id];
   const riffBeat = id => { const r = RF.on[id]; return r && r.hitAt && AC ? Math.max(0, 1 - Math.abs(AC.currentTime - r.hitAt) * 8) : 0; };
+  /* a moment of music: a short run in key over the beat, for a strike, a spare, pins knocked down, or the sun's flare */
+  function solo(kind, n, def, voice) { if (!M.found || !M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
+      d = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .01, v = voice && KIT[voice] ? voice : 'lead';
+    const runs = { strike: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, -1, 9, -1, 7, 5, 4, 2, 4, 5, 7, -1, 9, -1, -1, -1, 9], spare: [4, 5, 7, 9, 7, 9, -1, 9], flare: [0, 2, 4, 7, 9, 7, 4, 7, 9, -1, 9],
+      gutter: [4, -1, 2, -1, 0], pins: [0, 2, 4, 5, 7, 9, 7, 5, 4].slice(0, Math.max(2, n || 2)) };
+    const seq = runs[kind] || runs.pins; seq.forEach((k, i) => { if (k < 0) return; const at = t0 + i * d, c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
+      try { AT0 = Math.max(0, at - AC.currentTime); GM = kind === 'gutter' ? .5 : .65; KIT[v](c.root + 24 + sc[k]); } catch (e) {} finally { AT0 = 0; GM = 1; } });
+    if (kind === 'strike' || kind === 'flare') try { AT0 = Math.max(0, t0 - AC.currentTime); GM = .7; if (KIT.crash) KIT.crash(); if (KIT.k808) KIT.k808(); AT0 = Math.max(0, t0 + seq.length * d - AC.currentTime); if (KIT.crash) KIT.crash(); } catch (e) {} finally { AT0 = 0; GM = 1; }
+    M.flash.solo = 1; }
   function rfStop() { RF.on = {}; clearInterval(RF.timer); RF.timer = 0; }
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }
   function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) { stop(); rfStop(); clearInterval(LP.timer); LP.timer = 0; } else if (LP.len && !LP.timer) lpRun(AC.currentTime + .05); ui(); }
@@ -105,5 +114,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
