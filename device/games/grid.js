@@ -23,9 +23,27 @@ const grid = (() => {
     { kind: 'c', c: true, pat: '..x...x...x...x.', gain: .4 }, { kind: 'n', v: 'bell', pat: '7...5...9...6.8.', oct: 1, gain: .45 }, { kind: 'c', v: 'pad', pat: 'x...............', gain: .35 }];
   const DRUMV = ['k808', 'ds', 'chh', 'clap', 'open', 'tom'], DRUMF = ['hk', 'asnare', 'chh', 'clap', 'open', 'conga'];
   const DRUMPAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '....x..x....x...', '..x...x...x...x.', 'x.....x...x.....'];
-  /* the sound sets, the same four as Neon Bowling: notes (v), arpeggios (a), chords (c) and drums (d) */
-  const SOUNDS = [{ n: 'Synthwave', v: 'lead', a: 'arp', c: 'stab', d: ['hk', 'ds', 'chh', 'clap', 'open', 'tom'] }, { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab', d: ['k808', 'clap', 'chh', 'snap', 'open', 'cow'] },
-    { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL', d: ['ck', 'ns', 'chh', 'clap', 'open', 'cow'] }, { n: 'Dream', v: 'bell', a: 'arp', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] }];
+  /* the sound packs: what the notes (v), the running parts (a), the chords (c) and the six drums (d) play. Any voice this
+     build doesn't have falls back to a close one, so every pack always sounds. */
+  const SOUNDS = [
+    { n: 'Synthwave', v: 'lead', a: 'arp', c: 'stab', d: ['hk', 'ds', 'chh', 'clap', 'open', 'tom'] },
+    { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab', d: ['k808', 'clap', 'chh', 'snap', 'open', 'cow'] },
+    { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL', d: ['ck', 'ns', 'chh', 'clap', 'open', 'cow'] },
+    { n: 'Dream', v: 'bell', a: 'arp', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] },
+    { n: 'Grand piano', v: 'piano', a: 'piano', c: 'piano', d: ['akick', 'asnare', 'chh', 'snap', 'ride', 'tom'] },
+    { n: 'Electric piano', v: 'rhodes', a: 'rhodes', c: 'rhodes', d: ['akick', 'asnare', 'chh', 'snap', 'open', 'conga'] },
+    { n: 'Organ', v: 'organ', a: 'organ', c: 'organ', d: ['akick', 'asnare', 'tamb', 'clap', 'ride', 'tom'] },
+    { n: 'Strings', v: 'strings', a: 'strings', c: 'strings', d: ['akick', 'asnare', 'shaker', 'clap', 'ride', 'tom'] },
+    { n: 'Steel drums', v: 'steel', a: 'steel', c: 'strum', d: ['akick', 'clave', 'shaker', 'congaS', 'congaO', 'cow'] },
+    { n: 'Marimba', v: 'marim', a: 'marim', c: 'marim', d: ['akick', 'clave', 'shaker', 'bongoH', 'bongoL', 'guiro'] },
+    { n: 'Thumb piano', v: 'kal', a: 'kal', c: 'kal', d: ['akick', 'cajonS', 'shaker', 'clap', 'cajonB', 'conga'] },
+    { n: 'Desert oud', v: 'oud', a: 'oud', c: 'oud', d: ['doum', 'tek', 'tamb', 'ka', 'doum', 'tek'] },
+    { n: 'Bhangra', v: 'tumbi', a: 'tumbi', c: 'stab', d: ['dholL', 'dholH', 'chh', 'clap', 'open', 'dholL'] },
+    { n: 'Reggae', v: 'reed', a: 'upright', c: 'skank', d: ['akick', 'rim', 'chh', 'snap', 'open', 'tom'] },
+    { n: 'Amapiano', v: 'logd', a: 'bell', c: 'pad', d: ['k808', 'shaker', 'chh', 'clap', 'open', 'logd'] },
+    { n: 'Dubstep', v: 'wob', a: 'reese', c: 'stab', d: ['k808', 'snap', 'chh', 'clap', 'open', 'tom'] },
+    { n: '808 bass', v: 'b808', a: 'sub', c: 'stab', d: ['k808', 'clap', 'chh', 'snap', 'open', 'cow'] },
+    { n: 'Chip octaves', v: 'oct', a: 'tri', c: 'chipL', d: ['ck', 'ns', 'chh', 'clap', 'open', 'cow'] } ];
   const ok = v => v && KIT[v];
   const sndI = () => cl(store.get('gridsnd', 0) | 0, 0, SOUNDS.length - 1);
   const cs = () => { const o = SOUNDS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab', d: o.d.map((x, i) => ok(x) ? x : (ok(DRUMV[i]) ? DRUMV[i] : DRUMF[i])) }; };
@@ -145,6 +163,6 @@ const grid = (() => {
       c.fillStyle = 'rgba(10,3,34,.8)'; const lbl = SECN[st.mix.sec]; c.font = '800 16px Inter, system-ui, sans-serif'; const tw = c.measureText(lbl).width + 28; rr(c, W / 2 - tw / 2, box.y - 4, tw, 32, 16); c.fill();
       c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
-  g.test = { get st() { return st; }, vol, cells: () => cells.map(q => { const R = rect(q); return { kind: q.kind, i: q.i, x: R.x + R.w / 2, y: R.y + R.h / 2, w: R.w, h: R.h, on: isOn(q) }; }) };
+  g.test = { get st() { return st; }, vol, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]), cells: () => cells.map(q => { const R = rect(q); return { kind: q.kind, i: q.i, x: R.x + R.w / 2, y: R.y + R.h / 2, w: R.w, h: R.h, on: isOn(q) }; }) };
   return g;
 })();
