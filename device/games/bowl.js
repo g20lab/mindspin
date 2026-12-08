@@ -629,7 +629,8 @@ function aim(c) { const w = WD(), ang = finalAng(G.mode === 'motion' ? st.aim * 
     c.beginPath(); c.moveTo(0, -ww * .45); c.lineTo(len - ww * 1.6, -ww * .45); c.lineTo(len - ww * 1.6, -ww); c.lineTo(len, 0); c.lineTo(len - ww * 1.6, ww); c.lineTo(len - ww * 1.6, ww * .45); c.lineTo(0, ww * .45); c.closePath(); c.globalAlpha = .92; c.fill(); c.stroke(); c.restore(); }
   else { const a = PO(st.bx, 0, .5), q = PO(X(LZ), 0, LZ), col = w.lane.neon ? '#3ef3ff' : w.lane.toy ? INK : '#e2483d'; c.fillStyle = col; c.globalAlpha = .85; c.beginPath(); c.ellipse(q[0], q[1], q[2] * .07, q[2] * .025, 0, 0, TAU); c.fill(); c.globalAlpha = 1; c.setLineDash([4, 9]); c.lineDashOffset = -G.t * 30; c.strokeStyle = w.lane.neon ? 'rgba(62,243,255,.7)' : w.lane.toy ? 'rgba(43,33,64,.55)' : 'rgba(42,33,28,.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); }
   hint(c); }
-function hint(c) { const w = WD(), y = G.H - 118, k = (G.t % 1.6) / 1.6, col = w.hud.ink === '#fff' || w.lane.neon ? '#fff' : w.hud.ink, x = G.W / 2;   /* a little animated picture of what to do */
+function hint(c) { if (G.look === 1 && !G.kids && MUS.live()) return;   /* in Neon, once the music is playing, the corner squares need the space */
+  const w = WD(), y = G.H - 118, k = (G.t % 1.6) / 1.6, col = w.hud.ink === '#fff' || w.lane.neon ? '#fff' : w.hud.ink, x = G.W / 2;   /* a little animated picture of what to do */
   c.save(); c.globalAlpha = .85; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.5; c.lineCap = 'round'; c.lineJoin = 'round';
   if (G.mode === 'motion') { const a = -.9 + Math.sin(k * Math.PI) * 1.3; c.save(); c.translate(x - 34, y + 22); c.rotate(a); c.strokeRect(-7, -30, 14, 24); c.restore(); c.globalAlpha = .4; c.beginPath(); c.arc(x - 34, y + 22, 30, -Math.PI * .75, -Math.PI * .2); c.stroke(); }
   else { const yy = y + 20 - k * 34; c.beginPath(); c.arc(x - 34, yy, 7, 0, TAU); c.globalAlpha = 1 - k; c.fill(); c.globalAlpha = .4; c.beginPath(); c.moveTo(x - 34, y + 24); c.lineTo(x - 34, yy + 8); c.stroke(); }
@@ -676,7 +677,30 @@ function ballReturn(c) {   /* the ball return beside the approach, with house ba
   for (let i = 3; i >= 0; i--) { const z = z1 - .5 - i * .27; if (!seen(z - .1)) continue; const [px, py, sc] = PO((x0 + x1) / 2, top + BR * .8, z), r = sc * BR; if (r < 1) continue;
     if (S.glow) { const hg = c.createRadialGradient(px, py, r * .5, px, py, r * 2); hg.addColorStop(0, S.balls[i] + '88'); hg.addColorStop(1, S.balls[i] + '00'); c.fillStyle = hg; c.beginPath(); c.arc(px, py, r * 2, 0, TAU); c.fill(); }
     const g = c.createRadialGradient(px - r * .35, py - r * .4, r * .1, px, py, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, S.balls[i]); g.addColorStop(1, shade(S.balls[i], .45)); c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); if (ol) { c.strokeStyle = ol; c.lineWidth = 2; c.stroke(); } } }
-function monitor(c) {   /* the overhead score monitor, hung from the ceiling the way real alleys do it */
+function monitorFull(c) {   /* the overhead score monitor, hung from the ceiling the way real alleys do it */
+  const S = SB[G.look], F = frames(st.rolls), x0 = 8, w = G.W - 16, y0 = G.hudY - 2, h = 112, r = S.toy ? 16 : 10; let tot = 0; F.forEach(f => { if (f.s != null) tot = f.s; });
+  c.fillStyle = S.mount; [.2, .8].forEach(k => { const mx = x0 + w * k; if (S.toy) { c.strokeStyle = '#a86a35'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, 0); c.lineTo(mx, y0 + 6); c.stroke(); } else c.fillRect(mx - 3, 0, 6, y0 + 4); });
+  c.save(); c.shadowColor = S.glow ? 'rgba(62,243,255,.35)' : 'rgba(0,0,0,.35)'; c.shadowBlur = 16; c.shadowOffsetY = S.glow ? 0 : 6; c.fillStyle = S.bez; rr(c, x0, y0, w, h, r); c.fill(); c.restore();
+  if (S.toy) { c.strokeStyle = INK; c.lineWidth = 3; rr(c, x0, y0, w, h, r); c.stroke(); c.fillStyle = 'rgba(120,60,20,.25)'; for (let i = 0; i < 6; i++) c.fillRect(x0 + 10 + i * w / 6, y0 + 2, 2, 4); [[x0 + 8, y0 + 8], [x0 + w - 8, y0 + 8], [x0 + 8, y0 + h - 8], [x0 + w - 8, y0 + h - 8]].forEach(([bx, by]) => { c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(bx, by, 3.5, 0, TAU); c.fill(); c.stroke(); }); }
+  else { c.strokeStyle = S.bez2; c.lineWidth = S.glow ? 1.5 : 1; rr(c, x0 + .5, y0 + .5, w - 1, h - 1, r); c.stroke(); }
+  const pd = S.toy ? 12 : 5, ix = x0 + pd, iy = y0 + (S.toy ? 9 : 5), iw = w - pd * 2, ih = h - (S.toy ? 18 : 10); c.save(); rr(c, ix, iy, iw, ih, Math.max(4, r - 5)); c.clip(); c.fillStyle = grad(c, iy, iy + ih, S.scr); c.fillRect(ix, iy, iw, ih); if (S.toy) { c.strokeStyle = INK; c.lineWidth = 2; }
+  c.textBaseline = 'middle';
+  c.fillStyle = S.acc; rr(c, ix + 6, iy + 5, 44, 15, 4); c.fill(); c.font = `800 9px ${G.font}`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('LANE 7', ix + 28, iy + 13);
+  c.font = `800 12px ${G.font}`; c.textAlign = 'left'; c.fillStyle = S.ink; c.fillText('YOU', ix + 58, iy + 13); c.font = `700 9px ${G.font}`; c.fillStyle = S.dim; c.fillText(['Easy', 'Normal', 'Hard'][G.diff], ix + 86, iy + 13);
+  c.textAlign = 'right'; c.font = `700 8px ${G.font}`; c.fillStyle = S.dim; c.fillText('TOTAL', ix + iw - 44, iy + 13); c.font = `800 19px ${G.font}`; c.fillStyle = S.tot; c.fillText(String(tot), ix + iw - 7, iy + 13);
+  const fy = iy + 24, fh = 46, cw = iw / 10;
+  F.forEach((fr, i) => { const cx = ix + i * cw, pp = st.pop[i] || 0, nb = i === 9 ? 3 : 2, bs = Math.min(11, (cw - 6) / nb); c.fillStyle = i === st.frame && !G.panel ? S.cur : S.cell; rr(c, cx + 1, fy, cw - 2, fh, 4); c.fill(); if (S.toy) { c.strokeStyle = 'rgba(43,33,64,.35)'; c.lineWidth = 1; c.stroke(); }
+    c.font = `700 7px ${G.font}`; c.textAlign = 'left'; c.fillStyle = S.dim; c.fillText(String(i + 1), cx + 4, fy + 7);
+    const ms = i < 9 && fr.m[0] === 'X' ? ['', 'X'] : fr.m;
+    for (let k = 0; k < nb; k++) { const bx = cx + cw - 2 - (nb - k) * bs, by = fy + 2; c.strokeStyle = S.dim; c.lineWidth = .8; c.strokeRect(bx + .5, by + .5, bs - 1, bs - 1); const m = ms[k]; if (!m) continue; c.font = `800 ${bs * .82}px ${G.font}`; c.textAlign = 'center'; c.fillStyle = m === 'X' ? S.acc : m === '/' ? S.tot : S.ink; c.fillText(m, bx + bs / 2, by + bs / 2 + .5); }
+    if (fr.s != null) { c.save(); c.translate(cx + cw / 2, fy + fh * .66); c.scale(1 + pp * .35, 1 + pp * .35); c.font = `800 13px ${G.font}`; c.textAlign = 'center'; c.fillStyle = S.ink; c.fillText(String(fr.s), 0, 0); c.restore(); } });
+  const fy2 = fy + fh + 15; c.textAlign = 'left'; c.font = `700 10px ${G.font}`; c.fillStyle = S.dim; c.fillText(st.frame < 10 ? `Frame ${st.frame + 1} · Ball ${st.roll + 1}` : 'Game over', ix + 8, fy2);
+  if (st.spd) { c.textAlign = 'center'; c.fillStyle = S.ink; c.fillText('Last ball ' + Math.round(st.spd * 2.237) + ' mph', ix + iw / 2, fy2); }
+  pinTri(c, ix + iw - 26, fy2, 2.6, i => st.pins.some(p => p.idx === i && p.up && !p.gone), S.acc, S.dim);
+  if (S.glow) { c.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = iy; yy < iy + ih; yy += 3) c.fillRect(ix, yy, iw, 1); }
+  c.fillStyle = S.toy ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(ix, iy); c.lineTo(ix + iw * .45, iy); c.lineTo(ix + iw * .3, iy + ih); c.lineTo(ix, iy + ih); c.fill(); c.restore(); }
+/* the overhead score monitor, hung from the ceiling the way real alleys do it. Slim in every grown-up world. (monitorFull, the older full-size board, is kept in case it's wanted back.) */
+function monitor(c) {
   const S = SB[G.look], F = frames(st.rolls), x0 = 8, w = G.W - 16, y0 = G.hudY - 2, h = 62, r = S.toy ? 16 : 10; let tot = 0; F.forEach(f => { if (f.s != null) tot = f.s; });
   c.fillStyle = S.mount; [.2, .8].forEach(k => { const mx = x0 + w * k; if (S.toy) { c.strokeStyle = '#a86a35'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, 0); c.lineTo(mx, y0 + 6); c.stroke(); } else c.fillRect(mx - 3, 0, 6, y0 + 4); });
   c.save(); c.shadowColor = S.glow ? 'rgba(62,243,255,.35)' : 'rgba(0,0,0,.35)'; c.shadowBlur = 16; c.shadowOffsetY = S.glow ? 0 : 6; c.fillStyle = S.bez; rr(c, x0, y0, w, h, r); c.fill(); c.restore();
@@ -719,7 +743,7 @@ function draw(c) { if (!st) return; const w = WD(); c.save(); if (st.shake) c.tr
   const dancers = st.dance ? Array.from({ length: 10 }, (_, i) => { const r = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3][i], k = i - [0, 1, 3, 6][r]; return { idx: i, x: (k - r / 2) * .3048, z: LZ + r * .264, up: true, dance: true, wob: .6, ph: i * .7 }; }) : null;   /* every character comes back for a strike dance */
   const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = (dancers || st.pins.filter(p => !p.gone)).map(p => ({ z: p.z, d: () => drawPinAt(c, p) }));
   if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.push({ z: LZ - .35, d: () => sweepBar(c) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
-  if (st.ph === 'aim' && !G.panel) aim(c); c.restore(); if (w.fg) w.fg(c); speed(c);
+  if (st.ph === 'aim' && !G.panel) aim(c); c.restore(); if (w.fg) w.fg(c); if (G.look === 1 && !G.kids) drawLow(c); speed(c);
   if (st.flash) { c.fillStyle = w.lane.neon ? `rgba(255,61,240,${st.flash * .25})` : `rgba(255,255,255,${st.flash * .35})`; c.fillRect(0, 0, G.W, G.H); }
   if (st.fx) drawFx(c); drawP(c); hud(c); banner(c); }
 
@@ -746,6 +770,22 @@ function padTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return fal
     const m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2; for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
     buzz(8); return true; }
   return false; }
+/* Neon also has squares in the two bottom corners, under the thumbs: four bass notes on the left, eight high notes on the
+   right, an octave above the side notes. The middle stays clear for the ball. */
+function lowKeys() { const W = G.W, H = G.H, y0 = H * .64, y1 = H - 74, out = [], vp = [W / 2, H * .43 - 40];
+  const mk = (x0, x1, a, b, kind, i, col) => { const s = (a - vp[1]) / (b - vp[1]), cx = (x0 + x1) / 2, w1 = x1 - x0, w0 = w1 * s, cx0 = vp[0] + (cx - vp[0]) * s;
+    out.push({ kind, i, col, pts: [[cx0 - w0 / 2, a], [cx0 + w0 / 2, a], [cx + w1 / 2, b], [cx - w1 / 2, b]] }); };
+  const rh = (y1 - y0) / 4; for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) mk(W - 142 + k * 68, W - 142 + k * 68 + 62, y0 + r * rh, y0 + r * rh + rh - 6, 'hi', r * 2 + k, NOTEC[r * 2 + k]);
+  const rh2 = (y1 - y0 - 40) / 2; for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) mk(8 + k * 68, 8 + k * 68 + 62, y0 + 40 + r * rh2, y0 + 40 + r * rh2 + rh2 - 6, 'bass', r * 2 + k, PADC[(r * 2 + k + 2) % 4]);
+  return out; }
+function lowTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const k = lowKeys().find(q => inPoly(p.x, p.y, q.pts)); if (!k) return false;
+  if (k.kind === 'bass') MUS.hit(4 + [0, 2, 3, 5][k.i], 'synthwave', 'sbass', -2, 'b' + k.i); else MUS.hit(4 + k.i, 'synthwave', 'arp', 1, 'h' + k.i);
+  const cx = (k.pts[0][0] + k.pts[2][0]) / 2, cy = (k.pts[0][1] + k.pts[2][1]) / 2; for (let n = 0; n < 8; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: k.col }); }
+  buzz(8); return true; }
+function drawLow(c) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return; const found = MUS.M.found; c.save(); c.globalCompositeOperation = 'lighter';
+  lowKeys().forEach((q, n) => { const fl = MUS.flash((q.kind === 'bass' ? 'b' : 'h') + q.i), a = Math.min(.9, (!found ? .06 + .06 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : .14) + fl * .7);
+    c.beginPath(); q.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = q.col; c.globalAlpha = a; c.fill(); c.globalAlpha = Math.min(1, a + (found ? .45 : .15)); c.strokeStyle = q.col; c.lineWidth = 2; c.stroke(); });
+  c.restore(); }
 function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'roll' && b, found = MUS.M.found, on = MUS.live();
   c.save(); c.globalCompositeOperation = 'lighter';
   if (roll || st.ph === 'sweep') { const bz = b ? b.z : LZ; [-1, 1].forEach(s => { const xs = [.95, 1.4, 2, 2.8, 3.9]; for (let z = 0; z < LZ + 1; z += 1.5) { if (!seen(z)) continue; const gl = Math.max(0, 1 - Math.abs(z + .75 - bz) / 2.2) * (roll ? 1 : .4); if (gl < .03) continue;
@@ -873,7 +913,7 @@ g.step = dt => { if (!st) return; if (st.trophy) { st.trophy.t += dt; if (st.tro
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || instTouch(p)) return; st.drag = { p, bx: st.bx }; };
+g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || lowTouch(p) || instTouch(p)) return; st.drag = { p, bx: st.bx }; };
 g.move = p => { if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
 g.up = (p, sw) => { if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
   throwBall(cl(6 + u * 2.3, 6.3, 11.65), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
