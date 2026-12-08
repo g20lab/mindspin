@@ -779,7 +779,9 @@ const g = { recentre: true, id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin'
   best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } };
 g.worlds = () => WNAMES[KM() ? 1 : 0];
 g.world = () => LOOK();
-g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); start(); ambStart(); };
+/* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
+g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } ambStart(); };
+g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
