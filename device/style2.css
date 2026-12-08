@@ -581,3 +581,12 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxlp.rec,#gx #gxlp.dub{background:#ff3b4e;box-shadow:0 0 14px rgba(255,59,78,.75)}#gx #gxlp.rec .dot,#gx #gxlp.dub .dot{fill:#fff;opacity:1}
 #gx #gxlp.play{background:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.65)}#gx #gxlp.play .dot{fill:#fff;opacity:.9}
 @keyframes gxarm{50%{box-shadow:0 0 0 6px rgba(255,59,78,.45)}}
+
+/* the music panel's mixer: a slider per section of the music */
+#gx .gxmix{display:grid;gap:4px;margin-bottom:4px}
+#gx .gxmix label{display:grid;grid-template-columns:86px 1fr 26px;align-items:center;gap:10px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.06);font:700 13px Inter,system-ui,sans-serif}
+#gx .gxmix label.all{background:rgba(62,243,255,.12)}
+#gx .gxmix b{text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
+#gx .gxmix input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+#gx .gxmix input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff3df0,#3ef3ff)}
+#gx .gxmix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 0 10px rgba(62,243,255,.8)}
