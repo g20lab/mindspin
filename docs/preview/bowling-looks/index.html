@@ -188,7 +188,7 @@ function onMot(e) {
   MO.yh.push([t, MO.yaw]); if (MO.yh.length > 120) MO.yh.shift();
   if (MO.pk) { if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
     else if (m < MO.pk.m * .55 || t - MO.pk.t0 > 170) { const pk = MO.pk; MO.pk = null; if (t - MO.lastF > 420) { MO.lastF = t; if (G.on && !G.panel && G.mode === 'motion') { flick(pk); MO.yaw = 0; MO.yh.length = 0; } } } }
-  else if (m > 230) MO.pk = { m, a, b, g, t0: t };
+  else if (m > 170) MO.pk = { m, a, b, g, t0: t };
 }
 function motionAsk(cb) { const ps = [];
   try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') ps.push(DeviceMotionEvent.requestPermission());
@@ -200,16 +200,17 @@ const twist = pk => cl((Math.abs(MO.b - 90) < 45 ? pk.g : pk.a) / Math.max(1, pk
 function calib(key, v, n0) { const k = 'cal_' + key, c = store.get(k, null) || { v: n0, n: 0 }; const r = v / c.v; c.v = c.v * (c.n < 3 ? .7 : .93) + v * (c.n < 3 ? .3 : .07); c.n++; store.set(k, c); return r; }
 
 /* ================= bowling: the same physics and scoring as MindSpin Bowling ================= */
-const LW = .53, LZ = 18.29, BR = .109, PR = .06, MB = 7, MPN = 1.55, CYc = 1.05, PHc = .085; let f = 600, st = null;
+let LZ = 18.29; const LW = .53, BR = .109, PR = .06, MB = 7, MPN = 1.55, CYc = 1.05, PHc = .085; let f = 600, st = null;
 const NF = () => G.kids ? 5 : 10, DIFF = () => G.kids ? 0 : G.diff;
 const PO = (x, y, z) => { const Yc = y - CYc, Zc = z - st.camZ, zc = Math.max(.1, Zc * Math.cos(PHc) - Yc * Math.sin(PHc)), yc = Yc * Math.cos(PHc) + Zc * Math.sin(PHc); return [G.W / 2 + f * x / zc, G.H * .43 - f * yc / zc, f / zc]; };
 const PINS = () => { const out = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) { const x = (i - r / 2) * .3048, z = LZ + r * .264; out.push({ idx: out.length, x, z, vx: 0, vz: 0, up: true, gone: false, fall: 0, fd: 0, x0: x, z0: z, hit: false, wob: 0, ph: rnd(0, TAU) }); } return out; };
 const P = [];   // particles, in screen space
-function start() { st = { rolls: [], frame: 0, roll: 0, pins: PINS(), ball: null, bx: .06, camZ: -3, ph: 'aim', t: 0, ban: null, drag: null, shake: 0, flash: 0, pop: [], sweepS: 0, marks: [] }; P.length = 0; }
+function start() { LZ = G.kids ? 10.5 : 18.29; st = { rolls: [], frame: 0, roll: 0, pins: PINS(), ball: null, bx: .06, camZ: -3, ph: 'aim', t: 0, ban: null, drag: null, shake: 0, flash: 0, pop: [], sweepS: 0, marks: [] }; P.length = 0; }
 function throwBall(V, ang, spin) { if (!st || st.ph !== 'aim') return; const d = DIFF(), pocket = Math.atan2(.07 - st.bx, LZ - .2);
   ang = cl(lerp(ang, pocket, G.kids ? .85 : [.7, .45, .15][d]), -.03, .03); spin *= [.4, .7, 1][d];
-  st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0, tr: [] }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SF().thr(); buzz(10); }
-function flick(pk) { if (!st || st.ph !== 'aim') return; const r = calib('bowl_m', pk.m, 480); throwBall(cl(5.5 + 3.2 * r, 5.5, 10.5), yawBefore(380) * .03, cl(twist(pk) * 2.2, -2, 2)); }
+  st.spd = V; st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0, tr: [] }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SF().thr(); buzz(10); }
+/* a gentle swing rolls at 7.4 m/s (17 mph), a hard one up to 13.6 (30 mph); the square root gives most of the speed early, so nobody needs to swing hard */
+function flick(pk) { if (!st || st.ph !== 'aim') return; const k = cl((pk.m - 170) / 650, 0, 1); throwBall(7.4 + Math.sqrt(k) * 6.2, yawBefore(380) * .03, cl(twist(pk) * 2.2, -2, 2)); }
 function coll(a, ra, ma, b, rb, mb, e) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = ra + rb; if (d >= R || d === 0) return 0; const nx = dx / d, nz = dz / d, ov = R - d, tm = ma + mb;
   a.x -= nx * ov * mb / tm; a.z -= nz * ov * mb / tm; b.x += nx * ov * ma / tm; b.z += nz * ov * ma / tm; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
   const j = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return -rv; }
@@ -243,7 +244,7 @@ function step(dt) {
   for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; q.l -= dt; if (q.l <= 0) { P.splice(i, 1); continue; } q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * q.drag; q.vy *= 1 - dt * q.drag * .5; q.r += q.vr * dt; }
   if (G.panel) return; const b = st.ball;
   if (G.mode === 'motion' && st.ph === 'aim' && !st.drag && Math.abs(MO.tx) > .18) st.bx = cl(st.bx + (MO.tx - Math.sign(MO.tx) * .18) * dt * .38, -.44, .44);
-  const tgtZ = b && st.ph === 'roll' ? Math.min(12.6, b.z - 4) : st.ph === 'sweep' ? 12.6 : -3; st.camZ = lerp(st.camZ, Math.max(-3, tgtZ), Math.min(1, dt * (st.ph === 'aim' ? 4 : 2.2)));
+  const cap = LZ - 5.7, tgtZ = b && st.ph === 'roll' ? Math.min(cap, b.z - 3.6) : st.ph === 'sweep' ? cap : -3; st.camZ = lerp(st.camZ, Math.max(-3, tgtZ), Math.min(1, dt * (st.ph === 'aim' ? 4 : st.ph === 'roll' ? 5 : 2.2)));
   st.pins.forEach(p => { p.wob = Math.max(0, p.wob - dt * 2); if (!p.up && !p.gone) p.fall = Math.min(1, p.fall + dt * 3.2); });
   if (st.ph === 'sweep') { st.t -= dt; const s0 = st.sweepS; st.sweepS = 1 - st.t / 1.9; if (s0 < .42 && st.sweepS >= .42) SF().sweep();
     if (st.t <= 0) { const a = st.after; st.ball = null; st.ph = 'aim';
@@ -251,7 +252,7 @@ function step(dt) {
       else if (a === 'reset') st.pins = PINS(); else st.pins = st.pins.filter(p => p.up && !p.gone).map(p => Object.assign(p, { vx: 0, vz: 0, hit: false, x0: p.x, z0: p.z })); } return; }
   if (st.ph !== 'roll') return; st.t += dt; const n = 10, h = dt / n, ps = st.pins, d = DIFF();
   for (let i = 0; i < n; i++) {
-    if (b.z > 11 && b.z < LZ - .2 && !b.gutter) b.vx += b.spin * h; const sp = Math.hypot(b.vx, b.vz); b.x += b.vx * h; b.z += b.vz * h; b.rot += sp * h / BR;
+    if (b.z > LZ * .6 && b.z < LZ - .2 && !b.gutter) b.vx += b.spin * h; const sp = Math.hypot(b.vx, b.vz); b.x += b.vx * h; b.z += b.vz * h; b.rot += sp * h / BR;
     if (d === 0 && Math.abs(b.x) > LW - BR && Math.sign(b.vx) === Math.sign(b.x)) { b.vx = -b.vx * .6; SF().bump(); st.bumpT = .4; st.bumpS = Math.sign(b.x); }
     if (!b.gutter && Math.abs(b.x) > LW) { b.gutter = true; b.x = Math.sign(b.x) * (LW + .07); b.vx = 0; SF().bump(); }
     ps.forEach(p => { if (p.gone) return; if (!b.gutter && b.z < LZ + 1.2) { const imp = coll(b, BR, MB, p, PR, MPN, .75); if (imp) { p.vx += rnd(-1, 1) * imp * .6; knock(p, imp); if (st.hitT == null) { st.hitT = st.t; st.shake = Math.min(1, imp / 6); SF().hit(Math.min(1, imp / 7)); burst(p, 'impact', 14); buzz(35); } } }
@@ -269,8 +270,8 @@ function step(dt) {
 /* ---------- particles ---------- */
 function burst(p, kind, n) { const [x, y, s] = PO(p.x, .15, p.z), L = LK(); for (let i = 0; i < n; i++) { const a = rnd(-Math.PI, 0), v = rnd(40, kind === 'impact' ? 260 : 140);
   P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: L.neon ? 0 : 420, drag: L.neon ? 3 : 1.2, l: rnd(.35, .8), L: .8, r: rnd(0, TAU), vr: rnd(-8, 8), sz: Math.max(2, s * rnd(.012, .03)) * (G.kids ? 1.5 : 1), k: L.neon ? 'spark' : L.toy || G.kids ? 'star' : 'puff', col: L.conf[Math.random() * L.conf.length | 0] }); } }
-function celebrate(n) { const L = LK(); for (let i = 0; i < n * (G.kids ? 1.5 : 1); i++) { const side = i % 2 ? 1 : -1;
-  P.push({ x: G.W / 2 + side * G.W * rnd(.15, .5), y: G.H * rnd(.15, .4), vx: -side * rnd(20, 160), vy: rnd(-420, -120), g: L.neon ? 120 : 520, drag: 1.4, l: rnd(1.2, 2.2), L: 2.2, r: rnd(0, TAU), vr: rnd(-9, 9), sz: rnd(4, 8) * (G.kids ? 1.4 : 1), k: L.neon ? 'spark' : (L.toy || G.kids) && i % 3 === 0 ? 'star' : 'conf', col: L.conf[i % L.conf.length] }); }
+function celebrate(n) { const L = LK(); for (let i = 0; i < n * (G.kids ? 1.5 : 1) * (L.neon ? .6 : 1); i++) { const side = i % 2 ? 1 : -1;
+  P.push({ x: G.W / 2 + side * G.W * rnd(.15, .5), y: G.H * rnd(.15, .4), vx: -side * rnd(20, 160), vy: rnd(-420, -120), g: L.neon ? 120 : 520, drag: 1.4, l: rnd(1.2, 2.2), L: 2.2, r: rnd(0, TAU), vr: rnd(-9, 9), sz: (L.neon ? rnd(2, 4) : rnd(4, 8)) * (G.kids ? 1.4 : 1), k: L.neon ? 'spark' : (L.toy || G.kids) && i % 3 === 0 ? 'star' : 'conf', col: L.conf[i % L.conf.length] }); }
   if (L.neon) for (let i = 0; i < 3; i++) P.push({ x: G.W / 2, y: G.H * .3, vx: 0, vy: 0, g: 0, drag: 0, l: .9 + i * .2, L: .9 + i * .2, r: 0, vr: 0, sz: 0, k: 'ring', col: L.conf[i] }); }
 function star(c, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); }
 function drawP(c) { const L = LK(); P.forEach(q => { const a = cl(q.l / q.L * 1.6, 0, 1); c.save(); c.globalAlpha = a; c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.col;
@@ -289,6 +290,9 @@ function sceneBg(c) { const L = LK(), sk = c.createLinearGradient(0, 0, 0, G.H *
     const hz = c.createRadialGradient(G.W / 2, G.H * .36, 0, G.W / 2, G.H * .36, G.W * .8); hz.addColorStop(0, 'rgba(255,61,240,.35)'); hz.addColorStop(1, 'rgba(255,61,240,0)'); c.fillStyle = hz; c.fillRect(0, 0, G.W, G.H); }
   else if (L.toy) { c.fillStyle = '#fff'; c.strokeStyle = L.line; c.lineWidth = 3; [[.18, .27, 1], [.78, .22, .8], [.55, .33, .6]].forEach(([x, y, s], i) => { const cx = (x * G.W + G.t * 6 * (i + 1)) % (G.W + 120) - 60, cy = y * G.H, r = 18 * s * G.W / 390; c.beginPath(); c.arc(cx, cy, r, Math.PI * .5, Math.PI * 1.5); c.arc(cx + r * 1.1, cy - r * .6, r * 1.1, Math.PI, 0); c.arc(cx + r * 2.2, cy, r, Math.PI * 1.5, Math.PI * .5); c.closePath(); c.fill(); c.stroke(); }); }
   else { c.globalAlpha = .35; [[.1, .9], [.62, .55]].forEach(([x, w]) => { const g = c.createLinearGradient(x * G.W, 0, (x + .3) * G.W, G.H * .5); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x * G.W, 0); c.lineTo((x + .25) * G.W, 0); c.lineTo((x + .25 + w * .5) * G.W, G.H * .5); c.lineTo((x + w * .5) * G.W, G.H * .5); c.fill(); }); c.globalAlpha = 1; } }
+function balloons(c) { const cols = ['#ff3d5a', '#ffd23f', '#5b6cff', '#a6e36a', '#ff8ad1', '#3ef3ff']; for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, x = G.W / 2 + side * G.W * (.36 + (i % 3) * .04) + Math.sin(G.t * .9 + i) * 6, y = G.H * .62 - ((G.t * (14 + i * 3) + i * 97) % (G.H * .5)), r = G.W * .045;
+  c.strokeStyle = 'rgba(43,33,64,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y + r * 1.2); c.quadraticCurveTo(x + 6, y + r * 2.4, x, y + r * 3.4); c.stroke();
+  c.fillStyle = cols[i]; c.beginPath(); c.ellipse(x, y, r, r * 1.2, 0, 0, TAU); c.fill(); c.strokeStyle = '#2b2140'; c.lineWidth = 2; c.stroke(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x - r * .35, y - r * .4, r * .22, r * .32, -.4, 0, TAU); c.fill(); } }
 function lane(c) {
   const L = LK(), zs = Math.max(-4, st.camZ + .3), z0 = Math.max(zs, 0), ol = L.line || (G.kids ? 'rgba(40,25,40,.55)' : null), olw = L.toy ? 3 : 2, END = LZ + .95;
   sceneBg(c);
@@ -317,16 +321,18 @@ function lane(c) {
     const a = PO(x, 0, z0), a2 = PO(x, .1, z0), b = PO(x, 0, LZ - .3), b2 = PO(x, .1, LZ - .3); c.fillStyle = L.bump; c.globalAlpha = .85 + lit * .15; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a2[0], a2[1]); c.lineTo(b2[0], b2[1]); c.lineTo(b[0], b[1]); c.closePath(); c.fill();
     if (ol || L.neon) { c.strokeStyle = L.neon ? '#fff' : ol; c.lineWidth = L.neon ? 1 : olw; c.stroke(); } if (lit) { c.fillStyle = `rgba(255,255,255,${lit * .6})`; c.fill(); } c.globalAlpha = 1; });
   if (L.neon) { const sh = c.createLinearGradient(0, lt[1], 0, lg[1]); sh.addColorStop(0, 'rgba(140,107,255,0)'); sh.addColorStop(1, 'rgba(140,107,255,.12)'); c.fillStyle = sh; quad(c, -LW, LW, z0, LZ - .4, sh); }
+  if (G.kids) balloons(c);
 }
 const r0 = v => v * .06;
 function pinPath(c, W, H) { c.beginPath(); c.moveTo(-W * .55, 0); c.bezierCurveTo(-W * 1.05, -H * .2, -W * 1.05, -H * .42, -W * .42, -H * .62); c.bezierCurveTo(-W * .3, -H * .7, -W * .62, -H * .86, -W * .5, -H * .93); c.bezierCurveTo(-W * .4, -H * 1.02, W * .4, -H * 1.02, W * .5, -H * .93);
   c.bezierCurveTo(W * .62, -H * .86, W * .3, -H * .7, W * .42, -H * .62); c.bezierCurveTo(W * 1.05, -H * .42, W * 1.05, -H * .2, W * .55, 0); c.closePath(); }
-function pin(c, p) { const L = LK(), [x, y, s] = PO(p.x, 0, p.z), k = G.kids ? 1.12 : L.toy ? 1.06 : 1, H = .38 * s * k, W = .06 * s * k * (L.toy || G.kids ? 1.12 : 1); if (s < 1) return;
+function pin(c, p) { const L = LK(), [x, y, s] = PO(p.x, 0, p.z), k = G.kids ? 1.05 : L.toy ? 1.06 : 1, H = .38 * s * k, W = .06 * s * k * (G.kids ? 1.55 : L.toy ? 1.12 : 1); if (s < 1) return;
   c.save(); c.translate(x, y);
   c.fillStyle = L.neon ? 'rgba(255,61,240,.25)' : 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, 0, W * 1.2, W * .38, 0, 0, TAU); c.fill();
   if (L.neon && p.up) { const hg = c.createRadialGradient(0, -H * .45, 0, 0, -H * .45, H * .7); hg.addColorStop(0, 'rgba(180,160,255,.35)'); hg.addColorStop(1, 'rgba(180,160,255,0)'); c.fillStyle = hg; c.fillRect(-H * .7, -H * 1.15, H * 1.4, H * 1.4); }
   if (!p.up) { const kf = p.fall, e = 1 - Math.pow(1 - kf, 3), side = Math.sin(p.fd) >= 0 ? 1 : -1; c.translate(0, -Math.sin(kf * Math.PI) * H * .12); c.rotate(side * e * 1.5); }
   else if (p.wob) c.rotate(Math.sin(G.t * 40 + p.ph) * p.wob * .12);
+  else if (G.kids && st.ph === 'aim') { const hop = Math.max(0, Math.sin(G.t * 3.2 + p.ph)); c.translate(0, -hop * hop * H * .06); c.scale(1 + hop * .04, 1 - hop * .04); }
   const gr = c.createLinearGradient(-W, 0, W, 0); gr.addColorStop(0, L.pin.body[0]); gr.addColorStop(.4, L.pin.body[1]); gr.addColorStop(1, L.pin.body[2]);
   pinPath(c, W, H); c.fillStyle = gr; c.fill();
   if (L.toy) { c.save(); c.clip(); c.fillStyle = 'rgba(43,33,64,.08)'; c.fillRect(W * .15, -H, W, H); c.restore(); }
@@ -335,13 +341,14 @@ function pin(c, p) { const L = LK(), [x, y, s] = PO(p.x, 0, p.z), k = G.kids ? 1
   if (L.line || G.kids) { pinPath(c, W, H); c.strokeStyle = L.line || 'rgba(40,25,40,.7)'; c.lineWidth = Math.max(1.2, W * .14); c.stroke(); }
   if (G.kids && W > 3) face(c, W, H, p);
   c.restore(); }
-function face(c, W, H, p) { const ink = '#2b2140', ey = -H * .84, ex = W * .2, er = Math.max(1, W * .1);
+function face(c, W, H, p) { const ink = '#2b2140', ey = -H * .82, ex = W * .22, er = Math.max(1, W * .13);
   if (p.up) { const blink = Math.sin(G.t * 1.7 + p.ph * 3) > .985; c.fillStyle = ink; [-1, 1].forEach(s => { if (blink) c.fillRect(s * ex - er, ey, er * 2, Math.max(1, er * .4)); else { c.beginPath(); c.arc(s * ex, ey, er, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(s * ex + er * .35, ey - er * .35, er * .35, 0, TAU); c.fill(); c.fillStyle = ink; } });
     c.fillStyle = 'rgba(255,110,150,.5)'; [-1, 1].forEach(s => { c.beginPath(); c.ellipse(s * W * .32, -H * .79, er * 1.1, er * .6, 0, 0, TAU); c.fill(); });
     c.strokeStyle = ink; c.lineWidth = Math.max(1, er * .6); c.beginPath(); c.arc(0, -H * .8, W * .14, .2 * Math.PI, .8 * Math.PI); c.stroke(); }
   else { c.strokeStyle = ink; c.lineWidth = Math.max(1, er * .6); [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * ex - er, ey - er); c.lineTo(s * ex + er, ey + er); c.moveTo(s * ex + er, ey - er); c.lineTo(s * ex - er, ey + er); c.stroke(); }); c.beginPath(); c.arc(0, -H * .77, W * .1, 0, TAU); c.stroke(); } }
-function ballD(c, b) { const L = LK(), [x, y, s] = PO(b.x, BR, b.z), r = Math.max(2, s * BR * (G.kids ? 1.12 : 1)), sh = PO(b.x, 0, b.z);
+function ballD(c, b) { const L = LK(), [x, y, s] = PO(b.x, BR, b.z), r = Math.max(2, s * BR * (G.kids ? 1.35 : 1)), sh = PO(b.x, 0, b.z);
   if (L.neon && b.tr) b.tr.forEach((t, i) => { const q = PO(t[0], BR, t[1]); c.fillStyle = `rgba(200,107,255,${i / b.tr.length * .25})`; c.beginPath(); c.arc(q[0], q[1], q[2] * BR * (i / b.tr.length), 0, TAU); c.fill(); });
+  if (!L.neon && b.tr && b.tr.length > 3) { c.strokeStyle = L.toy || G.kids ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.6)'; c.lineCap = 'round'; [-.6, 0, .6].forEach(o => { const q0 = PO(b.tr[0][0] + o * BR, BR * (1 + o * .3), b.tr[0][1]), q1 = PO(b.x + o * BR, BR * (1 + o * .3), b.z - BR * 2); c.lineWidth = Math.max(1, r * .12); c.beginPath(); c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); c.stroke(); }); }
   c.fillStyle = L.neon ? 'rgba(62,243,255,.3)' : 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(sh[0], sh[1], r * 1.05, r * .3, 0, 0, TAU); c.fill();
   if (L.neon) { const hg = c.createRadialGradient(x, y, r * .6, x, y, r * 2.2); hg.addColorStop(0, 'rgba(200,107,255,.45)'); hg.addColorStop(1, 'rgba(200,107,255,0)'); c.fillStyle = hg; c.beginPath(); c.arc(x, y, r * 2.2, 0, TAU); c.fill(); }
   const gr = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, L.ball[0]); gr.addColorStop(.5, L.ball[1]); gr.addColorStop(1, L.ball[2]); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
@@ -356,7 +363,7 @@ function ballD(c, b) { const L = LK(), [x, y, s] = PO(b.x, BR, b.z), r = Math.ma
 function sweepBar(c) { const s = st.sweepS; if (s < .4 || s > .98) return; const k = Math.sin((s - .4) / .58 * Math.PI), L = LK(), z = LZ - .35, y1 = .62 - k * .5, y0 = y1 + .07;
   poly(c, [[-LW - .14, y0, z], [LW + .14, y0, z], [LW + .14, y1, z], [-LW - .14, y1, z]], L.neon ? 'rgba(62,243,255,.85)' : L.toy ? '#5b6cff' : '#3a3f48', L.line, L.toy ? 3 : 0); }
 function aim(c) { const L = LK(), yawX = G.mode === 'motion' ? MO.yaw / 28 * .03 * 18 : 0, a = PO(st.bx, 0, .5), q = PO(st.bx + yawX, 0, LZ);
-  if (G.kids) { const tz = 6 + (G.t * 4 % 4), p0 = PO(st.bx, .01, 1), p1 = PO(st.bx + yawX * tz / LZ, .01, tz), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+  if (G.kids) { const tz = 3.5 + (G.t * 2.5 % 3), p0 = PO(st.bx, .01, 1), p1 = PO(st.bx + yawX * tz / LZ, .01, tz), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     c.save(); c.translate(p0[0], p0[1]); c.rotate(ang); c.fillStyle = L.neon ? '#3ef3ff' : '#ff3d5a'; c.strokeStyle = '#fff'; c.lineWidth = 3; const w = 14;
     c.beginPath(); c.moveTo(0, -w * .45); c.lineTo(len - w * 1.6, -w * .45); c.lineTo(len - w * 1.6, -w); c.lineTo(len, 0); c.lineTo(len - w * 1.6, w); c.lineTo(len - w * 1.6, w * .45); c.lineTo(0, w * .45); c.closePath(); c.globalAlpha = .9; c.fill(); c.stroke(); c.restore(); }
   else { c.setLineDash([4, 9]); c.lineDashOffset = -G.t * 30; c.strokeStyle = L.neon ? 'rgba(62,243,255,.7)' : L.toy ? 'rgba(43,33,64,.55)' : 'rgba(42,33,28,.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); }
@@ -394,6 +401,10 @@ function draw() { const c = C; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); if (!st
   const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = st.pins.filter(p => !p.gone).map(p => ({ z: p.z, d: () => pin(c, p) }));
   if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.push({ z: LZ - .35, d: () => sweepBar(c) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
   if (st.ph === 'aim' && !G.panel) aim(c); c.restore();
+  if (st.ph === 'roll' && st.spd && st.t < 2.2) { const L = LK(), a = cl(st.t * 4, 0, 1) * cl((2.2 - st.t) * 2, 0, 1), font = getComputedStyle(APP).getPropertyValue('--font'), mph = Math.round(st.spd * 2.237);
+    c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${G.kids ? 40 : 34}px ${font}`; c.lineJoin = 'round';
+    if (L.toy || G.kids) { c.lineWidth = 7; c.strokeStyle = L.line || '#2b2140'; c.strokeText(mph + ' mph', G.W / 2, G.H - 128); } c.fillStyle = L.neon ? '#3ef3ff' : L.toy || G.kids ? '#ffe066' : L.hud.tot; c.fillText(mph + ' mph', G.W / 2, G.H - 128);
+    c.font = `700 13px ${font}`; c.fillStyle = L.toy || G.kids ? '#fff' : L.hud.ink; c.globalAlpha = a * .7; if (!G.kids) c.fillText(mph < 20 ? 'swing harder for more speed' : mph < 26 ? 'good pace' : 'full power!', G.W / 2, G.H - 100); c.restore(); }
   if (st.flash) { c.fillStyle = LK().neon ? `rgba(255,61,240,${st.flash * .25})` : `rgba(255,255,255,${st.flash * .35})`; c.fillRect(0, 0, G.W, G.H); }
   drawP(c); hud(c); banner(c); }
 
@@ -405,7 +416,7 @@ CV.addEventListener('pointermove', e => { if (e.pointerId !== ptr || !st.drag) r
 const up = e => { if (e.pointerId !== ptr) return; ptr = null; if (!st.drag) return; hist.push(pt(e)); st.drag = null; const h = hist, a = h[0], b = h[h.length - 1]; let k = h.length - 1; while (k > 0 && b.t - h[k - 1].t < 90) k--; const r0 = h[Math.max(0, k - 1)], dt = Math.max(16, b.t - r0.t) / 1000;
   const cx = b.x - a.x, cy = b.y - a.y, L = Math.hypot(cx, cy) || 1; let cur = 0; h.forEach(p => { const s = ((p.x - a.x) * cy - (p.y - a.y) * cx) / L; if (Math.abs(s) > Math.abs(cur)) cur = s; });
   const sw = { dy: cy, vx: (b.x - r0.x) / dt, vy: (b.y - r0.y) / dt, curve: -cur / L }; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
-  throwBall(cl(5.5 + u * 1.5, 5.5, 10.5), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
+  throwBall(cl(7 + u * 2.4, 7.2, 13.6), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 CV.addEventListener('pointerup', up); CV.addEventListener('pointercancel', up);
 
 /* ================= panels, switches ================= */
