@@ -9,7 +9,9 @@
      rows 7–10  twenty-four notes, lowest at the bottom left, rising to the right and up
    Slide a finger across notes, chords or drums to play each one it crosses. Hold any of them for about a second and it keeps
    going as its own little part; hold again to stop. The loop pedal, music switch and sound sets sit in the top bar.
-   Motion: tilt left or right to drop or lift the notes an octave; swing the phone for a flare and a crash. */
+   Motion: tilt left or right to drop or lift the notes an octave; swing the phone for a flare and a crash; and mix by moving:
+   hold any key and tilt the top of the phone towards you to turn its section up, away to turn it down (the crash key is
+   everything at once). The same levels are in the music panel's Mix, which is how it's done by hand in Touch mode. */
 const grid = (() => {
   const COLS = 6, ROWS = 10, DEF = 'synthwave';
   const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], RIFC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a', '#8c6bff', '#ff8a3d'];
@@ -76,11 +78,15 @@ const grid = (() => {
   function latch(q) { const sp = specOf(q); if (!sp || !ok(sp.v)) return; const on = MUS.riff(latchId(q), DEF, sp); buzz(on ? [10, 40, 10] : 20); spark(q, 16); }
   const isOn = q => q.kind === 'part' ? MUS.live() && MUS.layerOn(q.i) : q.kind === 'rl' || q.kind === 'rt' ? MUS.riffOn('gr' + q.kind + q.i) : MUS.riffOn(latchId(q));
   const beatOf = q => q.kind === 'rl' || q.kind === 'rt' ? MUS.riffBeat('gr' + q.kind + q.i) : MUS.riffBeat(latchId(q));
+  /* which part of the mixer a key belongs to */
+  const SEC = { part: 'beat', rl: 'riffs', rt: 'riffs', chord: 'chords', roll: 'chords', drum: 'drums', note: 'notes', flare: 'notes', crash: 'all' };
+  const SECN = { beat: 'Beat', riffs: 'Riffs', chords: 'Chords', drums: 'Drums', notes: 'Notes', all: 'Everything' };
+  const vol = k => (MUS.VOL[k] == null ? 5 : MUS.VOL[k]);
   const slides = q => q.kind === 'note' || q.kind === 'drum' || q.kind === 'chord' || q.kind === 'roll';
 
   const g = { recentre: true, music: 'always', id: 'grid', n: 'Neon Grid', hue: '#ff3df0', ic: 'ggrid', line: 'A screen full of glowing keys that always play in tune.',
     tag: 'Turn on a beat, add riffs that keep going, play chords and notes over the top, and loop what you play. Everything is in key, so nothing sounds wrong.',
-    how: { touch: 'Tap the keys. Slide across the notes, chords or drums to play each one. Hold a key for a second to keep it going. The loop button records what you play.', motion: 'Play the keys with your fingers. Tilt the phone left or right to drop or lift the notes an octave, and swing it for a flare and a crash.' },
+    how: { touch: 'Tap the keys. Slide across the notes, chords or drums to play each one. Hold a key for a second to keep it going. The loop button records what you play, and the sliders button has a mixer.', motion: 'Play the keys with your fingers. Hold any key and tilt the top of the phone towards you to turn that section up, or away to turn it down. Tilt left or right for an octave down or up, and swing the phone for a flare and a crash.' },
     best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b } };
   g.sounds = () => SOUNDS.map(o => o.n);
   g.sound = () => sndI();
@@ -88,11 +94,15 @@ const grid = (() => {
   g.lay = () => lay();
   g.start = () => { cells = build(); st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (G.mode === 'motion') recenter(); };
   g.stop = () => { const b = store.get('best_grid', 0) | 0; if (st && st.played > b) store.set('best_grid', st.played); };
-  g.down = p => { if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null; };
-  g.move = p => { if (!st || !st.drag) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
-  g.up = () => { if (st) { st.drag = null; st.hold = null; } };
+  g.down = p => { if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
+    if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], b0: MO.b, v0: vol(SEC[q.kind]), on: false }; };
+  g.move = p => { if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
+  g.up = () => { if (st) { st.drag = null; st.hold = null; st.mix = null; } };
   g.flick = () => { if (!st) return; const f = cells.find(q => q.kind === 'flare'), c = cells.find(q => q.kind === 'crash'); if (f) play(f); if (c) play(c); };
   g.step = dt => { if (!st) return; const t = performance.now();
+    /* mixing by moving: once a held key's phone has tilted a few degrees, that section's volume follows the tilt (a step per 3.5°) */
+    if (st.mix && G.mode === 'motion') { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 4) { st.mix.on = true; st.hold = null; buzz(10); }
+      if (st.mix.on) { const v = cl(Math.round(st.mix.v0 + d / 3.5), 0, 10); if (v !== vol(st.mix.sec)) { MUS.setVol(st.mix.sec, v); buzz(v === 0 || v === 10 ? 30 : 5); } } }
     if (st.hold && t - st.hold.t > 750) { latch(st.hold.q); st.hold = null; }
     if (G.mode === 'motion') { const tg = MO.g - MO.g0, o = tg > 11 ? 1 : tg < -11 ? -1 : 0; if (o !== st.oct) { st.oct = o; buzz(6); } } else st.oct = 0;
     cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 3); }); st.flash = Math.max(0, st.flash - dt * 1.6);
@@ -117,16 +127,24 @@ const grid = (() => {
     let beat = 0; if (MUS.live() && typeof B !== 'undefined' && B.on && AC) { const d = 60 / B.bpm, ph = ((AC.currentTime - B.start) / d % 1 + 1) % 1; beat = Math.max(0, 1 - ph * 4); }
     cells.forEach(q => { const R = rect(q), on = isOn(q), bt = on ? beatOf(q) : 0; let rip = 0; st.rip.forEach(r => { const d = Math.hypot(R.x + R.w / 2 - r.x, R.y + R.h / 2 - r.y), w = r.t * 520; rip = Math.max(rip, Math.max(0, 1 - Math.abs(d - w) / 60) * (1 - r.t / 1.1)); });
       const lift = q.fl * .06, x = R.x - R.w * lift / 2, y = R.y - R.h * lift / 2, w = R.w * (1 + lift), h = R.h * (1 + lift), rad = Math.min(w, h) * .18;
-      const isNote = q.kind === 'note', o = isNote ? oct() : 0, a = .1 + beat * .06 + rip * .25 + (on ? .35 + bt * .3 : 0) + q.fl * .7 + (isNote && o ? .06 : 0);
+      const isNote = q.kind === 'note', o = isNote ? oct() : 0, lv = (vol(SEC[q.kind]) / 5) * (q.kind === 'crash' ? 1 : vol('all') / 5), mixing = st.mix && st.mix.on, dim = mixing && st.mix.sec !== 'all' && SEC[q.kind] !== st.mix.sec ? .35 : 1, a = (.05 + .05 * Math.min(2, lv)) * dim + beat * .06 + rip * .25 + (on ? .35 + bt * .3 : 0) + q.fl * .7 + (isNote && o ? .06 : 0);
       c.save(); c.globalCompositeOperation = 'lighter'; if (on || q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; }
       rr(c, x, y, w, h, rad); c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); c.fill(); c.shadowBlur = 0;
-      c.globalAlpha = Math.min(1, .55 + q.fl * .45 + (on ? .3 : 0)); c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = on ? 2.5 : 1.5; c.stroke();
+      c.globalAlpha = Math.min(1, (.3 + .25 * Math.min(1.6, lv)) * dim + q.fl * .45 + (on ? .3 : 0)); c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = on ? 2.5 : 1.5; c.stroke();
       if (!isNote) { c.globalAlpha = .75 + q.fl * .25; glyph(c, q, { x, y, w, h }, q.fl > .3 || on ? '#fff' : q.col); }
       else if (q.i % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(x + w / 2, y + h - 9, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
       c.restore(); });
     /* the octave tilt, when playing by motion: three small marks under the grid */
     if (G.mode === 'motion') { const y = H - 12; [-1, 0, 1].forEach(k => { c.fillStyle = k === st.oct ? '#ffe14d' : 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(W / 2 + k * 14, y, k === st.oct ? 4 : 3, 0, TAU); c.fill(); }); }
+    if (st.mix && st.mix.on) { const v = vol(st.mix.sec), x = W - 34, y0 = box.y + 30, y1 = H - 60, fy = y1 - (y1 - y0) * v / 10;
+      c.save(); c.fillStyle = 'rgba(10,3,34,.72)'; rr(c, x - 16, y0 - 24, 44, y1 - y0 + 52, 22); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.12)'; rr(c, x - 4, y0, 8, y1 - y0, 4); c.fill(); const gr = c.createLinearGradient(0, y1, 0, y0); gr.addColorStop(0, '#ff3df0'); gr.addColorStop(1, '#3ef3ff'); c.fillStyle = gr; rr(c, x - 4, fy, 8, y1 - fy, 4); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k <= 10; k++) c.fillRect(x + 8, y1 - (y1 - y0) * k / 10 - .5, k === 5 ? 9 : 5, 1);
+      c.shadowColor = '#3ef3ff'; c.shadowBlur = 14; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, fy, 12, 0, TAU); c.fill(); c.shadowBlur = 0;
+      c.fillStyle = '#0a0322'; c.font = '800 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x, fy + .5);
+      c.fillStyle = 'rgba(10,3,34,.8)'; const lbl = SECN[st.mix.sec]; c.font = '800 16px Inter, system-ui, sans-serif'; const tw = c.measureText(lbl).width + 28; rr(c, W / 2 - tw / 2, box.y - 4, tw, 32, 16); c.fill();
+      c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
-  g.test = { get st() { return st; }, cells: () => cells.map(q => { const R = rect(q); return { kind: q.kind, i: q.i, x: R.x + R.w / 2, y: R.y + R.h / 2, w: R.w, h: R.h, on: isOn(q) }; }) };
+  g.test = { get st() { return st; }, vol, cells: () => cells.map(q => { const R = rect(q); return { kind: q.kind, i: q.i, x: R.x + R.w / 2, y: R.y + R.h / 2, w: R.w, h: R.h, on: isOn(q) }; }) };
   return g;
 })();
