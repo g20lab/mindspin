@@ -843,9 +843,9 @@ function draw(c) { if (!st) return; const w = WD(); c.save(); if (st.shake) c.tr
   if (st.fx) drawFx(c); drawP(c); hud(c); banner(c); }
 
 
-/* ---------- keep it going: hold any key for half a second, or tap it twice quickly, and it repeats its own little part in
+/* ---------- keep it going: hold any key for about a second and it repeats its own little part in
    time and in key with the beat (a drum keeps its beat, a note becomes an arpeggio from that note, a chord a rhythm). Do it again
-   to stop it. A key that is repeating wears a pulsing ring. ---------- */
+   to stop it. A key that is repeating glows softly on the beat. ---------- */
 let LAST = null; const LATCH = {};
 const DRUMPAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '..x...x...x..x.x'];
 const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
@@ -854,7 +854,7 @@ const wDef = () => (IWORLD[wk()] || {}).def || 'synthwave';
 const keyLast = (id, spec, x, y, r, col) => { LAST = { id, spec, x, y, r: r || 22, col: col || '#fff' }; };
 function latchToggle(k) { if (!k.spec || !k.spec.v || !KIT[k.spec.v]) return; const on = MUS.riff('lt' + k.id, wDef(), k.spec); if (on) LATCH[k.id] = k; else delete LATCH[k.id]; buzz(on ? [10, 40, 10] : 20); }
 function drawLatch(c) { if (!st || st.ph !== 'aim') return; for (const id in LATCH) { if (!MUS.riffOn('lt' + id)) { delete LATCH[id]; continue; } const k = LATCH[id], bt = MUS.riffBeat('lt' + id);
-    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = k.col; c.globalAlpha = .55 + bt * .45; c.lineWidth = 2.5 + bt * 2; c.beginPath(); c.arc(k.x, k.y, k.r + 6 + bt * 6, 0, TAU); c.stroke(); c.restore(); } }
+    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r * .9); g.addColorStop(0, k.col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .18 + bt * .4; c.fillStyle = g; c.beginPath(); c.arc(k.x, k.y, k.r * .9, 0, TAU); c.fill(); c.restore(); } }
 
 /* ---------- the Neon floor grid as an instrument ----------
    Beside the lane, the grid's squares light up under the ball as it rolls. While you aim they are playable: on the left, the
@@ -1102,13 +1102,13 @@ g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
-g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t > 480) { latchToggle(st.hold.k); st.hold = null; st.tap = null; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
+g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t > 750) { latchToggle(st.hold.k); st.hold = null; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
 g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null;
   if (rackTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) {
-    if (LAST) { const now = performance.now(); if (st.tap && st.tap.id === LAST.id && now - st.tap.t < 320) { latchToggle(LAST); st.tap = null; st.hold = null; } else { st.tap = { id: LAST.id, t: now }; st.hold = { k: LAST, t: now }; } }
+    if (LAST) st.hold = { k: LAST, t: performance.now() };
     return; }   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
 g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
 g.up = (p, sw) => { if (st) st.hold = null; if (st && st.strum) { st.strum = null; return; } if (st && st.sun) { st.sun = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
