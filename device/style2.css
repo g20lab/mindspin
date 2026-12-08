@@ -568,3 +568,5 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxwd button{border:0;border-radius:18px;padding:9px 14px;background:transparent;color:#fff;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap}
 #gx #gxwd button.on{background:#ffd166;color:#1c1430}
 #gx.kids #gxwd button{padding:12px 16px;font-size:15px}
+
+#gx .gxmss{margin:8px 0 6px;font-size:12px;opacity:.6}

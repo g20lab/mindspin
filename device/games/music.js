@@ -42,11 +42,13 @@ const MUS = (() => {
     const sh = el.querySelector('#gxms'); if (sh && M.sheet) sheet(); }
   /* the groove picker: every style, grouped by family, and the tempo steps */
   function sheet() { const el = G.el; let sh = el.querySelector('#gxms'); if (!sh) { sh = document.createElement('div'); sh.id = 'gxms'; el.appendChild(sh);
-      sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]');
+      sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
+        if (sd) { G.cur.setSound(+sd.dataset.gsd); return sheet(); }
         if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) { begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; } }
         else if (t) setTempo(+t.dataset.gt); else if (x || e.target === sh) { M.sheet = false; sh.classList.remove('on'); } }); }
     const cur = store.get('mus_groove', 'synthwave');
-    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Beat</b><button data-gx="1" aria-label="Close">✕</button></div>
+    const snd = G.cur && G.cur.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${G.cur.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === G.cur.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
+    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${snd}<h4 class="gxmss">Beat</h4>
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
