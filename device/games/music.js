@@ -8,7 +8,7 @@ const MUS = (() => {
   const M = { found: !!store.get('mus_found', false), on: store.get('mus_on', true) !== false, mine: false, flash: {}, sheet: false };
   const live = () => M.found && M.on;
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
-  function quit() { stop(); lpClear(); }
+  function quit() { stop(); lpClear(); rfStop(); }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); if (B.on) try { beatStop(); } catch (e) {}
@@ -17,24 +17,26 @@ const MUS = (() => {
     if (!KM()) toast('You found the music. The ♪ switch at the top turns it on or off.', 2800); return true; }
   /* a layer switch: returns whether that part is now playing */
   function layer(i, def) { discover(); if (!M.on) return false; if (!B.on || !M.mine) begin(def); const k = LAY[i]; BMUTE[k] = !BMUTE[k];
-    if (LAY.every(x => BMUTE[x])) { stop(); return false; } M.flash['l' + i] = 1; return !BMUTE[k]; }
+    if (LAY.every(x => BMUTE[x]) && !Object.keys(RF.on).length && !LP.len) { stop(); return false; }   /* the clock keeps going while riffs or a loop play */ M.flash['l' + i] = 1; return !BMUTE[k]; }
   /* how long until the next sixteenth, so taps land on the beat */
   function wait() { if (!B.on || !AC) return 0; const g = GS(), d = 60 / B.bpm / (g.div || 4), now = AC.currentTime, n = Math.ceil((now - B.start) / d - .12); return Math.max(0, B.start + n * d - now); }
+  function chordAt(t) { const g = GS(); if (!B.on) return { root: g.key, q: g.prog[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((t - B.start) / d + 1e-6), bar = Math.floor(n / spb), ch = g.prog[mod(bar, g.prog.length)];
+    return { root: g.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
   function chordNow() { const g = GS(); if (!B.on) return { root: g.key, q: g.prog[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((AC.currentTime - B.start) / d), bar = Math.floor(n / spb), ch = g.prog[mod(bar, g.prog.length)];
     return { root: g.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
   const PENTA = { major: [0, 2, 4, 7, 9, 12, 14, 16], minor: [0, 3, 5, 7, 10, 12, 15, 17] };
   /* a play pad: 0–3 are drum hits from the current groove's own kit, 4–11 are notes in the key of the chord playing right now */
-  function hit(i, def, voice, oct = 0, fk = null) {   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
+  function hit(i, def, voice, oct = 0, fk = null, loud = 1) {   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     let v, m, gain = .9;
     if (i < 4) { const kit = [...new Set(g.tr.filter(t => t.t === 'h').map(t => t.v))].concat(['akick', 'asnare', 'chh', 'clap']); v = voice && KIT[voice] ? voice : kit[i % kit.length]; }
     else { const c = chordNow(), sc = /^m/.test(c.q) ? PENTA.minor : PENTA.major, mel = g.tr.find(t => t.t === 'n' && (t.o || 0) >= 0);
       v = voice && KIT[voice] ? voice : mel && KIT[mel.v] ? mel.v : 'lead';   /* a world can give the notes its own voice */ m = c.root + 12 + sc[(i - 4) % 8] + 12 * oct; gain = oct < 0 ? 1 : .8; }
-    play(v, m, gain, wait());
+    play(v, m, gain * loud, wait());
     M.flash[fk || 'p' + i] = 1; }
   /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
-  function chord(k, def, voice, fk) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
+  function chord(k, def, voice, fk, roll) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     const sc = /^m/.test(g.prog[0][1]) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], deg = d => sc[d % 7] + 12 * Math.floor(d / 7), v = voice && KIT[voice] ? voice : 'stab';
-    const w = wait(); [0, 2, 4].forEach(j => play(v, g.key + 12 + deg(k + j), .5, w));
+    const w = wait(), d16 = 60 / (B.on ? B.bpm : 110) / 4; if (roll) [0, 2, 4, 7].forEach((j, n) => play(v, g.key + 12 + deg(k + j), .7, w + n * d16)); else [0, 2, 4].forEach(j => play(v, g.key + 12 + deg(k + j), .5, w));
     M.flash[fk || 'c' + k] = 1; }
   function play(v, m, gain, at) { try { AT0 = at; GM = gain; KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
 
@@ -59,8 +61,28 @@ const MUS = (() => {
     else if (LP.st === 'play') { LP.st = 'dub'; LP.layer++; }
     else if (LP.st === 'dub') LP.st = 'play';
     ui(); }
+  /* ---- riffs: repeating parts in time with the beat that follow the chords as they change ----
+     A riff is a 16-step pattern. For drums 'x' is a hit; for notes a digit is a step up the chord's notes (0 = its root);
+     for chords 'x' is a stab. A riff needs the beat's clock, so the first one starts the groove with every part silent. */
+  const RF = { on: {}, timer: 0, from: 0 }, PEN = { major: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22] };
+  function rfTick() { if (!AC || !B.on || !M.on) return; const g = GS(), d = 60 / B.bpm / (g.div || 4), end = AC.currentTime + .12, ids = Object.keys(RF.on); if (!ids.length) return;
+    for (let n = Math.ceil((RF.from - B.start) / d - 1e-6); B.start + n * d < end; n++) { const at = B.start + n * d; if (at < RF.from) continue;
+      ids.forEach(id => { const r = RF.on[id], ch = r.pat[mod(n, r.pat.length)]; if (ch === '.' || ch === undefined) return;
+        try { AT0 = Math.max(0, at - AC.currentTime); GM = r.gain || .8;
+          if (r.kind === 'h') KIT[r.v]();
+          else { const c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
+            if (r.kind === 'c') [0, 2, 4].forEach(j => KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[j])); else KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[+ch]); }
+        } catch (e) {} finally { AT0 = 0; GM = 1; }
+        r.hitAt = at; }); }
+    RF.from = end; }
+  function riff(id, def, spec) { discover(); if (!M.on) return false; audioInit(); if (!AC) return false;
+    if (RF.on[id]) { delete RF.on[id]; M.flash[id] = 1; return false; }
+    if (!B.on || !M.mine) begin(def); RF.on[id] = Object.assign({}, spec); RF.from = AC.currentTime + .02; if (!RF.timer) RF.timer = setInterval(rfTick, 25); M.flash[id] = 1; return true; }
+  const riffOn = id => !!RF.on[id];
+  const riffBeat = id => { const r = RF.on[id]; return r && r.hitAt && AC ? Math.max(0, 1 - Math.abs(AC.currentTime - r.hitAt) * 8) : 0; };
+  function rfStop() { RF.on = {}; clearInterval(RF.timer); RF.timer = 0; }
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }
-  function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) { stop(); clearInterval(LP.timer); LP.timer = 0; } else if (LP.len && !LP.timer) lpRun(AC.currentTime + .05); ui(); }
+  function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) { stop(); rfStop(); clearInterval(LP.timer); LP.timer = 0; } else if (LP.len && !LP.timer) lpRun(AC.currentTime + .05); ui(); }
   function setGroove(id) { store.set('mus_groove', id); if (B.on && M.mine) { const i = STYLES.findIndex(s => s.id === id); if (i >= 0) beatPick(i); } ui(); }
   function setTempo(i) { S.tempo = i; store.set('tempo', i); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } ui(); }
   /* the music switch in the game's top bar: hidden until the instrument is found */
@@ -83,5 +105,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { chord, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
