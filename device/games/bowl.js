@@ -677,25 +677,23 @@ function ballReturn(c) {   /* the ball return beside the approach, with house ba
     if (S.glow) { const hg = c.createRadialGradient(px, py, r * .5, px, py, r * 2); hg.addColorStop(0, S.balls[i] + '88'); hg.addColorStop(1, S.balls[i] + '00'); c.fillStyle = hg; c.beginPath(); c.arc(px, py, r * 2, 0, TAU); c.fill(); }
     const g = c.createRadialGradient(px - r * .35, py - r * .4, r * .1, px, py, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, S.balls[i]); g.addColorStop(1, shade(S.balls[i], .45)); c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); if (ol) { c.strokeStyle = ol; c.lineWidth = 2; c.stroke(); } } }
 function monitor(c) {   /* the overhead score monitor, hung from the ceiling the way real alleys do it */
-  const S = SB[G.look], F = frames(st.rolls), x0 = 8, w = G.W - 16, y0 = G.hudY - 2, h = 112, r = S.toy ? 16 : 10; let tot = 0; F.forEach(f => { if (f.s != null) tot = f.s; });
+  const S = SB[G.look], F = frames(st.rolls), x0 = 8, w = G.W - 16, y0 = G.hudY - 2, h = 62, r = S.toy ? 16 : 10; let tot = 0; F.forEach(f => { if (f.s != null) tot = f.s; });
   c.fillStyle = S.mount; [.2, .8].forEach(k => { const mx = x0 + w * k; if (S.toy) { c.strokeStyle = '#a86a35'; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, 0); c.lineTo(mx, y0 + 6); c.stroke(); } else c.fillRect(mx - 3, 0, 6, y0 + 4); });
   c.save(); c.shadowColor = S.glow ? 'rgba(62,243,255,.35)' : 'rgba(0,0,0,.35)'; c.shadowBlur = 16; c.shadowOffsetY = S.glow ? 0 : 6; c.fillStyle = S.bez; rr(c, x0, y0, w, h, r); c.fill(); c.restore();
   if (S.toy) { c.strokeStyle = INK; c.lineWidth = 3; rr(c, x0, y0, w, h, r); c.stroke(); c.fillStyle = 'rgba(120,60,20,.25)'; for (let i = 0; i < 6; i++) c.fillRect(x0 + 10 + i * w / 6, y0 + 2, 2, 4); [[x0 + 8, y0 + 8], [x0 + w - 8, y0 + 8], [x0 + 8, y0 + h - 8], [x0 + w - 8, y0 + h - 8]].forEach(([bx, by]) => { c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(bx, by, 3.5, 0, TAU); c.fill(); c.stroke(); }); }
   else { c.strokeStyle = S.bez2; c.lineWidth = S.glow ? 1.5 : 1; rr(c, x0 + .5, y0 + .5, w - 1, h - 1, r); c.stroke(); }
   const pd = S.toy ? 12 : 5, ix = x0 + pd, iy = y0 + (S.toy ? 9 : 5), iw = w - pd * 2, ih = h - (S.toy ? 18 : 10); c.save(); rr(c, ix, iy, iw, ih, Math.max(4, r - 5)); c.clip(); c.fillStyle = grad(c, iy, iy + ih, S.scr); c.fillRect(ix, iy, iw, ih); if (S.toy) { c.strokeStyle = INK; c.lineWidth = 2; }
   c.textBaseline = 'middle';
-  c.fillStyle = S.acc; rr(c, ix + 6, iy + 5, 44, 15, 4); c.fill(); c.font = `800 9px ${G.font}`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('LANE 7', ix + 28, iy + 13);
-  c.font = `800 12px ${G.font}`; c.textAlign = 'left'; c.fillStyle = S.ink; c.fillText('YOU', ix + 58, iy + 13); c.font = `700 9px ${G.font}`; c.fillStyle = S.dim; c.fillText(['Easy', 'Normal', 'Hard'][G.diff], ix + 86, iy + 13);
-  c.textAlign = 'right'; c.font = `700 8px ${G.font}`; c.fillStyle = S.dim; c.fillText('TOTAL', ix + iw - 44, iy + 13); c.font = `800 19px ${G.font}`; c.fillStyle = S.tot; c.fillText(String(tot), ix + iw - 7, iy + 13);
-  const fy = iy + 24, fh = 46, cw = iw / 10;
-  F.forEach((fr, i) => { const cx = ix + i * cw, pp = st.pop[i] || 0, nb = i === 9 ? 3 : 2, bs = Math.min(11, (cw - 6) / nb); c.fillStyle = i === st.frame && !G.panel ? S.cur : S.cell; rr(c, cx + 1, fy, cw - 2, fh, 4); c.fill(); if (S.toy) { c.strokeStyle = 'rgba(43,33,64,.35)'; c.lineWidth = 1; c.stroke(); }
-    c.font = `700 7px ${G.font}`; c.textAlign = 'left'; c.fillStyle = S.dim; c.fillText(String(i + 1), cx + 4, fy + 7);
+  /* slim on purpose: one row of frames and the total, so the lamps and the lane get the room */
+  const TB = 54, fy = iy + 3, fh = ih - 6, cw = (iw - TB - 4) / 10;
+  F.forEach((fr, i) => { const cx = ix + i * cw, pp = st.pop[i] || 0, nb = i === 9 ? 3 : 2, bs = Math.min(10, (cw - 5) / nb); c.fillStyle = i === st.frame && !G.panel ? S.cur : S.cell; rr(c, cx + 1, fy, cw - 2, fh, 4); c.fill(); if (S.toy) { c.strokeStyle = 'rgba(43,33,64,.35)'; c.lineWidth = 1; c.stroke(); }
+    c.font = `700 7px ${G.font}`; c.textAlign = 'left'; c.fillStyle = S.dim; c.fillText(String(i + 1), cx + 3, fy + 7);
     const ms = i < 9 && fr.m[0] === 'X' ? ['', 'X'] : fr.m;
     for (let k = 0; k < nb; k++) { const bx = cx + cw - 2 - (nb - k) * bs, by = fy + 2; c.strokeStyle = S.dim; c.lineWidth = .8; c.strokeRect(bx + .5, by + .5, bs - 1, bs - 1); const m = ms[k]; if (!m) continue; c.font = `800 ${bs * .82}px ${G.font}`; c.textAlign = 'center'; c.fillStyle = m === 'X' ? S.acc : m === '/' ? S.tot : S.ink; c.fillText(m, bx + bs / 2, by + bs / 2 + .5); }
-    if (fr.s != null) { c.save(); c.translate(cx + cw / 2, fy + fh * .66); c.scale(1 + pp * .35, 1 + pp * .35); c.font = `800 13px ${G.font}`; c.textAlign = 'center'; c.fillStyle = S.ink; c.fillText(String(fr.s), 0, 0); c.restore(); } });
-  const fy2 = fy + fh + 15; c.textAlign = 'left'; c.font = `700 10px ${G.font}`; c.fillStyle = S.dim; c.fillText(st.frame < 10 ? `Frame ${st.frame + 1} · Ball ${st.roll + 1}` : 'Game over', ix + 8, fy2);
-  if (st.spd) { c.textAlign = 'center'; c.fillStyle = S.ink; c.fillText('Last ball ' + Math.round(st.spd * 2.237) + ' mph', ix + iw / 2, fy2); }
-  pinTri(c, ix + iw - 26, fy2, 2.6, i => st.pins.some(p => p.idx === i && p.up && !p.gone), S.acc, S.dim);
+    if (fr.s != null) { c.save(); c.translate(cx + cw / 2, fy + fh * .7); c.scale(1 + pp * .35, 1 + pp * .35); c.font = `800 12px ${G.font}`; c.textAlign = 'center'; c.fillStyle = S.ink; c.fillText(String(fr.s), 0, 0); c.restore(); } });
+  const tx = ix + iw - TB; c.fillStyle = S.cell; rr(c, tx, fy, TB, fh, 4); c.fill();
+  c.textAlign = 'center'; c.font = `700 7px ${G.font}`; c.fillStyle = S.dim; c.fillText('TOTAL', tx + TB / 2, fy + 8); c.font = `800 18px ${G.font}`; c.fillStyle = S.tot; c.fillText(String(tot), tx + TB / 2, fy + fh * .52);
+  c.font = `700 8px ${G.font}`; c.fillStyle = S.dim; c.fillText(st.spd ? Math.round(st.spd * 2.237) + ' mph' : ['Easy', 'Normal', 'Hard'][G.diff], tx + TB / 2, fy + fh - 7);
   if (S.glow) { c.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = iy; yy < iy + ih; yy += 3) c.fillRect(ix, yy, iw, 1); }
   c.fillStyle = S.toy ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(ix, iy); c.lineTo(ix + iw * .45, iy); c.lineTo(ix + iw * .3, iy + ih); c.lineTo(ix, iy + ih); c.fill(); c.restore(); }
 function hud(c) { const w = WD(), H = w.hud, F = frames(st.rolls), n = NF(), y0 = G.hudY;
@@ -767,13 +765,14 @@ function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'rol
 const IWORLD = [
   { def: 'funk', voice: 'rhodes' }, null, { def: 'ska', voice: 'marim' },
   { def: 'calypso', voice: 'kal' }, { def: 'chiptune', voice: 'chipL' }, { def: 'waltz', voice: 'bell' } ];
-const IU = [[.085, .19, .295, .40], [.135, .235, .335, .435]], IV = [.245, .318], IZC = 7;   /* the second row sits between the first, so threads and cords never cross a key */
+const IU = [[.075, .185, .295, .405], [.13, .235, .335, .435]], IZC = 7;   /* the second row sits between the first, so threads and cords never cross a key */
+const IV = () => KM() ? [.245, .318] : [.205, .3];   /* grown-ups' slim scoreboard leaves more room above the lane */   /* the second row sits between the first, so threads and cords never cross a key */
 let IPADS = [];
 /* where each key sits: placed on screen for the aiming view, then fixed in the world at that spot so it moves with the camera */
-function instLay() { if (!GA.W) return; const W = GA.W, H = GA.H, ph = PHc, out = [], rp = Math.min(W * .052, 26);
+function instLay() { if (!GA.W) return; const W = GA.W, H = GA.H, ph = PHc, out = [], rp = KM() ? Math.min(W * .052, 26) : Math.min(W * .062, 30), V = IV();
   const at = (u, v) => { const zc = IZC, xc = (u * W - W / 2) * zc / f, yc = (H * .43 - v * H) * zc / f, Zc = zc * Math.cos(ph) + yc * Math.sin(ph), Yc = yc * Math.cos(ph) - zc * Math.sin(ph); return { X: xc, Y: Yc + CYc, Z: Zc - 3, r: rp * zc / f }; };
-  for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { out.push(Object.assign(at(IU[r][k], IV[r]), { kind: r ? 'drum' : 'layer', i: k, side: -1, row: r, col: r ? PADC[(k + 1) % 4] : PADC[k] }));
-    out.push(Object.assign(at(1 - IU[r][3 - k], IV[r]), { kind: 'note', i: r * 4 + k, side: 1, row: r, col: NOTEC[r * 4 + k] })); }
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { out.push(Object.assign(at(IU[r][k], V[r]), { kind: r ? 'drum' : 'layer', i: k, side: -1, row: r, col: r ? PADC[(k + 1) % 4] : PADC[k] }));
+    out.push(Object.assign(at(1 - IU[r][3 - k], V[r]), { kind: 'note', i: r * 4 + k, side: 1, row: r, col: NOTEC[r * 4 + k] })); }
   IPADS = out; }
 const instLive = () => { const k = (KM() ? 3 : 0) + G.look; return !!IWORLD[k] && st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy; };
 function instPts() { return IPADS.filter(q => q.Z > st.camZ + .6).map(q => { const p = PO(q.X, q.Y, q.Z); return Object.assign({}, q, { x: p[0], y: p[1], R: q.r * p[2], s: p[2] }); }); }
@@ -791,7 +790,7 @@ const rowEnds = (pts, side, row) => { const r = pts.filter(q => q.side === side 
 const LETTER = ['D', 'B', 'C', 'M'];
 const IDRAW = [
   /* 0 · Pro Lanes: pendant lamps hung over the approach. Layer lamps carry a coloured band and pour coloured light when on */
-  { pad(c, q, R) { const top = -R * 5.5; c.strokeStyle = '#6a6f78'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, top); c.lineTo(0, -R * .55); c.stroke();
+  { pad(c, q, R) { R *= .86; const top = -R * 7; c.strokeStyle = '#6a6f78'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, top); c.lineTo(0, -R * .55); c.stroke();
       const on = q.lit || q.fl > 0, lc = q.kind === 'layer' && on ? q.col : 'rgba(255,236,190,1)';
       glow(c, R * (on ? 2.6 : 1.8), lc, on ? .55 + q.fl * .3 : .28 + .06 * Math.sin(q.t * 1.3 + q.i));
       const sh = q.kind === 'drum' ? ['#cfd5dd', '#8a929c'] : q.kind === 'note' ? ['#e6b56a', '#9a6a2a'] : ['#2f3540', '#191d24'];
@@ -868,7 +867,7 @@ g.world = () => LOOK();
 g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } ambStart(); };
 g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
-g.start = () => { start(); st.introPending = KM(); ambStart(); };
+g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
 g.step = dt => { if (!st) return; if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
