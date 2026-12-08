@@ -910,13 +910,16 @@ const sndI = () => cl(store.get('bsnd' + wk(), 0) | 0, 0, 2);
 const curSound = () => { const o = SOUNDS[wk()][sndI()]; return { v: KIT[o.v] ? o.v : 'lead', lo: o.lo && KIT[o.lo] ? o.lo : (KIT[o.v] ? o.v : 'lead') }; };
 const jSound = curSound;
 const IU = [[.075, .185, .295, .405], [.13, .235, .335, .435]], IZC = 7;   /* the second row sits between the first, so threads and cords never cross a key */
-const IV = () => KM() ? [.245, .318] : [.205, .3];   /* grown-ups' slim scoreboard leaves more room above the lane */   /* the second row sits between the first, so threads and cords never cross a key */
+const IV = () => KM() ? [.245, .318] : [.205, .3];
+/* Pro Lanes hangs each group of lamps at its own height, so the four sets read apart: beat parts highest, then the high notes,
+   the drums, and the low notes lowest */
+const IVS = (side, r) => !KM() && G.look === 0 ? (side < 0 ? [.185, .29] : [.225, .325])[r] : IV()[r];   /* grown-ups' slim scoreboard leaves more room above the lane */   /* the second row sits between the first, so threads and cords never cross a key */
 let IPADS = [];
 /* where each key sits: placed on screen for the aiming view, then fixed in the world at that spot so it moves with the camera */
 function instLay() { if (!GA.W) return; const W = GA.W, H = GA.H, ph = PHc, out = [], rp = KM() ? Math.min(W * .052, 26) : Math.min(W * .062, 30), V = IV();
   const at = (u, v) => { const zc = IZC, xc = (u * W - W / 2) * zc / f, yc = (H * .43 - v * H) * zc / f, Zc = zc * Math.cos(ph) + yc * Math.sin(ph), Yc = yc * Math.cos(ph) - zc * Math.sin(ph); return { X: xc, Y: Yc + CYc, Z: Zc - 3, r: rp * zc / f }; };
-  for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { out.push(Object.assign(at(IU[r][k], V[r]), { kind: r ? 'drum' : 'layer', i: k, side: -1, row: r, col: r ? PADC[(k + 1) % 4] : PADC[k] }));
-    out.push(Object.assign(at(1 - IU[r][3 - k], V[r]), { kind: 'note', i: r * 4 + k, side: 1, row: r, col: NOTEC[r * 4 + k] })); }
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { out.push(Object.assign(at(IU[r][k], IVS(-1, r)), { kind: r ? 'drum' : 'layer', i: k, side: -1, row: r, col: r ? PADC[(k + 1) % 4] : PADC[k] }));
+    out.push(Object.assign(at(1 - IU[r][3 - k], IVS(1, r)), { kind: 'note', i: r * 4 + k, side: 1, row: r, col: NOTEC[r * 4 + k] })); }
   IPADS = out; }
 const instLive = () => { const k = (KM() ? 3 : 0) + G.look; return !!IWORLD[k] && st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy; };
 function instPts() { const jg = !KM() && G.look === 2; return IPADS.filter(q => q.Z > st.camZ + .6 && (!jg || q.row === 0)).map(q => jg && q.kind === 'note' ? Object.assign({}, q, { kind: 'drum', col: PADC[(q.i + 1) % 4] }) : q).map(q => { const p = PO(q.X, q.Y, q.Z); return Object.assign({}, q, { x: p[0], y: p[1], R: q.r * p[2], s: p[2] }); }); }
@@ -1022,7 +1025,7 @@ g.sound = () => sndI();
 g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, 2));
 g.world = () => LOOK();
 /* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
-g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } ambStart(); };
+g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
 g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
