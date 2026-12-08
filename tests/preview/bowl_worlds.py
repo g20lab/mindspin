@@ -1,0 +1,33 @@
+"""Bowling in six worlds and the music instrument: every world opens, draws, rolls and scores with no errors; in the Neon
+world the floor squares beside the lane are playable (the first tap reveals the music switch, a layer square starts the groove
+with just that part, a note square plays). Saves screenshots to /tmp/bowl_*.png. Usage: python3 tests/preview/bowl_worlds.py"""
+import sys
+from playwright.sync_api import sync_playwright
+from common import serve, page
+serve(); bad = []
+with sync_playwright() as pw:
+    for kids in (False, True):
+        b, pg, errs = page(pw, kids); J = pg.evaluate
+        J("localStorage.removeItem('ms_mus_found')")
+        for w in range(3):
+            J(f"localStorage.setItem('ms_{'gkworld' if kids else 'gworld'}','{w}'); __gx.open('bowl',{{direct:true}})"); pg.wait_for_timeout(900)
+            if kids: pg.wait_for_function('!__gx.list.find(g=>g.id==="bowl").test.st.intro', timeout=8000)
+            tag = f"{'k' if kids else 'a'}{w}"; pg.screenshot(path=f'/tmp/bowl_{tag}_aim.png')
+            st = "__gx.list.find(g=>g.id==='bowl').test"
+            if not kids and w == 1:
+                cells = J(f"{st}.cells().map(c=>({{k:c.q.kind,i:c.q.i,x:(c.pts[0][0]+c.pts[2][0])/2,y:(c.pts[0][1]+c.pts[2][1])/2}}))")
+                lay = [c for c in cells if c['k'] == 'layer' and c['i'] == 1][0]; note = [c for c in cells if c['k'] == 'note' and c['i'] == 1][0]
+                pg.mouse.click(lay['x'], lay['y']); pg.wait_for_timeout(600)
+                found = J("__gx.MUS.M.found"); beat = J("window.__B.on"); btn = J("!document.getElementById('gxmu').hidden")
+                pg.mouse.click(note['x'], note['y']); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/bowl_a1_pads.png')
+                print('neon pads: found', found, '| groove on', beat, '| music switch shown', btn)
+                if not (found and beat and btn): bad.append('neon pads')
+            J(f"{st}.throwBall(9,0,.2)"); pg.wait_for_timeout(1400); pg.screenshot(path=f'/tmp/bowl_{tag}_roll.png')
+            try: pg.wait_for_function(f"{st}.st.ph==='aim'", timeout=45000)
+            except Exception: print(tag, 'stuck:', J(f"({{ph:{st}.st.ph,t:{st}.st.t,panel:!!__gx.G.panel,on:__gx.G.on,ball:JSON.stringify({st}.st.ball)}})")); bad.append(tag + ' stuck'); J("__gx.close()"); continue
+            rolled = J(f"{st}.st.rolls.length"); print(tag, 'rolled', rolled, 'errors', errs[:2])
+            if not rolled or errs: bad.append(tag)
+            J("__gx.close()"); pg.wait_for_timeout(300); errs.clear()
+        print('music stopped on close:', not J("window.__B.on"))
+        b.close()
+print('FAIL ' + ', '.join(bad) if bad else 'PASS'); sys.exit(1 if bad else 0)

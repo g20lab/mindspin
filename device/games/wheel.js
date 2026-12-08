@@ -29,7 +29,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
 /* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
 function dom() {
   if (G.el) return; const d = document.createElement('div'); d.id = 'gx';
-  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
+  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxmw"><button id="gxgr" hidden></button><button id="gxmu" hidden aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg></button></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
   document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
   const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   G.cv.addEventListener('pointerdown', e => { e.preventDefault(); try { G.cv.setPointerCapture(e.pointerId); } catch (er) {} if (G.ptr != null) return; G.ptr = e.pointerId; const p = pt(e); G.hist = [p]; if (G.on && !G.panel && G.cur.down) G.cur.down(p); });
@@ -37,13 +37,15 @@ function dom() {
   const up = e => { if (e.pointerId !== G.ptr) return; G.ptr = null; const p = pt(e); G.hist.push(p); if (G.on && !G.panel && G.cur.up) G.cur.up(p, swipe()); };
   G.cv.addEventListener('pointerup', up); G.cv.addEventListener('pointercancel', up);
   d.querySelector('#gxx').onclick = close;
+  d.querySelector('#gxmu').onclick = e => { e.stopPropagation(); MUS.setOn(!MUS.M.on); hap(); };
+  d.querySelector('#gxgr').onclick = e => { e.stopPropagation(); MUS.sheet(); };
   /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
   d.querySelector('#gxm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
     if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
     if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch controls', 1200); return; }
     if (G.mode === 'motion') { recenter(); return; }
     motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else toast('Motion is blocked on this phone. Reload the page and choose Allow when it asks about motion.', 4200); }); };
-  d.querySelector('#gxp').addEventListener('click', e => { const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
+  d.querySelector('#gxp').addEventListener('click', e => { const wv = e.target.closest('[data-world]'); if (wv) { G.cur.setWorld(+wv.dataset.world); hap(); return intro(); } const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
     const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
     if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
@@ -68,6 +70,7 @@ function chip() { const m = G.el.querySelector('#gxm'); m.classList.toggle('mo',
 const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
+const worldRow = g => g.worlds ? `<div class="gxdiff gxworld" role="group" aria-label="World">${g.worlds().map((n, i) => `<button data-world="${i}" class="${i === g.world() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
 const diffRow = () => KM() ? '' : `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 /* ---------- scores: every finished game goes into your history; good ones go on a Top 10 with initials ---------- */
 const skey = (g, d = G.diff, m = G.gm) => g.id + (g.modes && m ? '_m' + m : '') + (d === 1 ? '' : '_d' + d);
@@ -124,7 +127,7 @@ const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
 const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 /* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
 if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2', true); }
-function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${modeRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
+function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${modeRow(g0)}${worldRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${canMotion() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
 function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
@@ -140,18 +143,18 @@ function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.class
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
   MO.px = cl((MO.tx + (MO.yaw || 0) / 28) * 1.65, -1, 1); MO.py = cl(MO.ty * 1.65, -1, 1);   /* the pointer reaches the edges with a small turn or tilt (about 15 degrees), not a big one */   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
   MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
-  if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
-function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
+function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); MUS.ui(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
   if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) toast('Motion is blocked, so this is touch for now. Reload and choose Allow when it asks about motion.', 4200); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
-function close() { G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
+function close() { try { MUS.stop(); if (G.cur && G.cur.stop) G.cur.stop(); const ms = G.el && G.el.querySelector('#gxms'); if (ms) ms.classList.remove('on'); MUS.M.sheet = false; } catch (e) {} G.on = false; hidePanel(); if (G.el) G.el.classList.remove('on'); cancelAnimationFrame(G.raf); G.raf = 0; freeOffs(); rewheel(); }
 function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div>${hintL('Press Select for Play, How to play, difficulty and your scores.')}<div class="src">${esc(bestTxt(g))} · plays by motion or touch</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO };
+return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS };
 })();
 window.__gx = GAMES;   /* for the test scripts */

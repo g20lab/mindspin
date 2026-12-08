@@ -1,4 +1,5 @@
 core.js
+music.js
 hockey.js
 hoops.js
 derby.js
