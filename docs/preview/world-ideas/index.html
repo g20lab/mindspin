@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bowling world ideas · MindSpin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Chakra+Petch:wght@600;700&family=Pacifico&family=Monoton&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f0b1d; color: #f3efff; font: 500 15px/1.45 Inter, system-ui, sans-serif; }
+  header { padding: 22px 18px 6px; max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -.01em; }
+  header p { margin: 0 0 10px; color: #c9c1e6; }
+  .tog { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+  .tog button { border: 0; border-radius: 18px; padding: 9px 14px; background: #2a2244; color: #fff; font: 700 13px Inter, sans-serif; }
+  .tog button.on { background: #ffd166; color: #1c1430; }
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 10px 18px; background: rgba(15,11,29,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  nav a { flex: none; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 16px; background: #241d3c; font: 700 13px Inter, sans-serif; }
+  section { max-width: 640px; margin: 0 auto; padding: 18px 18px 30px; border-top: 1px solid #241d3c; }
+  section h2 { font-size: 21px; margin: 0 0 2px; }
+  .tag { color: #ffd166; font-weight: 700; font-size: 13px; margin: 0 0 12px; }
+  .phone { position: relative; width: min(100%, 360px); margin: 0 auto 14px; aspect-ratio: 390 / 844; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 8px #000, 0 0 0 10px #2b2540, 0 20px 50px rgba(0,0,0,.6); }
+  .phone canvas { width: 100%; height: 100%; display: block; }
+  dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; }
+  dt { color: #9d93c4; font-weight: 700; font-size: 13px; padding-top: 1px; }
+  dd { margin: 0; }
+  .note { max-width: 640px; margin: 0 auto; padding: 18px 18px 60px; color: #c9c1e6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bowling: world ideas</h1>
+  <p>Rough mockups to choose from before anything gets built. In every one, the music keys sit where your thumbs already are: the bottom corners and the sides of the lane. Each world plays its own way and has a sound switch with three sound sets. The middle stays free for the ball.</p>
+  <p>Neon stays no matter what. The question is which two worlds sit next to it, in place of Pro Lanes and Toy Box.</p>
+  <div class="tog"><button id="lab" class="on">Show what each key does</button><button id="anim" class="on">Animate</button></div>
+</header>
+<nav><a href="#neon">Neon</a><a href="#beach">Sunset Beach</a><a href="#disco">Disco Roller Rink</a><a href="#jungle">Jungle Temple</a></nav>
+
+<section id="neon"><h2>Neon</h2><p class="tag">The one you liked, with its keys moved down to your thumbs</p>
+  <div class="phone"><canvas data-w="neon" width="780" height="1688"></canvas></div>
+  <dl><dt>Thumb keys</dt><dd>The grid you liked carries on down to the bottom corners. Left corner: four drum squares. Right corner: eight note squares.</dd>
+  <dt>Beat parts</dt><dd>Four neon pillars beside the lane switch the drums, bass, chords and melody on and off. A pillar glows when its part is playing.</dd>
+  <dt>How it plays</dt><dd>Tap a square for a single note. Hold it and the note repeats in time with the beat, like an arpeggiator.</dd>
+  <dt>Sound switch</dt><dd>Synthwave · Arcade · Laser drums</dd></dl>
+</section>
+
+<section id="beach"><h2>Sunset Beach</h2><p class="tag">In place of Pro Lanes: a lane on the sand at dusk</p>
+  <div class="phone"><canvas data-w="beach" width="780" height="1688"></canvas></div>
+  <dl><dt>Scenery</dt><dd>A sunset over the sea, palm trees and a beach-bar lane. Waves come in on both sides, with sand around them.</dd>
+  <dt>Thumb keys</dt><dd>Left corner: four bongos and congas in the sand. Right corner: a big steel drum, with eight notes laid out around its face.</dd>
+  <dt>Beat parts</dt><dd>Four tiki torches beside the lane. A torch's flame grows while its part is playing.</dd>
+  <dt>How it plays</dt><dd>Hold a note on the steel drum and it rolls, the way steel-pan players do.</dd>
+  <dt>Sound switch</dt><dd>Steel drums · Ukulele · Marimba</dd></dl>
+</section>
+
+<section id="disco"><h2>Disco Roller Rink</h2><p class="tag">In place of Toy Box: 70s glamour. It's warm and golden, so it doesn't compete with Neon</p>
+  <div class="phone"><canvas data-w="disco" width="780" height="1688"></canvas></div>
+  <dl><dt>Scenery</dt><dd>A mirror ball scatters light over a roller rink. The lane is lit gold and there are velvet booths along the sides.</dd>
+  <dt>Thumb keys</dt><dd>A light-up dance floor in both bottom corners. The left four tiles are drums, and the right eight tiles are notes.</dd>
+  <dt>Beat parts</dt><dd>Four speaker stacks beside the lane. Their cones pump while their part is playing.</dd>
+  <dt>How it plays</dt><dd>Slide your thumb across the note tiles and it glides up or down the notes, like a disco string run. The tiles light up under your thumb.</dd>
+  <dt>Sound switch</dt><dd>Disco strings · Funk bass · Clavinet</dd></dl>
+</section>
+
+<section id="jungle"><h2>Jungle Temple</h2><p class="tag">Another option for the Toy Box spot: lots of places to hide music</p>
+  <div class="phone"><canvas data-w="jungle" width="780" height="1688"></canvas></div>
+  <dl><dt>Scenery</dt><dd>A stone lane running into a ruined temple, with a waterfall, vines and fireflies.</dd>
+  <dt>Thumb keys</dt><dd>Left corner: four carved stone drums. Right corner: a bamboo marimba with eight tubes.</dd>
+  <dt>Beat parts</dt><dd>Four torches on the temple stones. Each one lights its carved face when its part is playing.</dd>
+  <dt>How it plays</dt><dd>Hit the middle of a drum for a deep boom and its edge for a sharp click. Run your thumb along the bamboo.</dd>
+  <dt>Sound switch</dt><dd>Bamboo · Thumb piano · Rain and birdsong</dd></dl>
+</section>
+
+<div class="note">
+  <p><b>The same in all of them:</b> the keys look like part of the world until you discover them. A small sound button at the top switches between the three sound sets. Everything works the same in Motion and Touch. In Touch, sliding the ball starts from the middle of the screen, so it never collides with the keys.</p>
+  <p><b>A middle path:</b> keep Pro Lanes as a real alley but make it a premium lounge, with light-up lane edges, a glowing ball rack you can play, and a light show on strikes. I can sketch that too if you'd rather keep a real alley.</p>
+</div>
+
+<script>
+const TAU = Math.PI * 2, W = 390, H = 844, f = W * 1.55, CY = 1.05, PH = .085, CAMZ = -3, LW = .53, LZ = 18.29, HZ = H * .43;
+const PO = (x, y, z) => { const Yc = y - CY, Zc = z - CAMZ, zc = Math.max(.1, Zc * Math.cos(PH) - Yc * Math.sin(PH)), yc = Yc * Math.cos(PH) + Zc * Math.sin(PH); return [W / 2 + f * x / zc, HZ - f * yc / zc, f / zc]; };
+let LABELS = true, ANIM = true;
+const poly = (c, pts, fill, stroke, lw) => { c.beginPath(); pts.forEach((p, i) => { const q = PO(p[0], p[1], p[2]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 1; c.stroke(); } };
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+const glow = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; };
+const star = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } c.closePath(); };
+/* a floor key in screen space whose sides lean towards the vanishing point, so it lies on the floor */
+const VP = [W / 2, HZ - 40];
+function fkey(c, x0, y0, x1, y1) { const lean = (x, y) => x + (x - VP[0]) * (y - y0) / (y0 - VP[1]) * .0; const k = (y) => (y - VP[1]); const s0 = k(y0) / k(y1);
+  const cx = (x0 + x1) / 2, w1 = (x1 - x0), w0 = w1 * s0, cx0 = VP[0] + (cx - VP[0]) * s0; c.beginPath(); c.moveTo(cx0 - w0 / 2, y0); c.lineTo(cx0 + w0 / 2, y0); c.lineTo(cx + w1 / 2, y1); c.lineTo(cx - w1 / 2, y1); c.closePath(); return [cx0, (y0 + y1) / 2]; }
+/* the two thumb corners: left 2×2 (drums), right 2×4 (notes), with the ball's middle lane kept clear */
+const LEFT = [], RIGHT = []; { const yT = 560, yB = 790, rows = 4, rh = (yB - yT) / rows;
+  for (let r = 0; r < rows; r++) for (let k = 0; k < 2; k++) { RIGHT.push({ x0: 250 + k * 66, x1: 250 + k * 66 + 62, y0: yT + r * rh, y1: yT + r * rh + rh - 6, i: r * 2 + k }); }
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) LEFT.push({ x0: 8 + k * 66, x1: 8 + k * 66 + 62, y0: yT + 58 + r * 86, y1: yT + 58 + r * 86 + 80, i: r * 2 + k }); }
+const NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff6fb5', '#ffe14d', '#7dff6a'], PART = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'];
+/* a pretend player, so the mockup shows the keys being played */
+const playing = t => ({ note: Math.floor(t * 3.2) % 8, drum: Math.floor(t * 2.1) % 4, parts: [true, true, Math.floor(t / 3) % 2 === 0, true] });
+
+function bar(c, accent, dark) { /* the game's top bar and the scoreboard, simplified */
+  c.fillStyle = dark ? 'rgba(20,14,40,.55)' : 'rgba(24,16,48,.42)'; rr(c, 10, 14, 34, 34, 17); c.fill(); c.fillStyle = '#fff'; c.font = '700 15px Inter'; c.fillText('✕', 21, 37);
+  c.font = '800 14px Inter'; c.fillText('BOWLING', 52, 36); rr(c, 156, 14, 46, 34, 17); c.fillStyle = 'rgba(24,16,48,.42)'; c.fill(); c.fillStyle = '#fff'; c.font = '700 12px Inter'; c.fillText('Sound', 162, 35);
+  rr(c, 206, 14, 34, 34, 17); c.fillStyle = accent; c.fill(); c.fillStyle = '#fff'; c.font = '700 16px Inter'; c.fillText('♪', 217, 37);
+  rr(c, 246, 14, 134, 34, 17); c.fillStyle = 'rgba(24,16,48,.42)'; c.fill(); rr(c, 249, 17, 62, 28, 14); c.fillStyle = '#ffd166'; c.fill(); c.fillStyle = '#1c1430'; c.font = '700 12px Inter'; c.fillText('Motion', 258, 36); c.fillStyle = '#fff'; c.fillText('Touch', 320, 36); }
+function board(c, bg, fg, ol, font) { rr(c, 10, 60, W - 20, 92, 12); c.fillStyle = bg; c.fill(); if (ol) { c.strokeStyle = ol; c.lineWidth = 2; c.stroke(); }
+  for (let i = 0; i < 10; i++) { const x = 18 + i * 36.4; rr(c, x, 92, 33, 40, 5); c.fillStyle = 'rgba(255,255,255,.08)'; c.fill(); c.strokeStyle = fg; c.globalAlpha = .35; c.lineWidth = 1; c.stroke(); c.globalAlpha = 1; }
+  c.fillStyle = fg; c.font = font || '800 13px Inter'; c.fillText('YOU', 22, 82); c.textAlign = 'right'; c.font = '800 22px Inter'; c.fillText('0', W - 22, 84); c.textAlign = 'left'; }
+function pins(c, col, ol) { const R = [[0], [-.15, .15], [-.3, 0, .3], [-.45, -.15, .15, .45]]; R.slice().reverse().forEach((row, j) => { const z = LZ + (3 - j) * .26; row.forEach(x => { const b = PO(x * .64, 0, z), t = PO(x * .64, .38, z), s = b[2]; c.fillStyle = col; c.strokeStyle = ol; c.lineWidth = 1; c.beginPath(); c.ellipse(b[0], (b[1] + t[1]) / 2, s * .06, (b[1] - t[1]) / 2, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#e8343f'; c.fillRect(b[0] - s * .05, t[1] + (b[1] - t[1]) * .25, s * .1, 1.5); }); }); }
+function lane(c, wood, edge, gut, ol) { poly(c, [[-LW - .14, 0, -1.8], [LW + .14, 0, -1.8], [LW + .14, 0, LZ + 1], [-LW - .14, 0, LZ + 1]], gut, ol, 2); poly(c, [[-LW, 0, -1.8], [LW, 0, -1.8], [LW, 0, LZ + 1], [-LW, 0, LZ + 1]], wood, ol, 2);
+  c.strokeStyle = edge; c.lineWidth = 1; for (let k = -5; k <= 5; k++) { const a = PO(k * .1, 0, 0), b = PO(k * .1, 0, LZ); c.globalAlpha = .25; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.globalAlpha = 1;
+  const a = PO(-LW, 0, 0), b = PO(LW, 0, 0); c.strokeStyle = '#e8343f'; c.lineWidth = 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+  c.fillStyle = edge; for (let k = -3; k <= 3; k++) { const q = PO(k * .12, 0, 4.6); c.beginPath(); c.moveTo(q[0], q[1] - 5); c.lineTo(q[0] - 4, q[1] + 3); c.lineTo(q[0] + 4, q[1] + 3); c.fill(); } }
+function ball(c, col, t) { const q = PO(Math.sin(t * .7) * .05, .11, -.5), r = q[2] * .11; c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(q[0], q[1] + r * .9, r, r * .3, 0, 0, TAU); c.fill(); const g = c.createRadialGradient(q[0] - r * .35, q[1] - r * .4, r * .1, q[0], q[1], r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, '#111'); c.fillStyle = g; c.beginPath(); c.arc(q[0], q[1], r, 0, TAU); c.fill();
+  const a = PO(0, 0, .8), b = PO(0, 0, 10); c.strokeStyle = 'rgba(255,255,255,.6)'; c.setLineDash([6, 8]); c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]); }
+function label(c, x, y, txt, col, align = 'center') { if (!LABELS) return; c.font = '800 11px Inter'; const w = c.measureText(txt).width + 14, x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x; rr(c, x0, y - 11, w, 20, 10); c.fillStyle = 'rgba(10,6,24,.82)'; c.fill(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, x0 + 7, y + 3); }
+function worlds(c) { /* the world switch, now smaller and under the keys */ }
+/* where the four beat-part objects stand: beside the lane, two each side, on the floor past the foul line */
+const PARTPOS = [[-1.05, 2.2], [-1.25, 5.4], [1.05, 2.2], [1.25, 5.4]];
+
+const DRAW = {
+  neon(c, t) { const P = playing(t);
+    const g = c.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#0a0322'); g.addColorStop(1, '#3a0d5e'); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 2);
+    const sun = c.createLinearGradient(0, HZ - 150, 0, HZ); sun.addColorStop(0, '#ffe14d'); sun.addColorStop(1, '#ff3df0'); c.fillStyle = sun; c.beginPath(); c.arc(W / 2, HZ - 20, 110, Math.PI, TAU); c.fill(); c.fillStyle = '#0a0322'; for (let k = 0; k < 6; k++) c.fillRect(W / 2 - 112, HZ - 30 - k * 16, 224, 3 + k * .6);
+    c.fillStyle = '#13052b'; c.fillRect(0, HZ, W, H - HZ); c.strokeStyle = 'rgba(255,61,240,.55)'; c.lineWidth = 1; for (let x = -12; x <= 12; x++) { const a = PO(x * .6, 0, -1.8), b = PO(x * .6, 0, 40); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    for (let z = -1.5; z < 40; z += 1.5) { const a = PO(-8, 0, z), b = PO(8, 0, z); c.strokeStyle = `rgba(62,243,255,${Math.min(.6, 3 / (z + 4))})`; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+    lane(c, '#1b0b3a', '#3ef3ff', '#0d0420', '#ff3df0'); pins(c, '#f4f4ff', '#3ef3ff');
+    PARTPOS.forEach(([x, z], i) => { const on = P.parts[i], b = PO(x, 0, z), tp = PO(x, 1.0, z), s = b[2]; glow(c, b[0], (b[1] + tp[1]) / 2, s * .9, PART[i], on ? .5 : .12); c.fillStyle = on ? PART[i] : '#2b1450'; c.strokeStyle = PART[i]; c.lineWidth = 2; rr(c, b[0] - s * .07, tp[1], s * .14, b[1] - tp[1], s * .05); c.fill(); c.stroke(); });
+    ball(c, '#3ef3ff', t);
+    const key = (k, col, lit, kind) => { const [cx, cy] = fkey(c, k.x0, k.y0, k.x1, k.y1); c.fillStyle = col; c.globalAlpha = lit ? .85 : .2; c.fill(); c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 2; c.stroke(); if (lit) glow(c, cx, cy, 60, col, .5); };
+    LEFT.forEach(k => key(k, PART[(k.i + 1) % 4], P.drum === k.i)); RIGHT.forEach(k => key(k, NOTEC[k.i], P.note === k.i));
+    bar(c, '#ff3df0', true); board(c, 'rgba(18,6,40,.85)', '#3ef3ff', '#ff3df0', "700 14px 'Chakra Petch'");
+    label(c, 74, 600, 'Drums', '#ff3df0'); label(c, 316, 548, 'Notes · hold to repeat', '#3ef3ff'); label(c, PO(-1.1, 1.7, 3.6)[0] + 10, PO(-1.1, 1.7, 3.6)[1] - 8, 'Beat parts', '#ffe14d'); label(c, 179, 64, 'Sound switch', '#ffd166'); },
+
+  beach(c, t) { const P = playing(t);
+    const g = c.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#2a1b5e'); g.addColorStop(.45, '#c2457a'); g.addColorStop(.8, '#ff8a4c'); g.addColorStop(1, '#ffc36b'); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 2);
+    c.fillStyle = '#ffe3a0'; c.beginPath(); c.arc(W / 2 + 60, HZ - 8, 46, Math.PI, TAU); c.fill(); glow(c, W / 2 + 60, HZ - 10, 140, 'rgba(255,220,140,1)', .45);
+    const sea = c.createLinearGradient(0, HZ, 0, HZ + 70); sea.addColorStop(0, '#3a3f8f'); sea.addColorStop(1, '#2a7fa8'); c.fillStyle = sea; c.fillRect(0, HZ, W, 80); c.fillStyle = 'rgba(255,230,170,.7)'; for (let k = 0; k < 7; k++) c.fillRect(W / 2 + 60 - 30 + Math.sin(t + k) * 6, HZ + 6 + k * 9, 60 - k * 6, 2);
+    const sand = c.createLinearGradient(0, HZ + 60, 0, H); sand.addColorStop(0, '#e9c38a'); sand.addColorStop(1, '#f4d9a8'); c.fillStyle = sand; c.fillRect(0, HZ + 58, W, H);
+    for (let k = 0; k < 4; k++) { const y = HZ + 58 + k * 5 + Math.sin(t * 1.4 + k) * 3; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W; x += 10) c.lineTo(x, y + Math.sin(x * .05 + t * 2 + k) * 2); c.stroke(); }
+    [[-5.5, 14, 1], [5, 11, -1], [-3.2, 7, 1]].forEach(([x, z, s]) => { const b = PO(x, 0, z), tp = PO(x + s * .6, 4.2, z), sc = b[2]; c.strokeStyle = '#6b4226'; c.lineWidth = sc * .12; c.beginPath(); c.moveTo(b[0], b[1]); c.quadraticCurveTo(b[0] + s * sc * .1, (b[1] + tp[1]) / 2, tp[0], tp[1]); c.stroke();
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.sin(t + k) * .05; c.strokeStyle = '#1f6b3a'; c.lineWidth = sc * .09; c.beginPath(); c.moveTo(tp[0], tp[1]); c.quadraticCurveTo(tp[0] + Math.cos(a) * sc * .6, tp[1] - sc * .25, tp[0] + Math.cos(a) * sc * 1.1, tp[1] + Math.abs(Math.sin(a)) * sc * .3 + sc * .2); c.stroke(); } });
+    lane(c, '#e7b77c', '#8a5a2b', '#6b4226', '#5a3a1e'); pins(c, '#fff8ee', '#5a3a1e');
+    PARTPOS.forEach(([x, z], i) => { const on = P.parts[i], b = PO(x, 0, z), tp = PO(x, 1.3, z), s = b[2]; c.strokeStyle = '#5a3a1e'; c.lineWidth = s * .05; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(tp[0], tp[1]); c.stroke(); c.fillStyle = '#8a5a2b'; rr(c, tp[0] - s * .07, tp[1] - s * .02, s * .14, s * .16, 3); c.fill();
+      const fh = s * (on ? .42 + Math.sin(t * 12 + i) * .05 : .16); glow(c, tp[0], tp[1] - fh * .5, s * (on ? .9 : .4), '#ffb347', on ? .7 : .3); c.fillStyle = on ? '#ffd23f' : '#ff8a3c'; c.beginPath(); c.moveTo(tp[0] - s * .06, tp[1]); c.quadraticCurveTo(tp[0] - s * .07, tp[1] - fh * .6, tp[0], tp[1] - fh); c.quadraticCurveTo(tp[0] + s * .07, tp[1] - fh * .6, tp[0] + s * .06, tp[1]); c.fill(); });
+    ball(c, '#ff5a5f', t);
+    /* bongos and congas in the sand, bottom left */
+    LEFT.forEach(k => { const cx = (k.x0 + k.x1) / 2, cy = (k.y0 + k.y1) / 2, r = 30, hit = P.drum === k.i; c.fillStyle = '#9b4a22'; c.strokeStyle = '#3a1d0c'; c.lineWidth = 2; rr(c, cx - r, cy - 4, r * 2, 40, 8); c.fill(); c.stroke(); c.fillStyle = '#c96b2c'; for (let j = 0; j < 3; j++) c.fillRect(cx - r + 4, cy + 6 + j * 10, r * 2 - 8, 3);
+      c.fillStyle = hit ? '#fff7e0' : '#f2dfb8'; c.beginPath(); c.ellipse(cx, cy - 4, r, r * .42, 0, 0, TAU); c.fill(); c.stroke(); if (hit) glow(c, cx, cy - 4, 50, '#ffd23f', .55); });
+    /* the steel drum, bottom right: eight notes around its face */
+    const cx = 300, cy = 676, R = 92; c.fillStyle = '#9aa3ad'; c.beginPath(); c.ellipse(cx, cy + 26, R, R * .62, 0, 0, TAU); c.fill(); const sg = c.createRadialGradient(cx - 30, cy - 30, 10, cx, cy, R); sg.addColorStop(0, '#ffffff'); sg.addColorStop(.6, '#cfd6de'); sg.addColorStop(1, '#7f8892'); c.fillStyle = sg; c.beginPath(); c.ellipse(cx, cy, R, R * .62, 0, 0, TAU); c.fill(); c.strokeStyle = '#4a525c'; c.lineWidth = 3; c.stroke();
+    for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i / 8 * TAU, px = cx + Math.cos(a) * R * .62, py = cy + Math.sin(a) * R * .62 * .62, hit = P.note === i; c.fillStyle = hit ? '#fff' : '#e9eef3'; c.strokeStyle = '#3d454e'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(px, py, 20, 12, a + Math.PI / 2, 0, TAU); c.fill(); c.stroke(); if (hit) glow(c, px, py, 46, '#ffe28a', .7); }
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(cx, cy, 24, 14, 0, 0, TAU); c.fill();
+    bar(c, '#ff7a59'); board(c, 'rgba(255,246,228,.94)', '#7a3b1d', '#c2457a', "400 16px Pacifico");
+    label(c, 74, 594, 'Drums', '#ffd23f'); label(c, 300, 566, 'Notes · hold to roll', '#ffffff'); label(c, PO(-1.15, 1.6, 3.8)[0] + 10, PO(-1.15, 1.6, 3.8)[1] - 12, 'Beat parts', '#ffb347'); label(c, 179, 64, 'Sound switch', '#ffd166'); },
+
+  disco(c, t) { const P = playing(t);
+    const g = c.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#1a0b10'); g.addColorStop(1, '#4a1a22'); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 2);
+    for (let k = 0; k < 9; k++) { const x = k * 48 + 6; c.fillStyle = k % 2 ? '#5a1e2a' : '#6b2433'; c.fillRect(x, HZ - 120, 44, 120); } c.fillStyle = '#c9963a'; c.fillRect(0, HZ - 124, W, 4);
+    /* the mirror ball and its light spots */
+    const mb = [W / 2, 200]; for (let k = 0; k < 26; k++) { const a = k * 2.399 + t * .5, d = 60 + (k * 37) % 180; const x = mb[0] + Math.cos(a) * d * 1.3, y = mb[1] + 40 + Math.sin(a) * d * .6; c.fillStyle = ['#fff3c4', '#ffc2d6', '#c6f0ff'][k % 3]; c.globalAlpha = .55; c.beginPath(); c.arc(x, y, 3, 0, TAU); c.fill(); } c.globalAlpha = 1;
+    c.strokeStyle = '#999'; c.lineWidth = 1; c.beginPath(); c.moveTo(mb[0], 150); c.lineTo(mb[0], 172); c.stroke(); glow(c, mb[0], mb[1], 70, '#fff1c8', .35); c.save(); c.beginPath(); c.arc(mb[0], mb[1], 28, 0, TAU); c.clip(); for (let y = -28; y < 28; y += 6) for (let x = -28; x < 28; x += 6) { const v = (Math.sin(x * .3 + y * .2 + t * 3) + 1) / 2; c.fillStyle = `rgb(${150 + v * 105},${150 + v * 100},${160 + v * 95})`; c.fillRect(mb[0] + x, mb[1] + y, 5, 5); } c.restore();
+    const fl = c.createLinearGradient(0, HZ, 0, H); fl.addColorStop(0, '#2a1016'); fl.addColorStop(1, '#14070b'); c.fillStyle = fl; c.fillRect(0, HZ, W, H - HZ);
+    /* the dance floor: a grid of lit tiles on both sides of the lane */
+    for (let z = -1.5; z < 16; z += .9) for (let x = -6; x < 6; x += .9) { if (Math.abs(x + .45) < LW + .3) continue; const v = (Math.sin(x * 1.3 + z * .9 + t * 2) + 1) / 2; if (v < .35) continue; poly(c, [[x + .04, 0, z + .04], [x + .86, 0, z + .04], [x + .86, 0, z + .86], [x + .04, 0, z + .86]], ['#ff4f7b', '#ffb13d', '#ffe27a', '#ff7ad1'][Math.abs(Math.round(x * 3 + z * 7)) % 4]); c.globalAlpha = 1; }
+    c.fillStyle = 'rgba(20,7,11,.45)'; c.fillRect(0, HZ, W, H - HZ);
+    lane(c, '#d9a441', '#fff1b8', '#3a1418', '#2a0e12'); { const a = PO(-LW, 0, -1.8), b = PO(-LW, 0, LZ), d = PO(LW, 0, -1.8), e = PO(LW, 0, LZ); c.strokeStyle = '#ffe9a6'; c.lineWidth = 3; c.shadowColor = '#ffd36b'; c.shadowBlur = 10; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.stroke(); c.shadowBlur = 0; }
+    pins(c, '#fff7e8', '#2a0e12');
+    PARTPOS.forEach(([x, z], i) => { const on = P.parts[i], b = PO(x, 0, z), s = b[2], hgt = s * .9, w = s * .34, pump = on ? 1 + Math.abs(Math.sin(t * 7 + i)) * .12 : 1; c.fillStyle = '#1b0d10'; c.strokeStyle = '#c9963a'; c.lineWidth = 2; rr(c, b[0] - w / 2, b[1] - hgt, w, hgt, 4); c.fill(); c.stroke();
+      [.28, .68].forEach(k => { c.fillStyle = '#3a2a2e'; c.beginPath(); c.arc(b[0], b[1] - hgt * (1 - k), w * .34 * (k > .5 ? pump : 1), 0, TAU); c.fill(); c.fillStyle = on ? PART[i] : '#5a4a4e'; c.beginPath(); c.arc(b[0], b[1] - hgt * (1 - k), w * .12, 0, TAU); c.fill(); }); if (on) glow(c, b[0], b[1] - hgt / 2, s * .6, PART[i], .35); });
+    ball(c, '#ff4f7b', t);
+    const tile = (k, col, lit) => { const [cx, cy] = fkey(c, k.x0, k.y0, k.x1, k.y1); c.fillStyle = col; c.globalAlpha = lit ? 1 : .55; c.fill(); c.globalAlpha = 1; c.strokeStyle = '#2a0e12'; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(cx - 18, cy - 14, 14, 5); if (lit) glow(c, cx, cy, 70, col, .7); };
+    LEFT.forEach(k => tile(k, ['#ff4f7b', '#ffb13d', '#ff7ad1', '#ffe27a'][k.i], P.drum === k.i)); const sl = Math.floor(t * 6) % 10; RIGHT.forEach(k => tile(k, ['#ff4f7b', '#ffb13d', '#ffe27a', '#ff7ad1'][k.i % 4], P.note === k.i || (sl < 8 && sl === k.i && Math.floor(t / 4) % 2)));
+    bar(c, '#ff4f7b'); board(c, 'rgba(26,8,12,.92)', '#ffd36b', '#c9963a', "400 17px Monoton");
+    label(c, 74, 594, 'Drum tiles', '#ffb13d'); label(c, 316, 548, 'Notes · slide to glide', '#ff7ad1'); label(c, PO(-1.1, 1.3, 3.8)[0] + 14, PO(-1.1, 1.3, 3.8)[1] - 14, 'Beat parts', '#ffe27a'); label(c, 179, 64, 'Sound switch', '#ffd166'); },
+
+  jungle(c, t) { const P = playing(t);
+    const g = c.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, '#0f3b2a'); g.addColorStop(1, '#2f6a3c'); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 2);
+    /* the temple at the end, a waterfall at the left */
+    const tb = PO(0, 0, LZ + 3), tt = PO(0, 5.2, LZ + 3); for (let k = 0; k < 5; k++) { const w = (5 - k) * tb[2] * .9, y = tb[1] - (k + 1) * (tb[1] - tt[1]) / 5; c.fillStyle = k % 2 ? '#7d7a63' : '#8d8a70'; c.fillRect(W / 2 - w / 2, y, w, (tb[1] - tt[1]) / 5 + 1); c.strokeStyle = '#4b4a3a'; c.strokeRect(W / 2 - w / 2, y, w, (tb[1] - tt[1]) / 5 + 1); }
+    c.fillStyle = '#2a2a1e'; rr(c, W / 2 - tb[2] * .9, tb[1] - (tb[1] - tt[1]) * .42, tb[2] * 1.8, (tb[1] - tt[1]) * .42, 6); c.fill();
+    const wf = c.createLinearGradient(0, 120, 0, HZ + 40); wf.addColorStop(0, '#d8f4ff'); wf.addColorStop(1, '#7fc6e0'); c.fillStyle = wf; c.fillRect(22, 150, 46, HZ - 110); c.fillStyle = 'rgba(255,255,255,.6)'; for (let k = 0; k < 9; k++) c.fillRect(26 + k * 5, 150 + ((t * 160 + k * 47) % (HZ - 110)), 2, 18);
+    for (let k = 0; k < 14; k++) { const x = (k * 53) % W, y = 120 + (k * 31) % 140; c.fillStyle = k % 2 ? '#1f5a33' : '#2d7a44'; c.beginPath(); c.ellipse(x, y, 40, 22, k, 0, TAU); c.fill(); }
+    for (let k = 0; k < 7; k++) { c.strokeStyle = '#2d6a35'; c.lineWidth = 3; c.beginPath(); const x = 40 + k * 52; c.moveTo(x, 0); c.quadraticCurveTo(x + Math.sin(t + k) * 10, 120, x + 4, 150 + (k % 3) * 40); c.stroke(); }
+    c.fillStyle = '#3c5a2e'; c.fillRect(0, HZ, W, H - HZ); for (let k = 0; k < 40; k++) { c.fillStyle = 'rgba(30,60,25,.5)'; c.beginPath(); c.ellipse((k * 97) % W, HZ + 20 + (k * 53) % (H - HZ), 22, 6, 0, 0, TAU); c.fill(); }
+    lane(c, '#a39d82', '#6f6a55', '#5b5845', '#3a382c'); for (let z = 1; z < LZ; z += 1.6) poly(c, [[-LW, 0, z], [LW, 0, z], [LW, 0, z + .03], [-LW, 0, z + .03]], 'rgba(60,58,44,.5)'); pins(c, '#efe6c8', '#3a382c');
+    PARTPOS.forEach(([x, z], i) => { const on = P.parts[i], b = PO(x, 0, z), tp = PO(x, 1.1, z), s = b[2], w = s * .2; c.fillStyle = '#7d7a63'; c.strokeStyle = '#3a382c'; c.lineWidth = 2; rr(c, b[0] - w / 2, tp[1], w, b[1] - tp[1], 3); c.fill(); c.stroke(); c.fillStyle = on ? PART[i] : '#4b4a3a'; c.fillRect(b[0] - w * .3, tp[1] + (b[1] - tp[1]) * .3, w * .2, w * .12); c.fillRect(b[0] + w * .1, tp[1] + (b[1] - tp[1]) * .3, w * .2, w * .12); c.fillRect(b[0] - w * .25, tp[1] + (b[1] - tp[1]) * .55, w * .5, w * .1);
+      glow(c, tp[0], tp[1] - s * .1, s * (on ? .7 : .35), '#ff9b3d', on ? .8 : .35); c.fillStyle = on ? '#ffd23f' : '#ff8a3c'; c.beginPath(); c.arc(tp[0], tp[1] - s * .08, s * (on ? .06 : .035), 0, TAU); c.fill(); });
+    for (let k = 0; k < 12; k++) { const x = (k * 71 + Math.sin(t + k) * 20) % W, y = 300 + (k * 43) % 220 + Math.cos(t * .8 + k) * 10; glow(c, x, y, 7, '#f5ff8a', .5 + .5 * Math.sin(t * 3 + k)); }
+    ball(c, '#7a5a3a', t);
+    LEFT.forEach(k => { const cx = (k.x0 + k.x1) / 2, cy = (k.y0 + k.y1) / 2 + 4, r = 30, hit = P.drum === k.i; c.fillStyle = '#6f6a55'; c.strokeStyle = '#3a382c'; c.lineWidth = 2; c.beginPath(); c.ellipse(cx, cy + 16, r, r * .4, 0, 0, Math.PI); c.lineTo(cx - r, cy); c.fill(); c.fillRect(cx - r, cy, r * 2, 16); c.stroke();
+      c.fillStyle = hit ? '#d9cf9a' : '#b8b08a'; c.beginPath(); c.ellipse(cx, cy, r, r * .4, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = 'rgba(58,56,44,.5)'; c.beginPath(); c.ellipse(cx, cy, r * .5, r * .2, 0, 0, TAU); c.stroke(); if (hit) glow(c, cx, cy, 48, '#ffe28a', .55); });
+    /* the bamboo marimba: eight tubes laid across the bottom right, longest for the lowest note */
+    c.fillStyle = '#5b3a1e'; c.fillRect(244, 588, 140, 8); c.fillRect(244, 770, 140, 8);
+    for (let i = 0; i < 8; i++) { const x = 246 + i * 17.5, len = 200 - i * 12, y0 = 680 - len / 2, hit = P.note === i; const bg = c.createLinearGradient(x, 0, x + 15, 0); bg.addColorStop(0, '#9a8a2a'); bg.addColorStop(.5, hit ? '#fff2a0' : '#e0cf6a'); bg.addColorStop(1, '#8a7a22'); c.fillStyle = bg; rr(c, x, y0, 15, len, 7); c.fill(); c.strokeStyle = '#4b3f12'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(75,63,18,.5)'; c.fillRect(x, y0 + len * .33, 15, 2); c.fillRect(x, y0 + len * .66, 15, 2); if (hit) glow(c, x + 7, 680, 40, '#fff2a0', .6); }
+    bar(c, '#2fa36b'); board(c, 'rgba(58,56,44,.92)', '#efe6c8', '#c9a64a', "700 14px Cinzel");
+    label(c, 74, 594, 'Stone drums', '#ffe28a'); label(c, 314, 566, 'Bamboo notes', '#fff2a0'); label(c, PO(-1.1, 1.3, 3.8)[0] + 14, PO(-1.1, 1.3, 3.8)[1] - 14, 'Beat parts', '#ff9b3d'); label(c, 179, 64, 'Sound switch', '#ffd166'); } };
+
+const cvs = [...document.querySelectorAll('canvas[data-w]')];
+let T = 0, last = performance.now();
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (ANIM) T += dt;
+  cvs.forEach(cv => { const r = cv.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return; const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; DRAW[cv.dataset.w](c, T); });
+  requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+document.getElementById('lab').onclick = e => { LABELS = !LABELS; e.target.classList.toggle('on', LABELS); };
+document.getElementById('anim').onclick = e => { ANIM = !ANIM; e.target.classList.toggle('on', ANIM); };
+</script>
+</body>
+</html>
