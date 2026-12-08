@@ -30,6 +30,11 @@ const MUS = (() => {
       v = voice && KIT[voice] ? voice : mel && KIT[mel.v] ? mel.v : 'lead';   /* a world can give the notes its own voice */ m = c.root + 12 + sc[(i - 4) % 8] + 12 * oct; gain = oct < 0 ? 1 : .8; }
     try { AT0 = wait(); GM = gain; KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; }
     M.flash[fk || 'p' + i] = 1; }
+  /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
+  function chord(k, def, voice, fk) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
+    const sc = /^m/.test(g.prog[0][1]) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], deg = d => sc[d % 7] + 12 * Math.floor(d / 7), v = voice && KIT[voice] ? voice : 'stab';
+    try { AT0 = wait(); [0, 2, 4].forEach(j => { GM = .5; KIT[v](g.key + 12 + deg(k + j)); }); } catch (e) {} finally { AT0 = 0; GM = 1; }
+    M.flash[fk || 'c' + k] = 1; }
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }
   function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) stop(); ui(); }
   function setGroove(id) { store.set('mus_groove', id); if (B.on && M.mine) { const i = STYLES.findIndex(s => s.id === id); if (i >= 0) beatPick(i); } ui(); }
@@ -52,5 +57,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { chord, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

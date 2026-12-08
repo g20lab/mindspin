@@ -198,7 +198,7 @@ WORLDS[1] = { name: 'Neon', desc: 'Cosmic bowling at midnight: a synthwave sun, 
   bg(c) { const hz = G.H * .43; c.fillStyle = grad(c, 0, hz, ['#05020f', '#1c0b44', '#3a0f5c']); c.fillRect(0, 0, G.W, G.H);
     c.fillStyle = '#fff'; for (let i = 0; i < 80; i++) { const x = (i * 97.3 % 1) * G.W, y = (i * 61.7 % 1) * hz * .9, tw = .4 + .6 * Math.abs(Math.sin(G.t * 1.3 + i)); c.globalAlpha = tw * (i % 5 ? .5 : .95); const s = i % 7 ? 1.2 : 2.2; c.fillRect(x, y, s, s); } c.globalAlpha = 1;
     const sr = G.W * .36, sy = hz - G.W * .02; c.save(); c.beginPath(); c.rect(0, 0, G.W, sy); c.clip(); c.fillStyle = grad(c, sy - sr, sy, ['#ffe14d', '#ff7a3d', '#ff3df0']); c.beginPath(); c.arc(G.W / 2, sy, sr, Math.PI, 0); c.fill();
-    c.fillStyle = '#1c0b44'; for (let i = 0; i < 7; i++) { const y = sy - sr * .55 + i * i * sr * .012 + i * sr * .06; c.fillRect(G.W / 2 - sr, y, sr * 2, 2 + i * 1.3); } c.restore();
+    c.fillStyle = '#1c0b44'; for (let i = 0; i < 7; i++) { const y = sy - sr * .55 + i * i * sr * .012 + i * sr * .06; c.fillRect(G.W / 2 - sr, y, sr * 2, 2 + i * 1.3); } sunGlow(c, sr, sy); c.restore();
     const px = G.W * .16, py = hz * .32, pr = G.W * .07; c.fillStyle = grad(c, py - pr, py + pr, ['#8c6bff', '#3a1b8a']); c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill(); c.strokeStyle = 'rgba(62,243,255,.8)'; c.lineWidth = 2; c.beginPath(); c.ellipse(px, py, pr * 1.8, pr * .45, -.3, 0, TAU); c.stroke();
     c.fillStyle = '#0b0620'; c.fillRect(0, hz - 2, G.W, G.H); },
   env(c) { const zs = Math.max(-4, st.camZ + .3), END = LZ + 1.2, z0 = Math.max(zs, .01);   /* a glowing grid floor that runs to the horizon */
@@ -878,6 +878,19 @@ function drawLow(c) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return; con
   lowKeys().forEach((q, n) => { const fl = MUS.flash((q.kind === 'bass' ? 'b' : 'h') + q.i), a = Math.min(.9, (!found ? .06 + .06 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : .14) + fl * .7);
     c.beginPath(); q.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fillStyle = q.col; c.globalAlpha = a; c.fill(); c.globalAlpha = Math.min(1, a + (found ? .45 : .15)); c.strokeStyle = q.col; c.lineWidth = 2; c.stroke(); });
   c.restore(); }
+/* the Neon sun's stripes are a chord instrument: each band between the dark bars plays a chord, from home at the top down the
+   scale; slide down or up the sun to run through them */
+function sunBands() { const sr = G.W * .36, sy = G.H * .43 - G.W * .02, ys = [sy - sr]; for (let i = 0; i < 7; i++) { const y = sy - sr * .55 + i * i * sr * .012 + i * sr * .06; ys.push(y, y + 2 + i * 1.3); } ys.push(sy);
+  const out = []; for (let k = 0; k < 8; k++) out.push({ k, y0: ys[k * 2], y1: ys[k * 2 + 1] }); return { sr, sy, b: out }; }
+function sunAt(p) { const S = sunBands(), dx = p.x - G.W / 2, dy = S.sy - p.y; if (dy < 0 || dx * dx + dy * dy > (S.sr + 8) * (S.sr + 8)) return null; let best = null, bd = 1e9; S.b.forEach(q => { const d = p.y < q.y0 ? q.y0 - p.y : p.y > q.y1 ? p.y - q.y1 : 0; if (d < bd) { bd = d; best = q; } }); return best; }
+const SUNC = ['#ffe14d', '#ffc23d', '#ffa03a', '#ff7a3d', '#ff5a6a', '#ff4aa0', '#ff3dd0', '#ff3df0'];
+function sunPlay(q) { MUS.chord(7 - q.k, 'synthwave', 'stab', 'c' + q.k); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + rnd(-60, 60), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
+function sunStart(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const q = sunAt(p); if (!q) return false; st.sun = { k: q.k }; sunPlay(q); buzz(8); return true; }
+function sunMove(p) { const q = sunAt(p); if (q && q.k !== st.sun.k) { st.sun.k = q.k; sunPlay(q); buzz(4); } }
+function sunGlow(c, sr, sy) { if (!st || KM()) return; const S = sunBands(), found = MUS.M.found, live = padsLive() && (!found || MUS.M.on); c.save(); c.globalCompositeOperation = 'lighter';
+  S.b.forEach(q => { const fl = MUS.flash('c' + q.k), a = fl * .85 + (live ? (found ? .06 : .03 + .03 * Math.sin(G.t * 2 + q.k)) : 0); if (a < .01) return; c.globalAlpha = a; c.fillStyle = fl > .05 ? '#fff' : SUNC[q.k]; c.fillRect(G.W / 2 - sr, q.y0, sr * 2, q.y1 - q.y0);
+    if (fl > .02) { const ym = (q.y0 + q.y1) / 2, h = (q.y1 - q.y0) * (1 + fl), g = c.createLinearGradient(0, 0, G.W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, SUNC[q.k]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = fl * .75; c.fillStyle = g; c.fillRect(0, ym - h / 2, G.W, h); } });   /* a played band throws a beam of light across the sky */
+  c.restore(); }
 function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'roll' && b, found = MUS.M.found, on = MUS.live();
   c.save(); c.globalCompositeOperation = 'lighter';
   if (roll || st.ph === 'sweep') { const bz = b ? b.z : LZ; [-1, 1].forEach(s => { const xs = [.95, 1.4, 2, 2.8, 3.9]; for (let z = 0; z < LZ + 1; z += 1.5) { if (!seen(z)) continue; const gl = Math.max(0, 1 - Math.abs(z + .75 - bz) / 2.2) * (roll ? 1 : .4); if (gl < .03) continue;
@@ -1034,11 +1047,11 @@ g.step = dt => { if (!st) return; VIB.forEach(a => a.forEach((v, i) => { a[i] = 
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p)) return;   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
-g.move = p => { if (st && st.strum) { strumMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
-g.up = (p, sw) => { if (st && st.strum) { st.strum = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
+g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) return;   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
+g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
+g.up = (p, sw) => { if (st && st.strum) { st.strum = null; return; } if (st && st.sun) { st.sun = null; return; } if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
   throwBall(cl(6 + u * 2.3, 6.3, 11.65), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 g.flick = pk => flick(pk);
-g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
+g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), sun: () => sunBands().b.map(q => ({ k: q.k, y: (q.y0 + q.y1) / 2, x: G.W / 2 })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })), stalks: () => STALKS.filter(q => q.play).map(q => { const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); return { s: q.s, i: q.i, x: (b[0] + t[0]) / 2 + (b[0] - t[0]) * .3, y: b[1] - (b[1] - Math.max(0, t[1])) * .2, vib: VIB[q.s < 0 ? 0 : 1][q.i] }; }) };
 return g;
 })(G);
