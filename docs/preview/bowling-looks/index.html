@@ -68,6 +68,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card p{margin:8px 0 14px;font:600 15px/1.35 var(--font);opacity:.8}
 .card .big{font:800 56px/1 var(--font);margin:6px 0 2px;color:var(--accent)}
 .card canvas.pv{position:static;display:block;width:150px;height:96px;margin:2px auto 10px}
+.card canvas.tro{position:static;display:block;width:230px;height:180px;margin:-6px auto 2px}
 .diff{display:flex;gap:4px;justify-content:center;margin:0 0 14px}
 .diff button{flex:1;font:700 14px var(--font);height:40px;border-radius:12px;border:2px solid currentColor;background:none;color:var(--ink);opacity:.55;cursor:pointer}
 .diff button.on{opacity:1;background:var(--ink);color:var(--panel)}
@@ -143,6 +144,7 @@ const yawBefore = ms => { const t = performance.now() - ms; let y = MO.yaw; for 
 const twist = pk => cl((Math.abs(MO.b - 90) < 45 ? pk.g : pk.a) / Math.max(1, pk.m) * 1.6, -1, 1);
 
 /* ================= bowling: the same physics and scoring as MindSpin Bowling ================= */
+const INTRO = 2.4, doorK = () => st && st.intro > 0 ? cl((INTRO - st.intro) / .7, 0, 1) : 1;
 let LZ = 18.29; const LW = .53, BR = .109, PR = .06, MB = 7, MPN = 1.55, CYc = 1.05, PHc = .085; let f = 600, st = null;
 const NF = () => G.kids ? 5 : 10, DIFF = () => G.kids ? 0 : G.diff;
 const PO = (x, y, z) => { const Yc = y - CYc, Zc = z - st.camZ, zc = Math.max(.1, Zc * Math.cos(PHc) - Yc * Math.sin(PHc)), yc = Yc * Math.cos(PHc) + Zc * Math.sin(PHc); return [G.W / 2 + f * x / zc, G.H * .43 - f * yc / zc, f / zc]; };
@@ -150,12 +152,16 @@ const seen = z => z > st.camZ + .35;
 const PINS = () => { const out = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) { const x = (i - r / 2) * .3048, z = LZ + r * .264; out.push({ idx: out.length, x, z, vx: 0, vz: 0, up: true, gone: false, fall: 0, fd: 0, x0: x, z0: z, hit: false, wob: 0, ph: rnd(0, TAU) }); } return out; };
 const P = [];   // particles, in screen space
 let PROPS = [];  // scenery beside the lane, made once per game
-function start() { LZ = G.kids ? 12 : 18.29; st = { rolls: [], frame: 0, roll: 0, pins: PINS(), ball: null, bx: .06, camZ: -3, ph: 'aim', t: 0, ban: null, drag: null, shake: 0, flash: 0, pop: [], sweepS: 0, marks: [] }; P.length = 0; makeProps(); }
-function throwBall(V, ang, spin) { if (!st || st.ph !== 'aim') return; const d = DIFF(), pocket = Math.atan2(.07 - st.bx, LZ - .2);
-  ang = cl(lerp(ang, pocket, G.kids ? .85 : [.7, .45, .15][d]), -.03, .03); spin *= [.4, .7, 1][d];
+function start() { LZ = G.kids ? 12 : 18.29; st = { aim: 0, aimH: [], rolls: [], frame: 0, roll: 0, pins: PINS(), ball: null, bx: .06, camZ: -3, ph: 'aim', t: 0, ban: null, drag: null, shake: 0, flash: 0, pop: [], sweepS: 0, marks: [] }; P.length = 0; makeProps(); }
+/* the ball goes where the arrow points: a light helper nudges toward the pocket on Easy and Normal (more for kids), none on Hard,
+   and the arrow already shows that nudge, so what you see is where it rolls */
+function finalAng(raw) { const d = DIFF(), pocket = Math.atan2(.07 - st.bx, LZ - .2); return cl(lerp(raw, pocket, G.kids ? .45 : [.3, .12, 0][d]), -.034, .034); }
+const aimAt = ms => { const t = performance.now() - ms, h = st.aimH; for (let i = h.length - 1; i >= 0; i--) if (h[i][0] <= t) return h[i][1]; return st.aim; };   /* the aim just before the swing (the swing itself tilts the phone) */
+function throwBall(V, ang, spin) { if (!st || st.ph !== 'aim' || st.intro > 0) return; const d = DIFF();
+  ang = finalAng(ang); spin *= G.kids ? 0 : [0, .35, 1][d];
   st.spd = V; st.ball = { x: st.bx, z: .2, vx: Math.sin(ang) * V, vz: Math.cos(ang) * V, spin, gutter: false, rot: 0, tr: [] }; st.ph = 'roll'; st.t = 0; st.hitT = null; st.standBefore = st.pins.filter(p => p.up && !p.gone).length; SF().thr(); buzz(10); }
 /* a gentle swing rolls at 6.3 m/s (14 mph), a hard one up to 10.7 (24 mph), about real bowling pace; the square root gives most of the speed early, so nobody needs to swing hard */
-function flick(pk) { if (!st || st.ph !== 'aim') return; const k = cl((pk.m - 170) / 650, 0, 1); throwBall(6.3 + Math.sqrt(k) * 4.4, yawBefore(380) * .03, cl(twist(pk) * 2.2, -2, 2)); }
+function flick(pk) { if (!st || st.ph !== 'aim') return; const k = cl((pk.m - 170) / 650, 0, 1); throwBall(6.3 + Math.sqrt(k) * 4.4, aimAt(250) * .03, cl(twist(pk) * 2.2, -2, 2)); }
 function coll(a, ra, ma, b, rb, mb, e) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = ra + rb; if (d >= R || d === 0) return 0; const nx = dx / d, nz = dz / d, ov = R - d, tm = ma + mb;
   a.x -= nx * ov * mb / tm; a.z -= nz * ov * mb / tm; b.x += nx * ov * ma / tm; b.z += nz * ov * ma / tm; const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
   const j = -(1 + e) * rv / (1 / ma + 1 / mb); a.vx -= j * nx / ma; a.vz -= j * nz / ma; b.vx += j * nx / mb; b.vz += j * nz / mb; return -rv; }
@@ -181,17 +187,20 @@ function finishRoll() {
   if (!tenth) { if (r === 0 && down === 10) next = true; else if (r === 1) next = true; else st.roll = 1; }
   else { const rs = first; if (r === 0) { st.roll = 1; if (down === 10) reset = true; } else if (r === 1) { if (rs[0] === 10 || rs[0] + rs[1] === 10) { st.roll = 2; if (st.pins.every(p => !p.up || p.gone)) reset = true; } else next = true; } else next = true; }
   if (!G.kids && r === 0 && st.standBefore === 10 && down < 10 && !tenth) { const lf = st.pins.filter(p => p.up && !p.gone).map(p => p.idx); if (!lf.includes(0) && lf.length >= 2) { const xs = lf.map(i => st.pins.find(p => p.idx === i).x0); if (Math.max(...xs) - Math.min(...xs) > .5) sub = 'split'; } }
-  st.pop[st.frame] = 1; st.ban = { s: msg, sub, t: 1.6, d: 1.6, big }; st.ph = 'sweep'; st.t = 1.9; st.sweepS = 0; st.after = next ? 'next' : reset ? 'reset' : 'keep'; }
+  st.pop[st.frame] = 1; st.ban = { s: msg, sub, t: 1.6, d: 1.6, big }; st.ph = 'sweep'; st.t = 1.9; if (G.kids && big) { st.t = 3.3; st.dance = 1.7; SF().jingle(); } st.sweepS = 0; st.after = next ? 'next' : reset ? 'reset' : 'keep'; }
 function step(dt) {
   if (!st) return; G.t += dt; WD().tick(dt);
   if (st.ban) { st.ban.t -= dt; if (st.ban.t <= 0) st.ban = null; }
   st.pop = st.pop.map(v => v ? Math.max(0, v - dt * 2.5) : v); st.shake = Math.max(0, st.shake - dt * 2); st.flash = Math.max(0, st.flash - dt * 2.2);
   for (let i = P.length - 1; i >= 0; i--) { const q = P[i]; q.l -= dt; if (q.l <= 0) { P.splice(i, 1); continue; } q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * q.drag; q.vy *= 1 - dt * q.drag * .5; q.r += q.vr * dt; }
-  if (G.panel) return; const b = st.ball;
-  if (G.mode === 'motion' && st.ph === 'aim' && !st.drag && Math.abs(MO.tx) > .18) st.bx = cl(st.bx + (MO.tx - Math.sign(MO.tx) * .18) * dt * .38, -.44, .44);
+  if (st.dance) st.dance = Math.max(0, st.dance - dt);
+  if (G.panel) return; const b = st.ball; if (st.intro > 0) { st.intro = Math.max(0, st.intro - dt); return; }
+  if (G.kids && st.ph !== 'roll') st.pins.forEach(p => { p.brace = 0; p.look = (p.look || 0) * .9; });
+  if (G.mode === 'motion' && st.ph === 'aim') { const tg = MO.g - MO.g0, tt = cl(Math.sign(tg) * Math.max(0, Math.abs(tg) - 2) / 12, -1, 1); st.aim = lerp(st.aim, tt, Math.min(1, dt * 9));   /* tilt the phone left or right to swing the arrow: a 2° dead zone so it rests straight, full turn at about 14° */
+    st.aimH.push([performance.now(), st.aim]); if (st.aimH.length > 60) st.aimH.shift(); }
   const cap = LZ - (G.kids ? 3.4 : 5.7), tgtZ = b && st.ph === 'roll' ? Math.min(cap, b.z - 3.6) : st.ph === 'sweep' ? cap : -3; st.camZ = lerp(st.camZ, Math.max(-3, tgtZ), Math.min(1, dt * (st.ph === 'aim' ? 4 : st.ph === 'roll' ? 5 : 2.2)));
   st.pins.forEach(p => { p.wob = Math.max(0, p.wob - dt * 2); if (!p.up && !p.gone) p.fall = Math.min(1, p.fall + dt * 3.2); });
-  if (st.ph === 'sweep') { st.t -= dt; const s0 = st.sweepS; st.sweepS = 1 - st.t / 1.9; if (s0 < .42 && st.sweepS >= .42) SF().sweep();
+  if (st.ph === 'sweep') { st.t -= dt; const s0 = st.sweepS; st.sweepS = 1 - st.t / 1.9; if (s0 < .42 && st.sweepS >= .42) SF().sweep(); if (G.kids && s0 < .05 && st.sweepS >= .05 && st.pins.some(p => p.up && !p.gone)) SF().tease();
     if (st.t <= 0) { const a = st.after; st.ball = null; st.ph = 'aim';
       if (a === 'next') { st.frame++; st.roll = 0; st.pins = PINS(); if (st.frame >= NF()) return finish(); }
       else if (a === 'reset') st.pins = PINS(); else st.pins = st.pins.filter(p => p.up && !p.gone).map(p => Object.assign(p, { vx: 0, vz: 0, hit: false, x0: p.x, z0: p.z })); } return; }
@@ -206,6 +215,7 @@ function step(dt) {
     ps.forEach(p => { if (!p.gone && (p.z > LZ + 1 || Math.abs(p.x) > LW + .06 || p.z < LZ - 2)) p.gone = true; if (p.up && Math.hypot(p.x - p.x0, p.z - p.z0) > .045) { p.up = false; p.fd = Math.atan2(p.vx, p.vz); burst(p, 'hit', 4); } });
   }
   if (st.bumpT) st.bumpT = Math.max(0, st.bumpT - dt);
+  if (G.kids) ps.forEach(p => { p.look = lerp(p.look || 0, cl((b.x - p.x) * 3, -1, 1), .2); const dz = p.z - b.z; p.brace = p.up && dz < 3.5 && dz > -.5 ? cl(1 - dz / 3.5, 0, 1) : 0; });
   b.tr.push([b.x, b.z]); if (b.tr.length > 14) b.tr.shift();
   if (Math.random() < dt * 6 && b.z < LZ) SF().roll(Math.min(1, Math.hypot(b.vx, b.vz) / 9));
   const still = ps.every(p => p.gone || Math.hypot(p.vx, p.vz) < .05);
@@ -227,10 +237,10 @@ function pinPath(c, W, H) { c.beginPath(); c.moveTo(-W * .55, 0); c.bezierCurveT
   c.bezierCurveTo(W * .62, -H * .86, W * .3, -H * .7, W * .42, -H * .62); c.bezierCurveTo(W * 1.05, -H * .42, W * 1.05, -H * .2, W * .55, 0); c.closePath(); }
 function skittle(c, W, H) { c.beginPath(); c.moveTo(-W * .6, 0); c.bezierCurveTo(-W * 1.15, -H * .25, -W * 1.1, -H * .5, -W * .5, -H * .64); c.bezierCurveTo(-W * .45, -H * .7, -W * .78, -H * .8, -W * .62, -H * .92); c.bezierCurveTo(-W * .4, -H * 1.04, W * .4, -H * 1.04, W * .62, -H * .92);
   c.bezierCurveTo(W * .78, -H * .8, W * .45, -H * .7, W * .5, -H * .64); c.bezierCurveTo(W * 1.1, -H * .5, W * 1.15, -H * .25, W * .6, 0); c.closePath(); }
-function eyes(c, x, y, sep, r, p, look = 0) {   /* cartoon eyes: open and blinking while standing, dizzy X's once knocked over */
-  c.fillStyle = INK; c.strokeStyle = INK;
+function eyes(c, x, y, sep, r, p, look) {   /* cartoon eyes: open and blinking while standing, dizzy X's once knocked over; they follow the ball and go wide as it comes */
+  if (look == null) look = p.look || 0; const by = p.brace || 0; r *= 1 + by * .28; c.fillStyle = INK; c.strokeStyle = INK;
   if (p.up) { const blink = Math.sin(G.t * 1.7 + p.ph * 3) > .985; [-1, 1].forEach(s => { if (blink) { c.fillRect(x + s * sep - r, y, r * 2, Math.max(1, r * .45)); return; } c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + s * sep, y, r, r * 1.15, 0, 0, TAU); c.fill(); c.lineWidth = Math.max(1, r * .25); c.stroke();
-      c.fillStyle = INK; c.beginPath(); c.arc(x + s * sep + look * r * .35, y + r * .15, r * .58, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + s * sep + look * r * .35 + r * .2, y - r * .1, r * .2, 0, TAU); c.fill(); }); }
+      c.fillStyle = INK; c.beginPath(); c.arc(x + s * sep + look * r * .35, y + r * .15 + by * r * .25, r * .58 * (1 - by * .2), 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + s * sep + look * r * .35 + r * .2, y - r * .1 + by * r * .25, r * .2, 0, TAU); c.fill(); }); }
   else { c.lineWidth = Math.max(1.2, r * .45); c.lineCap = 'round'; [-1, 1].forEach(s => { const cx = x + s * sep; c.beginPath(); c.moveTo(cx - r * .7, y - r * .7); c.lineTo(cx + r * .7, y + r * .7); c.moveTo(cx + r * .7, y - r * .7); c.lineTo(cx - r * .7, y + r * .7); c.stroke(); }); } }
 function seeded(n) { let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -383,7 +393,8 @@ WORLDS[3] = { name: 'Farm', desc: 'Roll the beach ball down the farm path and bo
     c.fillStyle = '#7a2a22'; c.beginPath(); c.moveTo(wl[0] - s * .12, eav[1] + s * .05); c.lineTo(ro[0], ro[1] - s * .1); c.lineTo(wr[0] + s * .12, eav[1] + s * .05); c.lineTo(wr[0] + s * .12, eav[1] + s * .14); c.lineTo(ro[0], ro[1] + s * .02); c.lineTo(wl[0] - s * .12, eav[1] + s * .14); c.closePath(); c.fill(); c.stroke();
     const lf = PO(0, 1.3, z); c.fillStyle = '#fff'; c.fillRect(lf[0] - s * .17, lf[1] - s * .14, s * .34, s * .28); c.fillStyle = '#4a2a12'; c.fillRect(lf[0] - s * .13, lf[1] - s * .1, s * .26, s * .2); c.fillStyle = '#ffd23f'; c.fillRect(lf[0] - s * .13, lf[1] + s * .02, s * .26, s * .08);
     const d0 = PO(-.82, 0, z), d1 = PO(.82, .62, z); c.fillStyle = '#3a1d0c'; c.fillRect(d0[0], d1[1], d1[0] - d0[0], d0[1] - d1[1]); c.strokeStyle = '#fff'; c.lineWidth = lw * 1.6; c.strokeRect(d0[0], d1[1], d1[0] - d0[0], d0[1] - d1[1]);
-    [-1, 1].forEach(sd => { const dx = PO(sd * 1.15, 0, z)[0], dx2 = PO(sd * .86, 0, z)[0], y0 = d1[1], y1 = d0[1], a = Math.min(dx, dx2), w = Math.abs(dx - dx2); c.fillStyle = '#e0453a'; c.fillRect(a, y0, w, y1 - y0); c.strokeStyle = '#fff'; c.lineWidth = lw; c.strokeRect(a, y0, w, y1 - y0); c.beginPath(); c.moveTo(a, y0); c.lineTo(a + w, y1); c.moveTo(a + w, y0); c.lineTo(a, y1); c.stroke(); }); },
+    [-1, 1].forEach(sd => { const dx = PO(sd * 1.15, 0, z)[0], dx2 = PO(sd * .86, 0, z)[0], y0 = d1[1], y1 = d0[1], a = Math.min(dx, dx2), w = Math.abs(dx - dx2); c.fillStyle = '#e0453a'; c.fillRect(a, y0, w, y1 - y0); c.strokeStyle = '#fff'; c.lineWidth = lw; c.strokeRect(a, y0, w, y1 - y0); c.beginPath(); c.moveTo(a, y0); c.lineTo(a + w, y1); c.moveTo(a + w, y0); c.lineTo(a, y1); c.stroke(); });
+    const dk = doorK(); if (dk < 1) { const half = (d1[0] - d0[0]) / 2, wd = half * (1 - dk); [[d0[0], 1], [d1[0], -1]].forEach(([ex, sd]) => { const a = sd > 0 ? ex : ex - wd, y0 = d1[1], y1 = d0[1]; c.fillStyle = '#e0453a'; c.fillRect(a, y0, wd, y1 - y0); c.strokeStyle = '#fff'; c.lineWidth = lw * 1.2; c.strokeRect(a, y0, wd, y1 - y0); c.beginPath(); c.moveTo(a, y0); c.lineTo(a + wd, y1); c.moveTo(a + wd, y0); c.lineTo(a, y1); c.stroke(); }); } },
   noBack: true, backW: 1.25, pit: '#3a1d0c',
   pin(c, W, H, p) {   /* a fluffy baby chick, about pin size */
     W *= 1.7; const ol = '#4a2a12', lw = Math.max(1.2, W * .1), flap = p.up ? (p.wob ? Math.sin(G.t * 40) * .6 : Math.sin(G.t * 6 + p.ph) * .15) : Math.sin(G.t * 30) * .8;
@@ -434,14 +445,15 @@ WORLDS[4] = { name: 'Space', desc: 'Roll a little planet along the space track a
     c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(cx - R * .35, cy - R * .55, R * .25, R * .12, -.4, 0, TAU); c.fill();
     for (let i = 0; i < 5; i++) { const a = Math.PI + (i + 1) * Math.PI / 6, wx = cx + Math.cos(a) * R * .72, wy = cy + Math.sin(a) * R * .65; c.fillStyle = (Math.floor(G.t * 2) + i) % 3 ? '#ffd23f' : '#7be05a'; c.beginPath(); c.arc(wx, wy, s * .06, 0, TAU); c.fill(); c.stroke(); }
     const an = PO(0, 1.6, z); c.beginPath(); c.moveTo(cx, cy - R * .9); c.lineTo(an[0], an[1]); c.stroke(); c.fillStyle = Math.sin(G.t * 5) > 0 ? '#ff3d5a' : '#7a2033'; c.beginPath(); c.arc(an[0], an[1], s * .05, 0, TAU); c.fill(); c.stroke();
-    const h0 = PO(-.78, 0, z), h1 = PO(.78, .6, z); c.fillStyle = '#120b33'; rr(c, h0[0], h1[1], h1[0] - h0[0], h0[1] - h1[1] + 2, s * .12); c.fill(); c.strokeStyle = '#7be05a'; c.lineWidth = Math.max(2, s * .02); c.stroke(); },
+    const h0 = PO(-.78, 0, z), h1 = PO(.78, .6, z); c.fillStyle = '#120b33'; rr(c, h0[0], h1[1], h1[0] - h0[0], h0[1] - h1[1] + 2, s * .12); c.fill(); c.strokeStyle = '#7be05a'; c.lineWidth = Math.max(2, s * .02); c.stroke();
+    const dk = doorK(); if (dk < 1) { const hh = (h0[1] - h1[1]) * (1 - dk); c.save(); rr(c, h0[0], h1[1], h1[0] - h0[0], h0[1] - h1[1] + 2, s * .12); c.clip(); c.fillStyle = '#8b93c9'; c.fillRect(h0[0], h1[1], h1[0] - h0[0], hh); c.fillStyle = '#ffd23f'; for (let i = 0; i < 6; i++) c.fillRect(h0[0] + (h1[0] - h0[0]) * (i / 6 + .03), h1[1] + hh - 6, (h1[0] - h0[0]) * .08, 4); c.restore(); } },
   noBack: true, backW: 1.35, pit: '#120b33',
   pin(c, W, H, p) {   /* a little green alien with wobbly antennae */
     W *= 1.45; const ol = '#1b1240', lw = Math.max(1.2, W * .1), wob = p.up ? Math.sin(G.t * 5 + p.ph) * .15 + (p.wob ? Math.sin(G.t * 40) * .5 : 0) : Math.sin(G.t * 25) * .9;
     c.strokeStyle = ol; c.lineWidth = lw; [-1, 1].forEach(s => { const tx = s * W * .45 + Math.sin(wob + s) * W * .25, ty = -H * 1.16; c.beginPath(); c.moveTo(s * W * .2, -H * .92); c.quadraticCurveTo(s * W * .5, -H * 1.02, tx, ty); c.stroke(); c.fillStyle = '#ff8ad1'; c.beginPath(); c.arc(tx, ty, W * .14, 0, TAU); c.fill(); c.stroke(); });
     pinPath(c, W, H); c.fillStyle = '#7be05a'; c.fill(); c.save(); c.clip(); c.fillStyle = 'rgba(0,80,0,.15)'; c.fillRect(W * .2, -H, W, H); c.fillStyle = '#b46bff'; c.fillRect(-W * 1.2, -H * .33, W * 2.4, H * .07); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(0, -H * .295, W * .1, 0, TAU); c.fill(); c.restore();
     pinPath(c, W, H); c.strokeStyle = ol; c.lineWidth = lw; c.stroke();
-    if (p.up) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -H * .8, W * .3, W * .34, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = ol; c.beginPath(); c.arc(Math.sin(G.t + p.ph) * W * .08, -H * .79, W * .15, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(W * .05, -H * .82, W * .05, 0, TAU); c.fill(); }
+    if (p.up) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -H * .8, W * .3, W * .34, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = ol; c.beginPath(); c.arc((st && st.ph === 'roll' && p.look != null ? p.look : Math.sin(G.t + p.ph)) * W * .08, -H * .79 + (p.brace || 0) * W * .06, W * .15 * (1 + (p.brace || 0) * .3), 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(W * .05, -H * .82, W * .05, 0, TAU); c.fill(); }
     else eyes(c, 0, -H * .8, W * .14, W * .1, p);
     c.strokeStyle = ol; c.lineWidth = lw; c.beginPath(); if (p.up) c.arc(0, -H * .62, W * .14, .15 * Math.PI, .85 * Math.PI); else c.ellipse(0, -H * .6, W * .08, W * .1, 0, 0, TAU); c.stroke(); },
   outline: false,
@@ -482,7 +494,8 @@ WORLDS[5] = { name: 'Penguins', desc: 'Slide a snowball down the ice and bowl ov
   back(c) { const z = LZ + 1.3, b0 = PO(0, 0, z), s = b0[2], cx = b0[0], cy = b0[1], R = s * 1.3, ol = '#16324f';   /* an igloo; the pins come out of its doorway */
     c.fillStyle = '#fff'; c.strokeStyle = ol; c.lineWidth = Math.max(2, s * .022); c.beginPath(); c.ellipse(cx, cy, R, R * .95, 0, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
     c.save(); c.beginPath(); c.ellipse(cx, cy, R, R * .95, 0, Math.PI, 0); c.clip(); c.strokeStyle = '#a9cde9'; c.lineWidth = Math.max(1, s * .012); for (let i = 1; i < 5; i++) { const y = cy - R * .95 * i / 5; c.beginPath(); c.moveTo(cx - R, y); c.lineTo(cx + R, y); c.stroke(); for (let k = -4; k <= 4; k++) { const x = cx + (k + (i % 2) * .5) * R * .26; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + R * .19); c.stroke(); } } c.restore();
-    const d0 = PO(-.75, 0, z - .05), d1 = PO(.75, .62, z - .05); c.fillStyle = '#16324f'; c.beginPath(); c.moveTo(d0[0], d0[1]); c.lineTo(d0[0], d1[1] + (d0[1] - d1[1]) * .35); c.quadraticCurveTo(d0[0], d1[1], cx, d1[1]); c.quadraticCurveTo(d1[0], d1[1], d1[0], d1[1] + (d0[1] - d1[1]) * .35); c.lineTo(d1[0], d0[1]); c.closePath(); c.fill(); c.strokeStyle = '#a9cde9'; c.lineWidth = Math.max(3, s * .05); c.stroke(); },
+    const d0 = PO(-.75, 0, z - .05), d1 = PO(.75, .62, z - .05); c.fillStyle = '#16324f'; c.beginPath(); c.moveTo(d0[0], d0[1]); c.lineTo(d0[0], d1[1] + (d0[1] - d1[1]) * .35); c.quadraticCurveTo(d0[0], d1[1], cx, d1[1]); c.quadraticCurveTo(d1[0], d1[1], d1[0], d1[1] + (d0[1] - d1[1]) * .35); c.lineTo(d1[0], d0[1]); c.closePath(); c.fill(); c.strokeStyle = '#a9cde9'; c.lineWidth = Math.max(3, s * .05); c.stroke();
+    if (st && st.intro > 0) { c.fillStyle = `rgba(255,214,120,${.75 * st.intro / INTRO})`; c.fill(); } },
   noBack: true, backW: 1.3, pit: '#16324f',
   pin(c, W, H, p) {   /* a penguin standing about pin size */
     W *= 1.5; const ol = '#16324f', lw = Math.max(1.2, W * .1), flap = p.up ? (p.wob ? Math.sin(G.t * 40) * .6 : Math.sin(G.t * 4 + p.ph) * .12) : .9;
@@ -510,6 +523,15 @@ WORLDS[5] = { name: 'Penguins', desc: 'Slide a snowball down the ice and bowl ov
     sweep: () => snd(() => hiss('highpass', 1500, 4000, .7, .12, 0, .5)),
     yay: () => snd(() => [784, 1046.5, 1318.5].forEach((f, i) => bell(f, i * .07, .8))) } };
 
+const giggle = (at = 0, v = 1) => { for (let i = 0; i < 5; i++) { const f = 900 + i * 110 + rnd(-40, 40); tone('square', f, f * 1.35, .05, .025 * v, at + i * .065); tone('sine', f, f * 1.35, .05, .08 * v, at + i * .065); } };
+const honk = (at = 0, v = 1) => { tone('sawtooth', 330, 280, .15, .06 * v, at); tone('square', 165, 140, .15, .05 * v, at); tone('sine', 660, 560, .12, .05 * v, at); };
+Object.assign(WORLDS[3].sfx, { tease: () => snd(() => { chirp(0, 1.2); chirp(.16, 1.2); chirp(.32, 1); }),
+  jingle: () => snd(() => { [392, 493.9, 587.3, 784, 659.3, 784, 987.8].forEach((f, i) => mar(f, i * .11, 1)); chirp(.85, 1.2); chirp(1, 1.2); }) });
+Object.assign(WORLDS[4].sfx, { tease: () => snd(() => { giggle(0); giggle(.45, .8); }), fall: () => snd(() => { const f = rnd(700, 1000); tone('sine', f, f * .4, .3, .12, rnd(0, .08)); giggle(.25, .6); }),
+  jingle: () => snd(() => { [523.3, 659.3, 784, 1046.5, 784, 1046.5, 1318.5].forEach((f, i) => { tone('square', f, f, .12, .035, i * .1); tone('triangle', f, f, .22, .1, i * .1); }); hiss('bandpass', 400, 4000, .8, .12, .1, 2); }) });
+Object.assign(WORLDS[5].sfx, { tease: () => snd(() => { honk(0); honk(.22); }), fall: () => snd(() => { honk(rnd(0, .08), .8); hiss('highpass', 3000, null, .35, .08, .12, .5); }),
+  jingle: () => snd(() => { [784, 659.3, 784, 880, 1046.5, 880, 1046.5].forEach((f, i) => bell(f, i * .12, 1)); for (let i = 0; i < 10; i++) hiss('bandpass', rnd(5000, 8000), null, .07, .1, i * .09, 6); }) });
+[0, 1, 2].forEach(i => Object.assign(WORLDS[i].sfx, { tease() {}, jingle() {} }));
 const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = cl(((n >> 16) & 255) * k, 0, 255), g = cl(((n >> 8) & 255) * k, 0, 255), b = cl((n & 255) * k, 0, 255); return `rgb(${r | 0},${g | 0},${b | 0})`; };
 function holes(c, x, y, r, ro, col) { c.fillStyle = col; [[0, -.45], [-.18, -.15], [.18, -.15]].forEach(([dx, dy]) => { const cs = Math.cos(ro); if (cs > -.2) { c.beginPath(); c.ellipse(x + dx * r, y + dy * r * cs, r * .1, r * .1 * Math.max(.3, cs), 0, 0, TAU); c.fill(); } }); }
 function shine(c, x, y, r) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * .38, y - r * .45, r * .25, r * .14, -.6, 0, TAU); c.fill(); }
@@ -567,10 +589,15 @@ function bumpers(c, w) { const L = w.lane, z0 = Math.max(st.camZ + .3, 0), z1 = 
 
 /* ================= pins, ball, sweep, aim ================= */
 function drawPinAt(c, p, k = 1) { const w = WD(), [x, y, s] = PO(p.x, 0, p.z), H = .38 * s * (G.kids ? 1.4 : 1), W = .06 * s * (G.kids ? 1.3 : 1); if (s < 1) return;
+  let drop = 0; if (st.intro > 0 && p.up && !p.dance) { const kk = cl((INTRO - st.intro - .55 - p.idx * .07) / .4, 0, 1); if (kk <= 0) return; drop = (1 - kk) * (1 - kk) * H * 1.8; }   /* the characters hop into place one by one */
   c.save(); c.translate(x, y);
   c.fillStyle = w.lane.neon ? 'rgba(255,61,240,.25)' : 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(0, 0, W * (G.kids ? 1.8 : 1.2), W * .4, 0, 0, TAU); c.fill();
-  if (!p.up) { const kf = p.fall, e = 1 - Math.pow(1 - kf, 3), side = Math.sin(p.fd) >= 0 ? 1 : -1; c.translate(0, -Math.sin(kf * Math.PI) * H * .12); if (w.fallFlat) { c.translate(side * e * H * .1, 0); c.rotate(side * e * 1.55); } else c.rotate(side * e * 1.5); }
+  if (drop) { c.translate(0, -drop); }
+  if (p.dance) { const ph = G.t * 9 + p.ph, kk = cl((1.7 - st.dance) / .25, 0, 1); c.scale(kk, kk); c.translate(0, -Math.abs(Math.sin(ph)) * H * .22); c.rotate(Math.sin(ph) * .22); }
+  else if (!p.up) { const kf = p.fall, e = 1 - Math.pow(1 - kf, 3), side = Math.sin(p.fd) >= 0 ? 1 : -1; c.translate(0, -Math.sin(kf * Math.PI) * H * .12); if (w.fallFlat) { c.translate(side * e * H * .1, 0); c.rotate(side * e * 1.55); } else c.rotate(side * e * 1.5); }
   else if (p.wob) c.rotate(Math.sin(G.t * 40 + p.ph) * p.wob * .12);
+  else if (G.kids && st.ph === 'sweep' && st.sweepS < .4) { const ph = G.t * 10 + p.ph; c.translate(0, -Math.abs(Math.sin(ph)) * H * .1); c.rotate(Math.sin(ph * .5) * .18); }   /* the ones still standing wave and tease */
+  else if (G.kids && p.brace) c.scale(1 + p.brace * .08, 1 - p.brace * .12);   /* bracing as the ball comes */
   else if (G.kids && st.ph === 'aim') { const hop = Math.max(0, Math.sin(G.t * 3.2 + p.ph)); c.translate(0, -hop * hop * H * .07); c.scale(1 + hop * .05, 1 - hop * .05); }
   w.pin(c, W, H, p); c.restore(); }
 function ballD(c, b) { const w = WD(), [x, y, s] = PO(b.x, BR * (G.kids ? 1.3 : 1), b.z), r = Math.max(2, s * BR * (G.kids ? 1.3 : 1)), sh = PO(b.x, 0, b.z);
@@ -582,18 +609,18 @@ function ballD(c, b) { const w = WD(), [x, y, s] = PO(b.x, BR * (G.kids ? 1.3 : 
   w.ball(c, x, y, r, b.rot || 0, b); }
 function sweepBar(c) { const s = st.sweepS; if (s < .4 || s > .98) return; const k = Math.sin((s - .4) / .58 * Math.PI), w = WD(), z = LZ - .35, y1 = .62 - k * .5, y0 = y1 + .07, col = w.lane.neon ? 'rgba(62,243,255,.85)' : G.kids ? w.hud.tot : w.lane.toy ? '#5b6cff' : '#3a3f48';
   poly(c, [[-LW - .14, y0, z], [LW + .14, y0, z], [LW + .14, y1, z], [-LW - .14, y1, z]], col, w.lane.ol, w.lane.ol ? 2.5 : 0); }
-function aim(c) { const w = WD(), yawX = G.mode === 'motion' ? MO.yaw / 28 * .03 * 18 : 0;
-  if (G.kids) { const tz = 2.2 + (G.t * 2.5 % 2.6), p0 = PO(st.bx, .01, .9), p1 = PO(st.bx + yawX * tz / LZ, .01, tz), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+function aim(c) { const w = WD(), ang = finalAng(G.mode === 'motion' ? st.aim * .03 : 0), X = z => st.bx + Math.tan(ang) * (z - .2);
+  if (G.kids) { const tz = 2.2 + (G.t * 2.5 % 2.6), p0 = PO(st.bx, .01, .9), p1 = PO(X(tz), .01, tz), ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
     c.save(); c.translate(p0[0], p0[1]); c.rotate(ang); c.fillStyle = w.hud.tot; c.strokeStyle = '#fff'; c.lineWidth = 3; const ww = 15;
     c.beginPath(); c.moveTo(0, -ww * .45); c.lineTo(len - ww * 1.6, -ww * .45); c.lineTo(len - ww * 1.6, -ww); c.lineTo(len, 0); c.lineTo(len - ww * 1.6, ww); c.lineTo(len - ww * 1.6, ww * .45); c.lineTo(0, ww * .45); c.closePath(); c.globalAlpha = .92; c.fill(); c.stroke(); c.restore(); }
-  else { const a = PO(st.bx, 0, .5), q = PO(st.bx + yawX, 0, LZ); c.setLineDash([4, 9]); c.lineDashOffset = -G.t * 30; c.strokeStyle = w.lane.neon ? 'rgba(62,243,255,.7)' : w.lane.toy ? 'rgba(43,33,64,.55)' : 'rgba(42,33,28,.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); }
+  else { const a = PO(st.bx, 0, .5), q = PO(X(LZ), 0, LZ), col = w.lane.neon ? '#3ef3ff' : w.lane.toy ? INK : '#e2483d'; c.fillStyle = col; c.globalAlpha = .85; c.beginPath(); c.ellipse(q[0], q[1], q[2] * .07, q[2] * .025, 0, 0, TAU); c.fill(); c.globalAlpha = 1; c.setLineDash([4, 9]); c.lineDashOffset = -G.t * 30; c.strokeStyle = w.lane.neon ? 'rgba(62,243,255,.7)' : w.lane.toy ? 'rgba(43,33,64,.55)' : 'rgba(42,33,28,.4)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); }
   hint(c); }
 function hint(c) { const w = WD(), y = G.H - 118, k = (G.t % 1.6) / 1.6, col = w.hud.ink === '#fff' || w.lane.neon ? '#fff' : w.hud.ink, x = G.W / 2;   /* a little animated picture of what to do */
   c.save(); c.globalAlpha = .85; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.5; c.lineCap = 'round'; c.lineJoin = 'round';
   if (G.mode === 'motion') { const a = -.9 + Math.sin(k * Math.PI) * 1.3; c.save(); c.translate(x - 34, y + 22); c.rotate(a); c.strokeRect(-7, -30, 14, 24); c.restore(); c.globalAlpha = .4; c.beginPath(); c.arc(x - 34, y + 22, 30, -Math.PI * .75, -Math.PI * .2); c.stroke(); }
   else { const yy = y + 20 - k * 34; c.beginPath(); c.arc(x - 34, yy, 7, 0, TAU); c.globalAlpha = 1 - k; c.fill(); c.globalAlpha = .4; c.beginPath(); c.moveTo(x - 34, y + 24); c.lineTo(x - 34, yy + 8); c.stroke(); }
   c.restore(); if (G.kids) return; c.font = `700 13px ${G.font}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = col; c.globalAlpha = .85;
-  c.fillText(G.mode === 'motion' ? 'Swing to roll' : 'Swipe up to roll', x - 14, y + 4); c.globalAlpha = .6; c.fillText(G.mode === 'motion' ? 'Lean to step · turn to aim' : 'Slide to line up', x - 14, y + 22); c.globalAlpha = 1; }
+  c.fillText(G.mode === 'motion' ? 'Tilt to aim · swing to roll' : 'Swipe up to roll', x - 14, y + 4); c.globalAlpha = .6; c.fillText(G.mode === 'motion' ? 'Drag to move along the line' : 'Slide to line up', x - 14, y + 22); c.globalAlpha = 1; }
 
 /* ================= score ================= */
 function mark(c, kind, r, state, H) {   /* the kids' frame markers: flowers, planets or fish, filled in for a strike or spare */
@@ -630,7 +657,8 @@ function speed(c) { if (st.ph !== 'roll' || !st.spd || st.t > 2.2) return; const
   if (loud) { c.lineWidth = 7; c.strokeStyle = w.lane.ol || INK; c.strokeText(mph + ' mph', G.W / 2, G.H - 128); } c.fillStyle = w.lane.neon ? '#3ef3ff' : loud ? '#ffe066' : w.hud.tot; c.fillText(mph + ' mph', G.W / 2, G.H - 128);
   if (!G.kids) { c.font = `700 14px ${G.font}`; c.fillStyle = loud ? '#fff' : w.hud.ink; c.globalAlpha = a * .9; if (loud) { c.lineWidth = 4; c.strokeStyle = w.lane.ol || INK; c.strokeText(mph < 17 ? 'swing harder for more speed' : mph < 21 ? 'good pace' : 'full power!', G.W / 2, G.H - 100); } c.fillText(mph < 17 ? 'swing harder for more speed' : mph < 21 ? 'good pace' : 'full power!', G.W / 2, G.H - 100); } c.restore(); }
 function draw() { const c = C; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); if (!st) return; const w = WD(); c.save(); if (st.shake) c.translate(rnd(-1, 1) * st.shake * 7, rnd(-1, 1) * st.shake * 5); lane(c);
-  const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = st.pins.filter(p => !p.gone).map(p => ({ z: p.z, d: () => drawPinAt(c, p) }));
+  const dancers = st.dance ? Array.from({ length: 10 }, (_, i) => { const r = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3][i], k = i - [0, 1, 3, 6][r]; return { idx: i, x: (k - r / 2) * .3048, z: LZ + r * .264, up: true, dance: true, wob: .6, ph: i * .7 }; }) : null;   /* every character comes back for a strike dance */
+  const b = st.ball || (st.ph === 'aim' ? { x: st.bx, z: .2, rot: 0 } : null), items = (dancers || st.pins.filter(p => !p.gone)).map(p => ({ z: p.z, d: () => drawPinAt(c, p) }));
   if (b) items.push({ z: b.z, d: () => ballD(c, b) }); items.push({ z: LZ - .35, d: () => sweepBar(c) }); items.sort((a, q) => q.z - a.z).forEach(it => it.d());
   if (st.ph === 'aim' && !G.panel) aim(c); c.restore(); if (w.fg) w.fg(c); speed(c);
   if (st.flash) { c.fillStyle = w.lane.neon ? `rgba(255,61,240,${st.flash * .25})` : `rgba(255,255,255,${st.flash * .35})`; c.fillRect(0, 0, G.W, G.H); }
@@ -652,6 +680,19 @@ function preview(cv) {   /* a small still of the world's pin and ball on the sta
   const w = WD(), d = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d'), W0 = 150, H0 = 96; cv.width = W0 * d; cv.height = H0 * d; c.scale(d, d);
   const p = { up: true, wob: 0, ph: 1, idx: 0 }, s = 230, H = .38 * s, W = .06 * s; [[-36, 1], [0, 0], [36, 2]].forEach(([dx, i]) => { c.save(); c.translate(W0 / 2 + dx + 14, H0 - 6); p.idx = i; p.ph = i * 2; c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(0, 0, W * 1.3, W * .4, 0, 0, TAU); c.fill(); w.pin(c, W * .62, H * .62, p); c.restore(); });
   w.ball(c, 26, H0 - 24, 18, .6, {}); }
+function trophy(cv, n) {   /* a gold trophy with the world's character on top and one to three stars that pop in */
+  const w = WD(), d = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d'), W0 = 230, H0 = 180, t0 = performance.now(), ol = w.hud.ol || INK; cv.width = W0 * d; cv.height = H0 * d;
+  const fr = () => { if (!cv.isConnected) return; const t = (performance.now() - t0) / 1000; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W0, H0); c.lineJoin = 'round';
+    const cx = W0 / 2, base = H0 - 8; c.fillStyle = w.hud.tot; c.strokeStyle = ol; c.lineWidth = 3; rr(c, cx - 48, base - 18, 96, 18, 5); c.fill(); c.stroke(); c.fillStyle = '#b8860b'; rr(c, cx - 34, base - 32, 68, 14, 4); c.fill(); c.stroke();
+    c.fillStyle = '#e8b923'; c.beginPath(); c.moveTo(cx - 8, base - 32); c.lineTo(cx - 6, base - 50); c.lineTo(cx + 6, base - 50); c.lineTo(cx + 8, base - 32); c.closePath(); c.fill(); c.stroke();
+    const g = c.createLinearGradient(cx - 40, 0, cx + 40, 0); g.addColorStop(0, '#d49a12'); g.addColorStop(.35, '#ffe57a'); g.addColorStop(1, '#c98a0c'); c.fillStyle = g;
+    c.beginPath(); c.moveTo(cx - 40, base - 96); c.lineTo(cx + 40, base - 96); c.quadraticCurveTo(cx + 38, base - 52, cx, base - 50); c.quadraticCurveTo(cx - 38, base - 52, cx - 40, base - 96); c.closePath(); c.fill(); c.stroke();
+    [-1, 1].forEach(s => { c.beginPath(); c.arc(cx + s * 42, base - 80, 11, s < 0 ? Math.PI * .5 : -Math.PI * .5, s < 0 ? Math.PI * 1.5 : Math.PI * .5, s > 0); c.lineWidth = 5; c.strokeStyle = '#e8b923'; c.stroke(); c.lineWidth = 3; });
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(cx - 18, base - 82, 5, 11, .2, 0, TAU); c.fill();
+    c.save(); c.translate(cx, base - 94 - Math.abs(Math.sin(t * 5)) * 6); c.rotate(Math.sin(t * 5) * .1); w.pin(c, 15, 58, { up: true, wob: .3, ph: 1, idx: 0 }); c.restore();
+    for (let i = 0; i < 3; i++) { const k = cl((t - .3 - i * .35) / .3, 0, 1), on = i < n, x = cx + (i - 1) * 62, y = 30 + (i === 1 ? -8 : 4), sc = on ? (k < 1 ? k * 1.25 : 1 + Math.sin(t * 4 + i) * .04) : 1; c.save(); c.translate(x, y); c.scale(sc || .001, sc || .001); star(c, 22); c.fillStyle = on ? '#ffd23f' : 'rgba(255,255,255,.4)'; c.fill(); c.strokeStyle = ol; c.lineWidth = 3; c.stroke(); c.restore(); }
+    requestAnimationFrame(fr); };
+  fr(); }
 function intro() { G.panel = true; const w = WD(), best = store.get(bk(), null);
   $('#panel').innerHTML = `<div class="card"><h1>${w.name}</h1><p>${w.desc}</p><canvas class="pv" width="150" height="96"></canvas>
     ${G.kids ? '' : `<div class="diff">${['Easy', 'Normal', 'Hard'].map((d, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${d}</button>`).join('')}</div>`}
@@ -660,9 +701,12 @@ function intro() { G.panel = true; const w = WD(), best = store.get(bk(), null);
 const bk = () => 'best_w' + (G.kids ? G.look + 3 : G.look) + (G.kids ? '' : '_d' + G.diff);
 function finish() { G.on = false; const tot = G.kids ? st.rolls.reduce((a, b) => a + b, 0) : frames(st.rolls)[9].s, strikes = st.marks.filter(m => m === 2).length, old = store.get(bk(), null), nb = old == null || tot > old; if (nb) store.set(bk(), tot);
   celebrate(nb ? 60 : 25); SF().strike(); G.panel = true; const w = WD();
+  if (G.kids) { const n = tot >= 40 ? 3 : tot >= 25 ? 2 : 1; SF().jingle();
+    $('#panel').innerHTML = `<div class="card"><canvas class="tro" width="230" height="180"></canvas><h1>${['Good try!', 'Great bowling!', 'Superstar!'][n - 1]}</h1><p>You knocked down <b>${tot}</b> ${w.words.many}${nb ? ' · new best!' : ''}</p>
+      <button class="go" data-go="${G.mode}">Play again</button><button class="go alt" data-go="look">Try the next world</button></div>`; $('#panel').classList.remove('off'); trophy($('#panel canvas.tro'), n); return; }
   $('#panel').innerHTML = `<div class="card"><p style="margin:0">${G.kids ? 'You knocked down' : 'Final score'}</p><div class="big">${tot}</div><p>${G.kids ? w.words.many + ' · ' : ''}${strikes} strike${strikes === 1 ? '' : 's'}${nb ? ' · new best!' : ' · best ' + old}</p>
     <button class="go" data-go="${G.mode}">Play again</button><button class="go alt" data-go="look">Try the next world</button></div>`; $('#panel').classList.remove('off'); }
-function begin(mode) { G.mode = mode; chip(); audioInit(); ambStart(); start(); G.on = true; G.panel = false; $('#panel').classList.add('off'); }
+function begin(mode) { G.mode = mode; chip(); audioInit(); ambStart(); start(); G.on = true; G.panel = false; $('#panel').classList.add('off'); if (G.kids) { st.intro = INTRO; SF().jingle(); } }
 $('#panel').addEventListener('click', e => { const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('diff', G.diff); return intro(); }
   const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go; audioInit();
   if (go === 'look') { setLook((G.look + 1) % 3); start(); return intro(); }
@@ -672,7 +716,7 @@ function chip() { document.querySelectorAll('#mo [data-in]').forEach(b => b.clas
 $('#mo').addEventListener('click', e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in; audioInit();
   if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
   if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch: slide to line up, swipe up to roll', 1600); return; }
-  motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on: lean to step, swing to roll', 2000); } else toast('Motion is blocked here. Open this page in Safari and choose Allow.', 3600); }); });
+  motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on: tilt to aim, swing to roll', 2000); } else toast('Motion is blocked here. Open this page in Safari and choose Allow.', 3600); }); });
 function setLook(i) { G.look = i; store.set('look', i); const wi = G.kids ? i + 3 : i, w = WORLDS[wi]; APP.dataset.w = wi; G.font = w.font === 'Chakra Petch' ? "'Chakra Petch', system-ui, sans-serif" : w.font + ', system-ui, sans-serif';
   document.documentElement.style.setProperty('--page', w.page);
   document.querySelectorAll('#looks button').forEach(b => { const k = +b.dataset.look; b.classList.toggle('on', k === i); b.textContent = WORLDS[G.kids ? k + 3 : k].name; });
@@ -693,7 +737,7 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.034, Math.m
 $('#sndw').style.opacity = G.snd ? 1 : .15; chip();
 size(); setLook(G.look); start(); intro(); requestAnimationFrame(loop);
 if (document.fonts) document.fonts.ready.then(() => { if (G.panel) try { preview($('#panel canvas.pv')); } catch (e) {} });
-window.__bl = { get st() { return st; }, throwBall, setLook, begin, G, frames, setKids(v) { G.kids = v; setLook(G.look); start(); } };
+window.__bl = { get st() { return st; }, throwBall, setLook, begin, G, frames, MO, flick, finalAng, setKids(v) { G.kids = v; setLook(G.look); start(); } };
 }
 </script>
 </body>
