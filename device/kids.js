@@ -1,5 +1,6 @@
 /* ===== Kids Mode (preview). One switch turns the whole wheel into a small, safe world for little ones (ages 3–5):
-   Build It, Games, Animals and Music, our own content only, no live Wikipedia, no web links. Turning it on is instant;
+   Games (always on Easy) and Music, the same entertainment-only rule as the grown-up wheel. Build It, Animals, Stories and
+   Watch are archived, never deleted: they come back on the Kids wheel when a grown-up shows the learning wheels. Turning it on is instant;
    turning it off needs a grown-up: hold the button for three seconds, then answer a sum. ===== */
 const KIDS = (() => {
 const rewheel = () => { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); commitView(true); } catch (e) {} };
@@ -41,9 +42,12 @@ if (typeof WATCH !== 'undefined') KROOT.splice(3, 0, WATCH.SHELF);
 if (typeof STORIES !== 'undefined') KROOT.splice(1, 0, STORIES.SHELF);   /* Stories sits next to Build It */   /* Watch sits between Animals and Music */
 KROOT.forEach(s => { if (s === (typeof WATCH !== 'undefined' && WATCH.SHELF) || s === (typeof STORIES !== 'undefined' && STORIES.SHELF)) return; s.parent = 'home'; NODES[s.id] = s; s.c.forEach(k => { if (k === NODES.fidget) return; k.parent = s.id; NODES[k.id] = k; (k.c || []).forEach(x => { x.parent = k.id; NODES[x.id] = x; }); }); });
 if (NODES.bad) NODES.bad.parent = 'k-build';
+/* the entertainment-only rule: Games and Music are the Kids wheel; the rest stays registered (so nothing breaks) but is archived */
+const ARCH = new Set(['k-build', 'k-animals', 'k-stories', 'k-watch']), showArch = () => !!store.get('classic', false);
+const kroot = () => showArch() ? KROOT : KROOT.filter(s => !ARCH.has(s.id));
 /* ---------- the switch ---------- */
 function apply(first) {
-  const k = on(); ROOT.c = k ? KROOT : ADULT; $('app').classList.toggle('kids', k);
+  const k = on(); ROOT.c = k ? kroot() : ADULT; $('app').classList.toggle('kids', k);
   const b = $('bKids'); if (b) { b.classList.toggle('on', k); b.innerHTML = svgI('star') + (k ? 'Kids ✓' : 'Kids'); b.setAttribute('aria-label', k ? 'Kids Mode is on' : 'Turn on Kids Mode'); }
   const IR = k ? [19, 18, 17] : [15.5, 14.5, 13.5]; RG.forEach((r, i) => { r.ir = IR[i]; (r.els || []).forEach(e => e._k = null); });   /* bigger icons for small fingers */
   if (!first) try { layout(); } catch (e) {}
@@ -80,7 +84,7 @@ function press() { audioInit(); if (!on()) return set(true); lockSheet(); }
 function lockSheet() {
   openSheet(`<h2>Kids Mode is on</h2><p class="note">Grown-ups: press and hold this button for 3 seconds to turn Kids Mode off or change its settings.</p>
     <button id="kHold" class="khold"><i></i><span>Hold for grown-ups</span></button><div id="kSum"></div><button id="kLock" class="klockb">🔒 Lock MindSpin on this phone</button>
-    <p class="note">Kids Mode shows our own games, Build a Dog, our dog pages and music. Games stay on Easy. Nothing opens the web.</p><p class="note"><b>Tip for the tilt games:</b> if an “Undo” box pops up when your child shakes the phone, turn off Settings › Accessibility › Touch › Shake to Undo.</p>`);
+    <p class="note">Kids Mode shows our games and music. Games stay on Easy. Nothing opens the web.</p><p class="note"><b>Tip for the tilt games:</b> if an “Undo” box pops up when your child shakes the phone, turn off Settings › Accessibility › Touch › Shake to Undo.</p>`);
   $('kLock').onclick = () => lockGuide();
   const h = $('kHold'); let t0 = 0, raf = 0;
   const stop = () => { cancelAnimationFrame(raf); t0 = 0; h.style.setProperty('--p', 0); };
@@ -97,9 +101,12 @@ function sum() {
 }
 function grownUp() {
   openSheet(`<h2>Grown-ups</h2><button id="kOff" class="khold" style="background:#c0392b"><span>Turn off Kids Mode</span></button>
-    <button id="kLock2" class="klockb">🔒 Lock MindSpin on this phone</button>${W() ? W().settingsHTML() : ''}<div class="kbtns"><button id="kDone" class="sec">Done, stay in Kids Mode</button></div>`);
+    <button id="kLock2" class="klockb">🔒 Lock MindSpin on this phone</button>
+    <h2>Archived shelves</h2><div class="opts"><button data-karch="0" class="${showArch() ? '' : 'on'}">Hidden</button><button data-karch="1" class="${showArch() ? 'on' : ''}">Shown</button></div>
+    <p class="note">Build a Dog, Animals, Stories and Watch are archived. Showing them here also shows the grown-up learning wheels (Settings › Learning wheels).</p>${W() && showArch() ? W().settingsHTML() : ''}<div class="kbtns"><button id="kDone" class="sec">Done, stay in Kids Mode</button></div>`);
   $('kOff').onclick = () => { closeSheet(); set(false); }; $('kLock2').onclick = () => lockGuide(); $('kDone').onclick = () => { closeSheet(); rewheel(); };
-  if (W()) W().bindSettings($('sheet'));
+  $('sheet').querySelectorAll('[data-karch]').forEach(b => b.onclick = () => { store.set('classic', b.dataset.karch === '1'); ROOT.c = ADULT; try { ENT.apply(); } catch (e) {} ROOT.c = kroot(); grownUp(); });
+  if (W() && showArch()) W().bindSettings($('sheet'));
 }
 /* ---------- reading facts aloud ---------- */
 function say(text) { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.pitch = 1.1; s.speak(u); } catch (e) {} }
@@ -118,8 +125,8 @@ function card(t) {
   return `<div class="kcard">${p ? `<img src="${esc(p)}" alt="${esc(d.n)}">` : `<div class="kph">${svgI('paw')}</div>`}<h2>${esc(d.n)}${t.kind === 'kfact' ? ' <em>' + (t.i + 1) + ' of 3</em>' : ''}</h2>${body}
     ${hintL(t.kind === 'kdog' ? 'Press Select, then turn the inner ring for each fact.' : 'Press Select to hear it.')}</div>`; }
 const verb = t => W() && W().has(t) ? W().verb(t) : ST() && ST().has(t) ? ST().verb(t) : t.kind === 'kfact' ? 'Hear it' : 'Enter';
-function fallback(n) { return KROOT.filter(x => x.id !== n.id).map(x => portal(n.id + 'f', x.id)); }
-function shuffle() { const pool = games.map(g => g.id).concat(dogs.map(d => d.id), NODES.bad ? ['bad'] : []);
+function fallback(n) { return kroot().filter(x => x.id !== n.id).map(x => portal(n.id + 'f', x.id)); }
+function shuffle() { const pool = games.map(g => g.id).concat(showArch() ? dogs.map(d => d.id).concat(NODES.bad ? ['bad'] : []) : []);
   const id = pool[(Math.random() * pool.length) | 0], pl = placement(id); if (!pl) return; pushHist(); clunk(); S.frame = pl.frame; fillRings(0); setFocus(Math.max(0, Math.min(2, pl.focus))); S.shuffle = true;
   RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (4 + i * 2); r.lastDet = Math.round(r.pos); animateTo(i, tp, 5.5 + i); }); flashBtn('dCt'); }
 /* Kids Mode's own buttons: big and round, beside the wheel: Back, Home, and the screen size */
