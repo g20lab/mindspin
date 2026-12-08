@@ -6,14 +6,15 @@
 const MUS = (() => {
   const LAY = ['drums', 'bass', 'chords', 'melody'];
   const M = { found: !!store.get('mus_found', false), on: store.get('mus_on', true) !== false, mine: false, flash: {}, sheet: false };
-  const live = () => M.found && M.on;
+  const live = () => (M.found || always()) && M.on;
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
   function quit() { stop(); lpClear(); rfStop(); }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); if (B.on) try { beatStop(); } catch (e) {}
     LAY.forEach(k => { BMUTE[k] = true; }); const id = store.get('mus_groove', def || 'synthwave'), i = STYLES.findIndex(s => s.id === id); beatPick(i >= 0 ? i : 0); M.mine = true; ui(); }
-  function discover() { if (M.found) return false; M.found = true; M.on = true; store.set('mus_found', true); store.set('mus_on', true); ui(true);
+  const always = () => typeof G !== 'undefined' && G.cur && G.cur.music === 'always';   /* a music game: nothing to discover */
+  function discover() { if (M.found || always()) return false; M.found = true; M.on = true; store.set('mus_found', true); store.set('mus_on', true); ui(true);
     if (!KM()) toast('You found the music. The ♪ switch at the top turns it on or off.', 2800); return true; }
   /* a layer switch: returns whether that part is now playing */
   function layer(i, def) { discover(); if (!M.on) return false; if (!B.on || !M.mine) begin(def); const k = LAY[i]; BMUTE[k] = !BMUTE[k];
@@ -81,7 +82,7 @@ const MUS = (() => {
   const riffOn = id => !!RF.on[id];
   const riffBeat = id => { const r = RF.on[id]; return r && r.hitAt && AC ? Math.max(0, 1 - Math.abs(AC.currentTime - r.hitAt) * 8) : 0; };
   /* a moment of music: a short run in key over the beat, for a strike, a spare, pins knocked down, or the sun's flare */
-  function solo(kind, n, def, voice) { if (!M.found || !M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
+  function solo(kind, n, def, voice) { if (!(M.found || always()) || !M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
       d = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .01, v = voice && KIT[voice] ? voice : 'lead';
     const runs = { strike: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, -1, 9, -1, 7, 5, 4, 2, 4, 5, 7, -1, 9, -1, -1, -1, 9], spare: [4, 5, 7, 9, 7, 9, -1, 9], flare: [0, 2, 4, 7, 9, 7, 4, 7, 9, -1, 9],
       gutter: [4, -1, 2, -1, 0], pins: [0, 2, 4, 5, 7, 9, 7, 5, 4].slice(0, Math.max(2, n || 2)) };
@@ -97,8 +98,8 @@ const MUS = (() => {
   /* the music switch in the game's top bar: hidden until the instrument is found */
   function ui(sparkle) { const el = typeof G !== 'undefined' && G.el, b = el && el.querySelector('#gxmu'); if (!b) return;
     const has = !!(G.cur && G.cur.music);   /* only games with a hidden instrument show the music buttons */
-    b.hidden = !M.found || !has; b.classList.toggle('on', M.found && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
-    const on = M.found && M.on && has, gb = el.querySelector('#gxgr'), lb = el.querySelector('#gxlp'); el.classList.toggle('musf', M.found && has);
+    const fd = M.found || G.cur.music === 'always'; b.hidden = !fd || !has; b.classList.toggle('on', fd && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
+    const on = fd && M.on && has, gb = el.querySelector('#gxgr'), lb = el.querySelector('#gxlp'); el.classList.toggle('musf', fd && has);
     if (gb) gb.hidden = !on; if (lb) { lb.hidden = !on; ['armed', 'rec', 'play', 'dub'].forEach(k => lb.classList.toggle(k, LP.st === k)); lb.setAttribute('aria-label', { empty: 'Loop pedal: tap to record', armed: 'Loop pedal: waiting for your first sound', rec: 'Recording: tap to loop it', play: 'Loop playing: tap to record on top, hold to clear', dub: 'Recording on top: tap to stop recording' }[LP.st]); }
     if (sparkle) { b.classList.remove('spark'); void b.offsetWidth; b.classList.add('spark'); }
     const sh = el.querySelector('#gxms'); if (sh && M.sheet) sheet(); }

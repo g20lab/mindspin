@@ -193,6 +193,7 @@ const ENT = (() => {
   const cats = CATS.map(([id, n, ic, hue, line, ids]) => { const sh = { id: 'sh-g-' + id, kind: 'shelf', n, ic: 'i:' + ic, hue, line, parent: 'home', c: [] }; NODES[sh.id] = sh;
     ids.forEach(gid => { const gn = NODES['gm-' + gid]; if (gn) { gn.parent = sh.id; sh.c.push(gn); } }); return sh; });
   const placed = new Set(cats.flatMap(s => s.c.map(x => x.id)));
+  { const gg = NODES['gm-grid'], snd = NODES['sh-sound']; if (gg && snd) { placed.add(gg.id); gg.parent = snd.id; if (!snd.c.includes(gg)) snd.c.push(gg); } }   /* Neon Grid, the music game, lives on the Sound shelf */
   ((play && play.c) || []).filter(x => x.kind === 'game' && !placed.has(x.id)).forEach(gn => { gn.parent = cats[0].id; cats[0].c.push(gn); });   /* any new game lands in Arcade until it's given a section */
   function apply() { if (!DIRMODE) return; const on = !classic();
     if (fid) fid.parent = on ? 'home' : (play ? play.id : 'home'); cats.forEach(sh => sh.c.forEach(gn => { gn.parent = sh.id; }));
