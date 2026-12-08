@@ -1,5 +1,5 @@
-"""Bowling in six worlds and the music instrument: every world opens, draws, rolls and scores with no errors; in the Neon
-world the floor squares beside the lane are playable (the first tap reveals the music switch, a layer square starts the groove
+"""Bowling in six worlds and the music instrument: every world opens, draws, rolls and scores with no errors; in every
+world the instrument is playable (Neon: the floor squares; others: lamps, toys, birds, planets, lanterns) (the first tap reveals the music switch, a layer square starts the groove
 with just that part, a note square plays). Saves screenshots to /tmp/bowl_*.png. Usage: python3 tests/preview/bowl_worlds.py"""
 import sys
 from playwright.sync_api import sync_playwright
@@ -22,6 +22,13 @@ with sync_playwright() as pw:
                 pg.mouse.click(note['x'], note['y']); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/bowl_a1_pads.png')
                 print('neon pads: found', found, '| groove on', beat, '| music switch shown', btn)
                 if not (found and beat and btn): bad.append('neon pads')
+            if kids or w != 1:   # every other world: its scenery keys find the music and play it
+                J("localStorage.removeItem('ms_mus_found'); __gx.MUS.M.found=false; __gx.MUS.stop()")
+                keys = J(f"{st}.keys()"); k = [q for q in keys if q['kind'] == 'layer' and q['i'] == 2][0]; n = [q for q in keys if q['kind'] == 'note'][5]
+                pg.mouse.click(k['x'], k['y']); pg.wait_for_timeout(400); pg.mouse.click(n['x'], n['y']); pg.wait_for_timeout(300)
+                ok = len(keys) == 16 and J("__gx.MUS.M.found && window.__B.on && __gx.MUS.layerOn(2)") and J(f"{st}.st.ph") == 'aim'
+                print(tag, 'instrument: 16 keys, found, playing, ball still waiting:', ok)
+                if not ok: bad.append(tag + ' instrument')
             J(f"{st}.throwBall(9,0,.2)"); pg.wait_for_timeout(1400); pg.screenshot(path=f'/tmp/bowl_{tag}_roll.png')
             try: pg.wait_for_function(f"{st}.st.ph==='aim'", timeout=45000)
             except Exception: print(tag, 'stuck:', J(f"({{ph:{st}.st.ph,t:{st}.st.t,panel:!!__gx.G.panel,on:__gx.G.on,ball:JSON.stringify({st}.st.ball)}})")); bad.append(tag + ' stuck'); J("__gx.close()"); continue

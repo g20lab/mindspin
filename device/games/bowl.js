@@ -255,7 +255,7 @@ WORLDS[2] = { name: 'Toy Box', desc: 'A lane across a playroom floor: giant alph
     const a = PO(-.6, 1.4, LZ + 1.2), b = PO(.6, .66, LZ + 1.2); led(c, a[0], a[1], b[0] - a[0], b[1] - a[1], true, 7); c.strokeStyle = INK; c.lineWidth = 3; rr(c, a[0], a[1], b[0] - a[0], b[1] - a[1], Math.min(6, (b[1] - a[1]) * .12)); c.stroke();
     c.fillStyle = '#ffd23f'; const n = 9, r = (x1 - x0) / n / 2; for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x0 + r + i * r * 2, bot, r, Math.PI, 0); c.fill(); c.stroke(); }
     const pb = PO(0, 0, LZ + 1.2)[1]; [-1, 1].forEach(s => { const xe = s < 0 ? x0 : x1, w = (x1 - x0) * .22; c.fillStyle = '#c41f3f'; c.beginPath(); c.moveTo(xe, top); c.quadraticCurveTo(xe - s * w * .2, (top + pb) / 2, xe - s * w * .05, pb); c.lineTo(xe - s * w, pb); c.quadraticCurveTo(xe - s * w * .4, (bot + pb) / 2, xe - s * w * .3, bot); c.lineTo(xe - s * w * .9, top); c.closePath(); c.fill(); c.stroke(); }); },
-  ceil(c) { [3, 8, 13].forEach((z, j) => { if (z < st.camZ + 2.4) return; const pts = []; for (let i = 0; i <= 12; i++) { const x = -3 + i * .5; pts.push([x, 2.55 - Math.sin(i / 12 * Math.PI) * .4]); }   /* strings of bunting across the room */
+  ceil(c) { [8, 13].forEach((z, j) => { j += 1; if (z < st.camZ + 2.4) return; const pts = []; for (let i = 0; i <= 12; i++) { const x = -3 + i * .5; pts.push([x, 2.55 - Math.sin(i / 12 * Math.PI) * .4]); }   /* strings of bunting across the room */
       const P2 = pts.map(([x, y]) => PO(x, y, z)), lw = Math.max(1, P2[0][2] * .012); c.strokeStyle = INK; c.lineWidth = lw; c.beginPath(); P2.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
       for (let i = 0; i < 12; i++) { const [xa, ya] = pts[i], [xb, yb] = pts[i + 1], q1 = PO(xa + .04, ya, z), q2 = PO(xb - .04, yb, z), sw = Math.sin(G.t * 2 + i + j) * .04, q3 = PO((xa + xb) / 2 + sw, (ya + yb) / 2 - .3, z); c.fillStyle = ['#ff3d5a', '#ffd23f', '#5b6cff', '#3fcf8e', '#ff8a1f', '#b46bff'][(i + j) % 6];
         c.beginPath(); c.moveTo(q1[0], q1[1]); c.lineTo(q2[0], q2[1]); c.lineTo(q3[0], q3[1]); c.closePath(); c.fill(); c.lineWidth = lw * .8; c.stroke(); } }); },
@@ -578,6 +578,7 @@ function lane(c) {
   if (!w.noBack) { const bw = w.backW, mk = PO(0, 1.5, LZ + 1.2), mk2 = PO(0, .45, LZ + 1.2), wl = PO(-bw, 0, LZ + 1.2), wr = PO(bw, 0, LZ + 1.2); w.back(c, wl[0], wr[0], mk[1], mk2[1]);
     const pit = PO(0, .45, LZ + 1.2), pit2 = PO(0, 0, END); c.fillStyle = w.pit; c.fillRect(wl[0], pit[1], wr[0] - wl[0], Math.max(2, pit2[1] - pit[1])); }
   else { w.back(c); poly(c, [[-LW - .14, 0, END], [LW + .14, 0, END], [LW + .14, 0, LZ + 1.25], [-LW - .14, 0, LZ + 1.25]], w.pit); }
+  drawInst(c);
   if (zs < 0) { quad(c, -LW - .14, LW + .14, zs, 0, L.appr, ol, olw); c.strokeStyle = L.board; c.lineWidth = 1; for (let k = -6; k <= 6; k++) { const x = k * .1, a = PO(x, 0, zs), b = PO(x, 0, 0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
     c.fillStyle = L.arrow; [-.9, -2.2].forEach(z => { if (z > zs + .2) for (let k = -2; k <= 2; k++) { const q = PO(k * .13, 0, z); c.beginPath(); c.ellipse(q[0], q[1], q[2] * .022, q[2] * .007, 0, 0, TAU); c.fill(); } }); }
   [-1, 1].forEach(s => { const a = s < 0 ? -LW - .14 : LW, b = s < 0 ? -LW : LW + .14; quad(c, a, b, z0, END, L.gut, ol, olw); quad(c, s < 0 ? a + .03 : a + .02, s < 0 ? b - .02 : b - .03, z0, END, L.gutIn);
@@ -757,6 +758,90 @@ function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'rol
     if (found) { c.globalAlpha = Math.min(1, a + .25); c.strokeStyle = q.col; c.lineWidth = 1.5; c.stroke(); } });
   c.restore(); }
 
+/* ---------- the instrument in the other five worlds ----------
+   Every world hides the same sixteen-key instrument in its own scenery, above the lane where a thumb reaches it while aiming:
+   on the left, four switches for the groove's drums, bass, chords and melody, and four drum hits; on the right, eight notes in
+   key. Pro Lanes: the pendant lamps over the approach. Toy Box: a mobile of hanging toys (letter blocks D B C M, toy drums,
+   stars). Farm: birds on two wires. Space: planets, moons and stars. Penguins: lanterns, bells and a ledge of icicles.
+   Until someone taps one they are just scenery with a little life in them; the first tap finds the music. */
+const IWORLD = [
+  { def: 'funk', voice: 'rhodes' }, null, { def: 'ska', voice: 'marim' },
+  { def: 'calypso', voice: 'kal' }, { def: 'chiptune', voice: 'chipL' }, { def: 'waltz', voice: 'bell' } ];
+const IU = [[.085, .19, .295, .40], [.135, .235, .335, .435]], IV = [.245, .318], IZC = 7;   /* the second row sits between the first, so threads and cords never cross a key */
+let IPADS = [];
+/* where each key sits: placed on screen for the aiming view, then fixed in the world at that spot so it moves with the camera */
+function instLay() { if (!GA.W) return; const W = GA.W, H = GA.H, ph = PHc, out = [], rp = Math.min(W * .052, 26);
+  const at = (u, v) => { const zc = IZC, xc = (u * W - W / 2) * zc / f, yc = (H * .43 - v * H) * zc / f, Zc = zc * Math.cos(ph) + yc * Math.sin(ph), Yc = yc * Math.cos(ph) - zc * Math.sin(ph); return { X: xc, Y: Yc + CYc, Z: Zc - 3, r: rp * zc / f }; };
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) { out.push(Object.assign(at(IU[r][k], IV[r]), { kind: r ? 'drum' : 'layer', i: k, side: -1, row: r, col: r ? PADC[(k + 1) % 4] : PADC[k] }));
+    out.push(Object.assign(at(1 - IU[r][3 - k], IV[r]), { kind: 'note', i: r * 4 + k, side: 1, row: r, col: NOTEC[r * 4 + k] })); }
+  IPADS = out; }
+const instLive = () => { const k = (KM() ? 3 : 0) + G.look; return !!IWORLD[k] && st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy; };
+function instPts() { return IPADS.filter(q => q.Z > st.camZ + .6).map(q => { const p = PO(q.X, q.Y, q.Z); return Object.assign({}, q, { x: p[0], y: p[1], R: q.r * p[2], s: p[2] }); }); }
+function instTouch(p) { if (!instLive() || (MUS.M.found && !MUS.M.on)) return false; const IW = IWORLD[(KM() ? 3 : 0) + G.look];
+  let q = null, best = 1e9; instPts().forEach(k => { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d < k.R * 1.3 + 10 && d < best) { best = d; q = k; } }); if (!q) return false;
+  if (q.kind === 'layer') MUS.layer(q.i, IW.def); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, IW.def, q.kind === 'note' ? IW.voice : null);
+  for (let k = 0; k < 10; k++) { const a = rnd(0, TAU), v = rnd(60, 170); P.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .55, L: .55, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
+  buzz(8); return true; }
+function drawInst(c) { const k = (KM() ? 3 : 0) + G.look, D = IDRAW[k]; if (!D || !st || !IPADS.length) return; const pts = instPts(); if (!pts.length) return;
+  const found = MUS.M.found, t = G.t; pts.forEach(q => { q.fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i)); q.lit = q.kind === 'layer' && MUS.live() && MUS.layerOn(q.i); q.t = t; q.found = found; });
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; D.base && D.base(c, pts); pts.forEach(q => { c.save(); c.translate(q.x, q.y); const b = 1 + q.fl * .22; c.scale(b, b); D.pad(c, q, q.R); c.restore();
+    if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.strokeStyle = q.col; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, q.R * (1.2 + (1 - q.fl) * 1.4), 0, TAU); c.stroke(); c.globalAlpha = 1; } }); c.restore(); }
+const glow = (c, r, col, a) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.globalAlpha = 1; };
+const rowEnds = (pts, side, row) => { const r = pts.filter(q => q.side === side && q.row === row); if (!r.length) return null; r.sort((a, b) => a.x - b.x); return r; };
+const LETTER = ['D', 'B', 'C', 'M'];
+const IDRAW = [
+  /* 0 · Pro Lanes: pendant lamps hung over the approach. Layer lamps carry a coloured band and pour coloured light when on */
+  { pad(c, q, R) { const top = -R * 5.5; c.strokeStyle = '#6a6f78'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, top); c.lineTo(0, -R * .55); c.stroke();
+      const on = q.lit || q.fl > 0, lc = q.kind === 'layer' && on ? q.col : 'rgba(255,236,190,1)';
+      glow(c, R * (on ? 2.6 : 1.8), lc, on ? .55 + q.fl * .3 : .28 + .06 * Math.sin(q.t * 1.3 + q.i));
+      const sh = q.kind === 'drum' ? ['#cfd5dd', '#8a929c'] : q.kind === 'note' ? ['#e6b56a', '#9a6a2a'] : ['#2f3540', '#191d24'];
+      const g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, sh[1]); g.addColorStop(.45, sh[0]); g.addColorStop(1, sh[1]); c.fillStyle = g;
+      c.beginPath(); c.moveTo(-R, R * .35); c.quadraticCurveTo(-R * .9, -R * .55, 0, -R * .62); c.quadraticCurveTo(R * .9, -R * .55, R, R * .35); c.closePath(); c.fill();
+      if (q.kind === 'layer') { c.fillStyle = q.col; c.globalAlpha = q.lit ? 1 : .75; c.fillRect(-R * .92, R * .05, R * 1.84, R * .16); c.globalAlpha = 1; }
+      c.fillStyle = on ? '#fffaf0' : '#fff1cf'; c.beginPath(); c.ellipse(0, R * .36, R * .82, R * .22, 0, 0, TAU); c.fill(); } },
+  null,
+  /* 2 · Toy Box: a hanging mobile. Letter blocks switch the parts (D drums, B bass, C chords, M melody), toy drums, and stars */
+  { pad(c, q, R) { const sw = Math.sin(q.t * 1.6 + q.i * 1.3 + q.row) * .12 * (q.lit ? 1.6 : 1); c.rotate(sw); c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -R * 4.5); c.lineTo(0, -R * .9); c.stroke();
+      if (q.lit || q.fl) glow(c, R * 2.2, q.col, .5);
+      if (q.kind === 'layer') { c.fillStyle = q.col; c.strokeStyle = INK; c.lineWidth = 2.5; rr(c, -R * .85, -R * .85, R * 1.7, R * 1.7, R * .25); c.fill(); c.stroke(); c.fillStyle = shade(q.col, 1.2); rr(c, -R * .62, -R * .62, R * 1.24, R * 1.24, R * .18); c.fill();
+        c.fillStyle = INK; c.font = `700 ${R * 1.15}px Fredoka, ui-rounded, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LETTER[q.i], 0, R * .06); }
+      else if (q.kind === 'drum') { c.strokeStyle = INK; c.lineWidth = 2.5; c.fillStyle = '#ff4d5e'; rr(c, -R * .85, -R * .45, R * 1.7, R * 1.05, R * .2); c.fill(); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); for (let k = 0; k <= 6; k++) c.lineTo(-R * .75 + k * R * .25, k % 2 ? R * .45 : -R * .3); c.stroke();
+        c.fillStyle = '#fff6e0'; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, -R * .45, R * .85, R * .3, 0, 0, TAU); c.fill(); c.stroke(); }
+      else { star(c, R * 1.05); c.fillStyle = q.col; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-R * .25, -R * .25, R * .18, 0, TAU); c.fill(); } } },
+  /* 3 · Farm: birds sitting on two wires; a bird whose part is playing bobs and sings */
+  { base(c, pts) { [0, 1].forEach(r => { const row = pts.filter(q => q.row === r); if (!row.length) return; const R = row[0].R, y = row[0].y + R * .85, W = GA.W;   /* a power line across the view for each row of birds */
+      c.strokeStyle = '#5b4632'; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, y - R * .3); c.quadraticCurveTo(W / 2, y + R * .7, W + 10, y - R * .3); c.stroke(); }); },
+    pad(c, q, R) { const bob = q.lit ? Math.abs(Math.sin(q.t * 6 + q.i)) * R * .22 : 0, wing = q.fl > .1 ? -.9 : Math.sin(q.t * 2 + q.i * 2) * .08; c.translate(0, -bob);
+      const body = q.kind === 'drum' ? '#a0703c' : q.kind === 'note' ? q.col : q.col; if (q.lit || q.fl) glow(c, R * 2, q.col, .4);
+      c.strokeStyle = INK; c.lineWidth = 2.5; c.fillStyle = body; c.beginPath(); c.ellipse(0, 0, R * .85, R * .72, 0, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = shade(body.length === 7 ? body : '#ffd23f', .8); c.save(); c.translate(-R * .15, R * .05); c.rotate(wing); c.beginPath(); c.ellipse(-R * .1, 0, R * .45, R * .28, -.3, 0, TAU); c.fill(); c.stroke(); c.restore();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(R * .38, -R * .2, R * .2, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(R * .42, -R * .2, R * .1, 0, TAU); c.fill();
+      c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(R * .78, -R * .1); c.lineTo(R * 1.15, q.fl > .1 ? -R * .2 : 0); c.lineTo(R * .78, R * .1); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#ff9f1c'; c.lineWidth = 2; [-.2, .2].forEach(x => { c.beginPath(); c.moveTo(R * x, R * .68); c.lineTo(R * x, R * .9); c.stroke(); });
+      if (q.lit) { c.fillStyle = q.col; c.strokeStyle = INK; c.lineWidth = 1.5; const k = (q.t * .8 + q.i * .3) % 1; c.globalAlpha = 1 - k; c.font = `700 ${R * .9}px Fredoka, sans-serif`; c.fillText('♪', R * .6, -R * (1 + k * 1.4)); c.globalAlpha = 1; } } },
+  /* 4 · Space: ringed planets switch the parts, little moons are the drums, and the notes are stars in a constellation */
+  { base(c, pts) { const n = pts.filter(q => q.kind === 'note').sort((a, b) => a.i - b.i); if (n.length < 2) return; c.strokeStyle = 'rgba(160,200,255,.35)'; c.lineWidth = 1.2; c.setLineDash([3, 4]); c.beginPath(); n.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.stroke(); c.setLineDash([]); },
+    pad(c, q, R) { const fl = Math.sin(q.t * 1.1 + q.i + q.row * 2) * R * .12; c.translate(0, fl);
+      if (q.kind === 'layer') { glow(c, R * 2.1, q.col, q.lit ? .6 : .18); c.save(); c.rotate(-.35); c.strokeStyle = shade(q.col, 1.25); c.lineWidth = R * .16; c.beginPath(); c.ellipse(0, 0, R * 1.3, R * .38, 0, Math.PI, TAU); c.stroke(); c.restore();
+        const g = c.createRadialGradient(-R * .3, -R * .3, R * .1, 0, 0, R * .8); g.addColorStop(0, '#fff'); g.addColorStop(.35, q.col); g.addColorStop(1, shade(q.col, .45)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * .78, 0, TAU); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+        c.save(); c.rotate(-.35 + (q.lit ? q.t * 2 : 0) * 0); c.strokeStyle = shade(q.col, 1.25); c.lineWidth = R * .16; c.beginPath(); c.ellipse(0, 0, R * 1.3, R * .38, 0, 0, Math.PI); c.stroke(); c.restore(); }
+      else if (q.kind === 'drum') { if (q.fl) glow(c, R * 1.8, q.col, .5); c.fillStyle = '#c9c7d6'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R * .72, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#9d9ab0'; [[-.25, -.2, .18], [.25, .1, .14], [-.05, .35, .1]].forEach(([x, y, r]) => { c.beginPath(); c.arc(R * x, R * y, R * r, 0, TAU); c.fill(); }); }
+      else { glow(c, R * 1.9, q.col, .35 + .15 * Math.sin(q.t * 3 + q.i)); c.rotate(q.t * .3 + q.i); star(c, R * .85); c.fillStyle = '#fffbe6'; c.fill(); c.strokeStyle = q.col; c.lineWidth = 2.5; c.stroke(); } } },
+  /* 5 · Penguins: paper lanterns switch the parts, golden bells are the drums, and the notes are a ledge of icicle chimes */
+  { base(c, pts) { [-1, 1].forEach(s => [0, 1].forEach(r => { const row = rowEnds(pts, s, r); if (!row) return; const R = row[0].R, x0 = row[0].x - R * 1.3, x1 = row[3].x + R * 1.3, y = row[0].y - (s > 0 ? R * 1.25 : R * 2.4);
+      if (s > 0) { c.fillStyle = '#e8f6ff'; c.strokeStyle = '#7fb4d8'; c.lineWidth = 2; rr(c, x0, y - R * .45, x1 - x0, R * .5, R * .2); c.fill(); c.stroke(); c.fillStyle = '#fff'; for (let x = x0 + R * .4; x < x1; x += R * .9) { c.beginPath(); c.arc(x, y - R * .45, R * .3, Math.PI, TAU); c.fill(); } }
+      else { c.strokeStyle = '#4a5a6a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 - R, y - R * .3); c.quadraticCurveTo((x0 + x1) / 2, y + R * .4, x1 + R, y - R * .3); c.stroke(); } })); },
+    pad(c, q, R) { const sw = Math.sin(q.t * 1.4 + q.i * 1.7) * .08;
+      if (q.kind === 'note') { if (q.fl || q.lit) glow(c, R * 1.8, q.col, .5); c.rotate(sw * .4); const g = c.createLinearGradient(-R * .4, 0, R * .4, 0); g.addColorStop(0, '#bfe6ff'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, '#8fd0f5'); c.fillStyle = g; c.strokeStyle = '#5b9cc8'; c.lineWidth = 2;
+        const len = R * (1.9 - (q.i % 4) * .18); c.beginPath(); c.moveTo(-R * .42, -R * 1.05); c.lineTo(R * .42, -R * 1.05); c.lineTo(0, -R * 1.05 + len); c.closePath(); c.fill(); c.stroke(); c.fillStyle = q.col; c.globalAlpha = .55 + q.fl * .45; c.beginPath(); c.arc(0, -R * .7, R * .16, 0, TAU); c.fill(); c.globalAlpha = 1; return; }
+      c.rotate(sw); c.strokeStyle = '#4a5a6a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -R * 2.1); c.lineTo(0, -R * .8); c.stroke();
+      if (q.kind === 'layer') { glow(c, R * 2.2, q.col, q.lit ? .65 : .2); c.fillStyle = q.lit ? shade(q.col, 1.15) : shade(q.col, .85); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, R * .7, R * .82, 0, 0, TAU); c.fill(); c.stroke();
+        c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1.2; [-.35, 0, .35].forEach(y => { c.beginPath(); c.ellipse(0, R * y, R * .7 * Math.sqrt(1 - y * y), R * .08, 0, 0, TAU); c.stroke(); });
+        c.fillStyle = '#3a3a48'; c.fillRect(-R * .35, -R * .95, R * .7, R * .16); c.fillRect(-R * .35, R * .8, R * .7, R * .16); }
+      else { if (q.fl) glow(c, R * 1.8, '#ffd84d', .5); c.rotate(q.fl * Math.sin(q.t * 40) * .3); const g = c.createLinearGradient(-R * .7, 0, R * .7, 0); g.addColorStop(0, '#b8860b'); g.addColorStop(.45, '#ffe57a'); g.addColorStop(1, '#c98a0c'); c.fillStyle = g; c.strokeStyle = INK; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(-R * .72, R * .55); c.quadraticCurveTo(-R * .6, -R * .8, 0, -R * .8); c.quadraticCurveTo(R * .6, -R * .8, R * .72, R * .55); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#7a5300'; c.beginPath(); c.arc(0, R * .62, R * .16, 0, TAU); c.fill(); } } } ];
+
 /* ---------- the end of a game: the score panel, or for kids a trophy first ---------- */
 function finish() { const tot = G.kids ? st.rolls.reduce((a, b) => a + b, 0) : frames(st.rolls)[9].s, strikes = st.marks.filter(m => m === 2).length, w = WD();
   if (G.kids) { st.trophy = { t: 0, n: tot >= 40 ? 3 : tot >= 25 ? 2 : 1, tot }; celebrate(60); SF().jingle(); return; }
@@ -782,18 +867,18 @@ g.world = () => LOOK();
 /* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
 g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } ambStart(); };
 g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
-g.lay = () => { f = GA.W * 1.55; const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
+g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
 g.start = () => { start(); st.introPending = KM(); ambStart(); };
 g.stop = () => { ambStop(); };
 g.step = dt => { if (!st) return; if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0) return; if (padTouch(p)) return; st.drag = { p, bx: st.bx }; };
+g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; if (padTouch(p) || instTouch(p)) return; st.drag = { p, bx: st.bx }; };
 g.move = p => { if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
 g.up = (p, sw) => { if (!st || !st.drag) return; st.drag = null; if (sw.dy > -50 || sw.vy > -250) return; const u = -sw.vy / G.H;
   throwBall(cl(6 + u * 2.3, 6.3, 11.65), Math.atan2(sw.vx, -sw.vy) * [.05, .08, .11][DIFF()], cl(sw.curve, -.4, .4) * 5); };
 g.flick = pk => flick(pk);
-g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })) };
+g.test = { get st() { return st; }, world: () => WD(), parts: () => P.length, fx: () => { st.t = 3.4; startFx(); }, throwBall, frames, padTouch, po: (x, y, z) => PO(x, y, z), cells: () => CELLS.map(q => ({ q, pts: cellPts(q) })), keys: () => instPts().map(q => ({ kind: q.kind, i: q.i, x: q.x, y: q.y, R: q.R })) };
 return g;
 })(G);
