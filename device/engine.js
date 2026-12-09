@@ -820,7 +820,7 @@ function beatNext() {
 /* Start (or switch to) one groove. Switching keeps the beat grid, so the change lands in time; with a loop, the tempo fits the loop. */
 /* Tempo (preview): a toggle beside the beat. Speeds are relative to each groove's own tempo, so salsa stays salsa, only slower. */
 const TEMPO = [['Normal', 1], ['Slow', .8], ['Slower', .65], ['Half', .5], ['Fast', 1.15]];
-const tf = () => (TEMPO[S.tempo || 0] || TEMPO[0])[1];
+const tf = () => { if (S.tfx === undefined) S.tfx = +store.get('tempox', 0) || 0; return S.tfx || (TEMPO[S.tempo || 0] || TEMPO[0])[1]; };   /* a speed picked on the slider wins over the steps */
 function tempoNext() {
   if (L.len) { toast('The tempo is locked to your loop. Clear the loop (Stop twice) to change it.', 3200); return; }
   S.tempo = ((S.tempo || 0) + 1) % TEMPO.length; store.set('tempo', S.tempo);

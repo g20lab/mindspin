@@ -861,6 +861,11 @@ function drawLatch(c) { if (!st || st.ph !== 'aim') return; for (const id in LAT
    Beside the lane, the grid's squares light up under the ball as it rolls. While you aim they are playable: on the left, the
    inner column switches the groove's drums, bass, chords and melody on and off, and the outer column plays drum hits; on the
    right, eight notes, always in key. Before anyone has found the music, only the left squares glow (the ball rack stands on the right); once found, the rack makes way for the notes. */
+/* the same four part icons as on the Neon Grid, so the beat's switches look alike everywhere: drums, bass, chords, tune */
+function partGlyph(c, i, cx, cy, s, col) { c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(1.5, s * .22); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+  if (i === 0) { c.arc(cx, cy, s, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .35, 0, TAU); c.fill(); } else if (i === 1) { for (let k = 0; k <= 12; k++) c.lineTo(cx - s * 1.2 + k * s * .2, cy + Math.sin(k * .9) * s * .7); c.stroke(); }
+  else if (i === 2) { [-1, 0, 1].forEach(k => { c.moveTo(cx - s, cy + k * s * .6); c.lineTo(cx + s, cy + k * s * .6); }); c.stroke(); } else { c.arc(cx - s * .35, cy + s * .55, s * .4, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + s * .05, cy + s * .55); c.lineTo(cx + s * .05, cy - s); c.lineTo(cx + s * .7, cy - s * .7); c.stroke(); }
+  c.restore(); }
 const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff6fb5', '#ffe14d', '#7dff6a'];
 const XS = [.95, 1.5, 2.6], ZS = [.8, 2, 3.4, 5, 7.4];   /* sized so each square is as big as the view allows */
 function cells() { const out = []; [-1, 1].forEach(s => { for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
@@ -897,16 +902,18 @@ const lowLive = () => !KM() && (G.look === 0 || G.look === 1) && st && st.ph ===
 function lowKeys() { const W = G.W, H = G.H, y0 = H * .64, y1 = H - 74, out = [], vp = [W / 2, H * .43 - 40];
   const mk = (x0, x1, a, b, kind, i, col) => { const s = (a - vp[1]) / (b - vp[1]), cx = (x0 + x1) / 2, w1 = x1 - x0, w0 = w1 * s, cx0 = vp[0] + (cx - vp[0]) * s;
     out.push({ kind, i, col, pts: [[cx0 - w0 / 2, a], [cx0 + w0 / 2, a], [cx + w1 / 2, b], [cx - w1 / 2, b]] }); };
-  const rh = (y1 - y0) / 4; for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) mk(W - 142 + k * 68, W - 142 + k * 68 + 62, y0 + r * rh, y0 + r * rh + rh - 6, 'hi', r * 2 + k, NOTEC[r * 2 + k]);
+  const rh = (y1 - y0) / 4; for (let r = 0; r < 4; r++) for (let k = 0; k < 2; k++) mk(W - 142 + k * 68, W - 142 + k * 68 + 62, y0 + r * rh, y0 + r * rh + rh - 6, 'hi', (3 - r) * 2 + k, NOTEC[(3 - r) * 2 + k]);
   const rh2 = (y1 - y0 - 40) / 2; for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) mk(8 + k * 68, 8 + k * 68 + 62, y0 + 40 + r * rh2, y0 + 40 + r * rh2 + rh2 - 6, 'bass', r * 2 + k, PADC[(r * 2 + k + 2) % 4]);
   /* in Motion the ball needs no finger, so the strip between the corners under it plays too: four chords */
   if (G.mode === 'motion') { const mx0 = 146, mw = (W - 292 - 6) / 2, my0 = y0 + 52, mh = (y1 - my0) / 2; for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) mk(mx0 + k * (mw + 6), mx0 + k * (mw + 6) + mw, my0 + r * mh, my0 + r * mh + mh - 6, 'mid', r * 2 + k, ['#ffe14d', '#ff8a3d', '#7dff6a', '#3ef3ff'][r * 2 + k]); }
   return out; }
 function lowTouch(p) { if (!lowLive() || (MUS.M.found && !MUS.M.on)) return false; const k = lowKeys().find(q => inPoly(p.x, p.y, q.pts)); if (!k) return false;
-  const cx = (k.pts[0][0] + k.pts[2][0]) / 2, cy = (k.pts[0][1] + k.pts[2][1]) / 2, BD = [0, -1, 2, 5];   /* bottom-left: bass, KICK, bass (the green's old note), bass */
-  if (k.kind === 'mid') { const st2 = [0, 3, 4, 5][k.i], v = G.look === 0 ? curSound().v : curSound().c; MUS.chord(st2, wDef(), v, 'm' + k.i, false, 0); keyLast('lm' + k.i, { kind: 'c', v, pat: 'x...x...x...x...', gain: .6 }, cx, cy, 30, k.col); }
-  else if (k.kind === 'bass' && BD[k.i] < 0) { MUS.hit(0, wDef(), KIT.k808 ? 'k808' : 'hk', 0, 'b' + k.i, 2.2); keyLast('kick', { kind: 'h', v: KIT.k808 ? 'k808' : 'hk', pat: 'x...x...x...x...', gain: 1.6 }, cx, cy, 30, k.col); }
-  else if (k.kind === 'bass') { MUS.hit(4 + BD[k.i], wDef(), 'sbass', -2, 'b' + k.i, 2); keyLast('lb' + k.i, { kind: 'n', v: 'sbass', pat: bassPat(BD[k.i]), oct: -2, gain: 1.6 }, cx, cy, 30, k.col); }
+  const cx = (k.pts[0][0] + k.pts[2][0]) / 2, cy = (k.pts[0][1] + k.pts[2][1]) / 2, BD = [-1, -2, 0, 2];   /* bottom-left: KICK, SNARE, then the bass: the chord's root and the next note up */
+  /* the middle four play whatever chord the music is on, four ways, so they always fit the notes on the right */
+  if (k.kind === 'mid') { const sp = [{}, { roll: true }, { bass: true }, { oct: 1 }][k.i], v = G.look === 0 ? curSound().v : curSound().c; MUS.chordHere(v, Object.assign({ gain: 1.2, fk: 'm' + k.i }, sp)); keyLast('lm' + k.i, { kind: 'c', v, oct: sp.oct || 0, pat: ['x...x...x...x...', 'x.......x.......', 'x..x..x...x.x...', '..x...x...x...x.'][k.i], gain: .6 }, cx, cy, 30, k.col); }
+  else if (k.kind === 'bass' && BD[k.i] === -2) { const cs = curSound(), v = (cs.d && cs.d[1]) || (KIT.asnare ? 'asnare' : 'clap'); MUS.hit(1, wDef(), v, 0, 'b' + k.i, 1.6); keyLast('snare', { kind: 'h', v, pat: '....x.......x...', gain: 1.1 }, cx, cy, 30, k.col); }
+  else if (k.kind === 'bass' && BD[k.i] < 0) { const kv = G.look === 0 && KIT.akick ? 'akick' : KIT.hk ? 'hk' : 'k808'; MUS.hit(0, wDef(), kv, 0, 'b' + k.i, 1.8); keyLast('kick', { kind: 'h', v: kv, pat: 'x...x...x...x...', gain: 1.3 }, cx, cy, 30, k.col); }
+  else if (k.kind === 'bass') { const v = KIT.upright ? 'upright' : 'sbass'; MUS.hit(4 + BD[k.i], wDef(), v, -1, 'b' + k.i, 1.5); keyLast('lb' + k.i, { kind: 'n', v, pat: bassPat(BD[k.i]), oct: -1, gain: 1.1 }, cx, cy, 30, k.col); }
   else { MUS.hit(4 + k.i, wDef(), curSound().v, 1, 'h' + k.i); keyLast('lh' + k.i, { kind: 'n', v: curSound().v, pat: arpPat(k.i), oct: 1, gain: .45 }, cx, cy, 30, k.col); } for (let n = 0; n < 8; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: k.col }); }
   buzz(8); return true; }
 function drawLow(c) { if (!lowLive() || (MUS.M.found && !MUS.M.on)) return; const found = MUS.M.found; c.save(); c.globalCompositeOperation = G.look === 0 ? 'source-over' : 'lighter';
@@ -935,11 +942,11 @@ function proBalls() { const out = []; [-1, 1].forEach((s2, side) => PRO_Z.forEac
 function proTouch(p) { if (!proLive() || (MUS.M.found && !MUS.M.on)) return false; const cs = curSound(), IW = IWORLD[0];
   let q = null, best = 1e9; proBalls().forEach(k => { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d < k.r + 10 && d < best) { best = d; q = k; } });
   let cx, cy, col;
-  if (q) { cx = q.x; cy = q.y; col = q.col; if (q.side === 0) { const v = KIT.upright ? 'upright' : cs.lo; MUS.hit(4 + q.i, IW.def, v, -1, q.id, 1.6); keyLast(q.id, { kind: 'n', v, pat: bassPat(q.i), oct: -1, gain: 1.1 }, cx, cy, q.r, col); }
+  if (q) { cx = q.x; cy = q.y; col = q.col; if (q.side === 0) { const v = KIT.upright ? 'upright' : cs.lo; MUS.hit(4 + q.i, IW.def, v, -1, q.id, 1.25); keyLast(q.id, { kind: 'n', v, pat: bassPat(q.i), oct: -1, gain: .8 }, cx, cy, q.r, col); }
     else { MUS.hit(4 + q.i, IW.def, cs.v, 1, q.id, 1.25); keyLast(q.id, { kind: 'n', v: cs.v, pat: arpPat(q.i), oct: 1, gain: .55 }, cx, cy, q.r, col); } }
   else { let c2 = null, bd = 10; for (const k of PRO_CELLS) { if (!seen(k.z1 - .05)) continue; const pts = proCellPts(k); if (inPoly(p.x, p.y, pts)) { c2 = k; break; } const d = edgeD(p.x, p.y, pts); if (d < bd) { bd = d; c2 = k; } }
     if (!c2) return false; const m = proCellPts(c2); cx = (m[0][0] + m[2][0]) / 2; cy = (m[0][1] + m[2][1]) / 2; col = c2.col;
-    if (c2.kind === 'chd') { MUS.chord(c2.i % 7, IW.def, cs.v, 'pq' + c2.i, c2.i >= 4, c2.i === 7 ? 1 : 0); keyLast('pq' + c2.i, { kind: 'c', v: cs.v, pat: c2.i >= 4 ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .6 }, cx, cy, 24, col); }
+    if (c2.kind === 'chd') { MUS.chordHere(cs.v, Object.assign({ gain: 1.2, fk: 'pq' + c2.i }, [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }, { oct: 1, bass: true }, { roll: true, oct: -1 }][c2.i])); keyLast('pq' + c2.i, { kind: 'c', v: cs.v, pat: c2.i >= 4 ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .6 }, cx, cy, 24, col); }
     else { MUS.hit(4 + c2.i, IW.def, cs.v, 0, 'pt' + c2.i, 1.2); keyLast('pt' + c2.i, { kind: 'n', v: cs.v, pat: arpPat(c2.i), gain: .5 }, cx, cy, 24, col); } }
   for (let n = 0; n < 9; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col }); }
   buzz(8); return true; }
@@ -1024,7 +1031,8 @@ function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'rol
   if (st.ph === 'aim' && (!found || on)) CELLS.forEach((q, n) => { if (!seen(q.z0) || (!found && q.kind === 'note')) return; const pts = cellPts(q), fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i));
     let a = !found ? .07 + .07 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : q.kind === 'layer' ? (MUS.layerOn(q.i) ? .42 + .12 * Math.sin(G.t * 6) : .1) : .12; a = Math.min(.9, a + fl * .7);
     c.fillStyle = q.col; c.globalAlpha = a; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
-    if (found) { c.globalAlpha = Math.min(1, a + .25); c.strokeStyle = q.col; c.lineWidth = 1.5; c.stroke(); } });
+    if (found) { c.globalAlpha = Math.min(1, a + .25); c.strokeStyle = q.col; c.lineWidth = 1.5; c.stroke(); }
+    if (q.kind === 'layer') { const cx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, cy = (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) / 4, sz = Math.min(Math.abs(pts[2][1] - pts[0][1]) * .28, 14); if (sz > 3) { c.globalAlpha = .95; partGlyph(c, q.i, cx, cy, sz, MUS.layerOn(q.i) ? '#ffffff' : q.col); } } });
   c.restore(); }
 
 /* ---------- the instrument in the other five worlds ----------
@@ -1085,7 +1093,7 @@ const IDRAW = [
       const sh = q.kind === 'drum' ? ['#cfd5dd', '#8a929c'] : q.kind === 'note' ? ['#e6b56a', '#9a6a2a'] : ['#2f3540', '#191d24'];
       const g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, sh[1]); g.addColorStop(.45, sh[0]); g.addColorStop(1, sh[1]); c.fillStyle = g;
       c.beginPath(); c.moveTo(-R, R * .35); c.quadraticCurveTo(-R * .9, -R * .55, 0, -R * .62); c.quadraticCurveTo(R * .9, -R * .55, R, R * .35); c.closePath(); c.fill();
-      if (q.kind === 'layer') { c.fillStyle = q.col; c.globalAlpha = q.lit ? 1 : .75; c.fillRect(-R * .92, R * .05, R * 1.84, R * .16); c.globalAlpha = 1; }
+      if (q.kind === 'layer') { c.fillStyle = q.col; c.globalAlpha = q.lit ? 1 : .75; c.fillRect(-R * .92, R * .05, R * 1.84, R * .16); c.globalAlpha = 1; partGlyph(c, q.i, 0, R * 1.25, R * .38, q.lit ? q.col : shade(q.col, .75)); }
       c.fillStyle = on ? '#fffaf0' : '#fff1cf'; c.beginPath(); c.ellipse(0, R * .36, R * .82, R * .22, 0, 0, TAU); c.fill(); } },
   null,
   /* 2 · Jungle: orchids on vines switch the parts (they open and glow when on); hollow gourds are the drums */

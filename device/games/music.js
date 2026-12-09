@@ -10,11 +10,11 @@ const MUS = (() => {
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
   /* ---- saving and bringing back a whole piece of music: the beat and which of its parts play, the riffs and held keys,
      the loop, and the mix. A keyboard in Neon Grid keeps one of these, so its music is there when you come back. ---- */
-  function snapshot() { return { groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
+  function snapshot() { return { groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, tempox: S.tfx || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
     riffs: Object.fromEntries(Object.entries(RF.on).map(([k, r]) => [k, Object.assign({}, r, { hitAt: 0 })])), loop: LP.len ? { ev: LP.ev.map(e => ({ v: e.v, m: e.m, g: e.g, t: e.t })), len: LP.len } : null, vol: Object.assign({}, VOL) }; }
   function restore(sn, def) { stop(); lpClear(); rfStop(); if (!sn) { beatVol(); ui(); return; } audioInit();
     Object.keys(sn.vol || {}).forEach(k => setVol(k, sn.vol[k]));
-    if (sn.groove) store.set('mus_groove', sn.groove); if (sn.tempo != null) { S.tempo = sn.tempo; store.set('tempo', sn.tempo); }
+    if (sn.groove) store.set('mus_groove', sn.groove); if (sn.tempo != null) { S.tempo = sn.tempo; store.set('tempo', sn.tempo); S.tfx = sn.tempox || 0; store.set('tempox', S.tfx); }
     const needClock = sn.beat || Object.keys(sn.riffs || {}).length || (sn.loop && sn.loop.len);
     if (needClock && AC) { begin(sn.groove || def); LAY.forEach(k => { BMUTE[k] = sn.beat ? !!(sn.mute || {})[k] : true; }); }
     if (sn.riffs && AC) { RF.on = Object.fromEntries(Object.entries(sn.riffs).map(([k, r]) => [k, Object.assign({}, r)])); RF.from = AC.currentTime + .05; if (Object.keys(RF.on).length && !RF.timer) RF.timer = setInterval(rfTick, 25); }
@@ -58,20 +58,22 @@ const MUS = (() => {
   /* ---- the mixer: every section of the music has its own volume, 0 to 10 with 5 as normal and 10 twice as loud ----
      beat: the groove's parts · drums, notes, chords: the keys you play · riffs: the parts that keep going (and held keys) ·
      loop: the loop pedal's playback · all: everything at once. Each has its own channel, so a level moves smoothly. */
-  const MIXK = [['all', 'Everything'], ['beat', 'Beat'], ['bass', 'Beat bass'], ['drums', 'Drums'], ['notes', 'Notes'], ['chords', 'Chords'], ['riffs', 'Riffs'], ['loop', 'Loop']];
+  const MIXK = [['all', 'Everything'], ['beat', 'Beat'], ['bass', 'Bass'], ['drums', 'Drums'], ['notes', 'Notes'], ['chords', 'Chords'], ['riffs', 'Riffs'], ['loop', 'Loop']];
   const VOL = Object.assign({ all: 5, bass: 5, beat: 5, drums: 5, notes: 5, chords: 5, riffs: 5, loop: 5 }, store.get('mus_mix', null) || {});
   const BUS = {}; let ALLB = null;
   const vv = k => Math.pow((VOL[k] == null ? 5 : VOL[k]) / 5, 1.5);   /* 5 is normal, 10 nearly three times as loud */
   function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .2; ALLB.connect(lim); lim.connect(OUT || AC.destination); }   /* a limiter: loud mixes stay clean */
     if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k); BUS[k].connect(ALLB); } return BUS[k]; }
-  function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 1.35 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
+  function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 1.05 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
   function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') : 1, AC.currentTime, .03); } catch (e) {} }
   function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k), AC.currentTime, .03); beatVol(); }
   /* how loud each voice really is differs fifty times over (measured: a chip note against an 808), so every voice is
      levelled to the same loudness before the mixer, never past the point where it would clip */
   const NORM = {"chipL": 4.0, "organ": 4.0, "lead": 3.52, "pad": 2.72, "stab": 2.65, "arp": 2.55, "acid": 2.37, "oud": 2.01, "tri": 1.89, "tumbi": 1.87, "oct": 1.57, "strings": 1.36, "sbass": 1.3, "piano": 1.2, "reed": 0.88, "rhodes": 0.83, "marim": 0.81, "upright": 0.64, "bell": 0.63, "steel": 0.6, "kal": 0.58, "sub": 0.51, "logd": 0.39, "wob": 0.37, "reese": 0.35, "b808": 0.35};
   const nrm = v => NORM[v] || 1;
-  function play(v, m, gain, at, cat = 'notes') { gain *= nrm(v); try { AT0 = at; GM = gain; DEST = bus(cat); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
+  const BASSV = new Set(['sbass', 'upright', 'b808', 'sub', 'pluckB', 'reese', 'wob', 'bass', 'fbass', 'dbass', 'mbass']);
+  /* every low note, from any key or riff, follows the Bass slider, not only the beat's bassline */
+  function play(v, m, gain, at, cat = 'notes') { gain *= nrm(v); if (BASSV.has(v) || (typeof m === 'number' && m < 45)) gain *= vv('bass'); try { AT0 = at; GM = gain; DEST = bus(cat); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
 
   /* ---- the loop pedal: record what you play on the scenery, then it keeps playing while you add more on top ----
      Tap: arm (recording starts at your first sound) → tap again to close the loop, which then plays → tap to record over it
@@ -126,7 +128,8 @@ const MUS = (() => {
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }
   function setOn(v) { M.on = v; store.set('mus_on', v); if (!v) { stop(); rfStop(); clearInterval(LP.timer); LP.timer = 0; } else if (LP.len && !LP.timer) lpRun(AC.currentTime + .05); ui(); }
   function setGroove(id) { store.set('mus_groove', id); if (B.on && M.mine) { const i = STYLES.findIndex(s => s.id === id); if (i >= 0) beatPick(i); } ui(); }
-  function setTempo(i) { S.tempo = i; store.set('tempo', i); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } ui(); }
+  function setSpeed(x) { S.tfx = cl(x, .4, 1.6); store.set('tempox', S.tfx); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } }
+  function setTempo(i) { S.tfx = 0; store.set('tempox', 0); S.tempo = i; store.set('tempo', i); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } ui(); }
   /* the music switch in the game's top bar: hidden until the instrument is found */
   function ui(sparkle) { const el = typeof G !== 'undefined' && G.el, b = el && el.querySelector('#gxmu'); if (!b) return;
     const has = !!(G.cur && G.cur.music);   /* only games with a hidden instrument show the music buttons */
@@ -137,7 +140,8 @@ const MUS = (() => {
     const sh = el.querySelector('#gxms'); if (sh && M.sheet) sheet(); }
   /* the groove picker: every style, grouped by family, and the tempo steps */
   function sheet() { const el = G.el; let sh = el.querySelector('#gxms'); if (!sh) { sh = document.createElement('div'); sh.id = 'gxms'; el.appendChild(sh);
-      sh.addEventListener('input', e => { const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
+      sh.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.spd) { setSpeed(+e.target.value / 100); const b = e.target.parentNode.querySelector('b'); if (b) b.textContent = Math.round(GS().bpm * tf()); sh.querySelectorAll('[data-gt]').forEach(x => x.classList.remove('on')); return; }
+        const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
       sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
         if (sd) { G.cur.setSound(+sd.dataset.gsd); return sheet(); }
         const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); G.cur.panelRows()[ri].set(i); return sheet(); }
@@ -149,7 +153,8 @@ const MUS = (() => {
     const snd = G.cur && G.cur.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${G.cur.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === G.cur.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
     const mix = `<h4 class="gxmss">Mix <button class="gxmixr" data-mixr="1">Reset</button></h4><div class="gxmix">${MIXK.map(([k, n]) => `<label class="${k === 'all' ? 'all' : ''}"><span>${n}</span><input type="range" min="0" max="10" step="1" value="${VOL[k]}" data-mix="${k}" aria-label="${n} volume"><b>${VOL[k]}</b></label>`).join('')}</div>`;
     sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${mix}${snd}${extra}<h4 class="gxmss">Beat</h4>
-      <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
+      <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${!S.tfx && (S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
+      <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
   return { chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
