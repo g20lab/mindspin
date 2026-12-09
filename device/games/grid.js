@@ -63,7 +63,7 @@ const grid = (() => {
   const ok = v => v && KIT[v];
 
   /* ---- the four keyboards, each with its own saved music ---- */
-  const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'kag', n: 'Honeycomb', snd: 3 }, { id: 'cross', n: 'Crosses', snd: 1 }, { id: 'cube', n: 'Cubes', snd: 8 }];
+  const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'kag', n: 'Honeycomb', snd: 3 }, { id: 'cross', n: 'Crosses', snd: 1 }, { id: 'cube', n: 'Cubes', snd: 8 }, { id: 'floor', n: 'Floor', snd: 0 }];
   const kbI = () => cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1);
   const saved = () => store.get('grid_kbs', null) || {};
   const sndI = () => { const sv = saved()[KB[kbI()].id]; return cl(sv && sv.snd != null ? sv.snd : KB[kbI()].snd, 0, SOUNDS.length - 1); };
@@ -210,7 +210,21 @@ const grid = (() => {
         o.face = f; const sp = shrink(pts, .9), gx = sp.reduce((a, q) => a + q[0], 0) / 4, gy = sp.reduce((a, q) => a + q[1], 0) / 4; out.push(key(o, polyPath(sp), gx, gy, R * .32)); }); }
     return out; }
 
-  function build() { const id = KB[kbI()].id; cells = id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); }
+  /* Floor: the Neon bowling keyboard on its own, a floor of keys seen in perspective that runs away to the horizon, like a
+     synthesizer laid flat. Across, each key is the next note of the scale; each row further away starts two notes higher, so
+     neighbours always sound well together. The keys fanning out at the sides are chords; the far row holds the beat's parts */
+  function layFloor() { const out = [], R = 9, C = 8, bot = box.y + box.h, vy = box.y - box.h * .55, zR = (bot - vy) / (box.y - vy), cx0 = box.x + box.w / 2, P = CTL();
+    const zs = []; for (let j = 0; j <= R; j++) zs.push(1 + j * (zR - 1) / R);
+    const Y = z => vy + (bot - vy) / z, X = (k, z) => cx0 + (box.x + k * box.w / C - cx0) / z;
+    for (let j = 0; j < R; j++) { const za = zs[j], zb = zs[j + 1], ya = Y(za), yb = Y(zb);
+      for (let k = -6; k < C + 6; k++) { const pts = [[X(k, za), ya], [X(k + 1, za), ya], [X(k + 1, zb), yb], [X(k, zb), yb]];
+        if (Math.max(pts[1][0], pts[2][0]) < box.x + 2 || Math.min(pts[0][0], pts[3][0]) > box.x + box.w - 2) continue;
+        let o; if (j === R - 1 && k >= 2 && k <= 5) o = Object.assign({}, P.parts[k - 2]);
+        else if (k < 0 || k >= C) { const m = ((k < 0 ? -k - 1 : k - C) + j) % 6; o = { kind: 'tri', i: CH[m], style: (k < 0 ? 'held' : 'roll'), oct: j > 5 ? 1 : 0, col: CHC[m] }; }
+        else { const n = Math.min(24, k + j * 2); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
+        const sp = shrink(pts, .9), gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2; out.push(key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42)); } }
+    return out; }
+  function build() { const id = KB[kbI()].id; cells = id === 'floor' ? layFloor() : id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); cells.forEach((q, n) => { q.uid = n; }); }
   function cellAt(p) { if (p.x < box.x - 2 || p.x > box.x + box.w + 2 || p.y < box.y - 2 || p.y > box.y + box.h + 2) return null; if (!HIT) HIT = document.createElement('canvas').getContext('2d'); for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
     let best = null, bd = 1e9; cells.forEach(q => { const d = Math.hypot(p.x - q.cx, p.y - q.cy); if (d < q.r * 1.15 && d < bd) { bd = d; best = q; } }); return best; }
 
@@ -218,7 +232,8 @@ const grid = (() => {
   const KBIC = ['<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     '<path d="M2 20 L8 8 L14 20 Z"/><path d="M8 8 L14 20 L20 8 Z"/>', '<path d="M12 3 L19 7 L19 15 L12 19 L5 15 L5 7 Z"/>',
     '<path d="M8 4 L12 4 L14 8 L12 12 L8 12 L6 8 Z"/><path d="M12 12 L14 8 L18 8 L20 12 L18 16 L14 16 Z"/><path d="M12 12 L14 16 L12 20 L8 20 L6 16 L8 12 Z"/>',
-    '<path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/>', '<path d="M12 3 L20 7.5 L12 12 L4 7.5 Z"/><path d="M4 7.5 V16.5 L12 21 V12"/><path d="M20 7.5 V16.5 L12 21"/>'];
+    '<path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/>', '<path d="M12 3 L20 7.5 L12 12 L4 7.5 Z"/><path d="M4 7.5 V16.5 L12 21 V12"/><path d="M20 7.5 V16.5 L12 21"/>',
+    '<path d="M8 5 H16 L21 20 H3 Z"/><path d="M5.5 12 H18.5"/><path d="M10.7 5 L9 20 M13.3 5 L15 20"/>'];
   function bar() { if (!G.el) return; let el = G.el.querySelector('#gxkb'); if (!el) { el = document.createElement('div'); el.id = 'gxkb'; G.el.appendChild(el); let hold = 0, held = false;
       ['pointerdown', 'pointerup', 'touchstart'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
       el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-kb]'); held = false; clearTimeout(hold); if (b && +b.dataset.kb === kbI()) hold = setTimeout(() => { held = true; clearKb(); }, 900); });
@@ -256,7 +271,7 @@ const grid = (() => {
     if (sub === 'prev' || sub === 'next') { const nx = STYLES[(i + (sub === 'next' ? 1 : STYLES.length - 1)) % STYLES.length]; MUS.setGroove(nx.id); st.tpMsg = { t: 1.6, s: nx.n }; }
     else if (sub === 'play') { const any = [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)); if (any) [0, 1, 2, 3].forEach(k => { if (MUS.layerOn(k)) MUS.layer(k, cur); }); else { MUS.layer(0, cur); MUS.layer(1, cur); } }
     else { const ORDER = [3, 2, 1, 0, 4], at = ORDER.indexOf(S.tempo || 0), to = sub === 'tempo' ? 0 : ORDER[cl(at + (sub === 'fast' ? 1 : -1), 0, ORDER.length - 1)]; MUS.setTempo(to); st.tpMsg = { t: 1.2, s: TEMPO[to][0] }; } }
-  const latchId = q => 'glt' + q.kind + q.i + (q.kind === 'tri' ? q.style + q.oct : '');
+  const latchId = q => 'glt' + q.uid + q.kind + q.i + (q.kind === 'tri' ? q.style + q.oct : '');   /* every key keeps going on its own, even where the same note or chord appears on several keys */
   function latch(q) { const sp = specOf(q); if (!sp || !ok(sp.v)) return; const on = MUS.riff(latchId(q), DEF, sp); buzz(on ? [10, 40, 10] : 20); spark(q, 16); st.dirty = true; }
   const isRiff = q => q.kind === 'rl' || q.kind === 'rt' || q.kind === 'rx';
   const isOn = q => q.kind === 'tp' ? q.sub === 'play' && [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)) : q.kind === 'part' ? MUS.live() && MUS.layerOn(q.i) : isRiff(q) ? MUS.riffOn('gr' + q.kind + q.i) : MUS.riffOn(latchId(q));

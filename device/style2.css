@@ -595,7 +595,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 /* Neon Grid's keyboard buttons along the bottom; a dot means that keyboard has music saved */
 #gx #gxkb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;display:flex;gap:4px;padding:5px;border-radius:26px;background:rgba(10,3,34,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #gx #gxkb[hidden]{display:none}
-#gx #gxkb button{position:relative;width:50px;height:44px;border:0;border-radius:22px;background:transparent;color:#cfc6ff;display:grid;place-items:center;padding:0}
+#gx #gxkb button{position:relative;width:46px;height:44px;border:0;border-radius:22px;background:transparent;color:#cfc6ff;display:grid;place-items:center;padding:0}
 #gx #gxkb button.on{background:#ff3df0;color:#fff;box-shadow:0 0 14px rgba(255,61,240,.6)}
 #gx #gxkb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #gx #gxkb i{position:absolute;top:6px;right:10px;width:6px;height:6px;border-radius:50%;background:#7dff6a;box-shadow:0 0 6px #7dff6a}
