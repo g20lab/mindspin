@@ -319,6 +319,7 @@ const grid = (() => {
   g.sounds = () => SOUNDS.map(o => o.n);
   g.sound = () => sndI();
   g.setSound = i => setSnd(i);
+  g.preview = () => { const s = cs(); MUS.preview(DEF, s.v, s.c); };
   g.lay = () => lay();
   g.start = () => { if (SIMON()) { st = { P: [], rip: [], played: 0, flash: 0, oct: 0, mix: null }; lay(); MUS.quit(); smStart(); bar(); return; }
     sm = null; st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build();

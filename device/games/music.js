@@ -135,6 +135,8 @@ const MUS = (() => {
     M.flash.solo = 1; }
   /* a rising run from one note of the scale, a little louder at every step, like a crescendo; d is the scale step (five to
      an octave), steps the shape of the run */
+  /* a taste of a sound: a short climb in its tune voice, then its chord, so the panel can let you hear a pack before you play */
+  function preview(def, v, c) { discover(); M.on = true; rise(0, 0, v, [0, 1, 2, 4, 3, 5], def, 'pv'); setTimeout(() => { try { chordHere(c || v, { roll: true, gain: 1 }); } catch (e) {} }, 700); }
   function rise(d, oct, voice, steps, def, fk) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
       dt = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .005, v = voice && KIT[voice] ? voice : 'lead';
     steps.forEach((k, i) => { const at = t0 + i * dt, c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, x = d + k, m = c.root + 12 + sc[((x % 5) + 5) % 5] + 12 * (Math.floor(x / 5) + oct);
@@ -167,7 +169,7 @@ const MUS = (() => {
       sh.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.spd) { setSpeed(+e.target.value / 100); const b = e.target.parentNode.querySelector('b'); if (b) b.textContent = Math.round(GS().bpm * tf()); sh.querySelectorAll('[data-gt]').forEach(x => x.classList.remove('on')); return; }
         const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
       sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
-        if (sd) { G.cur.setSound(+sd.dataset.gsd); return sheet(); }
+        if (sd) { G.cur.setSound(+sd.dataset.gsd); if (G.cur.preview) G.cur.preview(); return sheet(); }   /* picking a sound plays a taste of it straight away, right here in the panel */
         const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); G.cur.panelRows()[ri].set(i); return sheet(); }
         if (e.target.closest('[data-mixr]')) { MIXK.forEach(([k]) => setVol(k, 5)); return sheet(); }
         if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; beatVol(); }   /* picking a beat always brings in its drums and bass, so it is a beat, even if they were switched off */
@@ -181,5 +183,5 @@ const MUS = (() => {
       <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

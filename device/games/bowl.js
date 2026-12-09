@@ -1046,11 +1046,11 @@ const PRO_RISE = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 1, 3, 2
    Four lanes of balls run down each side of the alley to the back wall, every ball a key; the strips along the lane are cut
    into segments you slide a finger along; the side walls carry panels; track lights cross the ceiling, each bar a rolled chord
    and each spot on it a note. All of it follows the sound pack picked in the music panel. */
-const PRO_ROWS = [.86, 1.24, 1.62, 2.0], PRO_BZ = (() => { const z = []; for (let v = -.9; v < 17.6; v += .62) z.push(+v.toFixed(2)); return z; })();
+const PRO_ROWS = [.86, 1.24, 1.62, 2.0], PRO_BZ = (() => { const z = []; let step = .6; for (let v = -.9; v < 17.6; v += step, step *= 1.13) z.push(+v.toFixed(2)); return z; })();   /* spaced wider the further back, so they stay apart on screen */
 const PRO_KIND = [['bass', 'loop', 'chord', 'loop2'], ['hi', 'rise', 'arp', 'roll']];   /* left side, right side; row 0 is the ball return */
 const PRO_TRACK = [2.2, 3.8, 5.6, 7.8, 10.4, 13.6], PRO_TY = 2.7, PRO_SPOTS = 6, PRO_WALL = 2.55, PRO_GSEG = 1.1;
 const PROC = ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#457b9d', '#6a4c93', '#ff6fb5', '#3d5a80'];
-function proBalls() { const out = []; [-1, 1].forEach((s2, side) => PRO_ROWS.forEach((x, row) => PRO_BZ.forEach((z, j) => { if (!seen(z - .1)) return; const p = PO(s2 * x, (row ? .02 : PRO_H) + BR * .85, z);
+function proBalls() { const out = []; [-1, 1].forEach((s2, side) => PRO_ROWS.forEach((x, row) => PRO_BZ.forEach((z, j) => { if (!seen(z - .1)) return; const p = PO(s2 * x, (row ? .02 : PRO_H) + BR * .85, z); if (p[2] * BR < 5) return;   /* too small to pick: left out */
   out.push({ t: 'ball', side, s: s2, row, j, z, x: p[0], y: p[1], r: Math.max(2.5, p[2] * BR), id: 'pb' + side + row + '_' + j, kind: PRO_KIND[side][row], col: PROC[(j + row * 3 + side * 5) % 8] }); }))); return out; }
 const proGut = () => { const out = []; [-1, 1].forEach((s2, side) => { for (let k = 0; k * PRO_GSEG < 18; k++) { const z0 = k * PRO_GSEG + .05, z1 = (k + 1) * PRO_GSEG - .05; if (!seen(z0)) continue; const xa = s2 * LW, xb = s2 * (LW + .14);
   out.push({ t: 'gut', side, j: k, z: z0, id: 'pg' + side + '_' + k, col: PROC[(k * 3 + side) % 8], pts: [[xa, .004, z0], [xb, .004, z0], [xb, .004, z1], [xa, .004, z1]].map(q => PO(q[0], q[1], q[2])) }); } }); return out; };
@@ -1322,6 +1322,7 @@ g.worlds = () => WNAMES[KM() ? 1 : 0];
 g.sounds = () => SOUNDS[wk()].map(o => o.n);
 g.sound = () => sndI();
 g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, SOUNDS[wk()].length - 1));
+g.preview = () => { const cs = curSound(); MUS.preview(wDef(), cs.v, cs.c); };
 g.world = () => LOOK();
 /* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
 g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
