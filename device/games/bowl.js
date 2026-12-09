@@ -816,9 +816,40 @@ function monitor(c) {
   c.font = `700 8px ${G.font}`; c.fillStyle = S.dim; c.fillText(st.spd ? Math.round(st.spd * 2.237) + ' mph' : ['Easy', 'Normal', 'Hard'][G.diff], tx + TB / 2, fy + fh - 7);
   if (S.glow) { c.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = iy; yy < iy + ih; yy += 3) c.fillRect(ix, yy, iw, 1); }
   c.fillStyle = S.toy ? 'rgba(255,255,255,.25)' : 'rgba(255,255,255,.05)'; c.beginPath(); c.moveTo(ix, iy); c.lineTo(ix + iw * .45, iy); c.lineTo(ix + iw * .3, iy + ih); c.lineTo(ix, iy + ih); c.fill(); c.restore(); }
+/* ---------- the strip along the top (grown-up worlds) ----------
+   Where the scoreboard used to sit: the beat's four parts (drums, bass, chords, tune) as switches, a solo, a crash, and the
+   score. The scoreboard comes down by itself while a ball is rolling, and the score button shows it until tapped again. */
+const TOPK = [{ k: 'part', i: 0, n: 'Drums' }, { k: 'part', i: 1, n: 'Bass' }, { k: 'part', i: 2, n: 'Chords' }, { k: 'part', i: 3, n: 'Tune' }, { k: 'solo', n: 'Solo', col: '#ffe14d' }, { k: 'crash', n: 'Crash', col: '#ffffff' }, { k: 'score', n: 'Score' }];
+function topKeys() { const x0 = 8, w = G.W - 16, y0 = G.hudY - 2, h = 58, gp = 5, sw = 50, bw = (w - sw - gp * (TOPK.length - 1)) / (TOPK.length - 1);
+  return TOPK.map((t, n) => Object.assign({}, t, { x: x0 + n * (bw + gp), y: y0, w: t.k === 'score' ? sw : bw, h, col: t.col || (t.k === 'part' ? PADC[t.i] : '#cfd5dd') })); }
+function topIcon(c, t, cx, cy, s, col) { c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+  if (t.k === 'part' && t.i === 0) { c.ellipse(cx, cy - s * .45, s, s * .35, 0, 0, TAU); c.moveTo(cx - s, cy - s * .45); c.lineTo(cx - s, cy + s * .45); c.ellipse(cx, cy + s * .45, s, s * .35, 0, Math.PI, 0, true); c.lineTo(cx + s, cy - s * .45); c.stroke(); }   /* a drum */
+  else if (t.k === 'part' && t.i === 1) { c.arc(cx, cy, s, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .45, 0, TAU); c.fill(); }   /* a speaker: the low end */
+  else if (t.k === 'part' && t.i === 2) { [-1, 0, 1].forEach(k => { c.beginPath(); c.ellipse(cx - k * s * .25, cy - k * s * .6, s * .38, s * .28, -.3, 0, TAU); c.fill(); }); }   /* three notes stacked: a chord */
+  else if (t.k === 'part' && t.i === 3) { c.ellipse(cx - s * .35, cy + s * .55, s * .42, s * .32, -.3, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + s * .05, cy + s * .5); c.lineTo(cx + s * .05, cy - s); c.quadraticCurveTo(cx + s * .4, cy - s * .5, cx + s * .8, cy - s * .55); c.stroke(); }   /* one note: the tune */
+  else if (t.k === 'solo') { for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; c.moveTo(cx + Math.cos(a) * s * .5, cy + Math.sin(a) * s * .5); c.lineTo(cx + Math.cos(a) * s, cy + Math.sin(a) * s); } c.stroke(); c.beginPath(); c.arc(cx, cy, s * .32, 0, TAU); c.fill(); }
+  else if (t.k === 'crash') { c.ellipse(cx, cy - s * .2, s * 1.1, s * .3, -.15, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(cx, cy - s * .2); c.lineTo(cx, cy + s); c.stroke(); }
+  c.restore(); }
+function topStrip(c) { const S = SB[G.look], found = MUS.M.found, off = found && !MUS.M.on, F = frames(st.rolls); let tot = 0; F.forEach(f => { if (f.s != null) tot = f.s; });
+  topKeys().forEach(t => { const on = t.k === 'part' && MUS.live() && MUS.layerOn(t.i), fl = t.k === 'part' ? MUS.flash('l' + t.i) : t.k === 'solo' ? MUS.flash('tsolo') : t.k === 'crash' ? MUS.flash('tcr') : 0;
+    c.save(); c.globalAlpha = off && t.k !== 'score' ? .4 : 1; c.fillStyle = on ? t.col : S.bez; c.shadowColor = on || fl ? t.col : 'rgba(0,0,0,.3)'; c.shadowBlur = on ? 14 : 6 + fl * 14; rr(c, t.x, t.y, t.w, t.h, 12); c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = on ? '#fff' : t.k === 'score' ? S.bez2 : t.col; c.lineWidth = on ? 2 : 1.5; c.stroke();
+    if (fl > .02) { c.globalAlpha = fl * .5; c.fillStyle = t.col; rr(c, t.x, t.y, t.w, t.h, 12); c.fill(); c.globalAlpha = 1; }
+    const ink = on ? '#14101f' : t.k === 'score' ? S.ink : t.col; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (t.k === 'score') { c.font = `800 18px ${G.font}`; c.fillStyle = S.tot; c.fillText(String(tot), t.x + t.w / 2, t.y + t.h * .42); }
+    else topIcon(c, t, t.x + t.w / 2, t.y + t.h * .4, Math.min(11, t.w * .2), ink);
+    c.font = `800 10px ${G.font}`; c.fillStyle = on ? '#14101f' : t.k === 'score' ? S.dim : S.ink; c.fillText(t.n, t.x + t.w / 2, t.y + t.h - 11); c.restore(); }); }
+function topTouch(p) { if (G.kids || !st || st.ph !== 'aim') return false; if (st.sbOn) { const y0 = G.hudY - 2; if (p.y >= y0 && p.y <= y0 + 62) { st.sbOn = false; buzz(6); return true; } return false; }
+  const t = topKeys().find(q => p.x >= q.x - 2 && p.x <= q.x + q.w + 2 && p.y >= q.y - 4 && p.y <= q.y + q.h + 4); if (!t) return false;
+  if (t.k === 'score') { st.sbOn = true; buzz(6); return true; }
+  if (MUS.M.found && !MUS.M.on) return true; const cs = curSound();
+  if (t.k === 'part') MUS.layer(t.i, wDef());
+  else if (t.k === 'solo') MUS.solo('flare', 0, wDef(), cs.a), MUS.M.flash.tsolo = 1;
+  else { MUS.hit(0, wDef(), KIT.crash ? 'crash' : 'open', 0, 'tcr', 1.4); MUS.hit(0, wDef(), KIT.hk ? 'hk' : 'akick', 0, 'tck', 1.4); }
+  buzz(8); return true; }
 function hud(c) { const w = WD(), H = w.hud, F = frames(st.rolls), n = NF(), y0 = G.hudY;
   if (G.kids) return kidsSign(c);
-  if (!G.kids) return monitor(c);
+  if (!G.kids) { if (st.sbOn || st.ph !== 'aim') monitor(c); else topStrip(c); return; }
   deck(c); const bw = (G.W - 16) / n, bh = 46;
   F.forEach((fr, i) => { const x = 8 + i * bw, pp = st.pop[i] || 0; c.save(); c.translate(x + bw / 2, y0 + bh / 2); c.scale(1 + pp * .18, 1 + pp * .18); c.translate(-(x + bw / 2), -(y0 + bh / 2));
     c.fillStyle = i === st.frame && !G.panel ? H.cur : H.box; rr(c, x + 1.5, y0, bw - 3, bh, w.lane.toy ? 9 : 7); c.fill(); if (H.ol) { c.strokeStyle = H.ol; c.lineWidth = 2; c.stroke(); } else if (H.glow && i === st.frame) { c.strokeStyle = H.glow; c.lineWidth = 1.5; c.stroke(); }
@@ -870,8 +901,8 @@ const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], NOTEC = ['#3ef3ff', '
 const XS = [.95, 1.5, 2.6], ZS = [.8, 2, 3.4, 5, 7.4];   /* sized so each square is as big as the view allows */
 function cells() { const out = []; [-1, 1].forEach(s => { for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
   if (c === 1 && r < 2) continue;   /* the outer squares nearest the camera fall off the screen edge, so they are left out */
-    const x0 = s * XS[c], x1 = s * XS[c + 1], kind = s < 0 ? (c === 0 ? 'layer' : 'drum') : 'note', i = s < 0 ? r : (c === 0 ? r : 2 + r);
-  out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZS[r], z1: ZS[r + 1], kind, i, col: kind === 'layer' ? PADC[r] : kind === 'drum' ? PADC[(r + 1) % 4] : NOTEC[i] }); } });
+    const x0 = s * XS[c], x1 = s * XS[c + 1], kind = s < 0 ? (c === 0 ? 'lo' : 'drum') : 'note', i = s < 0 ? r : (c === 0 ? r : 2 + r);
+  out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZS[r], z1: ZS[r + 1], kind, i, col: kind === 'lo' ? NOTEC[(r + 5) % NOTEC.length] : kind === 'layer' ? PADC[r] : kind === 'drum' ? PADC[(r + 1) % 4] : NOTEC[i] }); } });
   /* a strip of squares right along each edge of the lane, down towards the pins: chords on the left, the tune on the right */
   const ZE = [.8, 2, 3.4, 5, 7.4, 10.2]; [-1, 1].forEach(s => { for (let r = 0; r < ZE.length - 1; r++) { const x0 = s * .69, x1 = s * .925;
     out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZE[r], z1: ZE[r + 1], kind: s < 0 ? 'perc' : 'hi', i: r, col: s < 0 ? ['#ff9f43', '#ffe14d', '#7dff6a', '#3ef3ff', '#ff3df0', '#c86bff'][r] : ['#ffffff', '#c6f0ff', '#ffd6f5', '#fff3b0', '#d6ffd0', '#e0d6ff'][r] }); } });
@@ -892,6 +923,7 @@ function padTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return fal
     const cs = curSound(), m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2;
     if (q.kind === 'perc') { const sp = EDGEC[q.i]; MUS.chordHere(cs.c, Object.assign({ gain: 1.4, fk: 'pc' + q.i }, sp)); keyLast('pc' + q.i, { kind: 'c', v: cs.c, oct: sp.oct || 0, pat: EDGEP[q.i], gain: .7 }, cx, cy, 20, q.col); }
     else if (q.kind === 'hi') { MUS.hit(4 + q.i, 'synthwave', cs.v, 1, 'ph' + q.i, 1.3); keyLast('ph' + q.i, { kind: 'n', v: cs.v, pat: arpPat(q.i), oct: 1, gain: .55 }, cx, cy, 20, q.col); }
+    else if (q.kind === 'lo') { MUS.hit(4 + q.i, 'synthwave', cs.v, -1, 'pl' + q.i, 1.3); keyLast('pl' + q.i, { kind: 'n', v: cs.v, pat: arpPat(q.i), oct: -1, gain: .55 }, cx, cy, 24, q.col); }
     else if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? cs.v : cs.d && cs.d[q.i]);
     if (q.kind === 'drum') keyLast('gd' + q.i, { kind: 'h', v: (cs.d && cs.d[q.i]) || ['hk', 'ds', 'chh', 'clap'][q.i], pat: DRUMPAT[q.i], gain: .8 }, cx, cy, 24, q.col); else if (q.kind === 'note') keyLast('gn' + q.i, { kind: 'n', v: cs.v, pat: arpPat(q.i), gain: .5 }, cx, cy, 24, q.col); for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
     buzz(8); return true; }
@@ -1028,7 +1060,7 @@ function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'rol
   c.save(); c.globalCompositeOperation = 'lighter';
   if (roll || st.ph === 'sweep') { const bz = b ? b.z : LZ; [-1, 1].forEach(s => { const xs = [.95, 1.4, 2, 2.8, 3.9]; for (let z = 0; z < LZ + 1; z += 1.5) { if (!seen(z)) continue; const gl = Math.max(0, 1 - Math.abs(z + .75 - bz) / 2.2) * (roll ? 1 : .4); if (gl < .03) continue;
       for (let k = 0; k < xs.length - 1; k++) { const pts = [[s * xs[k], 0, z], [s * xs[k + 1], 0, z], [s * xs[k + 1], 0, z + 1.5], [s * xs[k], 0, z + 1.5]].map(p => PO(p[0], p[1], p[2])); c.fillStyle = (s < 0 ? 'rgba(62,243,255,' : 'rgba(255,61,240,') + (gl * (.5 - k * .1)).toFixed(3) + ')'; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); } } }); }
-  if (st.ph === 'aim' && (!found || on)) CELLS.forEach((q, n) => { if (!seen(q.z0) || (!found && q.kind === 'note')) return; const pts = cellPts(q), fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i));
+  if (st.ph === 'aim' && (!found || on)) CELLS.forEach((q, n) => { if (!seen(q.z0) || (!found && q.kind === 'note')) return; const pts = cellPts(q), fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'lo' ? 'pl' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i));
     let a = !found ? .07 + .07 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : q.kind === 'layer' ? (MUS.layerOn(q.i) ? .42 + .12 * Math.sin(G.t * 6) : .1) : .12; a = Math.min(.9, a + fl * .7);
     c.fillStyle = q.col; c.globalAlpha = a; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
     if (found) { c.globalAlpha = Math.min(1, a + .25); c.strokeStyle = q.col; c.lineWidth = 1.5; c.stroke(); }
@@ -1078,7 +1110,7 @@ function instTouch(p) { if (!instLive() || (MUS.M.found && !MUS.M.on)) return fa
   for (let k = 0; k < 10; k++) { const a = rnd(0, TAU), v = rnd(60, 170); P.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .55, L: .55, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
   buzz(8); return true; }
 function drawInst(c) { const k = (KM() ? 3 : 0) + G.look, D = IDRAW[k]; if (!D || !st || !IPADS.length) return; const pts = instPts(); if (!pts.length) return;
-  const found = MUS.M.found, t = G.t; pts.forEach(q => { q.fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i)); q.lit = q.kind === 'layer' && MUS.live() && MUS.layerOn(q.i); q.t = t; q.found = found; });
+  const found = MUS.M.found, t = G.t; pts.forEach(q => { q.fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'lo' ? 'pl' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i)); q.lit = q.kind === 'layer' && MUS.live() && MUS.layerOn(q.i); q.t = t; q.found = found; });
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; D.base && D.base(c, pts); pts.forEach(q => { c.save(); c.translate(q.x, q.y); const b = 1 + q.fl * .22; c.scale(b, b); D.pad(c, q, q.R); c.restore();
     if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.strokeStyle = q.col; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, q.R * (1.2 + (1 - q.fl) * 1.4), 0, TAU); c.stroke(); c.globalAlpha = 1; } }); c.restore(); }
 const glow = (c, r, col, a) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.globalAlpha = 1; };
@@ -1093,7 +1125,7 @@ const IDRAW = [
       const sh = q.kind === 'drum' ? ['#cfd5dd', '#8a929c'] : q.kind === 'note' ? ['#e6b56a', '#9a6a2a'] : ['#2f3540', '#191d24'];
       const g = c.createLinearGradient(-R, 0, R, 0); g.addColorStop(0, sh[1]); g.addColorStop(.45, sh[0]); g.addColorStop(1, sh[1]); c.fillStyle = g;
       c.beginPath(); c.moveTo(-R, R * .35); c.quadraticCurveTo(-R * .9, -R * .55, 0, -R * .62); c.quadraticCurveTo(R * .9, -R * .55, R, R * .35); c.closePath(); c.fill();
-      if (q.kind === 'layer') { c.fillStyle = q.col; c.globalAlpha = q.lit ? 1 : .75; c.fillRect(-R * .92, R * .05, R * 1.84, R * .16); c.globalAlpha = 1; partGlyph(c, q.i, 0, R * 1.25, R * .38, q.lit ? q.col : shade(q.col, .75)); }
+      if (q.kind === 'layer') { c.fillStyle = q.col; c.globalAlpha = q.lit ? 1 : .75; c.fillRect(-R * .92, R * .05, R * 1.84, R * .16); c.globalAlpha = 1; }
       c.fillStyle = on ? '#fffaf0' : '#fff1cf'; c.beginPath(); c.ellipse(0, R * .36, R * .82, R * .22, 0, 0, TAU); c.fill(); } },
   null,
   /* 2 · Jungle: orchids on vines switch the parts (they open and glow when on); hollow gourds are the drums */
@@ -1184,7 +1216,7 @@ g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t >
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
 g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null;
-  if (rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p)) {   /* the sun before the floor squares, so its low bands always answer */
+  if (topTouch(p) || rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p)) {   /* the sun before the floor squares, so its low bands always answer */
     if (LAST) st.hold = { k: LAST, t: performance.now() };
     return; }   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
 g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };
