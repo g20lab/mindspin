@@ -170,4 +170,5 @@ return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS };
 })();
 window.__gx = GAMES;   /* for the test scripts */
 /* a link can open one game straight away, e.g. …/preview/?play=grid (it opens on the game's start screen, whose tap lets the phone's motion in) */
-try { const pid = new URLSearchParams(location.search).get('play'); if (pid && GAMES.list.some(g => g.id === pid)) setTimeout(() => { try { GAMES.open(pid); } catch (e) {} }, 900); } catch (e) {}
+try { const pid = new URLSearchParams(location.search).get('play'); if (pid && GAMES.list.some(g => g.id === pid)) { const pm = new URLSearchParams(location.search).get('mode'); if (pm != null && /^\d$/.test(pm)) store.set('gmode_' + pid, +pm);   /* …&mode=0 picks the game's first mode */
+    setTimeout(() => { try { GAMES.open(pid); } catch (e) {} }, 900); } } catch (e) {}
