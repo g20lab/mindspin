@@ -762,6 +762,8 @@ const B = window.__B = { on: false, i: -1, bpm: store.get('bpm', 92), start: 0, 
 const GS = () => STYLES[B.si] || STYLES[0];
 /* The games' music instrument mutes whole parts of a groove: drums, bass, chords, melody. FidgetSpin never mutes anything. */
 const BMUTE = { drums: false, bass: false, chords: false, melody: false };
+/* extra loudness for a part of the beat, set by the games' music (Neon Grid's Bass); 1 everywhere else */
+const BPART = { drums: 1, bass: 1, chords: 1, melody: 1 };
 const trLayer = tr => tr.t === 'h' ? 'drums' : tr.t === 'c' ? 'chords' : (tr.o || 0) < 0 ? 'bass' : 'melody';
 const s16 = () => 60 / B.bpm / (SIMPLE ? GS().div || 4 : 4), barLen = () => (SIMPLE ? GS().bpb || 4 : 4) * 60 / B.bpm;
 function beatTick() {
@@ -790,7 +792,7 @@ function grooveTick() {
     AT0 = Math.max(0, at - AC.currentTime);
     if (S.fsnd) for (const tr of G.tr) {
       const c = tr.p[mod(n, tr.p.length)]; if (c === '.' || BMUTE[trLayer(tr)]) continue;
-      let g = tr.g * (G.lv || 1), m;
+      let g = tr.g * (G.lv || 1) * (BPART[trLayer(tr)] || 1), m;
       if (tr.t === 'h') g *= c === 'X' ? 1.25 : c === 'o' ? .45 : 1;
       else if (tr.t === 'n') m = root + (tr.o || 0) + parseInt(c, 36);
       else { g *= c === 'X' ? 1.2 : 1; m = QUAL[ch[1]].map(x => root + (tr.o || 0) + x); }
