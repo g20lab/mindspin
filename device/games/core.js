@@ -47,6 +47,11 @@ function onMot(e) {
   /* yaw: turning the phone left or right (around its long axis when held up, or its face axis when held flat), for pointing like a Wii remote */
   const dt = MO.lt ? Math.min(.1, (t - MO.lt) / 1000) : 0; MO.lt = t; if (m < 200) { const yr = Math.abs(MO.b - 90) < 45 ? g : a; MO.yaw = cl((MO.yaw || 0) - yr * dt, -40, 40);   /* both axes: a positive rate is a turn to the left */ MO.yaw *= 1 - dt * .03; }
   MO.yh.push([t, MO.yaw || 0]); if (MO.yh.length > 120) MO.yh.shift();
+  /* for playing drums by moving: a game with swingNow hears the swing the instant it starts, not once it has finished, and
+     can be hit again quickly; the phone coming back after a flick is not a second hit */
+  if (G.on && !G.panel && G.mode === 'motion' && G.cur && G.cur.swingNow) { const thr = G.cur.swingMin || 300, ax = [a, b, g].reduce((p, q) => Math.abs(q) > Math.abs(p) ? q : p, 0), sg = Math.sign(ax);
+    if (!MO.swArm && m > thr) { const back = MO.swSign && sg !== MO.swSign && t - (MO.lastS || 0) < 260; if (!back && t - (MO.lastS || 0) > 130) { MO.lastS = t; MO.swSign = sg; G.cur.swingNow({ m, a, b, g }); } MO.swArm = true; }
+    else if (MO.swArm && m < thr * .5) MO.swArm = false; }
   if (MO.pk) {
     if (m > MO.pk.m) Object.assign(MO.pk, { m, a, b, g });
     else if (m < MO.pk.m * .55 || t - MO.pk.t0 > 170) { const pk = MO.pk; MO.pk = null;

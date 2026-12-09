@@ -43,12 +43,12 @@ const MUS = (() => {
     return { root: g.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
   const PENTA = { major: [0, 2, 4, 7, 9, 12, 14, 16], minor: [0, 3, 5, 7, 10, 12, 15, 17] };
   /* a play pad: 0–3 are drum hits from the current groove's own kit, 4–11 are notes in the key of the chord playing right now */
-  function hit(i, def, voice, oct = 0, fk = null, loud = 1) {   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
+  function hit(i, def, voice, oct = 0, fk = null, loud = 1, now = false) {   /* now: right away, not on the next step of the beat (for playing drums by moving) */   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     let v, m, gain = .9;
     if (i < 4) { const kit = [...new Set(g.tr.filter(t => t.t === 'h').map(t => t.v))].concat(['akick', 'asnare', 'chh', 'clap']); v = voice && KIT[voice] ? voice : kit[i % kit.length]; }
     else { const c = chordNow(), sc = /^m/.test(c.q) ? PENTA.minor : PENTA.major, mel = g.tr.find(t => t.t === 'n' && (t.o || 0) >= 0);
       v = voice && KIT[voice] ? voice : mel && KIT[mel.v] ? mel.v : 'lead';   /* a world can give the notes its own voice */ m = c.root + 12 + sc[(i - 4) % 8] + 12 * oct; gain = oct < 0 ? 1 : .8; }
-    play(v, m, gain * loud, wait(), i < 4 ? 'drums' : 'notes');
+    play(v, m, gain * loud, now ? 0 : wait(), i < 4 ? 'drums' : 'notes');
     M.flash[fk || 'p' + i] = 1; }
   /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
   function chord(k, def, voice, fk, roll, oc = 0) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());

@@ -326,8 +326,11 @@ const grid = (() => {
   g.flickMin = 380;
   g.panelRows = () => [{ title: 'Solo key', items: SOLOB, sel: soloI(), set: i => store.set('grid_solob', i) }, { title: 'Hit key', items: HITB, sel: hitI(), set: i => store.set('grid_hitb', i) },
     { title: 'Swing the phone', items: SWING.map(o => o.n), sel: swingI(), set: i => store.set('grid_swing', i) }];
-  g.flick = pk => { if (SIMON()) { if (sm && sm.phase === 'play' && sm.pt && (!pk || pk.m == null || pk.m > 300)) smInput(sm.pt.step); return; } if (!st || G.mode !== 'motion' || (pk && pk.m != null && pk.m < 420)) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
-    if (o.solo) MUS.solo('flare', 0, DEF, cs().a); if (o.b) MUS.hit(4, DEF, ok(o.b) ? o.b : 'sbass', -2, 'gsw', 2); if (o.v) o.v.forEach(v => MUS.hit(0, DEF, ok(v) ? v : 'hk', 0, 'gsw', 1.8));
+  g.flick = pk => { if (SIMON()) { if (sm && sm.phase === 'play' && sm.pt && (!pk || pk.m == null || pk.m > 300)) smInput(sm.pt.step); } };
+  /* the swing plays the moment it starts, so a quick flip up or down is a drum hit you can play in time */
+  g.swingMin = 300;
+  g.swingNow = pk => { if (SIMON() || !st) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
+    if (o.solo) MUS.solo('flare', 0, DEF, cs().a); if (o.b) MUS.hit(4, DEF, ok(o.b) ? o.b : 'sbass', -2, 'gsw', 2, true); if (o.v) o.v.forEach(v => MUS.hit(0, DEF, ok(v) ? v : 'hk', 0, 'gsw', 1.8, true));
     st.flash = .5; buzz(12); };
   g.step = dt => { if (SIMON()) { smStep(dt); return; } if (!st) return; const t = performance.now();
     /* mixing by moving: only after a key has been held still for a moment does tilting mix, and only down to 1, never silent */
