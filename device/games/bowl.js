@@ -937,10 +937,27 @@ function sunBands() { const sr = G.W * .36, sy = G.H * .43 - G.W * .02, ys = [sy
   const out = []; for (let k = 0; k < 8; k++) out.push({ k, y0: ys[k * 2], y1: ys[k * 2 + 1] }); return { sr, sy, b: out }; }
 function sunAt(p) { const S = sunBands(), dx = p.x - G.W / 2, dy = S.sy - p.y; if (dy < -6 || dx * dx + dy * dy > (S.sr + 10) * (S.sr + 10)) return null; let best = null, bd = 1e9; S.b.forEach(q => { const d = p.y < q.y0 ? q.y0 - p.y : p.y > q.y1 ? p.y - q.y1 : 0; if (d < bd) { bd = d; best = q; } }); return best && { k: best.k, y0: best.y0, y1: best.y1, r: dx >= 0 }; }   /* every part of every band plays, the dark bars included; r is the right half */
 const SUNC = ['#ffe14d', '#ffc23d', '#ffa03a', '#ff7a3d', '#ff5a6a', '#ff4aa0', '#ff3dd0', '#ff3df0'];
-function sunPlay(q) { const cs = curSound(), dg = Math.min(5, 7 - q.k); if (q.r) MUS.chord(7 - q.k, 'synthwave', cs.a, 'cr' + q.k, true); else MUS.chord(7 - q.k, 'synthwave', cs.c, 'c' + q.k);
-  keyLast((q.r ? 'sr' : 'sl') + q.k, q.r ? { kind: 'n', v: cs.a, pat: arpPat(dg), gain: .45 } : { kind: 'c', v: cs.c, deg: dg, pat: 'x.......x...x...', gain: .4 }, G.W / 2 + (q.r ? 1 : -1) * 70, (q.y0 + q.y1) / 2, 18, SUNC[q.k]); for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: G.W / 2 + (q.r ? 1 : -1) * rnd(10, 110), y: (q.y0 + q.y1) / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: SUNC[q.k] }); } }
+/* every band of the sun is its own instrument, always on the chord the beat is on now. Left half: the chord, voiced
+   differently band by band; right half: a melody that walks a step further each tap. Top band: the flare. Low bands: bass */
+const SUNW = new Array(8).fill(0);
+const SUNB = [null,
+  { l: { v: 'bell', oct: 1, gain: .4 }, r: { v: 'bell', oct: 1 } },
+  { l: { v: 'pad', gain: .35 }, r: { a: true, oct: 1 } },
+  { l: { c: true, gain: .45 }, r: { lead: true, oct: 0 } },
+  { l: { a: true, roll: true, gain: .5 }, r: { v: 'marim', oct: 0 } },
+  { l: { v: 'strings', gain: .35 }, r: { v: 'chipL', oct: 1 } },
+  { l: { c: true, oct: -1, bass: true, gain: .4 }, r: { v: 'upright', oct: -1 } },
+  { l: { bassOnly: true }, r: { v: 'sbass', oct: -2, loud: 2 } }];
+function sunPlay(q) { const cs = curSound(), B2 = SUNB[q.k], spec = B2 && (q.r ? B2.r : B2.l), col = SUNC[q.k], x = G.W / 2 + (q.r ? 1 : -1) * 70, y = (q.y0 + q.y1) / 2;
+  if (!B2) { MUS.solo('flare', 0, 'synthwave', cs.a); st.flare = 1; keyLast('flare', { kind: 'n', v: cs.a, pat: '0247024702470247', oct: 1, gain: .4 }, G.W / 2, y, 30, '#ffe14d'); }
+  else if (!q.r) { const v = spec.c ? cs.c : spec.a ? cs.a : spec.v;
+    if (spec.bassOnly) { MUS.hit(4, 'synthwave', KIT.b808 ? 'b808' : 'sbass', -2, 'c' + q.k, 2.2); keyLast('sl' + q.k, { kind: 'n', v: KIT.b808 ? 'b808' : 'sbass', pat: '0.......0..0....', oct: -2, gain: 1.6 }, x, y, 18, col); }
+    else { MUS.chordHere(v, { roll: spec.roll, oct: spec.oct || 0, gain: spec.gain, bass: spec.bass, fk: 'c' + q.k }); keyLast('sl' + q.k, spec.roll ? { kind: 'n', v, pat: arpPat(0), oct: spec.oct || 0, gain: .45 } : { kind: 'c', v, oct: spec.oct || 0, pat: ['x.......x...x...', 'x...............', '..x...x...x...x.', 'x..x..x...x.x...', 'x.......x.......', 'x..x..x.x..x..x.', ''][q.k - 1] || 'x.......', gain: spec.gain || .4 }, x, y, 18, col); } }
+  else { const v = spec.a ? cs.a : spec.lead ? cs.v : spec.v, n = SUNW[q.k]++, deg = [0, 2, 4, 2, 5, 4, 2, 1][n % 8];
+    MUS.hit(4 + deg, 'synthwave', v, spec.oct || 0, 'cr' + q.k, spec.loud || 1); keyLast('sr' + q.k, { kind: 'n', v, pat: arpPat(q.k % 5), oct: spec.oct || 0, gain: spec.loud ? 1.4 : .45 }, x, y, 18, col); }
+  for (let n = 0; n < 6; n++) { const a = rnd(0, TAU), v2 = rnd(60, 160); P.push({ x: G.W / 2 + (q.r ? 1 : -1) * rnd(10, 110), y, vx: Math.cos(a) * v2, vy: Math.sin(a) * v2, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col }); } }
 function sunStart(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false; const S = sunBands();
-  if (p.y < S.sy - S.sr * .8 && Math.hypot(p.x - G.W / 2, S.sy - p.y) < S.sr + 12) { MUS.discover(); MUS.solo('flare', 0, 'synthwave', curSound().a); st.flare = 1; keyLast('flare', { kind: 'n', v: curSound().a, pat: '0247024702470247', oct: 1, gain: .4 }, G.W / 2, S.sy - S.sr * .9, 30, '#ffe14d'); buzz([10, 30, 10]); MUS.ui(true); return true; }   /* the top of the sun: a flare and a little solo */
+  if (false) { MUS.discover(); MUS.solo('flare', 0, 'synthwave', curSound().a); st.flare = 1; keyLast('flare', { kind: 'n', v: curSound().a, pat: '0247024702470247', oct: 1, gain: .4 }, G.W / 2, S.sy - S.sr * .9, 30, '#ffe14d'); buzz([10, 30, 10]); MUS.ui(true); return true; }   /* the top of the sun: a flare and a little solo */
   const q = sunAt(p); if (!q) return false; st.sun = { k: q.k, r: q.r }; sunPlay(q); buzz(8); return true; }
 function sunMove(p) { const q = sunAt(p); if (q && (q.k !== st.sun.k || q.r !== st.sun.r)) { st.hold = null; st.sun.k = q.k; st.sun.r = q.r; sunPlay(q); buzz(4); } }
 function sunGlow(c, sr, sy) { if (!st || KM()) return; if (st.flare > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = st.flare; const g = c.createRadialGradient(G.W / 2, sy - sr, 0, G.W / 2, sy - sr, sr * 1.6); g.addColorStop(0, '#fff6c0'); g.addColorStop(.4, 'rgba(255,225,77,.6)'); g.addColorStop(1, 'rgba(255,61,240,0)'); c.fillStyle = g; c.fillRect(0, 0, G.W, sy); c.restore(); } const S = sunBands(), found = MUS.M.found, live = padsLive() && (!found || MUS.M.on); c.save(); c.globalCompositeOperation = 'lighter';
@@ -1107,7 +1124,7 @@ g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t >
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
 g.down = p => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null;
-  if (rackTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p) || (G.look === 1 && !G.kids && sunStart(p))) {
+  if (rackTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p)) {   /* the sun before the floor squares, so its low bands always answer */
     if (LAST) st.hold = { k: LAST, t: performance.now() };
     return; }   /* hanging keys are in front of the bamboo, so they come first */ st.drag = { p, bx: st.bx }; };
 g.move = p => { if (st && st.strum) { strumMove(p); return; } if (st && st.sun) { sunMove(p); return; } if (!st || !st.drag) return; const d = st.drag; if (Math.abs(p.y - d.p.y) < 30) st.bx = cl(d.bx + (p.x - d.p.x) / G.W * 1.1, -.44, .44); };

@@ -20,6 +20,10 @@ const MUS = (() => {
     if (sn.riffs && AC) { RF.on = Object.fromEntries(Object.entries(sn.riffs).map(([k, r]) => [k, Object.assign({}, r)])); RF.from = AC.currentTime + .05; if (Object.keys(RF.on).length && !RF.timer) RF.timer = setInterval(rfTick, 25); }
     if (sn.loop && sn.loop.len && AC) { LP.ev = sn.loop.ev.map(e => Object.assign({}, e)); LP.len = sn.loop.len; LP.st = 'play'; const bl = bar(); lpRun(B.on ? B.start + Math.ceil((AC.currentTime + .05 - B.start) / bl) * bl : AC.currentTime + .1); }
     ui(); }
+  /* the chord the beat is on right now, in any voice: held, rolled, an octave up or down, with or without its bass note */
+  function chordHere(voice, o = {}) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const w = wait(), c = chordAt(AC.currentTime + w), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, v = voice && KIT[voice] ? voice : 'stab', base = c.root + 12 + 12 * (o.oct || 0), d16 = 60 / (B.on ? B.bpm : 110) / 4;
+    const tones = o.roll ? [0, 2, 4, 5] : [0, 2, 4]; tones.forEach((j, n) => play(v, base + sc[j], (o.gain || .5), w + (o.roll ? n * d16 : 0), 'chords'));
+    if (o.bass) play(KIT.upright ? 'upright' : 'sbass', c.root, 1.1, w, 'chords'); M.flash[o.fk || 'ch'] = 1; }
   function quit() { stop(); lpClear(); rfStop(); beatVol(); }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); try { BPART.bass = 1; BPART.up = false; } catch (e) {} ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
@@ -144,5 +148,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
