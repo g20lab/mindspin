@@ -61,7 +61,7 @@ function motionAsk(cb) {
   /* on iPhone a 'granted' answer is enough: motion goes on straight away and the sensors catch up a moment later (waiting
      for the first reading used to drop people back to Touch when it was slow to arrive). Elsewhere, wait up to 1.5 s for a
      reading. Only a real 'denied' means Touch */
-  Promise.all(ps.map(p => p.catch(() => 'denied'))).then(r => { if (r.includes('denied')) { MO.denied = true; return cb(false); } listen(); if (MO.seen || ps.length) return cb(true);
+  Promise.all(ps.map(p => p.catch(e => 'error: ' + ((e && (e.name || e.message)) || e)))).then(r => { MO.why = r.join(', ') || 'no question asked'; if (r.some(x => x !== 'granted')) { MO.denied = true; return cb(false); } listen(); if (MO.seen || ps.length) return cb(true);
     let n = 0; const iv = setInterval(() => { if (MO.seen || ++n > 15) { clearInterval(iv); cb(MO.seen); } }, 100); });
 }
 const recenter = () => { if (!MO.seen) MO.reAfter = true; MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
