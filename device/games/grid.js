@@ -210,7 +210,7 @@ const grid = (() => {
       el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-kb]'); held = false; clearTimeout(hold); if (b && +b.dataset.kb === kbI()) hold = setTimeout(() => { held = true; clearKb(); }, 900); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => clearTimeout(hold)));
       el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-kb]'); if (!b || held) return; if (+b.dataset.kb !== kbI()) openKb(+b.dataset.kb); }); }
-    const sv = saved(); el.hidden = G.cur !== g; el.innerHTML = KB.map((k, i) => { const x = sv[k.id], has = x && (x.beat || Object.keys(x.riffs || {}).length || x.loop);
+    const sv = saved(); el.hidden = G.cur !== g || SIMON(); el.innerHTML = KB.map((k, i) => { const x = sv[k.id], has = x && (x.beat || Object.keys(x.riffs || {}).length || x.loop);
       return `<button data-kb="${i}" class="${i === kbI() ? 'on' : ''}" aria-label="${k.n}${has ? ', has music saved' : ''}"><svg viewBox="0 0 24 24">${KBIC[i]}</svg>${has ? '<i></i>' : ''}</button>`; }).join(''); }
 
   /* ---- playing ---- */
@@ -257,18 +257,24 @@ const grid = (() => {
   const g = { recentre: true, music: 'always', id: 'grid', n: 'Neon Grid', hue: '#ff3df0', ic: 'ggrid', line: 'Six glowing keyboards that always play in tune.',
     tag: 'Six keyboards: squares, triangles of chords, hexagons of notes, a honeycomb with chords and drums in the gaps, crosses that work like joysticks, and a field of cubes. Each one keeps its own beat, riffs, loop and sounds.',
     how: { touch: 'Tap the keys, or slide across them to play each one. Hold a key for a second to keep it going. Pick a keyboard at the bottom; hold its button to clear it. The loop button records what you play, and the sliders button has the mix and the sound packs.', motion: 'Play the keys with your fingers. Hold a key still, then tilt the top of the phone towards you to turn that section up, or away to turn it down. Tilt left or right for an octave down or up, and swing the phone for a flare and a crash.' },
-    best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b } };
+    best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b },
+    modes: [{ n: 'Jam', tag: 'Six keyboards to play freely. Each keeps its own beat, riffs, loop and sounds.', best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b } },
+      { n: 'Simon Says', tag: 'Listen, then play it back; every round adds a note. Easy is classic Simon on four pads. Normal is real tunes on a wheel of eight notes. Hard adds the chords, so what you play back is a little arrangement.',
+        how: { touch: 'Listen while the pads light up, then tap them back in the same order.', motion: 'Listen while the pads light up. Then point the phone at a pad to light it and swing to play it, or just tap.' },
+        best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } }] };
+  const SIMON = () => G.gm === 1;
   g.sounds = () => SOUNDS.map(o => o.n);
   g.sound = () => sndI();
   g.setSound = i => setSnd(i);
   g.lay = () => lay();
-  g.start = () => { st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build();
+  g.start = () => { if (SIMON()) { st = { P: [], rip: [], played: 0, flash: 0, oct: 0, mix: null }; lay(); MUS.quit(); smStart(); bar(); return; }
+    sm = null; st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build();
     if (!MUS.M.on) MUS.setOn(true); MUS.restore(saved()[KB[kbI()].id] || null, DEF); if (vol('all') < 1) { MUS.setVol('all', 5); toast('Volume was all the way down, so it is back to normal', 2600); }
     MUS.ui(); bar(); if (G.mode === 'motion') recenter(); };
-  g.stop = () => { save(); const el = G.el && G.el.querySelector('#gxkb'); if (el) el.hidden = true; };
-  g.down = p => { if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
+  g.stop = () => { if (sm) { clearInterval(sm.timer); sm = null; } save(); const el = G.el && G.el.querySelector('#gxkb'); if (el) el.hidden = true; };
+  g.down = p => { if (SIMON()) { if (sm && sm.phase === 'play') { const q = padAt(p); if (q) smInput(q.step); } return; } if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
     if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
-  g.move = p => { if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
+  g.move = p => { if (SIMON()) return; if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
   g.up = () => { if (st) { st.drag = null; st.hold = null; st.mix = null; } };
   /* what a swing of the phone plays, chosen in the music panel: an electronic drum or a bass drop by default, the flare's
      solo, or nothing. Never a cymbal, and only a real swing counts, not a hand moving while playing */
@@ -276,10 +282,10 @@ const grid = (() => {
   const swingI = () => cl(store.get('grid_swing', 0) | 0, 0, SWING.length - 1);
   g.flickMin = 380;
   g.panelRows = () => [{ title: 'Swing the phone', items: SWING.map(o => o.n), sel: swingI(), set: i => store.set('grid_swing', i) }];
-  g.flick = pk => { if (!st || G.mode !== 'motion' || (pk && pk.m != null && pk.m < 420)) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
+  g.flick = pk => { if (SIMON()) { if (sm && sm.phase === 'play' && sm.pt && (!pk || pk.m == null || pk.m > 300)) smInput(sm.pt.step); return; } if (!st || G.mode !== 'motion' || (pk && pk.m != null && pk.m < 420)) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
     if (o.solo) MUS.solo('flare', 0, DEF, cs().a); if (o.b) MUS.hit(4, DEF, ok(o.b) ? o.b : 'sbass', -2, 'gsw', 2); if (o.v) o.v.forEach(v => MUS.hit(0, DEF, ok(v) ? v : 'hk', 0, 'gsw', 1.8));
     st.flash = .5; buzz(12); };
-  g.step = dt => { if (!st) return; const t = performance.now();
+  g.step = dt => { if (SIMON()) { smStep(dt); return; } if (!st) return; const t = performance.now();
     /* mixing by moving: only after a key has been held still for a moment does tilting mix, and only down to 1, never silent */
     if (st.mix && G.mode === 'motion') { const held = t - st.mix.t; if (held > 350 && st.mix.b0 == null) st.mix.b0 = MO.b;
       if (st.mix.b0 != null) { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 7) { st.mix.on = true; st.hold = null; buzz(10); }
@@ -310,7 +316,7 @@ const grid = (() => {
       if (q.sub === 'tempo') c.fillText((TEMPO[S.tempo || 0] || TEMPO[0])[0], cx, cy + .5);
       else { const on = isOn(q), nm = (STYLES.find(x => x.id === store.get('mus_groove', DEF)) || STYLES[0]).n; c.fillText(nm, cx + 10, cy + .5); const ix = cx - c.measureText(nm).width / 2 - 6;
         if (on) { c.fillRect(ix - 6, cy - 6, 4, 12); c.fillRect(ix, cy - 6, 4, 12); } else { c.beginPath(); c.moveTo(ix - 6, cy - 7); c.lineTo(ix + 5, cy); c.lineTo(ix - 6, cy + 7); c.closePath(); c.fill(); } } } }
-  g.draw = c => { if (!st) return; const W = G.W, H = G.H;
+  g.draw = c => { if (SIMON()) { if (sm) smDraw(c); return; } if (!st) return; const W = G.W, H = G.H;
     const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0322'); bg.addColorStop(.6, '#22084a'); bg.addColorStop(1, '#3a0d5e'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha = .18; c.strokeStyle = '#ff3df0'; c.lineWidth = 1; for (let x = -W; x <= W * 2; x += 34) { c.beginPath(); c.moveTo(W / 2 + (x - W / 2) * .2, H * .2); c.lineTo(x, H); c.stroke(); } c.restore();
     if (st.flash > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = st.flash * .5; const fg = c.createRadialGradient(W / 2, box.y, 0, W / 2, box.y, H * .8); fg.addColorStop(0, '#fff6c0'); fg.addColorStop(1, 'rgba(255,61,240,0)'); c.fillStyle = fg; c.fillRect(0, 0, W, H); c.restore(); }
@@ -344,7 +350,94 @@ const grid = (() => {
       c.fillStyle = 'rgba(10,3,34,.8)'; const lbl = SECN[st.mix.sec]; c.font = '800 16px Inter, system-ui, sans-serif'; const tw = c.measureText(lbl).width + 28; rr(c, W / 2 - tw / 2, box.y - 4, tw, 32, 16); c.fill();
       c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
-  g.test = { get st() { return st; }, vol, kb: () => kbI(), openKb, clearKb, saved, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]),
+  g.test = { get sm() { return sm; }, smPads: () => sm ? pads().map(q => { const w = wheel(), am = (q.a0 + q.a1) / 2, rm = (q.r0 + q.r1) / 2; return { t: q.step.t, i: q.step.i, x: w.cx + Math.cos(am) * rm, y: w.cy + Math.sin(am) * rm }; }) : [], get st() { return st; }, vol, kb: () => kbI(), openKb, clearKb, saved, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]),
     cells: () => cells.map(q => ({ kind: q.kind, sub: q.sub, arm: q.arm, face: q.face, i: q.i, x: q.cx, y: q.cy, r: q.r, on: isOn(q), style: q.style, up: q.up, oct: q.oct })) };
+
+  /* ======================= Simon Says ======================= 
+     The grid plays a phrase, you play it back, and every round it grows by a note. Three levels:
+       Easy          classic Simon: four big pads, the four notes of one bright chord, in a random order that grows
+       Normal        eight pads around a wheel, a scale; the phrases are real tunes (old public-domain songs and our own),
+                     so playing it back is playing a melody, over a soft beat
+       Hard          the eight notes around the outside and four chords inside; the phrase is a whole tune with its chords,
+                     harmonised, so what you play back is a little arrangement
+     Finish a tune and it plays back in full with the beat as your reward, and the next tune begins. Three lives.
+     Motion: point the phone at a pad to light it, swing to play it (or just tap). Kids Mode is always Easy. */
+  const SC = [0, 2, 4, 5, 7, 9, 11, 12], KEY0 = 60;
+  const SONGS = [
+    { n: 'Twinkle, Twinkle', s: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+    { n: 'Ode to Joy', s: [2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1] },
+    { n: 'Frère Jacques', s: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4] },
+    { n: 'Mary Had a Little Lamb', s: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4] },
+    { n: 'When the Saints', s: [0, 2, 3, 4, 0, 2, 3, 4, 0, 2, 3, 4, 2, 0, 2, 1] },
+    { n: 'Neon Lullaby', s: [4, 2, 4, 7, 6, 4, 5, 4, 2, 0, 1, 2, 4, 2, 1, 0] },
+    { n: 'Skyline', s: [0, 4, 7, 6, 4, 5, 4, 2, 3, 2, 1, 4, 2, 1, 0] } ];
+  const CHORDS = [{ n: 'I', r: 0, t: [0, 2, 4] }, { n: 'IV', r: 3, t: [3, 5, 0] }, { n: 'V', r: 4, t: [4, 6, 1] }, { n: 'vi', r: 5, t: [5, 0, 2] }];
+  const PADS = [['#3fe07a', '#ff4d5e', '#ffd84d', '#3ea8ff'], ['#ff3df0', '#ff6fb5', '#ff8a3d', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff']];
+  /* the chord that fits a group of notes best */
+  const harm = grp => { let best = 0, bs = -1; CHORDS.forEach((c, i) => { const sc2 = grp.filter(d => c.t.includes(d % 7)).length + (i === 0 ? .5 : 0); if (sc2 > bs) { bs = sc2; best = i; } }); return best; };
+  function songSteps(song, lvl) { if (lvl < 2) return song.s.map(d => ({ t: 'n', i: d }));
+    const out = []; for (let k = 0; k < song.s.length; k += 4) { const grp = song.s.slice(k, k + 4); out.push({ t: 'c', i: harm(grp) }); grp.forEach(d => out.push({ t: 'n', i: d })); } return out; }
+  let sm = null;
+  const smLvl = () => KM() ? 0 : G.diff;
+  function smVoice() { const s = cs(); return { v: s.v, c: s.c }; }
+  function smNote(d, gain = .8) { const v = smVoice().v; try { GM = gain; KIT[v](KEY0 + (SC[d % 8] || 0) + 12 * Math.floor(d / 8)); } catch (e) {} finally { GM = 1; } }
+  function smChord(ci, gain = .45) { const c = CHORDS[ci], v = smVoice().c; c.t.forEach(d => { try { GM = gain; KIT[v](KEY0 - 12 + SC[d]); } catch (e) {} finally { GM = 1; } }); try { GM = .9; KIT.sbass ? KIT.sbass(KEY0 - 24 + SC[c.r]) : 0; } catch (e) {} finally { GM = 1; } }
+  function smPress(step, user) { audioInit(); if (!AC) return; if (step.t === 'c') smChord(step.i); else smNote(step.i); const k = padKey(step); sm.lit[k] = 1; if (user) buzz(8); }
+  const padKey = step => (step.t === 'c' ? 'c' : 'n') + step.i;
+  /* the soft beat under Normal and Hard: kick on the beat, a hat between, a chord pad on each bar */
+  function smBeat() { if (!AC || smLvl() < 1 || !sm || sm.over) return; const d = 60 / sm.bpm / 2, end = AC.currentTime + .12;
+    for (let n = Math.ceil((sm.bf - sm.b0) / d - 1e-6); sm.b0 + n * d < end; n++) { const at = sm.b0 + n * d; if (at < sm.bf) continue;
+      try { AT0 = Math.max(0, at - AC.currentTime); if (n % 2 === 0) { GM = .5; (KIT.hk || KIT.akick)(); } else { GM = .25; KIT.chh(); }
+        if (n % 8 === 0) { const ci = sm.chordNow || 0; GM = .18; CHORDS[ci].t.forEach(x => KIT.pad ? KIT.pad(KEY0 - 12 + SC[x]) : 0); } } catch (e) {} finally { AT0 = 0; GM = 1; } }
+    sm.bf = end; }
+  function smStart() { const lvl = smLvl(); sm = { lvl, score: 0, lives: 3, songI: 0, round: 0, phase: 'intro', t: 0, i: 0, seq: [], lit: {}, bpm: [96, 100, 104][lvl], over: false, msg: null, pt: null, tunes: 0 };
+    audioInit(); if (AC) { sm.b0 = AC.currentTime + .1; sm.bf = sm.b0; sm.timer = setInterval(smBeat, 25); } newSong(); }
+  function newSong() { const song = SONGS[sm.songI % SONGS.length]; sm.song = song;
+    if (sm.lvl === 0) { sm.full = []; for (let k = 0; k < 64; k++) sm.full.push({ t: 'n', i: [0, 2, 4, 7][Math.floor(Math.random() * 4)] }); sm.msg = { s: 'Watch, then copy', t: 1.8 }; }
+    else { sm.full = songSteps(song, sm.lvl); sm.msg = { s: song.n, t: 2.2 }; }
+    sm.round = sm.lvl === 2 ? 2 : 1; startListen(1.6); }
+  function startListen(delay = .8) { sm.phase = 'listen'; sm.i = 0; sm.t = -delay; sm.seq = sm.full.slice(0, sm.round); }
+  const stepDur = () => [.55, .46, .4][sm.lvl];
+  function smStep(dt) { if (!sm || sm.over) return; sm.t += dt; Object.keys(sm.lit).forEach(k => { sm.lit[k] = Math.max(0, sm.lit[k] - dt * 3); }); if (sm.msg) { sm.msg.t -= dt; if (sm.msg.t <= 0) sm.msg = null; }
+    if (sm.phase === 'listen' && sm.t >= 0) { const k = Math.floor(sm.t / stepDur()); if (k > sm.i - 1 && sm.i < sm.seq.length && sm.t >= sm.i * stepDur()) { const s = sm.seq[sm.i]; if (s.t === 'c') sm.chordNow = s.i; smPress(s, false); sm.i++; }
+      if (sm.i >= sm.seq.length && sm.t > sm.seq.length * stepDur() + .25) { sm.phase = 'play'; sm.i = 0; } }
+    else if (sm.phase === 'good' && sm.t > .7) { if (sm.round >= sm.full.length && sm.lvl > 0) { sm.phase = 'win'; sm.t = 0; sm.i = 0; sm.score += 100 * sm.lvl; sm.tunes++; sm.msg = { s: sm.song.n + ' — complete!', t: 2.5 }; }
+      else { sm.round = Math.min(sm.full.length, sm.round + (sm.lvl === 2 ? 2 : 1)); startListen(.5); } }
+    else if (sm.phase === 'win') { const d = stepDur() * .8; if (sm.i < sm.full.length && sm.t >= sm.i * d + .6) { const s = sm.full[sm.i]; if (s.t === 'c') sm.chordNow = s.i; smPress(s, false); if (s.t === 'n' && sm.lvl === 2 && sm.i % 2 === 0) { try { GM = .3; KIT[smVoice().v](KEY0 + 12 + SC[s.i]); } catch (e) {} finally { GM = 1; } } sm.i++; }
+      if (sm.i >= sm.full.length && sm.t > sm.full.length * d + 1.4) { sm.songI++; newSong(); } }
+    else if (sm.phase === 'oops' && sm.t > 1.2) { if (sm.lives <= 0) return smEnd(); startListen(.4); }
+    if (G.mode === 'motion' && sm.phase === 'play') sm.pt = padAt(pointer(), true); else sm.pt = null; }
+  function smEnd() { sm.over = true; clearInterval(sm.timer); const L = ['Easy', 'Normal', 'Hard'][sm.lvl];
+    G.end({ head: sm.score + ' points', sub: sm.lvl === 0 ? 'Longest run: ' + (sm.round - 1) + ' notes' : sm.tunes + ' tune' + (sm.tunes === 1 ? '' : 's') + ' completed · ' + L, score: sm.score }); }
+  function smInput(step) { if (!sm || sm.phase !== 'play') return; smPress(step, true); const want = sm.seq[sm.i];
+    if (want && want.t === step.t && want.i === step.i) { sm.i++; sm.score += 10 * (sm.lvl + 1); if (sm.i >= sm.seq.length) { sm.phase = 'good'; sm.t = 0; sm.score += sm.round * 5; sm.flash = 1; } }
+    else { sm.lives--; sm.phase = 'oops'; sm.t = 0; sm.msg = { s: sm.lives > 0 ? 'Not quite — listen again' : 'Out of lives', t: 1.4 }; buzz([30, 40, 30]); try { [7, 4, 0].forEach((d, k) => { AT0 = k * .12; GM = .5; KIT[smVoice().v](KEY0 - 12 + SC[d]); }); } catch (e) {} finally { AT0 = 0; GM = 1; } } }
+  /* the wheel: centre, radii, and which pad a point is on */
+  const wheel = () => { const cx = G.W / 2, top = box.y + 60, cy = top + (G.H - top - 40) / 2, R = Math.min(G.W / 2 - 12, (G.H - top - 60) / 2); return { cx, cy, R }; };
+  function pads() { const w = wheel(), lvl = sm.lvl, out = [];
+    if (lvl === 0) [0, 2, 4, 7].forEach((d, k) => out.push({ step: { t: 'n', i: d }, a0: -Math.PI / 2 + k * Math.PI / 2, a1: -Math.PI / 2 + (k + 1) * Math.PI / 2, r0: w.R * .32, r1: w.R, col: PADS[0][k] }));
+    else { const r0 = lvl === 2 ? w.R * .58 : w.R * .32; for (let k = 0; k < 8; k++) out.push({ step: { t: 'n', i: k }, a0: -Math.PI / 2 + (k - .5) * Math.PI / 4, a1: -Math.PI / 2 + (k + .5) * Math.PI / 4, r0, r1: w.R, col: PADS[1][k] });
+      if (lvl === 2) for (let k = 0; k < 4; k++) out.push({ step: { t: 'c', i: k }, a0: -Math.PI / 2 + (k - .5) * Math.PI / 2, a1: -Math.PI / 2 + (k + .5) * Math.PI / 2, r0: w.R * .27, r1: w.R * .55, col: ['#ffffff', '#ffd84d', '#3ef3ff', '#c86bff'][k], chord: true }); }
+    return out; }
+  function padAt(p, motion) { const w = wheel(), dx = p.x - w.cx, dy = p.y - w.cy, r = Math.hypot(dx, dy); let a = Math.atan2(dy, dx); 
+    return pads().find(q => { if (r < q.r0 || r > q.r1 * (motion ? 1.6 : 1.03)) return false; let x = a; while (x < q.a0) x += TAU; while (x > q.a0 + TAU) x -= TAU; return x <= q.a1; }) || null; }
+  const pointer = () => { const w = wheel(); return { x: w.cx + MO.px * w.R * 1.1, y: w.cy + MO.py * w.R * 1.1 }; };
+  function sector(c, q, w, grow) { const r1 = q.r1 * (1 + grow), gp = .025; c.beginPath(); c.arc(w.cx, w.cy, r1, q.a0 + gp, q.a1 - gp); c.arc(w.cx, w.cy, q.r0, q.a1 - gp * (q.r1 / q.r0) * .6, q.a0 + gp * (q.r1 / q.r0) * .6, true); c.closePath(); }
+  function smDraw(c) { const W = G.W, H = G.H, w = wheel(), t = performance.now() / 1000;
+    const bg = c.createRadialGradient(w.cx, w.cy, 0, w.cx, w.cy, H * .8); bg.addColorStop(0, '#2a0c55'); bg.addColorStop(1, '#0a0322'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    pads().forEach(q => { const k = padKey(q.step), lit = sm.lit[k] || 0, hov = sm.pt && padKey(sm.pt.step) === k ? 1 : 0, live = sm.phase === 'play';
+      c.save(); sector(c, q, w, lit * .04); c.globalCompositeOperation = 'lighter'; c.shadowColor = q.col; c.shadowBlur = lit * 40; c.fillStyle = q.col; c.globalAlpha = .16 + lit * .8 + hov * .2 + (live ? .06 : 0); c.fill(); c.shadowBlur = 0;
+      c.globalAlpha = .6 + lit * .4 + hov * .4; c.strokeStyle = lit > .3 ? '#fff' : q.col; c.lineWidth = hov ? 4 : 2; c.stroke(); c.restore();
+      if (q.chord) { const am = (q.a0 + q.a1) / 2, rm = (q.r0 + q.r1) / 2; c.save(); c.fillStyle = '#fff'; c.globalAlpha = .8; c.font = "800 15px Inter, system-ui, sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(CHORDS[q.step.i].n, w.cx + Math.cos(am) * rm, w.cy + Math.sin(am) * rm); c.restore(); }
+      else if (sm.lvl > 0 && (q.step.i === 0 || q.step.i === 7)) { const am = (q.a0 + q.a1) / 2, rm = q.r1 * .9; c.fillStyle = '#fff'; c.globalAlpha = .6; c.beginPath(); c.arc(w.cx + Math.cos(am) * rm, w.cy + Math.sin(am) * rm, 3, 0, TAU); c.fill(); c.globalAlpha = 1; } });
+    /* the centre: listen (an ear of rings) or your turn (a pulsing hand dot), the round, and the lives */
+    const rC = w.R * (sm.lvl === 2 ? .24 : .29); c.save(); c.fillStyle = '#0a0322'; c.beginPath(); c.arc(w.cx, w.cy, rC, 0, TAU); c.fill(); c.strokeStyle = sm.phase === 'play' ? '#7dff6a' : '#ff3df0'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${Math.round(rC * .5)}px Inter, system-ui, sans-serif`; c.fillText(String(Math.max(0, sm.phase === 'play' ? sm.seq.length - sm.i : sm.seq.length)), w.cx, w.cy - rC * .08);
+    c.font = '700 11px Inter, system-ui, sans-serif'; c.globalAlpha = .75; c.fillText(sm.phase === 'play' ? 'your turn' : sm.phase === 'listen' ? 'listen' : sm.phase === 'win' ? 'encore' : '', w.cx, w.cy + rC * .5); c.restore();
+    c.save(); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '800 20px Inter, system-ui, sans-serif'; c.fillText(String(sm.score), 16, box.y + 22);
+    for (let k = 0; k < 3; k++) { c.globalAlpha = k < sm.lives ? 1 : .2; c.fillStyle = '#ff3df0'; const x = W - 24 - k * 24, y = box.y + 22; c.beginPath(); c.moveTo(x, y + 7); c.bezierCurveTo(x - 12, y - 2, x - 6, y - 11, x, y - 4); c.bezierCurveTo(x + 6, y - 11, x + 12, y - 2, x, y + 7); c.fill(); } c.restore();
+    if (sm.msg) { c.save(); c.globalAlpha = Math.min(1, sm.msg.t * 2); c.font = '800 20px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(sm.msg.s).width + 36; c.fillStyle = 'rgba(10,3,34,.85)'; rr(c, W / 2 - tw / 2, box.y + 46, tw, 40, 20); c.fill(); c.fillStyle = '#fff'; c.fillText(sm.msg.s, W / 2, box.y + 66); c.restore(); }
+    if (G.mode === 'motion' && sm.phase === 'play') { const p = pointer(); c.save(); c.strokeStyle = '#fff'; c.globalAlpha = .7; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 10, 0, TAU); c.stroke(); c.restore(); } }
+
   return g;
 })();
