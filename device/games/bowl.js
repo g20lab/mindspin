@@ -964,12 +964,12 @@ function proDraw(c) { const S = SB[0], found = MUS.M.found, live = proLive() && 
     const g = c.createRadialGradient(q.x - r * .35, q.y - r * .4, r * .1, q.x, q.y, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, q.col); g.addColorStop(1, shade(q.col, .45)); c.fillStyle = g; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.fill();
     c.fillStyle = 'rgba(20,20,30,.6)'; [[0, -.42], [-.17, -.14], [.17, -.14]].forEach(([dx, dy]) => { c.beginPath(); c.arc(q.x + dx * r, q.y + dy * r, r * .09, 0, TAU); c.fill(); }); }); }
 /* ---------- Neon's ball racks: a tower of balls on each side, like an alley's ball return ----------
-   Each ball switches a repeating part on or off, in time and in key with the beat: rhythm on the left (shaker, congas,
+   Each ball switches a repeating part on or off, in time and in key with the beat: rhythm on the left (shaker, a deep 808 bass beat,
    claps, cowbell, open hat), tunes on the right (an arpeggio up, one down, a bassline, chord stabs, high bells). */
 const RACKY = [.82, 1.04, 1.26, 1.48, 1.7],   /* the balls sit high on the rack, above the floor squares, so nothing is covered */
      RACKX = .88, RACKZ = .15, RACKC = [['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a', '#8c6bff'], ['#3ef3ff', '#ff6fb5', '#ffe14d', '#c86bff', '#7dff6a']];
 const RIFFS = [
-  [{ kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'h', v: 'conga', pat: '..x..x.x..x...x.', gain: .9 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .6 }, { kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .45 }, { kind: 'h', v: 'open', pat: '..x...x...x...x.', gain: .45 }],
+  [{ kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'n', v: KIT.b808 ? 'b808' : 'sbass', pat: '0..0..0...0.0..4', oct: -1, gain: 1.3 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .6 }, { kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .45 }, { kind: 'h', v: 'open', pat: '..x...x...x...x.', gain: .45 }],
   [{ kind: 'n', a: true, pat: '0123012301230123', gain: .5 }, { kind: 'n', a: true, pat: '3.2.1.0.3.2.1.0.', oct: 1, gain: .5 }, { kind: 'n', v: 'sbass', pat: '0..0..4.0..0.4.2', oct: -2, gain: 1.3 }, { kind: 'c', c: true, pat: '..x...x...x...x.', gain: .4 }, { kind: 'n', v: 'bell', pat: '7...5...9...6.8.', oct: 1, gain: .45 }] ];
 const rackLive = () => !G.kids && G.look === 1 && st && RACKZ > st.camZ + .5;
 const rackPts = () => [-1, 1].flatMap((s2, side) => RACKY.map((y, i) => { const p = PO(s2 * RACKX, y + .11, RACKZ); return { side, i, s: s2, x: p[0], y: p[1], r: Math.max(12, p[2] * .11), id: 'rk' + side + i }; }));
