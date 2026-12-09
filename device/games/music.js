@@ -8,6 +8,18 @@ const MUS = (() => {
   const M = { found: !!store.get('mus_found', false), on: store.get('mus_on', true) !== false, mine: false, flash: {}, sheet: false };
   const live = () => (M.found || always()) && M.on;
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
+  /* ---- saving and bringing back a whole piece of music: the beat and which of its parts play, the riffs and held keys,
+     the loop, and the mix. A keyboard in Neon Grid keeps one of these, so its music is there when you come back. ---- */
+  function snapshot() { return { groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
+    riffs: Object.fromEntries(Object.entries(RF.on).map(([k, r]) => [k, Object.assign({}, r, { hitAt: 0 })])), loop: LP.len ? { ev: LP.ev.map(e => ({ v: e.v, m: e.m, g: e.g, t: e.t })), len: LP.len } : null, vol: Object.assign({}, VOL) }; }
+  function restore(sn, def) { stop(); lpClear(); rfStop(); if (!sn) { beatVol(); ui(); return; } audioInit();
+    Object.keys(sn.vol || {}).forEach(k => setVol(k, sn.vol[k]));
+    if (sn.groove) store.set('mus_groove', sn.groove); if (sn.tempo != null) { S.tempo = sn.tempo; store.set('tempo', sn.tempo); }
+    const needClock = sn.beat || Object.keys(sn.riffs || {}).length || (sn.loop && sn.loop.len);
+    if (needClock && AC) { begin(sn.groove || def); LAY.forEach(k => { BMUTE[k] = sn.beat ? !!(sn.mute || {})[k] : true; }); }
+    if (sn.riffs && AC) { RF.on = Object.fromEntries(Object.entries(sn.riffs).map(([k, r]) => [k, Object.assign({}, r)])); RF.from = AC.currentTime + .05; if (Object.keys(RF.on).length && !RF.timer) RF.timer = setInterval(rfTick, 25); }
+    if (sn.loop && sn.loop.len && AC) { LP.ev = sn.loop.ev.map(e => Object.assign({}, e)); LP.len = sn.loop.len; LP.st = 'play'; const bl = bar(); lpRun(B.on ? B.start + Math.ceil((AC.currentTime + .05 - B.start) / bl) * bl : AC.currentTime + .1); }
+    ui(); }
   function quit() { stop(); lpClear(); rfStop(); beatVol(); }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
@@ -35,9 +47,9 @@ const MUS = (() => {
     play(v, m, gain * loud, wait(), i < 4 ? 'drums' : 'notes');
     M.flash[fk || 'p' + i] = 1; }
   /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
-  function chord(k, def, voice, fk, roll) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
+  function chord(k, def, voice, fk, roll, oc = 0) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
     const sc = /^m/.test(g.prog[0][1]) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], deg = d => sc[d % 7] + 12 * Math.floor(d / 7), v = voice && KIT[voice] ? voice : 'stab';
-    const w = wait(), d16 = 60 / (B.on ? B.bpm : 110) / 4; if (roll) [0, 2, 4, 7].forEach((j, n) => play(v, g.key + 12 + deg(k + j), .7, w + n * d16, 'chords')); else [0, 2, 4].forEach(j => play(v, g.key + 12 + deg(k + j), .5, w, 'chords'));
+    const w = wait(), d16 = 60 / (B.on ? B.bpm : 110) / 4; const base = g.key + 12 + 12 * oc; if (roll) [0, 2, 4, 7].forEach((j, n) => play(v, base + deg(k + j), .7, w + n * d16, 'chords')); else [0, 2, 4].forEach(j => play(v, base + deg(k + j), .5, w, 'chords'));
     M.flash[fk || 'c' + k] = 1; }
   /* ---- the mixer: every section of the music has its own volume, 0 to 10 with 5 as normal and 10 twice as loud ----
      beat: the groove's parts · drums, notes, chords: the keys you play · riffs: the parts that keep going (and held keys) ·
@@ -129,5 +141,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

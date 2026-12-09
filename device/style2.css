@@ -591,3 +591,11 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx .gxmix input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff3df0,#3ef3ff)}
 #gx .gxmix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 0 10px rgba(62,243,255,.8)}
 #gx .gxmixr{float:right;border:0;border-radius:12px;padding:4px 10px;background:rgba(255,255,255,.12);color:#fff;font:700 11px Inter,system-ui,sans-serif;opacity:1}
+
+/* Neon Grid's keyboard buttons along the bottom; a dot means that keyboard has music saved */
+#gx #gxkb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;display:flex;gap:6px;padding:5px;border-radius:26px;background:rgba(10,3,34,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#gx #gxkb[hidden]{display:none}
+#gx #gxkb button{position:relative;width:54px;height:44px;border:0;border-radius:22px;background:transparent;color:#cfc6ff;display:grid;place-items:center;padding:0}
+#gx #gxkb button.on{background:#ff3df0;color:#fff;box-shadow:0 0 14px rgba(255,61,240,.6)}
+#gx #gxkb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#gx #gxkb i{position:absolute;top:6px;right:10px;width:6px;height:6px;border-radius:50%;background:#7dff6a;box-shadow:0 0 6px #7dff6a}
