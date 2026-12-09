@@ -67,7 +67,7 @@ const MUS = (() => {
   /* the notes sit on top of the mix: the beat plays a little under them, and the notes' own level has room to grow */
   const busK = k => k === 'notes' ? 1.6 : k === 'riffs' ? 1.4 : 1;   /* held keys that keep going sit just under what you play */
   function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 1.05 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
-  function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') * .6 : 1, AC.currentTime, .03); } catch (e) {} }
+  function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') * .85 : 1, AC.currentTime, .03); } catch (e) {} }
   function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k) * busK(k), AC.currentTime, .03); beatVol(); }
   /* how loud each voice really is differs fifty times over (measured: a chip note against an 808), so every voice is
      levelled to the same loudness before the mixer, never past the point where it would clip */
@@ -170,7 +170,7 @@ const MUS = (() => {
         if (sd) { G.cur.setSound(+sd.dataset.gsd); return sheet(); }
         const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); G.cur.panelRows()[ri].set(i); return sheet(); }
         if (e.target.closest('[data-mixr]')) { MIXK.forEach(([k]) => setVol(k, 5)); return sheet(); }
-        if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) { begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; } }
+        if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; beatVol(); }   /* picking a beat always brings in its drums and bass, so it is a beat, even if they were switched off */
         else if (t) setTempo(+t.dataset.gt); else if (x || e.target === sh) { M.sheet = false; sh.classList.remove('on'); } }); }
     const cur = store.get('mus_groove', 'synthwave');
     const extra = G.cur && G.cur.panelRows ? G.cur.panelRows().map((r, ri) => `<h4 class="gxmss">${esc(r.title)}</h4><div class="gxmst">${r.items.map((n, i) => `<button data-gex="${ri}:${i}" class="${i === r.sel ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`).join('') : '';
