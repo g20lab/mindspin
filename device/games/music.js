@@ -131,13 +131,15 @@ const MUS = (() => {
       sh.addEventListener('input', e => { const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
       sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
         if (sd) { G.cur.setSound(+sd.dataset.gsd); return sheet(); }
+        const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); G.cur.panelRows()[ri].set(i); return sheet(); }
         if (e.target.closest('[data-mixr]')) { MIXK.forEach(([k]) => setVol(k, 5)); return sheet(); }
         if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) { begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; } }
         else if (t) setTempo(+t.dataset.gt); else if (x || e.target === sh) { M.sheet = false; sh.classList.remove('on'); } }); }
     const cur = store.get('mus_groove', 'synthwave');
+    const extra = G.cur && G.cur.panelRows ? G.cur.panelRows().map((r, ri) => `<h4 class="gxmss">${esc(r.title)}</h4><div class="gxmst">${r.items.map((n, i) => `<button data-gex="${ri}:${i}" class="${i === r.sel ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`).join('') : '';
     const snd = G.cur && G.cur.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${G.cur.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === G.cur.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
     const mix = `<h4 class="gxmss">Mix <button class="gxmixr" data-mixr="1">Reset</button></h4><div class="gxmix">${MIXK.map(([k, n]) => `<label class="${k === 'all' ? 'all' : ''}"><span>${n}</span><input type="range" min="0" max="10" step="1" value="${VOL[k]}" data-mix="${k}" aria-label="${n} volume"><b>${VOL[k]}</b></label>`).join('')}</div>`;
-    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${mix}${snd}<h4 class="gxmss">Beat</h4>
+    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${mix}${snd}${extra}<h4 class="gxmss">Beat</h4>
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
