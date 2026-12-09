@@ -222,10 +222,11 @@ const grid = (() => {
     for (let j = 0; j < R; j++) { const za = zs[j], zb = zs[j + 1], ya = Y(za), yb = Y(zb);
       for (let k = -6; k < C + 6; k++) { const pts = [[X(k, za), ya], [X(k + 1, za), ya], [X(k + 1, zb), yb], [X(k, zb), yb]];
         if (Math.max(pts[1][0], pts[2][0]) < box.x + 2 || Math.min(pts[0][0], pts[3][0]) > box.x + box.w - 2) continue;
+        /* three kinds of extra keys, each in its own place: along the top, chords (harmonies); down the left, loops; down the right, rolled chords (steps) */
         let o; if (j === R - 1 && k >= 2 && k <= 5) o = Object.assign({}, P.parts[k - 2]);
-        else if (k === -1 || k === C) o = Object.assign({}, (k < 0 ? P.rl : P.rt)[j % 6]);   /* the first keys outside the notes are loops you switch on and off */
-        else if (k === -2 || k === C + 1) o = Object.assign({}, P.rx[(j * 2 + (k < 0 ? 0 : 1)) % P.rx.length]);
-        else if (k < 0 || k >= C) { const m = ((k < 0 ? -k - 1 : k - C) + j) % 6; o = { kind: 'tri', i: CH[m], style: (k < 0 ? 'held' : 'roll'), oct: j > 5 ? 1 : 0, col: CHC[m] }; }
+        else if (k < 0) { const L = [].concat(P.rl, P.rt, P.rx); o = Object.assign({}, L[((-k - 1) * R + j) % L.length]); }
+        else if (k >= C) { const m = ((k - C) * 3 + j) % 6; o = { kind: 'tri', i: CH[m], style: 'roll', oct: j > 4 ? 1 : 0, col: CHC[m] }; }
+        else if (j >= R - 2) { const m = (k + (j === R - 1 ? 3 : 0)) % 6; o = { kind: 'tri', i: CH[m], style: 'held', oct: j === R - 1 ? 1 : 0, col: CHC[m] }; }
         else { const n = Math.min(24, k + j * 2); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
         const sp = shrink(pts, .92), gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2; out.push(key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42)); } }
     return out; }
