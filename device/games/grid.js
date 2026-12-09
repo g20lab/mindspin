@@ -126,6 +126,7 @@ const grid = (() => {
     for (let r = 0; r < rows; r++) { const cy = y0 + r * rowH, off = r % 2 ? w / 2 : 0; for (let k = -1; k <= COLS; k++) { const cx = box.x + w / 2 + k * w + off; if (cx + w / 2 < box.x + 3 || cx - w / 2 > box.x + box.w - 3 || cy - R > box.y + box.h) continue; const full = cx - w / 2 >= box.x - 1 && cx + w / 2 <= box.x + box.w + 1;
         const pts = []; for (let a = 0; a < 6; a++) { const t = Math.PI / 6 + a * Math.PI / 3; pts.push([cx + Math.cos(t) * R * .93, cy + Math.sin(t) * R * .93]); }
         let o; if (r < 4 && full && ci < ctl.length) o = ctl[ci++];
+        else if (r === 4 && full) o = { kind: 'roll', i: ((k % 6) + 6) % 6, col: CHC[((k % 6) + 6) % 6] };   /* a row of rolled chords under the controls */
         else { const n = Math.max(0, (rows - 1 - r) * 2 + k + 1); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
         out.push(key(o, polyPath(pts), cx, cy, R * .8)); } }
     return out; }
@@ -155,7 +156,7 @@ const grid = (() => {
        notes in between */
     const isFull = h => h.cx - a >= box.x - 1 && h.cx + a <= box.x + box.w + 1 && h.cy - a >= box.y - 1;
     const rowsF = [...new Set(hx.filter(isFull).map(h => h.j))].sort((p, q) => p - q), band = rowsF.slice(0, 2), bandY = hx.length ? box.y + a * .9 + (band[band.length - 1] | 0) * rh : box.y;
-    const triTop = [].concat(C.rx), drTop = C.dr.slice(); let ti = 0, di = 0;
+    const triTop = [].concat(C.rt, C.rx), drTop = C.dr.slice();   /* Honeycomb: the triangles in the top band carry the second set of loops and the riffs */ let ti = 0, di = 0;
     let ci = 0;
     hx.forEach(h => { const pts = []; for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3; pts.push([h.cx + Math.cos(t) * a * KAG * .95, h.cy + Math.sin(t) * a * KAG * .95]); }
       const full = isFull(h); let o; if (full && band.includes(h.j) && ci < ctl.length) o = ctl[ci++]; else if (h.cy < bandY - 2) o = drTop[di++ % drTop.length]; else { const n = Math.max(0, Math.round((box.y + box.h - h.cy) / rh)) * 2 + Math.round((h.cx - box.x) / (2 * a)); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
@@ -163,7 +164,7 @@ const grid = (() => {
     hexes.forEach(h => { [[-1, 'up'], [1, 'down']].forEach(([sy, dir]) => { const v = [[h.cx + a, h.cy], [h.cx + a * .5, h.cy + sy * rh / 2], [h.cx + a * 1.5, h.cy + sy * rh / 2]], cx = (v[0][0] + v[1][0] + v[2][0]) / 3, cy = (v[0][1] + v[1][1] + v[2][1]) / 3;
       if (!inBox(cx, cy)) return; const col = Math.abs(Math.round((cx - box.x) / a)) % 6, up = sy < 0, top = cy < bandY;
       let o; if (top) o = up ? (triTop[ti++ % triTop.length]) : drTop[di++ % drTop.length];
-      else if (up) o = { kind: 'chord', i: col, col: CHC[col] };
+      else if (up) o = Math.round((cy - box.y) / rh) % 2 ? { kind: 'roll', i: col, col: CHC[col] } : { kind: 'chord', i: col, col: CHC[col] };
       else { const n = Math.max(0, Math.round((box.y + box.h - cy) / rh * 2) + Math.round((cx - box.x) / (2 * a))); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
       o = Object.assign({}, o); out.push(key(o, polyPath(shrink(truncTri(v, a), .86)), cx, cy, a * .38)); }); });
     return out; }
@@ -175,21 +176,22 @@ const grid = (() => {
     centres.sort((p, q) => p.cy - q.cy || p.cx - q.cx);
     const TYPES = [
       { col: '#ff3df0', c: C.flare, u: C.parts[0], r: C.parts[1], d: C.parts[2], l: C.parts[3] },
-      { col: '#ff4d6d', c: C.dr[0], u: C.dr[1], r: C.dr[2], d: C.dr[3], l: C.dr[4] },
-      { col: '#ffe14d', c: { kind: 'tri', i: CH[0], style: 'held', oct: 0 }, u: { kind: 'tri', i: CH[2], style: 'held', oct: 0 }, r: { kind: 'tri', i: CH[4], style: 'held', oct: 0 }, d: { kind: 'tri', i: CH[1], style: 'held', oct: 0 }, l: { kind: 'tri', i: CH[3], style: 'held', oct: 0 } },
       { col: '#3ef3ff', c: C.rl[0], u: C.rl[1], r: C.rl[2], d: C.rl[3], l: C.rl[4] },
       { col: '#7dff6a', c: C.rt[0], u: C.rt[1], r: C.rt[2], d: C.rt[3], l: C.rt[4] },
+      { col: '#ff8a3d', c: { kind: 'roll', i: 0 }, u: { kind: 'roll', i: 3 }, r: { kind: 'roll', i: 4 }, d: { kind: 'roll', i: 5 }, l: { kind: 'roll', i: 1 } },
+      { col: '#ff4d6d', c: C.dr[0], u: C.dr[1], r: C.dr[2], d: C.dr[3], l: C.dr[4] },
+      { col: '#ffe14d', c: { kind: 'tri', i: CH[0], style: 'held', oct: 0 }, u: { kind: 'tri', i: CH[2], style: 'held', oct: 0 }, r: { kind: 'tri', i: CH[4], style: 'held', oct: 0 }, d: { kind: 'tri', i: CH[1], style: 'held', oct: 0 }, l: { kind: 'tri', i: CH[3], style: 'held', oct: 0 } },
       { col: '#8c6bff', c: C.rx[0], u: C.rx[1], r: C.rx[2], d: C.rx[3], l: C.rx[4] }, { col: '#ff8a3d', c: C.rx[5], u: C.rx[6], r: C.rx[7], d: C.rx[8], l: C.rx[9] },
       { col: '#5fd0ff', c: C.rx[10], u: C.rx[11], r: C.rx[12], d: C.rx[13], l: C.rx[14] }, { col: '#ffe14d', c: C.rx[15], u: C.rx[16], r: C.rx[17], d: C.rl[5], l: C.rt[5] } ];
     const inside = (x, y) => x > box.x - c * .45 && x < box.x + box.w + c * .45 && y > box.y - c * .45 && y < box.y + box.h + c * .45, whole1 = (x, y) => x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h, ARMS = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
     /* the joysticks (beat, parts, drums, riffs) go on crosses that are whole on screen; the chord crosses fill the rest */
     /* only the crosses along the top are joysticks (parts, drums, chords, riffs); every cross below is part of one keyboard:
        each square is a note, a step up the scale to the right and two steps up for each square higher, like the hexagons */
-    const whole = centres.filter(ctr => ARMS.every(([dx, dy]) => whole1(ctr.cx + dx * c, ctr.cy + dy * c))), topY = whole.length ? whole[0].cy + c * 2.6 : box.y;
+    const whole = centres.filter(ctr => ARMS.every(([dx, dy]) => whole1(ctr.cx + dx * c, ctr.cy + dy * c))), topY = whole.length ? whole[0].cy + c * 4.2 : box.y;
     whole.filter(ctr => ctr.cy <= topY).slice(0, TYPES.length).forEach((ctr, k) => { ctr.T = TYPES[k]; });
     const gyMax = Math.floor((box.y + box.h - oy) / c), noteAt = (x, y) => { const gx = Math.round((x - ox) / c - .5), gy = Math.round((y - oy) / c - .5), n = Math.max(0, (gyMax - gy) * 2 + gx); return { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; };
     let n = 0;
-    let dk = 0; centres.forEach(ctr => { if (!ctr.T && ctr.cy < topY - c) ctr.T = { col: DRC[dk % 6], c: C.dr[dk++ % 6], u: C.dr[dk % 6], d: C.dr[(dk + 1) % 6], l: C.dr[(dk + 2) % 6], r: C.dr[(dk + 3) % 6] }; });   /* the cut-off crosses above the joysticks are drums, so nothing above them is a note */
+    let dk = 0; centres.forEach(ctr => { if (!ctr.T && ctr.cy < topY - c) { const b0 = (dk++ * 5) % C.rx.length, X = n => C.rx[(b0 + n) % C.rx.length]; ctr.T = { col: RXC[dk % RXC.length], c: X(0), u: X(1), d: X(2), l: X(3), r: X(4) }; } });   /* the cut-off crosses above the joysticks are riffs, so nothing above them is a note */
     centres.forEach(ctr => { let T = ctr.T; if (!T) { const k0 = noteAt(ctr.cx, ctr.cy); T = { col: k0.col, notes: true, c: k0, u: noteAt(ctr.cx, ctr.cy - c), d: noteAt(ctr.cx, ctr.cy + c), l: noteAt(ctr.cx - c, ctr.cy), r: noteAt(ctr.cx + c, ctr.cy) }; }
       const cells5 = [['c', 0, 0], ['u', 0, -1], ['d', 0, 1], ['l', -1, 0], ['r', 1, 0]], vis = cells5.filter(([, dx, dy]) => inside(ctr.cx + dx * c, ctr.cy + dy * c)); if (!vis.length) return; if (!ctr.T) n++;
       const cross = new Path2D(); [[-.5, -1.5], [.5, -1.5], [.5, -.5], [1.5, -.5], [1.5, .5], [.5, .5], [.5, 1.5], [-.5, 1.5], [-.5, .5], [-1.5, .5], [-1.5, -.5], [-.5, -.5]].forEach(([x, y], i) => i ? cross.lineTo(ctr.cx + x * c, ctr.cy + y * c) : cross.moveTo(ctr.cx + x * c, ctr.cy + y * c)); cross.closePath();
@@ -206,7 +208,7 @@ const grid = (() => {
       const faces = [['top', [v[0], v[1], m, v[5]]], ['left', [v[5], m, v[3], v[4]]], ['right', [m, v[1], v[2], v[3]]]];
       const step = n % 6, oc = Math.floor(n / 6) % 2 ? 0 : -1; n++;
       faces.forEach(([f, pts]) => { let o; if (r < 3 && full && ci < top4.length) o = Object.assign({}, top4[ci++]);
-        else o = f === 'top' ? { kind: 'tri', i: CH[step], style: 'held', oct: oc + 1, col: CHC[step] } : f === 'left' ? { kind: 'note', i: [0, 4, 2, 3, 4, 1][step], col: NOTEC[0] } : { kind: 'note', i: 10 + [0, 4, 2, 3, 4, 1][step], col: NOTEC[2] };
+        else o = f === 'top' ? { kind: 'tri', i: CH[step], style: r % 2 ? 'roll' : 'held', oct: oc + 1, col: CHC[step] } : f === 'left' ? { kind: 'note', i: [0, 4, 2, 3, 4, 1][step], col: NOTEC[0] } : { kind: 'note', i: 10 + [0, 4, 2, 3, 4, 1][step], col: NOTEC[2] };
         o.face = f; const sp = shrink(pts, .9), gx = sp.reduce((a, q) => a + q[0], 0) / 4, gy = sp.reduce((a, q) => a + q[1], 0) / 4; out.push(key(o, polyPath(sp), gx, gy, R * .32)); }); }
     return out; }
 
@@ -215,7 +217,7 @@ const grid = (() => {
      neighbours always sound well together. The keys fanning out at the sides are chords; the far row holds the beat's parts */
   function layFloor() { const out = [], R = 9, C = 8, bot = box.y + box.h, vy = box.y - box.h * 1.1, zR = (bot - vy) / (box.y - vy), cx0 = box.x + box.w / 2, P = CTL();
     /* a gentler perspective, so the near keys are less tall, and the far row (the beat's parts) gets a double share */
-    const wt = j => j === R - 1 ? 2.2 : 1, tot = Array.from({ length: R }, (_, j) => wt(j)).reduce((a, b) => a + b, 0), zs = [1]; for (let j = 0; j < R; j++) zs.push(zs[j] + wt(j) * (zR - 1) / tot);
+    const wt = j => j === R - 1 ? 2.4 : 1 + j * .07, tot = Array.from({ length: R }, (_, j) => wt(j)).reduce((a, b) => a + b, 0), zs = [1]; for (let j = 0; j < R; j++) zs.push(zs[j] + wt(j) * (zR - 1) / tot);
     const Y = z => vy + (bot - vy) / z, X = (k, z) => cx0 + (box.x + k * box.w / C - cx0) / z;
     for (let j = 0; j < R; j++) { const za = zs[j], zb = zs[j + 1], ya = Y(za), yb = Y(zb);
       for (let k = -6; k < C + 6; k++) { const pts = [[X(k, za), ya], [X(k + 1, za), ya], [X(k + 1, zb), yb], [X(k, zb), yb]];
@@ -225,9 +227,7 @@ const grid = (() => {
         else if (k === -2 || k === C + 1) o = Object.assign({}, P.rx[(j * 2 + (k < 0 ? 0 : 1)) % P.rx.length]);
         else if (k < 0 || k >= C) { const m = ((k < 0 ? -k - 1 : k - C) + j) % 6; o = { kind: 'tri', i: CH[m], style: (k < 0 ? 'held' : 'roll'), oct: j > 5 ? 1 : 0, col: CHC[m] }; }
         else { const n = Math.min(24, k + j * 2); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
-        /* each key is a raised slab: its front edge hangs over the row in front, with a soft shadow under it, so the rows seem to float */
-        const sp = shrink(pts, .9), th = (ya - yb) * .2, gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2, q = key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42);
-        q.slab = polyPath([sp[0], sp[1], [sp[1][0], sp[1][1] + th], [sp[0][0], sp[0][1] + th]]); q.shadow = polyPath(sp.map(([x, y]) => [x + th * .3, y + th * 1.9])); out.push(q); } }
+        const sp = shrink(pts, .92), gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2; out.push(key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42)); } }
     return out; }
   function build() { const id = KB[kbI()].id; cells = id === 'floor' ? layFloor() : id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); cells.forEach((q, n) => { q.uid = n; }); }
   function cellAt(p) { if (p.x < box.x - 2 || p.x > box.x + box.w + 2 || p.y < box.y - 2 || p.y > box.y + box.h + 2) return null; if (!HIT) HIT = document.createElement('canvas').getContext('2d'); if (KB[kbI()].id === 'floor') { for (let n = cells.length - 1; n >= 0; n--) { const q = cells[n]; if (HIT.isPointInPath(q.path, p.x, p.y) || HIT.isPointInPath(q.slab, p.x, p.y)) return q; } return null; } for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
