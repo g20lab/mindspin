@@ -121,7 +121,7 @@ const grid = (() => {
   /* Hexagons: a honeycomb of notes. Along a row each hexagon is the next note of the scale; each row up starts two notes
      higher, so every hexagon's six neighbours are notes that sound good with it. The top rows hold the parts, riffs and drums */
   function layHexes() { const out = [], COLS = 7, w = box.w / (COLS + .5), R = w / Math.sqrt(3), rowH = R * 1.5, rows = Math.ceil(box.h / rowH) + 1, y0 = box.y + R * .75;
-    const C = CTL(), ctl = [].concat(C.parts, [C.flare, C.crash], C.dr, C.rl, C.rt, C.rx);
+    const C = CTL(), ctl = [].concat(C.parts, [C.flare], C.dr, C.rl, C.rt, C.rx);   /* no crash on the Hexagons */
     let ci = 0;
     for (let r = 0; r < rows; r++) { const cy = y0 + r * rowH, off = r % 2 ? w / 2 : 0; for (let k = -1; k <= COLS; k++) { const cx = box.x + w / 2 + k * w + off; if (cx + w / 2 < box.x + 3 || cx - w / 2 > box.x + box.w - 3 || cy - R > box.y + box.h) continue; const full = cx - w / 2 >= box.x - 1 && cx + w / 2 <= box.x + box.w + 1;
         const pts = []; for (let a = 0; a < 6; a++) { const t = Math.PI / 6 + a * Math.PI / 3; pts.push([cx + Math.cos(t) * R * .93, cy + Math.sin(t) * R * .93]); }
@@ -258,7 +258,7 @@ const grid = (() => {
     if (q.kind === 'tp') { tpPress(q.sub); }
     else if (q.kind === 'part') MUS.layer(q.i, DEF);
     else if (isRiff(q)) { const src = (q.kind === 'rl' ? RIFL : q.kind === 'rt' ? RIFT : RIFX)[q.i], sp = Object.assign({}, src); sp.v = src.a ? s.a : src.c ? s.c : src.v === true ? s.v : src.f || src.v; if (!ok(sp.v)) sp.v = src.kind === 'h' ? s.d[2] : 'lead'; MUS.riff('gr' + q.kind + q.i, DEF, sp); }
-    else if (q.kind === 'flare') { MUS.solo('flare', 0, DEF, s.a); st.flash = 1; }
+    else if (q.kind === 'flare') { MUS.solo('lyric', 0, DEF, s.v); st.flash = 1; }
     else if (q.kind === 'crash') { MUS.hit(0, DEF, ok('crash') ? 'crash' : 'open', 0, 'gcr', 1.4); MUS.hit(0, DEF, s.d[0], 0, 'gck', 1.6); st.flash = .6; }
     else if (q.kind === 'chord') MUS.chord(q.i, DEF, s.c, 'gch' + q.i);
     else if (q.kind === 'roll') MUS.chord(q.i, DEF, s.a, 'gro' + q.i, true);

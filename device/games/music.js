@@ -118,7 +118,22 @@ const MUS = (() => {
   const riffOn = id => !!RF.on[id];
   const riffBeat = id => { const r = RF.on[id]; return r && r.hitAt && AC ? Math.max(0, 1 - Math.abs(AC.currentTime - r.hitAt) * 8) : 0; };
   /* a moment of music: a short run in key over the beat, for a strike, a spare, pins knocked down, or the sun's flare */
-  function solo(kind, n, def, voice) { if (!(M.found || always()) || !M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
+  /* a real solo: a short sung phrase in the lead sound, with its own rhythm and a long note to finish, starting on the next
+     beat and following the chords; a different phrase each time */
+  const LYR = [[[4, 2, .7], [5, 1, .6], [7, 1, .7], [9, 4, .9], [7, 2, .6], [5, 2, .6], [4, 4, .8]],
+    [[2, 1, .6], [4, 1, .65], [5, 2, .7], [4, 1, .6], [2, 1, .6], [0, 2, .7], [2, 2, .7], [4, 6, .9]],
+    [[7, 3, .8], [5, 1, .6], [4, 2, .7], [2, 2, .65], [4, 1, .6], [5, 1, .65], [7, 2, .75], [9, 6, .95]],
+    [[9, 2, .85], [7, 1, .6], [9, 1, .7], [7, 2, .7], [5, 2, .65], [4, 2, .7], [2, 2, .65], [0, 6, .85]],
+    [[0, 1, .6], [2, 1, .6], [4, 2, .75], [7, 2, .8], [5, 1, .6], [4, 1, .6], [5, 2, .7], [4, 6, .9]]];
+  let lyrN = 0;
+  function lyric(def, voice) { const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()), d = 60 / (B.on ? B.bpm : 110) / (g.div || 4), v = voice && KIT[voice] ? voice : 'lead';
+    let t0 = AC.currentTime + wait() + .01; if (B.on) { const bt = d * 4; t0 = B.start + Math.ceil((t0 - B.start) / bt - .02) * bt; }
+    const ph = LYR[lyrN++ % LYR.length]; let at = t0;
+    ph.forEach(([k, len, vel], i) => { const c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, m = c.root + 12 + sc[k];
+      try { AT0 = Math.max(0, at - AC.currentTime); GM = vel * .9 * nrm(v); DEST = bus('notes'); KIT[v](m); if (i === ph.length - 1) { GM = vel * .35 * nrm(v); KIT[v](m - 12); } } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; }
+      at += len * d; });
+    M.flash.solo = 1; }
+  function solo(kind, n, def, voice) { if (!(M.found || always()) || !M.on) return; if (kind === 'lyric') { audioInit(); if (AC) lyric(def, voice); return; } audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
       d = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .01, v = voice && KIT[voice] ? voice : 'lead';
     const runs = { strike: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, -1, 9, -1, 7, 5, 4, 2, 4, 5, 7, -1, 9, -1, -1, -1, 9], spare: [4, 5, 7, 9, 7, 9, -1, 9], flare: [0, 2, 4, 7, 9, 7, 4, 7, 9, -1, 9],
       gutter: [4, -1, 2, -1, 0], pins: [0, 2, 4, 5, 7, 9, 7, 5, 4].slice(0, Math.max(2, n || 2)) };
