@@ -23,7 +23,7 @@ const grid = (() => {
   const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], RIFC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a', '#8c6bff', '#ff8a3d'];
   const NOTEC = ['#3ef3ff', '#8c6bff', '#ff3df0', '#ffe14d', '#7dff6a'], CHC = ['#ffe14d', '#ffc23d', '#ffa03a', '#ff7a3d', '#ff5a6a', '#ff4aa0'];
   const DRC = ['#ff4d6d', '#ff9f43', '#ffe14d', '#3ef3ff', '#7dff6a', '#c86bff'];
-  const RIFL = [{ kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'h', v: 'conga', pat: '..x..x.x..x...x.', gain: .9 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .6 },
+  const RIFL = [{ kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'n', v: 'b808', pat: '0..0..0...0.0..4', oct: -1, gain: 1.3 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .6 },
     { kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .45 }, { kind: 'h', v: 'open', pat: '..x...x...x...x.', gain: .45 }, { kind: 'h', v: 'ride', pat: 'x.xxx.xxx.xxx.xx', gain: .35 }];
   const RIFT = [{ kind: 'n', a: true, pat: '0123012301230123', gain: .5 }, { kind: 'n', a: true, pat: '3.2.1.0.3.2.1.0.', oct: 1, gain: .5 }, { kind: 'n', v: 'sbass', pat: '0..0..4.0..0.4.2', oct: -2, gain: 1.3 },
     { kind: 'c', c: true, pat: '..x...x...x...x.', gain: .4 }, { kind: 'n', v: 'bell', pat: '7...5...9...6.8.', oct: 1, gain: .45 }, { kind: 'c', v: 'pad', pat: 'x...............', gain: .35 }];
@@ -213,19 +213,24 @@ const grid = (() => {
   /* Floor: the Neon bowling keyboard on its own, a floor of keys seen in perspective that runs away to the horizon, like a
      synthesizer laid flat. Across, each key is the next note of the scale; each row further away starts two notes higher, so
      neighbours always sound well together. The keys fanning out at the sides are chords; the far row holds the beat's parts */
-  function layFloor() { const out = [], R = 9, C = 8, bot = box.y + box.h, vy = box.y - box.h * .55, zR = (bot - vy) / (box.y - vy), cx0 = box.x + box.w / 2, P = CTL();
-    const zs = []; for (let j = 0; j <= R; j++) zs.push(1 + j * (zR - 1) / R);
+  function layFloor() { const out = [], R = 9, C = 8, bot = box.y + box.h, vy = box.y - box.h * 1.1, zR = (bot - vy) / (box.y - vy), cx0 = box.x + box.w / 2, P = CTL();
+    /* a gentler perspective, so the near keys are less tall, and the far row (the beat's parts) gets a double share */
+    const wt = j => j === R - 1 ? 2.2 : 1, tot = Array.from({ length: R }, (_, j) => wt(j)).reduce((a, b) => a + b, 0), zs = [1]; for (let j = 0; j < R; j++) zs.push(zs[j] + wt(j) * (zR - 1) / tot);
     const Y = z => vy + (bot - vy) / z, X = (k, z) => cx0 + (box.x + k * box.w / C - cx0) / z;
     for (let j = 0; j < R; j++) { const za = zs[j], zb = zs[j + 1], ya = Y(za), yb = Y(zb);
       for (let k = -6; k < C + 6; k++) { const pts = [[X(k, za), ya], [X(k + 1, za), ya], [X(k + 1, zb), yb], [X(k, zb), yb]];
         if (Math.max(pts[1][0], pts[2][0]) < box.x + 2 || Math.min(pts[0][0], pts[3][0]) > box.x + box.w - 2) continue;
         let o; if (j === R - 1 && k >= 2 && k <= 5) o = Object.assign({}, P.parts[k - 2]);
+        else if (k === -1 || k === C) o = Object.assign({}, (k < 0 ? P.rl : P.rt)[j % 6]);   /* the first keys outside the notes are loops you switch on and off */
+        else if (k === -2 || k === C + 1) o = Object.assign({}, P.rx[(j * 2 + (k < 0 ? 0 : 1)) % P.rx.length]);
         else if (k < 0 || k >= C) { const m = ((k < 0 ? -k - 1 : k - C) + j) % 6; o = { kind: 'tri', i: CH[m], style: (k < 0 ? 'held' : 'roll'), oct: j > 5 ? 1 : 0, col: CHC[m] }; }
         else { const n = Math.min(24, k + j * 2); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
-        const sp = shrink(pts, .9), gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2; out.push(key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42)); } }
+        /* each key is a raised slab: its front edge hangs over the row in front, with a soft shadow under it, so the rows seem to float */
+        const sp = shrink(pts, .9), th = (ya - yb) * .2, gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2, q = key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42);
+        q.slab = polyPath([sp[0], sp[1], [sp[1][0], sp[1][1] + th], [sp[0][0], sp[0][1] + th]]); q.shadow = polyPath(sp.map(([x, y]) => [x + th * .3, y + th * 1.9])); out.push(q); } }
     return out; }
   function build() { const id = KB[kbI()].id; cells = id === 'floor' ? layFloor() : id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); cells.forEach((q, n) => { q.uid = n; }); }
-  function cellAt(p) { if (p.x < box.x - 2 || p.x > box.x + box.w + 2 || p.y < box.y - 2 || p.y > box.y + box.h + 2) return null; if (!HIT) HIT = document.createElement('canvas').getContext('2d'); for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
+  function cellAt(p) { if (p.x < box.x - 2 || p.x > box.x + box.w + 2 || p.y < box.y - 2 || p.y > box.y + box.h + 2) return null; if (!HIT) HIT = document.createElement('canvas').getContext('2d'); if (KB[kbI()].id === 'floor') { for (let n = cells.length - 1; n >= 0; n--) { const q = cells[n]; if (HIT.isPointInPath(q.path, p.x, p.y) || HIT.isPointInPath(q.slab, p.x, p.y)) return q; } return null; } for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
     let best = null, bd = 1e9; cells.forEach(q => { const d = Math.hypot(p.x - q.cx, p.y - q.cy); if (d < q.r * 1.15 && d < bd) { bd = d; best = q; } }); return best; }
 
   /* ---- the keyboard buttons along the bottom; a dot means that keyboard has music saved ---- */
@@ -375,7 +380,9 @@ const grid = (() => {
     cells.forEach(q => { const on = isOn(q), bt = on ? beatOf(q) : 0; let rip = 0; st.rip.forEach(r => { const d = Math.hypot(q.cx - r.x, q.cy - r.y), w = r.t * 520; rip = Math.max(rip, Math.max(0, 1 - Math.abs(d - w) / 60) * (1 - r.t / 1.1)); });
       const lv = (vol(SEC[q.kind]) / 5) * (q.kind === 'crash' ? 1 : vol('all') / 5), dim = mixing && st.mix.sec !== 'all' && SEC[q.kind] !== st.mix.sec ? .35 : 1;
       const a = (.05 + .05 * Math.min(2, lv)) * dim + beat * .06 + rip * .25 + (on ? .35 + bt * .3 : 0) + q.fl * .7 + (q.kind === 'note' && oct() ? .06 : 0), lift = 1 + q.fl * .06;
-      c.save(); c.translate(q.cx, q.cy); c.scale(lift, lift); c.translate(-q.cx, -q.cy); c.globalCompositeOperation = 'lighter'; if (on || q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; }
+      c.save(); c.translate(q.cx, q.cy); c.scale(lift, lift); c.translate(-q.cx, -q.cy);
+      if (q.slab) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = .5; c.fillStyle = '#05010f'; c.fill(q.shadow); c.globalAlpha = 1; c.fillStyle = '#14063a'; c.fill(q.path); c.fill(q.slab); c.globalAlpha = .45 + q.fl * .4; c.fillStyle = q.col; c.fill(q.slab); c.globalAlpha = 1; }   /* the Floor's keys are solid slabs that cover the row behind */
+      c.globalCompositeOperation = 'lighter'; if (on || q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; }
       c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a * (q.face === 'top' ? 1.5 : q.face === 'left' ? .7 : q.face === 'right' ? 1 : 1) + (q.face === 'top' ? .06 : 0)); c.fill(q.path); c.shadowBlur = 0;
       c.globalAlpha = Math.min(1, (.3 + .25 * Math.min(1.6, lv)) * dim + q.fl * .45 + (on ? .3 : 0)); c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = on ? 2.5 : 1.5; c.stroke(q.path);
       const gc = q.fl > .3 || on ? '#fff' : q.col; c.globalAlpha = .75 + q.fl * .25;
