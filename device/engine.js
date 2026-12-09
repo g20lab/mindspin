@@ -763,7 +763,7 @@ const GS = () => STYLES[B.si] || STYLES[0];
 /* The games' music instrument mutes whole parts of a groove: drums, bass, chords, melody. FidgetSpin never mutes anything. */
 const BMUTE = { drums: false, bass: false, chords: false, melody: false };
 /* extra loudness for a part of the beat, set by the games' music (Neon Grid's Bass); 1 everywhere else */
-const BPART = { drums: 1, bass: 1, chords: 1, melody: 1 };
+const BPART = { drums: 1, bass: 1, chords: 1, melody: 1, up: false };
 const trLayer = tr => tr.t === 'h' ? 'drums' : tr.t === 'c' ? 'chords' : (tr.o || 0) < 0 ? 'bass' : 'melody';
 const s16 = () => 60 / B.bpm / (SIMPLE ? GS().div || 4 : 4), barLen = () => (SIMPLE ? GS().bpb || 4 : 4) * 60 / B.bpm;
 function beatTick() {
@@ -797,7 +797,8 @@ function grooveTick() {
       else if (tr.t === 'n') m = root + (tr.o || 0) + parseInt(c, 36);
       else { g *= c === 'X' ? 1.2 : 1; m = QUAL[ch[1]].map(x => root + (tr.o || 0) + x); }
       const play = recOn ? beatRec(tr.v, g, at, st, m) : true;
-      if (play) { GM = g; DEST = B.bus; try { KIT[tr.v](m); } catch (e) {} finally { DEST = null; GM = 1; } }
+      if (play) { GM = g; DEST = B.bus; try { KIT[tr.v](m); /* in the games' music the bassline is doubled an octave up, so a phone's small speaker can actually play it */
+          if (BPART.up && tr.t === 'n' && trLayer(tr) === 'bass') { GM = g * .8; KIT[KIT.pluckB ? 'pluckB' : (KIT.upright ? 'upright' : tr.v)](m + 12); } } catch (e) {} finally { DEST = null; GM = 1; } }
     }
     AT0 = 0; if (st % div === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
   }

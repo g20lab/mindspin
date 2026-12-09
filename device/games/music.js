@@ -21,7 +21,7 @@ const MUS = (() => {
     if (sn.loop && sn.loop.len && AC) { LP.ev = sn.loop.ev.map(e => Object.assign({}, e)); LP.len = sn.loop.len; LP.st = 'play'; const bl = bar(); lpRun(B.on ? B.start + Math.ceil((AC.currentTime + .05 - B.start) / bl) * bl : AC.currentTime + .1); }
     ui(); }
   function quit() { stop(); lpClear(); rfStop(); beatVol(); }
-  function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); try { BPART.bass = 1; } catch (e) {} ui(); }
+  function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); try { BPART.bass = 1; BPART.up = false; } catch (e) {} ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); setTimeout(beatVol, 80); setTimeout(beatVol, 400);   /* the mixer's beat level, once the groove has its channel */ if (B.on) try { beatStop(); } catch (e) {}
     LAY.forEach(k => { BMUTE[k] = true; }); const id = store.get('mus_groove', def || 'synthwave'), i = STYLES.findIndex(s => s.id === id); beatPick(i >= 0 ? i : 0); M.mine = true; ui(); }
@@ -60,7 +60,7 @@ const MUS = (() => {
   const vv = k => (VOL[k] == null ? 5 : VOL[k]) / 5;
   function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); ALLB.connect(OUT || AC.destination); }
     if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k); BUS[k].connect(ALLB); } return BUS[k]; }
-  function bassVol() { try { BPART.bass = M.mine && B.on ? 2.6 * vv('bass') : 1; } catch (e) {} }
+  function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 2.2 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
   function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') : 1, AC.currentTime, .03); } catch (e) {} }
   function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k), AC.currentTime, .03); beatVol(); }
   function play(v, m, gain, at, cat = 'notes') { try { AT0 = at; GM = gain; DEST = bus(cat); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
