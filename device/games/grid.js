@@ -150,13 +150,22 @@ const grid = (() => {
     const hexes = []; for (let j = -1; j * rh < box.h + rh; j++) for (let i = -1; i < 8; i++) { const cx = box.x + a + i * 2 * a + (j % 2 ? a : 0), cy = box.y + a * .9 + j * rh; hexes.push({ cx, cy, j, i }); }
     const inBox = (x, y) => x > box.x - a * .8 && x < box.x + box.w + a * .8 && y > box.y - a * .8 && y < box.y + box.h + a * .8;
     const hx = hexes.filter(h => inBox(h.cx, h.cy)).sort((p, q) => p.cy - q.cy || p.cx - q.cx);
-    let ci = 0, row0 = hx.length ? hx[0].j : 0;
+    /* the beat controls live in the top two rows only (hexagons: parts, flare, crash, riffs; the triangles between them: more
+       riffs and the drums); everything below is for playing: hexagons are notes, up triangles chords, down triangles the
+       notes in between */
+    const isFull = h => h.cx - a >= box.x - 1 && h.cx + a <= box.x + box.w + 1 && h.cy - a >= box.y - 1;
+    const rowsF = [...new Set(hx.filter(isFull).map(h => h.j))].sort((p, q) => p - q), band = rowsF.slice(0, 2), bandY = hx.length ? box.y + a * .9 + (band[band.length - 1] | 0) * rh : box.y;
+    const triTop = [].concat(C.rx), drTop = C.dr.slice(); let ti = 0, di = 0;
+    let ci = 0;
     hx.forEach(h => { const pts = []; for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3; pts.push([h.cx + Math.cos(t) * a * KAG * .95, h.cy + Math.sin(t) * a * KAG * .95]); }
-      const full = h.cx - a >= box.x - 1 && h.cx + a <= box.x + box.w + 1 && h.cy - a >= box.y - 1; let o; if (full && ci < ctl.length) o = ctl[ci++]; else { const n = Math.max(0, Math.round((box.y + box.h - h.cy) / rh)) * 2 + Math.round((h.cx - box.x) / (2 * a)); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
+      const full = isFull(h); let o; if (full && band.includes(h.j) && ci < ctl.length) o = ctl[ci++]; else if (h.cy < bandY - 2) o = drTop[di++ % drTop.length]; else { const n = Math.max(0, Math.round((box.y + box.h - h.cy) / rh)) * 2 + Math.round((h.cx - box.x) / (2 * a)); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
       out.push(key(o, polyPath(pts), h.cx, h.cy, a * KAG * .8)); });
     hexes.forEach(h => { [[-1, 'up'], [1, 'down']].forEach(([sy, dir]) => { const v = [[h.cx + a, h.cy], [h.cx + a * .5, h.cy + sy * rh / 2], [h.cx + a * 1.5, h.cy + sy * rh / 2]], cx = (v[0][0] + v[1][0] + v[2][0]) / 3, cy = (v[0][1] + v[1][1] + v[2][1]) / 3;
-      if (!inBox(cx, cy)) return; const col = Math.abs(Math.round((cx - box.x) / a)) % 6, up = sy < 0;
-      const o = up ? { kind: 'chord', i: col, col: CHC[col] } : { kind: 'drum', i: col, col: DRC[col] }; out.push(key(o, polyPath(shrink(truncTri(v, a), .86)), cx, cy, a * .38)); }); });
+      if (!inBox(cx, cy)) return; const col = Math.abs(Math.round((cx - box.x) / a)) % 6, up = sy < 0, top = cy < bandY;
+      let o; if (top) o = up ? (triTop[ti++ % triTop.length]) : drTop[di++ % drTop.length];
+      else if (up) o = { kind: 'chord', i: col, col: CHC[col] };
+      else { const n = Math.max(0, Math.round((box.y + box.h - cy) / rh * 2) + Math.round((cx - box.x) / (2 * a))); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
+      o = Object.assign({}, o); out.push(key(o, polyPath(shrink(truncTri(v, a), .86)), cx, cy, a * .38)); }); });
     return out; }
 
   /* Crosses: the plus-shaped tiling. Every cross is five squares, a centre and four arms; crosses sit on the lattice
@@ -167,19 +176,24 @@ const grid = (() => {
     const TYPES = [
       { col: '#ff3df0', c: C.flare, u: C.parts[0], r: C.parts[1], d: C.parts[2], l: C.parts[3] },
       { col: '#ff4d6d', c: C.dr[0], u: C.dr[1], r: C.dr[2], d: C.dr[3], l: C.dr[4] },
+      { col: '#ffe14d', c: { kind: 'tri', i: CH[0], style: 'held', oct: 0 }, u: { kind: 'tri', i: CH[2], style: 'held', oct: 0 }, r: { kind: 'tri', i: CH[4], style: 'held', oct: 0 }, d: { kind: 'tri', i: CH[1], style: 'held', oct: 0 }, l: { kind: 'tri', i: CH[3], style: 'held', oct: 0 } },
       { col: '#3ef3ff', c: C.rl[0], u: C.rl[1], r: C.rl[2], d: C.rl[3], l: C.rl[4] },
       { col: '#7dff6a', c: C.rt[0], u: C.rt[1], r: C.rt[2], d: C.rt[3], l: C.rt[4] },
       { col: '#8c6bff', c: C.rx[0], u: C.rx[1], r: C.rx[2], d: C.rx[3], l: C.rx[4] }, { col: '#ff8a3d', c: C.rx[5], u: C.rx[6], r: C.rx[7], d: C.rx[8], l: C.rx[9] },
       { col: '#5fd0ff', c: C.rx[10], u: C.rx[11], r: C.rx[12], d: C.rx[13], l: C.rx[14] }, { col: '#ffe14d', c: C.rx[15], u: C.rx[16], r: C.rx[17], d: C.rl[5], l: C.rt[5] } ];
     const inside = (x, y) => x > box.x - c * .45 && x < box.x + box.w + c * .45 && y > box.y - c * .45 && y < box.y + box.h + c * .45, whole1 = (x, y) => x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h, ARMS = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
     /* the joysticks (beat, parts, drums, riffs) go on crosses that are whole on screen; the chord crosses fill the rest */
-    const whole = centres.filter(ctr => ARMS.every(([dx, dy]) => whole1(ctr.cx + dx * c, ctr.cy + dy * c))); whole.slice(0, TYPES.length).forEach((ctr, k) => { ctr.T = TYPES[k]; });
+    /* only the crosses along the top are joysticks (parts, drums, chords, riffs); every cross below is part of one keyboard:
+       each square is a note, a step up the scale to the right and two steps up for each square higher, like the hexagons */
+    const whole = centres.filter(ctr => ARMS.every(([dx, dy]) => whole1(ctr.cx + dx * c, ctr.cy + dy * c))), topY = whole.length ? whole[0].cy + c * 2.6 : box.y;
+    whole.filter(ctr => ctr.cy <= topY).slice(0, TYPES.length).forEach((ctr, k) => { ctr.T = TYPES[k]; });
+    const gyMax = Math.floor((box.y + box.h - oy) / c), noteAt = (x, y) => { const gx = Math.round((x - ox) / c - .5), gy = Math.round((y - oy) / c - .5), n = Math.max(0, (gyMax - gy) * 2 + gx); return { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; };
     let n = 0;
-    centres.forEach(ctr => { let T = ctr.T; if (!T) { const k = n % 6, oc = Math.floor(n / 6) % 2 ? -1 : 0; T = { col: ['#ffe14d', '#8c6bff', '#ff8a3d', '#3ef3ff', '#ff4aa0', '#7dff6a'][k], c: { kind: 'tri', i: CH[k], style: 'held', oct: oc }, u: { kind: 'tri', i: CH[k], style: 'roll', oct: oc + 1 }, d: { kind: 'tri', i: CH[k], style: 'bass', oct: oc },
-        l: { kind: 'note', i: 5 + [0, 4, 2, 3, 4, 1][k] }, r: { kind: 'note', i: 7 + [0, 4, 2, 3, 4, 1][k] } }; }
+    let dk = 0; centres.forEach(ctr => { if (!ctr.T && ctr.cy < topY - c) ctr.T = { col: DRC[dk % 6], c: C.dr[dk++ % 6], u: C.dr[dk % 6], d: C.dr[(dk + 1) % 6], l: C.dr[(dk + 2) % 6], r: C.dr[(dk + 3) % 6] }; });   /* the cut-off crosses above the joysticks are drums, so nothing above them is a note */
+    centres.forEach(ctr => { let T = ctr.T; if (!T) { const k0 = noteAt(ctr.cx, ctr.cy); T = { col: k0.col, notes: true, c: k0, u: noteAt(ctr.cx, ctr.cy - c), d: noteAt(ctr.cx, ctr.cy + c), l: noteAt(ctr.cx - c, ctr.cy), r: noteAt(ctr.cx + c, ctr.cy) }; }
       const cells5 = [['c', 0, 0], ['u', 0, -1], ['d', 0, 1], ['l', -1, 0], ['r', 1, 0]], vis = cells5.filter(([, dx, dy]) => inside(ctr.cx + dx * c, ctr.cy + dy * c)); if (!vis.length) return; if (!ctr.T) n++;
       const cross = new Path2D(); [[-.5, -1.5], [.5, -1.5], [.5, -.5], [1.5, -.5], [1.5, .5], [.5, .5], [.5, 1.5], [-.5, 1.5], [-.5, .5], [-1.5, .5], [-1.5, -.5], [-.5, -.5]].forEach(([x, y], i) => i ? cross.lineTo(ctr.cx + x * c, ctr.cy + y * c) : cross.moveTo(ctr.cx + x * c, ctr.cy + y * c)); cross.closePath();
-      cells5.forEach(([w, dx, dy]) => { const x = ctr.cx + dx * c, y = ctr.cy + dy * c; if (!inside(x, y)) return; const o = Object.assign({}, T[w], { col: T.col, arm: w, outline: w === 'c' ? cross : null, ccol: T.col, centre: w === 'c' });   /* a cross is one colour, so it reads as one joystick */
+      cells5.forEach(([w, dx, dy]) => { const x = ctr.cx + dx * c, y = ctr.cy + dy * c; if (!inside(x, y)) return; const o = Object.assign({}, T[w], { col: T.notes ? T[w].col : T.col, arm: T.notes ? null : w, outline: w === 'c' ? cross : null, ccol: T.col, centre: w === 'c' });   /* a cross is one colour, so it reads as one joystick */
         out.push(key(o, rrPath(x - c * .47, y - c * .47, c * .94, c * .94, c * .12), x, y, c * .4)); }); });
     return out; }
 
