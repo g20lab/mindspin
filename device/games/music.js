@@ -139,7 +139,7 @@ const MUS = (() => {
       gutter: [4, -1, 2, -1, 0], pins: [0, 2, 4, 5, 7, 9, 7, 5, 4].slice(0, Math.max(2, n || 2)) };
     const seq = runs[kind] || runs.pins; seq.forEach((k, i) => { if (k < 0) return; const at = t0 + i * d, c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
       try { AT0 = Math.max(0, at - AC.currentTime); GM = (kind === 'gutter' ? .5 : .65) * nrm(v); DEST = bus('notes'); KIT[v](c.root + 24 + sc[k]); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } });
-    if (kind === 'strike' || kind === 'flare') try { AT0 = Math.max(0, t0 - AC.currentTime); GM = .7; DEST = bus('drums'); if (KIT.crash) KIT.crash(); if (KIT.k808) KIT.k808(); AT0 = Math.max(0, t0 + seq.length * d - AC.currentTime); if (KIT.crash) KIT.crash(); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; }
+    if (kind === 'strike') try { AT0 = Math.max(0, t0 - AC.currentTime); GM = .7; DEST = bus('drums'); if (KIT.crash) KIT.crash(); if (KIT.k808) KIT.k808(); AT0 = Math.max(0, t0 + seq.length * d - AC.currentTime); if (KIT.crash) KIT.crash(); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; }
     M.flash.solo = 1; }
   function rfStop() { RF.on = {}; clearInterval(RF.timer); RF.timer = 0; }
   function step(dt) { for (const k in M.flash) { M.flash[k] = Math.max(0, M.flash[k] - dt * 2.4); if (!M.flash[k]) delete M.flash[k]; } }

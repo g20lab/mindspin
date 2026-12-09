@@ -258,8 +258,14 @@ const grid = (() => {
     if (q.kind === 'tp') { tpPress(q.sub); }
     else if (q.kind === 'part') MUS.layer(q.i, DEF);
     else if (isRiff(q)) { const src = (q.kind === 'rl' ? RIFL : q.kind === 'rt' ? RIFT : RIFX)[q.i], sp = Object.assign({}, src); sp.v = src.a ? s.a : src.c ? s.c : src.v === true ? s.v : src.f || src.v; if (!ok(sp.v)) sp.v = src.kind === 'h' ? s.d[2] : 'lead'; MUS.riff('gr' + q.kind + q.i, DEF, sp); }
-    else if (q.kind === 'flare') { MUS.solo('lyric', 0, DEF, s.v); st.flash = 1; }
-    else if (q.kind === 'crash') { MUS.hit(0, DEF, ok('crash') ? 'crash' : 'open', 0, 'gcr', 1.4); MUS.hit(0, DEF, s.d[0], 0, 'gck', 1.6); st.flash = .6; }
+    else if (q.kind === 'flare') { const k = soloI(); if (k === 2) MUS.solo('flare', 0, DEF, s.a); else MUS.solo('lyric', 0, DEF, k === 1 && ok('bell') ? 'bell' : s.v); st.flash = 1; }
+    else if (q.kind === 'crash') { const k = hitI();
+      if (k === 0) { MUS.chordHere(ok('pad') ? 'pad' : s.c, { roll: true, gain: 1.1, fk: 'gcr' }); MUS.chordHere(s.c, { oct: 1, gain: .7, bass: true, fk: 'gcr' }); }
+      else if (k === 1) MUS.hit(4, DEF, ok('sub') ? 'sub' : 'sbass', -2, 'gcr', 2);
+      else if (k === 2) MUS.solo('spare', 0, DEF, s.a);
+      else if (k === 3) MUS.hit(0, DEF, ok('k808') ? 'k808' : 'hk', 0, 'gcr', 1.8);
+      else if (k === 4) MUS.hit(0, DEF, ok('clap') ? 'clap' : s.d[3], 0, 'gcr', 1.6);
+      else { MUS.hit(0, DEF, ok('crash') ? 'crash' : 'open', 0, 'gcr', 1.4); MUS.hit(0, DEF, s.d[0], 0, 'gck', 1.6); } st.flash = .6; }
     else if (q.kind === 'chord') MUS.chord(q.i, DEF, s.c, 'gch' + q.i);
     else if (q.kind === 'roll') MUS.chord(q.i, DEF, s.a, 'gro' + q.i, true);
     else if (q.kind === 'tri') { MUS.chord(q.i, DEF, q.style === 'roll' ? s.a : s.c, 'gt' + q.i, q.style === 'roll', q.oct + oct()); if (q.style === 'bass') MUS.hit(4 + [0, 1, 2, 3, 4, 4][q.i], DEF, 'sbass', -2 + oct(), 'gtb', 1.6); }
@@ -278,7 +284,10 @@ const grid = (() => {
   const beatOf = q => isRiff(q) ? MUS.riffBeat('gr' + q.kind + q.i) : MUS.riffBeat(latchId(q));
   const slides = q => q.kind !== 'tp' && (q.kind === 'note' || q.kind === 'drum' || q.kind === 'chord' || q.kind === 'roll' || q.kind === 'tri');
   /* which part of the mixer a key belongs to */
-  const LABEL = { part: ['Drums', 'Bass', 'Chords', 'Tune'], flare: 'Solo', crash: 'Crash', drum: null };
+  /* the solo key and the hit key (where the crash used to be) each play what the player picks in the music panel */
+  const SOLOB = ['Sung phrase', 'Bells phrase', 'Fast run'], HITB = ['Chord swell', 'Bass drop', 'Riser', '808 kick', 'Clap', 'Crash'];
+  const soloI = () => cl(store.get('grid_solob', 0) | 0, 0, SOLOB.length - 1), hitI = () => cl(store.get('grid_hitb', 0) | 0, 0, HITB.length - 1);
+  const LABEL = { part: ['Drums', 'Bass', 'Chords', 'Tune'], flare: 'Solo', get crash() { return ['Swell', 'Drop', 'Riser', 'Kick', 'Clap', 'Crash'][hitI()]; }, drum: null };
   const SEC = { tp: 'beat', part: 'beat', rl: 'riffs', rt: 'riffs', rx: 'riffs', chord: 'chords', roll: 'chords', tri: 'chords', drum: 'drums', note: 'notes', flare: 'notes', crash: 'all' };
   const SECN = { beat: 'Beat', riffs: 'Riffs', chords: 'Chords', drums: 'Drums', notes: 'Notes', all: 'Everything' };
   const vol = k => (MUS.VOL[k] == null ? 5 : MUS.VOL[k]);
@@ -315,7 +324,8 @@ const grid = (() => {
   const SWING = [{ n: '808 kick', v: ['k808'] }, { n: 'Electro kick', v: ['hk'] }, { n: 'Bass drop', b: 'sub' }, { n: 'Kick and clap', v: ['k808', 'clap'] }, { n: 'Snare', v: ['ds'] }, { n: 'Clap', v: ['clap'] }, { n: 'Solo', solo: true }, { n: 'Off' }];
   const swingI = () => cl(store.get('grid_swing', 0) | 0, 0, SWING.length - 1);
   g.flickMin = 380;
-  g.panelRows = () => [{ title: 'Swing the phone', items: SWING.map(o => o.n), sel: swingI(), set: i => store.set('grid_swing', i) }];
+  g.panelRows = () => [{ title: 'Solo key', items: SOLOB, sel: soloI(), set: i => store.set('grid_solob', i) }, { title: 'Hit key', items: HITB, sel: hitI(), set: i => store.set('grid_hitb', i) },
+    { title: 'Swing the phone', items: SWING.map(o => o.n), sel: swingI(), set: i => store.set('grid_swing', i) }];
   g.flick = pk => { if (SIMON()) { if (sm && sm.phase === 'play' && sm.pt && (!pk || pk.m == null || pk.m > 300)) smInput(sm.pt.step); return; } if (!st || G.mode !== 'motion' || (pk && pk.m != null && pk.m < 420)) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
     if (o.solo) MUS.solo('flare', 0, DEF, cs().a); if (o.b) MUS.hit(4, DEF, ok(o.b) ? o.b : 'sbass', -2, 'gsw', 2); if (o.v) o.v.forEach(v => MUS.hit(0, DEF, ok(v) ? v : 'hk', 0, 'gsw', 1.8));
     st.flash = .5; buzz(12); };
@@ -337,6 +347,7 @@ const grid = (() => {
     if (q.kind === 'part') { if (q.i === 0) { c.arc(cx, cy, s, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .35, 0, TAU); c.fill(); } else if (q.i === 1) { for (let k = 0; k <= 12; k++) { const x = cx - s * 1.2 + k * s * .2; c.lineTo(x, cy + Math.sin(k * .9) * s * .7); } c.stroke(); }
       else if (q.i === 2) { [-1, 0, 1].forEach(k => { c.moveTo(cx - s, cy + k * s * .6); c.lineTo(cx + s, cy + k * s * .6); }); c.stroke(); } else { c.arc(cx - s * .35, cy + s * .55, s * .4, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + s * .05, cy + s * .55); c.lineTo(cx + s * .05, cy - s); c.lineTo(cx + s * .7, cy - s * .7); c.stroke(); } }
     else if (q.kind === 'flare') { for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; c.moveTo(cx + Math.cos(a) * s * .55, cy + Math.sin(a) * s * .55); c.lineTo(cx + Math.cos(a) * s * 1.1, cy + Math.sin(a) * s * 1.1); } c.stroke(); c.beginPath(); c.arc(cx, cy, s * .35, 0, TAU); c.fill(); }
+    else if (q.kind === 'crash' && hitI() !== 5) { for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + .3; c.moveTo(cx + Math.cos(a) * s * .3, cy + Math.sin(a) * s * .3); c.lineTo(cx + Math.cos(a) * s * 1.05, cy + Math.sin(a) * s * 1.05); } c.stroke(); }
     else if (q.kind === 'crash') { c.ellipse(cx, cy, s * 1.2, s * .35, -.2, 0, TAU); c.stroke(); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy + s); c.stroke(); }
     else if (q.kind === 'rl' || q.kind === 'rt' || q.kind === 'rx') { if (q.kind === 'rx') { c.arc(cx, cy, s * .18, 0, TAU); c.fill(); c.beginPath(); } c.arc(cx, cy, s * .75, -Math.PI * .1, Math.PI * 1.6); c.stroke(); c.beginPath(); c.moveTo(cx + s * .75, cy - s * .45); c.lineTo(cx + s * .8, cy + s * .1); c.lineTo(cx + s * .3, cy - s * .05); c.stroke(); }
     else if (q.kind === 'chord' || (q.kind === 'tri' && q.style === 'held')) { [-1, 0, 1].forEach(k => { c.moveTo(cx - s * .8, cy + k * s * .45); c.lineTo(cx + s * .8, cy + k * s * .45); }); c.stroke(); }
