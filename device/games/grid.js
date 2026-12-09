@@ -230,7 +230,7 @@ const grid = (() => {
         else { const n = Math.min(24, k + j * 2); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
         const sp = shrink(pts, .92), gx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4, gy = (ya + yb) / 2; out.push(key(o, polyPath(sp), gx, gy, Math.min(Math.abs(pts[1][0] - pts[0][0]), ya - yb) * .42)); } }
     return out; }
-  function build() { const id = KB[kbI()].id; cells = id === 'floor' ? layFloor() : id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); cells.forEach((q, n) => { q.uid = n; }); }
+  function build() { const id = KB[kbI()].id; cells = id === 'floor' ? layFloor() : id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares(); cells.forEach((q, n) => { q.uid = n; }); if (st) st.rollRoot = null; }
   function cellAt(p) { if (p.x < box.x - 2 || p.x > box.x + box.w + 2 || p.y < box.y - 2 || p.y > box.y + box.h + 2) return null; if (!HIT) HIT = document.createElement('canvas').getContext('2d'); if (KB[kbI()].id === 'floor') { for (let n = cells.length - 1; n >= 0; n--) { const q = cells[n]; if (HIT.isPointInPath(q.path, p.x, p.y) || (q.slab && HIT.isPointInPath(q.slab, p.x, p.y))) return q; } return null; } for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
     let best = null, bd = 1e9; cells.forEach(q => { const d = Math.hypot(p.x - q.cx, p.y - q.cy); if (d < q.r * 1.15 && d < bd) { bd = d; best = q; } }); return best; }
 
@@ -254,6 +254,7 @@ const grid = (() => {
     st.rip.push({ x: q.cx, y: q.cy, t: 0, col: q.col }); if (st.rip.length > 8) st.rip.shift(); }
   const noteOct = q => Math.min(2, Math.floor(q.i / 5) - 1) + oct();   /* four octaves at most, however many keys */
   function specOf(q) { const s = cs();
+    if (isRollKey(q) && st && st.rollRoot) { const r = st.rollRoot, d = r.i % 5, pat = riseOf(q).map(k => String(Math.min(9, d + k))).join('.') + '.'; return { kind: 'n', v: s.v, pat: (pat + '........').slice(0, 16), oct: Math.min(2, Math.floor(r.i / 5) - 1), gain: .5 }; }
     if (q.kind === 'drum') return { kind: 'h', v: s.d[q.i], pat: DRUMPAT[q.i], gain: q.i === 0 ? 1.5 : .8 };
     if (q.kind === 'note') return { kind: 'n', v: s.v, pat: arpPat(q.i % 5), oct: noteOct(q), gain: .5 };
     if (q.kind === 'chord') return { kind: 'c', v: s.c, deg: Math.min(5, q.i), pat: 'x.......x...x...', gain: .4 };
@@ -261,7 +262,8 @@ const grid = (() => {
     if (q.kind === 'tri') return q.style === 'roll' ? { kind: 'n', v: s.a, pat: arpPat(Math.min(5, q.i)), oct: q.oct, gain: .45 } : { kind: 'c', v: s.c, deg: Math.min(5, q.i), oct: q.oct, pat: q.style === 'bass' ? 'x..x..x.x..x..x.' : 'x.......x...x...', gain: .4 };
     return null; }
   function play(q, quiet) { const s = cs(); q.fl = 1;
-    if (q.kind === 'tp') { tpPress(q.sub); }
+    if (isRollKey(q) && st.rollRoot) { const r = st.rollRoot; MUS.rise(r.i % 5, Math.min(2, Math.floor(r.i / 5) - 1) + oct(), s.v, riseOf(q), DEF, 'grise'); }
+    else if (q.kind === 'tp') { tpPress(q.sub); }
     else if (q.kind === 'part') MUS.layer(q.i, DEF);
     else if (isRiff(q)) { const src = (q.kind === 'rl' ? RIFL : q.kind === 'rt' ? RIFT : RIFX)[q.i], sp = Object.assign({}, src); sp.v = src.a ? s.a : src.c ? s.c : src.v === true ? s.v : src.f || src.v; if (!ok(sp.v)) sp.v = src.kind === 'h' ? s.d[2] : 'lead'; MUS.riff('gr' + q.kind + q.i, DEF, sp); }
     else if (q.kind === 'flare') { const k = soloI(); if (k === 2) MUS.solo('flare', 0, DEF, s.a); else MUS.solo('lyric', 0, DEF, k === 1 && ok('bell') ? 'bell' : s.v); st.flash = 1; }
@@ -284,7 +286,14 @@ const grid = (() => {
     else if (sub === 'play') { const any = [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)); if (any) [0, 1, 2, 3].forEach(k => { if (MUS.layerOn(k)) MUS.layer(k, cur); }); else { MUS.layer(0, cur); MUS.layer(1, cur); } }
     else { const ORDER = [3, 2, 1, 0, 4], at = ORDER.indexOf(S.tempo || 0), to = sub === 'tempo' ? 0 : ORDER[cl(at + (sub === 'fast' ? 1 : -1), 0, ORDER.length - 1)]; MUS.setTempo(to); st.tpMsg = { t: 1.2, s: TEMPO[to][0] }; } }
   const latchId = q => 'glt' + q.uid + q.kind + q.i + (q.kind === 'tri' ? q.style + q.oct : '');   /* every key keeps going on its own, even where the same note or chord appears on several keys */
-  function latch(q) { const sp = specOf(q); if (!sp || !ok(sp.v)) return; const on = MUS.riff(latchId(q), DEF, sp); buzz(on ? [10, 40, 10] : 20); spark(q, 16); st.dirty = true; }
+  /* the stepped keys follow the note you hold: hold a note until it keeps going and every stepped key takes its colour and
+     runs up from that note, each in its own shape; let that note go and they go back to their chords */
+  const isRollKey = q => q.kind === 'roll' || (q.kind === 'tri' && q.style === 'roll');
+  const RISE = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 1, 3, 2, 4], [0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 4, 7]];
+  const riseOf = q => RISE[((q.uid || 0) + (q.i || 0)) % RISE.length];
+  function setRollRoot(q) { st.rollRoot = q ? { uid: q.uid, i: q.i, col: q.col } : null; cells.forEach(k => { if (!isRollKey(k)) return; if (k.col0 == null) k.col0 = k.col; k.col = q ? q.col : k.col0; }); }
+  function latch(q) { const sp = specOf(q); if (!sp || !ok(sp.v)) return; const on = MUS.riff(latchId(q), DEF, sp);
+    if (q.kind === 'note') { if (on) setRollRoot(q); else if (st.rollRoot && st.rollRoot.uid === q.uid) setRollRoot(null); } buzz(on ? [10, 40, 10] : 20); spark(q, 16); st.dirty = true; }
   const isRiff = q => q.kind === 'rl' || q.kind === 'rt' || q.kind === 'rx';
   const isOn = q => q.kind === 'tp' ? q.sub === 'play' && [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)) : q.kind === 'part' ? MUS.live() && MUS.layerOn(q.i) : isRiff(q) ? MUS.riffOn('gr' + q.kind + q.i) : MUS.riffOn(latchId(q));
   const beatOf = q => isRiff(q) ? MUS.riffBeat('gr' + q.kind + q.i) : MUS.riffBeat(latchId(q));

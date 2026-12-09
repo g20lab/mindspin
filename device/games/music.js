@@ -133,6 +133,13 @@ const MUS = (() => {
       try { AT0 = Math.max(0, at - AC.currentTime); GM = vel * .9 * nrm(v); DEST = bus('notes'); KIT[v](m); if (i === ph.length - 1) { GM = vel * .35 * nrm(v); KIT[v](m - 12); } } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; }
       at += len * d; });
     M.flash.solo = 1; }
+  /* a rising run from one note of the scale, a little louder at every step, like a crescendo; d is the scale step (five to
+     an octave), steps the shape of the run */
+  function rise(d, oct, voice, steps, def, fk) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
+      dt = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .005, v = voice && KIT[voice] ? voice : 'lead';
+    steps.forEach((k, i) => { const at = t0 + i * dt, c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, x = d + k, m = c.root + 12 + sc[((x % 5) + 5) % 5] + 12 * (Math.floor(x / 5) + oct);
+      try { AT0 = Math.max(0, at - AC.currentTime); GM = (.35 + .6 * i / Math.max(1, steps.length - 1)) * nrm(v); DEST = bus('notes'); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } });
+    M.flash[fk || 'rise'] = 1; }
   function solo(kind, n, def, voice) { if (!(M.found || always()) || !M.on) return; if (kind === 'lyric') { audioInit(); if (AC) lyric(def, voice); return; } audioInit(); if (!AC) return; const g = B.on ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS()),
       d = 60 / (B.on ? B.bpm : 110) / (g.div || 4), t0 = AC.currentTime + wait() + .01, v = voice && KIT[voice] ? voice : 'lead';
     const runs = { strike: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, -1, 9, -1, 7, 5, 4, 2, 4, 5, 7, -1, 9, -1, -1, -1, 9], spare: [4, 5, 7, 9, 7, 9, -1, 9], flare: [0, 2, 4, 7, 9, 7, 4, 7, 9, -1, 9],
@@ -174,5 +181,5 @@ const MUS = (() => {
       <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
