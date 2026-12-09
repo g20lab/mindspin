@@ -798,7 +798,7 @@ function grooveTick() {
       else { g *= c === 'X' ? 1.2 : 1; m = QUAL[ch[1]].map(x => root + (tr.o || 0) + x); }
       const play = recOn ? beatRec(tr.v, g, at, st, m) : true;
       if (play) { GM = g; DEST = B.bus; try { KIT[tr.v](m); /* in the games' music the bassline is doubled an octave up, so a phone's small speaker can actually play it */
-          if (BPART.up && tr.t === 'n' && trLayer(tr) === 'bass') { GM = g * .8; KIT[KIT.pluckB ? 'pluckB' : (KIT.upright ? 'upright' : tr.v)](m + 12); } } catch (e) {} finally { DEST = null; GM = 1; } }
+          if (BPART.up && tr.t === 'n' && trLayer(tr) === 'bass') { GM = g * .38; KIT[KIT.pluckB ? 'pluckB' : (KIT.upright ? 'upright' : tr.v)](m + 12); } } catch (e) {} finally { DEST = null; GM = 1; } }
     }
     AT0 = 0; if (st % div === 0) setTimeout(() => beatPulse(st === 0), Math.max(0, (at - AC.currentTime) * 1000));
   }
