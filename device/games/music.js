@@ -62,14 +62,16 @@ const MUS = (() => {
   const VOL = Object.assign({ all: 5, bass: 5, beat: 5, drums: 5, notes: 5, chords: 5, riffs: 5, loop: 5 }, store.get('mus_mix', null) || {});
   const BUS = {}; let ALLB = null;
   const vv = k => Math.pow((VOL[k] == null ? 5 : VOL[k]) / 5, 1.5);   /* 5 is normal, 10 nearly three times as loud */
-  function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .2; ALLB.connect(lim); lim.connect(OUT || AC.destination); }   /* a limiter: loud mixes stay clean */
-    if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k); BUS[k].connect(ALLB); } return BUS[k]; }
+  function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -1; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .2; ALLB.connect(lim); lim.connect(OUT || AC.destination); }   /* a limiter: loud mixes stay clean */
+    if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k) * busK(k); BUS[k].connect(ALLB); } return BUS[k]; }
+  /* the notes sit on top of the mix: the beat plays a little under them, and the notes' own level has room to grow */
+  const busK = k => k === 'notes' ? 1.6 : 1;
   function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 1.05 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
-  function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') : 1, AC.currentTime, .03); } catch (e) {} }
-  function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k), AC.currentTime, .03); beatVol(); }
+  function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') * .6 : 1, AC.currentTime, .03); } catch (e) {} }
+  function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k) * busK(k), AC.currentTime, .03); beatVol(); }
   /* how loud each voice really is differs fifty times over (measured: a chip note against an 808), so every voice is
      levelled to the same loudness before the mixer, never past the point where it would clip */
-  const NORM = {"chipL": 4.0, "organ": 4.0, "lead": 3.52, "pad": 2.72, "stab": 2.65, "arp": 2.55, "acid": 2.37, "oud": 2.01, "tri": 1.89, "tumbi": 1.87, "oct": 1.57, "strings": 1.36, "sbass": 1.3, "piano": 1.2, "reed": 0.88, "rhodes": 0.83, "marim": 0.81, "upright": 0.64, "bell": 0.63, "steel": 0.6, "kal": 0.58, "sub": 0.51, "logd": 0.39, "wob": 0.37, "reese": 0.35, "b808": 0.35};
+  const NORM = {"chipL": 4.0, "organ": 4.0, "lead": 3.52, "pad": 2.72, "stab": 2.65, "arp": 2.55, "acid": 2.37, "oud": 2.01, "tri": 1.89, "tumbi": 1.87, "oct": 1.57, "strings": 1.36, "sbass": 1.3, "piano": 1.2, "reed": 0.88, "rhodes": 0.83, "marim": 0.81, "upright": 0.64, "bell": 0.63, "steel": 0.6, "kal": 0.58, "sub": 0.51, "logd": 0.39, "wob": 0.37, "reese": 0.35, "b808": 0.35, "akick": 1.41, "asnare": 1.23, "bigs": 1.06, "bongoH": 1.81, "bongoL": 2.12, "cajonB": 0.88, "cajonS": 3.85, "chh": 5, "ck": 5, "clap": 2.37, "clave": 3.62, "conga": 0.85, "congaO": 0.79, "congaS": 5, "cow": 5, "dholH": 5, "dholL": 0.7, "doum": 0.7, "ds": 1.23, "guiro": 5, "hk": 0.7, "k808": 0.7, "ka": 5, "ns": 3.94, "open": 0.4, "ride": 1.09, "rim": 5, "shaker": 3.65, "snap": 5, "tamb": 1.85, "tek": 5, "tk": 0.7, "tom": 0.7};
   const nrm = v => NORM[v] || 1;
   const BASSV = new Set(['sbass', 'upright', 'b808', 'sub', 'pluckB', 'reese', 'wob', 'bass', 'fbass', 'dbass', 'mbass']);
   /* every low note, from any key or riff, follows the Bass slider, not only the beat's bassline */

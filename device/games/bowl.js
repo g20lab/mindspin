@@ -869,11 +869,11 @@ function partGlyph(c, i, cx, cy, s, col) { c.save(); c.strokeStyle = col; c.fill
 const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff6fb5', '#ffe14d', '#7dff6a'];
 const XS = [.95, 1.5, 2.6], ZS = [.8, 2, 3.4, 5, 7.4];   /* sized so each square is as big as the view allows */
 function cells() { const out = []; [-1, 1].forEach(s => { for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
-  const x0 = s * XS[c], x1 = s * XS[c + 1], kind = s < 0 ? (c === 0 ? 'layer' : 'drum') : 'note', i = s < 0 ? r : c * 4 + r;
+  if (c === 1 && r < 2) continue;   /* the outer squares nearest the camera fall off the screen edge, so they are left out */
+    const x0 = s * XS[c], x1 = s * XS[c + 1], kind = s < 0 ? (c === 0 ? 'layer' : 'drum') : 'note', i = s < 0 ? r : (c === 0 ? r : 2 + r);
   out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZS[r], z1: ZS[r + 1], kind, i, col: kind === 'layer' ? PADC[r] : kind === 'drum' ? PADC[(r + 1) % 4] : NOTEC[i] }); } });
-  /* a strip of squares right along each edge of the lane, all the way down towards the pins: hand percussion on the left,
-     high sparkling notes on the right */
-  const ZE = [.8, 2, 3.4, 5, 7.4, 10.2, 13.6]; [-1, 1].forEach(s => { for (let r = 0; r < ZE.length - 1; r++) { const x0 = s * .69, x1 = s * .925;
+  /* a strip of squares right along each edge of the lane, down towards the pins: chords on the left, the tune on the right */
+  const ZE = [.8, 2, 3.4, 5, 7.4, 10.2]; [-1, 1].forEach(s => { for (let r = 0; r < ZE.length - 1; r++) { const x0 = s * .69, x1 = s * .925;
     out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZE[r], z1: ZE[r + 1], kind: s < 0 ? 'perc' : 'hi', i: r, col: s < 0 ? ['#ff9f43', '#ffe14d', '#7dff6a', '#3ef3ff', '#ff3df0', '#c86bff'][r] : ['#ffffff', '#c6f0ff', '#ffd6f5', '#fff3b0', '#d6ffd0', '#e0d6ff'][r] }); } });
   return out; }
 /* left strip: the chord of the moment, six ways (stab, rolled, with its bass, an octave up, rolled up high, low with bass);
