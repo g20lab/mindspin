@@ -61,13 +61,17 @@ const MUS = (() => {
   const MIXK = [['all', 'Everything'], ['beat', 'Beat'], ['bass', 'Beat bass'], ['drums', 'Drums'], ['notes', 'Notes'], ['chords', 'Chords'], ['riffs', 'Riffs'], ['loop', 'Loop']];
   const VOL = Object.assign({ all: 5, bass: 5, beat: 5, drums: 5, notes: 5, chords: 5, riffs: 5, loop: 5 }, store.get('mus_mix', null) || {});
   const BUS = {}; let ALLB = null;
-  const vv = k => (VOL[k] == null ? 5 : VOL[k]) / 5;
-  function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); ALLB.connect(OUT || AC.destination); }
+  const vv = k => Math.pow((VOL[k] == null ? 5 : VOL[k]) / 5, 1.5);   /* 5 is normal, 10 nearly three times as loud */
+  function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .2; ALLB.connect(lim); lim.connect(OUT || AC.destination); }   /* a limiter: loud mixes stay clean */
     if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k); BUS[k].connect(ALLB); } return BUS[k]; }
   function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 2.2 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
   function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') : 1, AC.currentTime, .03); } catch (e) {} }
   function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k), AC.currentTime, .03); beatVol(); }
-  function play(v, m, gain, at, cat = 'notes') { try { AT0 = at; GM = gain; DEST = bus(cat); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
+  /* how loud each voice really is differs fifty times over (measured: a chip note against an 808), so every voice is
+     levelled to the same loudness before the mixer, never past the point where it would clip */
+  const NORM = {"chipL": 4.0, "organ": 4.0, "lead": 3.52, "pad": 2.72, "stab": 2.65, "arp": 2.55, "acid": 2.37, "oud": 2.01, "tri": 1.89, "tumbi": 1.87, "oct": 1.57, "strings": 1.36, "sbass": 1.3, "piano": 1.2, "reed": 0.88, "rhodes": 0.83, "marim": 0.81, "upright": 0.64, "bell": 0.63, "steel": 0.6, "kal": 0.58, "sub": 0.51, "logd": 0.39, "wob": 0.37, "reese": 0.35, "b808": 0.35};
+  const nrm = v => NORM[v] || 1;
+  function play(v, m, gain, at, cat = 'notes') { gain *= nrm(v); try { AT0 = at; GM = gain; DEST = bus(cat); KIT[v](m); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } lpRec({ v, m, g: gain }, AC.currentTime + at); }
 
   /* ---- the loop pedal: record what you play on the scenery, then it keeps playing while you add more on top ----
      Tap: arm (recording starts at your first sound) → tap again to close the loop, which then plays → tap to record over it
@@ -97,7 +101,7 @@ const MUS = (() => {
   function rfTick() { if (!AC || !B.on || !M.on) return; const g = GS(), d = 60 / B.bpm / (g.div || 4), end = AC.currentTime + .12, ids = Object.keys(RF.on); if (!ids.length) return;
     for (let n = Math.ceil((RF.from - B.start) / d - 1e-6); B.start + n * d < end; n++) { const at = B.start + n * d; if (at < RF.from) continue;
       ids.forEach(id => { const r = RF.on[id], ch = r.pat[mod(n, r.pat.length)]; if (ch === '.' || ch === undefined) return;
-        try { AT0 = Math.max(0, at - AC.currentTime); GM = r.gain || .8; DEST = bus('riffs');
+        try { AT0 = Math.max(0, at - AC.currentTime); GM = (r.gain || .8) * nrm(r.v); DEST = bus('riffs');
           if (r.kind === 'h') KIT[r.v]();
           else { const c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
             if (r.kind === 'c') [0, 2, 4].forEach(j => KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[(r.deg || 0) + j])); else KIT[r.v](c.root + 12 + (r.oct || 0) * 12 + sc[+ch]); }
@@ -115,7 +119,7 @@ const MUS = (() => {
     const runs = { strike: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, -1, 9, -1, 7, 5, 4, 2, 4, 5, 7, -1, 9, -1, -1, -1, 9], spare: [4, 5, 7, 9, 7, 9, -1, 9], flare: [0, 2, 4, 7, 9, 7, 4, 7, 9, -1, 9],
       gutter: [4, -1, 2, -1, 0], pins: [0, 2, 4, 5, 7, 9, 7, 5, 4].slice(0, Math.max(2, n || 2)) };
     const seq = runs[kind] || runs.pins; seq.forEach((k, i) => { if (k < 0) return; const at = t0 + i * d, c = chordAt(at), sc = /^m/.test(c.q) ? PEN.minor : PEN.major;
-      try { AT0 = Math.max(0, at - AC.currentTime); GM = kind === 'gutter' ? .5 : .65; DEST = bus('notes'); KIT[v](c.root + 24 + sc[k]); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } });
+      try { AT0 = Math.max(0, at - AC.currentTime); GM = (kind === 'gutter' ? .5 : .65) * nrm(v); DEST = bus('notes'); KIT[v](c.root + 24 + sc[k]); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; } });
     if (kind === 'strike' || kind === 'flare') try { AT0 = Math.max(0, t0 - AC.currentTime); GM = .7; DEST = bus('drums'); if (KIT.crash) KIT.crash(); if (KIT.k808) KIT.k808(); AT0 = Math.max(0, t0 + seq.length * d - AC.currentTime); if (KIT.crash) KIT.crash(); } catch (e) {} finally { AT0 = 0; GM = 1; DEST = null; }
     M.flash.solo = 1; }
   function rfStop() { RF.on = {}; clearInterval(RF.timer); RF.timer = 0; }
