@@ -24,13 +24,13 @@ with sync_playwright() as pw:
                 if not (found and beat and btn): bad.append('neon pads')
             if kids or w != 1:   # every other world: its scenery keys find the music and play it
                 J("localStorage.removeItem('ms_mus_found'); __gx.MUS.M.found=false; __gx.MUS.stop()")
-                keys = J(f"{st}.keys()"); k = [q for q in keys if q['kind'] == 'layer' and q['i'] == 2][0]
+                keys = J(f"{st}.keys()"); k = ([q for q in keys if q['kind'] == 'layer' and q['i'] == 2] or [q for q in keys if q['kind'] == 'note'])[0]   # Jungle's flowers are notes now
                 pg.mouse.click(k['x'], k['y']); pg.wait_for_timeout(400)
                 if not kids and w == 2:   # Jungle: eight canopy keys, and the bamboo strums
                     sk = [q for q in J(f"{st}.stalks()") if q['s'] > 0 and 0 < q['x'] < 390]; pg.mouse.move(sk[0]['x'], sk[0]['y']); pg.mouse.down()
                     for q in sk[1:]: pg.mouse.move(q['x'], q['y'], steps=3)
                     pg.mouse.up(); rang = sum(1 for q in J(f"{st}.stalks()") if q['s'] > 0 and q['vib'] > .1)
-                    ok = len(keys) == 8 and rang >= 6 and J("__gx.MUS.M.found && window.__B.on && __gx.MUS.layerOn(2)") and J(f"{st}.st.ph") == 'aim'
+                    ok = len(keys) == 16 and rang >= 6 and J("__gx.MUS.M.found") and J(f"{st}.st.ph") == 'aim'   # Jungle: two rows of flowers (notes) and two of gourd drums
                 else:
                     n = [q for q in keys if q['kind'] == 'note'][5]; pg.mouse.click(n['x'], n['y']); pg.wait_for_timeout(300)
                     ok = len(keys) == 16 and J("__gx.MUS.M.found && window.__B.on && __gx.MUS.layerOn(2)") and J(f"{st}.st.ph") == 'aim'
