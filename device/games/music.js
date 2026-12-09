@@ -141,5 +141,5 @@ const MUS = (() => {
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${(S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

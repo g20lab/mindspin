@@ -1,16 +1,21 @@
-/* ======================= Neon Grid: a music game in four keyboards =======================
-   A screen full of glowing keys that always play in key with the beat (the shared music module, music.js). There are four
-   keyboards, picked along the bottom, and each one keeps its own music: its sound pack, its mix, the beat and parts left
-   playing, the riffs and held keys, and its loop. Leave a keyboard and come back, and your music is still there.
+/* ======================= Neon Grid: a music game in six keyboards =======================
+   A screen full of glowing keys that always play in key with the beat (the shared music module, music.js). Six keyboards,
+   picked along the bottom, each keeping its own music (sound pack, mix, beat and parts, riffs and held keys, loop).
+   Across the top of every keyboard is the beat bar: the beat before and after this one, its name (tap to start or stop
+   it), and slower and faster, so the beat can change while you play and while the loop runs.
      Squares    the all-round keyboard: beat parts, riffs, chords, drums and 24 notes, in rows by colour
-     Triangles  the chord keyboard: each triangle is a chord. Pointing up are the bright chords, pointing down the darker ones,
-                and neighbours share notes, so sliding across makes a chord progression. Bands of rows play the chords
-                held, rolled one note at a time, or with a bass note under them; within a band, higher rows are higher
-     Hexagons   the melody keyboard: each hexagon is a note, and the six around it are the notes that sound best with it
-     Creatures  the groove keyboard: interlocking birds (our own, drawn in the way Escher drew his), each one a beat part,
-                a riff that keeps going, a drum, a flare or a crash
+     Triangles  the chord keyboard: up triangles the bright chords, down the darker ones, neighbours sharing notes; bands of
+                held, rolled and bass chords
+     Hexagons   the melody keyboard: each hexagon a note, its six neighbours the notes that sound best with it
+     Honeycomb  hexagons of notes with triangles in every gap: those pointing up are chords, those pointing down are drums,
+                so the whole screen is keys
+     Crosses    joysticks: each cross is one thing, its centre and four arms variations of it. The first is the beat (centre
+                on and off, up faster, down slower, left and right the beat before and after); then the parts, the drums,
+                two of riffs, and a cross for each chord (centre held, up rolled, down with a bass note, left and right a
+                note of it)
+     Cubes      a field of cubes: on each, the top face a chord, the left face its bass note, the right face a note above
    Everywhere: slide across keys to play each one; hold a key still for about a second and it keeps going; the loop pedal,
-   music switch and the panel (mix, sound pack, beat) sit in the top bar. Hold a keyboard's button for a second to clear it.
+   music switch and panel are in the top bar. Hold a keyboard's button for a second to clear it.
    Motion: tilt left or right for an octave down or up; swing for a flare and a crash; hold a key still, then tilt the top of
    the phone towards you or away to turn its section up or down (the crash is everything at once). */
 const grid = (() => {
@@ -48,7 +53,7 @@ const grid = (() => {
   const ok = v => v && KIT[v];
 
   /* ---- the four keyboards, each with its own saved music ---- */
-  const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'bird', n: 'Creatures', snd: 8 }];
+  const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'kag', n: 'Honeycomb', snd: 3 }, { id: 'cross', n: 'Crosses', snd: 1 }, { id: 'cube', n: 'Cubes', snd: 8 }];
   const kbI = () => cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1);
   const saved = () => store.get('grid_kbs', null) || {};
   const sndI = () => { const sv = saved()[KB[kbI()].id]; return cl(sv && sv.snd != null ? sv.snd : KB[kbI()].snd, 0, SOUNDS.length - 1); };
@@ -59,9 +64,9 @@ const grid = (() => {
   function clearKb() { const all = saved(); delete all[KB[kbI()].id]; store.set('grid_kbs', all); MUS.restore(null, DEF); MUS.setOn(true); build(); bar(); toast(KB[kbI()].n + ' is cleared', 1600); }
 
   const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
-  let st = null, cells = [], box = { x: 0, y: 0, w: 0, h: 0 }, HIT = null;
+  let st = null, cells = [], box = { x: 0, y: 0, w: 0, h: 0 }, tbar = { x: 0, y: 0, w: 0, h: 0 }, HIT = null;
   function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = b ? Math.round(b.getBoundingClientRect().bottom) + 10 : 64;
-    box = { x: 8, y: top, w: G.W - 16, h: G.H - top - 76 }; if (st) build(); }
+    tbar = { x: 8, y: top, w: G.W - 16, h: 42 }; box = { x: 8, y: top + 52, w: G.W - 16, h: G.H - top - 52 - 76 }; if (st) build(); }
 
   /* ---- geometry: each key is a path, with its centre (cx, cy) and a size (r) for its symbol and sparks ---- */
   const rrPath = (x, y, w, h, r) => { const p = new Path2D(); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); return p; };
@@ -115,28 +120,72 @@ const grid = (() => {
         out.push(key(o, polyPath(pts), cx, cy, R * .8)); } }
     return out; }
 
-  /* Creatures: a square lattice whose edges are bent into wings, heads and tails, so every bird fits the birds around it.
-     The bend on a tile's top edge is repeated on the bottom edge (which is the top of the tile below), and the left edge's on
-     the right edge, which is what makes them lock together. Each bird is a beat part, a riff, a drum, a flare or a crash */
-  function layCreatures() { const out = [], COLS = 4, ROWS = 6, sz = Math.min(box.w / (COLS + .4), box.h / (ROWS + .45)), x0 = box.x + (box.w - sz * (COLS + .36)) / 2, y0 = box.y + sz * .4 + (box.h - sz * (ROWS + .4)) / 2;
-    /* one bird in a unit square, all smooth curves: the top edge lifts into a wing and dips behind it; the right edge bulges
-       into a head (the left edge is the same curve, so it is the notch the next bird's head sits in); the bottom edge is the
-       top edge again, so wings and bellies nest */
-    const bird = new Path2D('M0 0 C .15 -.05 .25 -.45 .45 -.38 C .6 -.32 .7 .05 1 0 C 1.05 .08 1.38 .1 1.36 .3 C 1.34 .45 1.05 .45 1.02 .55 C 1 .7 .95 .85 1 1 C .7 1.05 .6 .68 .45 .62 C .25 .55 .15 .95 0 1 C -.05 .85 0 .7 .02 .55 C .05 .45 .34 .45 .36 .3 C .38 .1 .05 .08 0 0 Z');
-    const C = CTL(), fns = [].concat(C.parts, C.rl, C.rt, C.dr, [C.flare, C.crash]);
-    let n = 0; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const x = x0 + c * sz, y = y0 + r * sz, p = new Path2D();
-      p.addPath(bird, new DOMMatrix().translate(x + sz * .68, y + sz * .31).scale(sz * .96).translate(-.68, -.31));
-      out.push(key(Object.assign({ bird: true, ox: x, oy: y, s: sz }, fns[n++] || C.dr[0]), p, x + sz * .62, y + sz * .42, sz * .28)); }
+  /* the beat bar across the top of every keyboard: the beat before, its name (tap to start or stop it), the beat after,
+     slower, the speed (tap for normal), faster */
+  function layBeatBar() { const out = [], t = tbar, gp = 6, w1 = 44, wl = (t.w - 5 * gp - w1 * 4) * .62, wt = t.w - 5 * gp - w1 * 4 - wl; let x = t.x;
+    [['prev', w1], ['play', wl], ['next', w1], ['slow', w1], ['tempo', wt], ['fast', w1]].forEach(([sub, w]) => { out.push(key({ kind: 'tp', sub, col: sub === 'play' ? '#ff3df0' : sub === 'tempo' ? '#3ef3ff' : '#cfc6ff' }, rrPath(x, t.y, w, t.h, 14), x + w / 2, t.y + t.h / 2, t.h / 2)); x += w + gp; });
     return out; }
 
-  function build() { const id = KB[kbI()].id; cells = id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'bird' ? layCreatures() : laySquares(); }
+  /* Honeycomb: hexagons of notes on a triangular lattice, touching at their corners, with the triangle between every three
+     of them a key too: pointing up, a chord; pointing down, a drum. The top rows of hexagons are the parts and riffs */
+  function layKagome() { const out = [], a = box.w / 10.4, rh = Math.sqrt(3) * a, C = CTL(), ctl = [].concat(C.parts, [C.flare, C.crash], C.rl, C.rt);
+    const hexes = []; for (let j = -1; j * rh < box.h + rh; j++) for (let i = -1; i < 8; i++) { const cx = box.x + a + i * 2 * a + (j % 2 ? a : 0), cy = box.y + a * .9 + j * rh; hexes.push({ cx, cy, j, i }); }
+    const inBox = (x, y) => x > box.x - 2 && x < box.x + box.w + 2 && y > box.y - 2 && y < box.y + box.h + 2;
+    const hx = hexes.filter(h => inBox(h.cx, h.cy)).sort((p, q) => p.cy - q.cy || p.cx - q.cx);
+    let ci = 0, row0 = hx.length ? hx[0].j : 0;
+    hx.forEach(h => { const pts = []; for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3; pts.push([h.cx + Math.cos(t) * a * .97, h.cy + Math.sin(t) * a * .97]); }
+      let o; if (ci < ctl.length) o = ctl[ci++]; else { const n = Math.max(0, Math.round((box.y + box.h - h.cy) / rh)) * 2 + Math.round((h.cx - box.x) / (2 * a)); o = { kind: 'note', i: n, col: NOTEC[n % 5], home: n % 5 === 0 }; }
+      out.push(key(o, polyPath(pts), h.cx, h.cy, a * .75)); });
+    hexes.forEach(h => { [[-1, 'up'], [1, 'down']].forEach(([sy, dir]) => { const v = [[h.cx + a, h.cy], [h.cx + a * .5, h.cy + sy * rh / 2], [h.cx + a * 1.5, h.cy + sy * rh / 2]], cx = (v[0][0] + v[1][0] + v[2][0]) / 3, cy = (v[0][1] + v[1][1] + v[2][1]) / 3;
+      if (!inBox(cx, cy)) return; const col = Math.abs(Math.round((cx - box.x) / a)) % 6, up = sy < 0;
+      const o = up ? { kind: 'chord', i: col, col: CHC[col] } : { kind: 'drum', i: col, col: DRC[col] }; out.push(key(o, polyPath(shrink(v, .86)), cx, cy, a * .26)); }); });
+    return out; }
+
+  /* Crosses: the plus-shaped tiling. Every cross is five squares, a centre and four arms; crosses sit on the lattice
+     (2,1) and (-1,2) in squares, which covers the plane with no gaps. Each cross is one instrument and its arms are variations */
+  function layCrosses() { const out = [], c = box.w / 7, C = CTL(), cols0 = Math.ceil(box.w / c) + 4, rows0 = Math.ceil(box.h / c) + 4, ox = box.x, oy = box.y;
+    const centres = []; for (let u = -6; u < cols0; u++) for (let v = -6; v < rows0; v++) { const gx = 2 * u - v, gy = u + 2 * v; const cx = ox + (gx + .5) * c, cy = oy + (gy + .5) * c; if (cx > box.x - c * 1.5 && cx < box.x + box.w + c * 1.5 && cy > box.y - c * 1.5 && cy < box.y + box.h + c * 1.5) centres.push({ cx, cy }); }
+    centres.sort((p, q) => p.cy - q.cy || p.cx - q.cx);
+    const TYPES = [
+      { col: '#ffffff', c: { kind: 'tp', sub: 'play' }, u: { kind: 'tp', sub: 'fast' }, d: { kind: 'tp', sub: 'slow' }, l: { kind: 'tp', sub: 'prev' }, r: { kind: 'tp', sub: 'next' } },
+      { col: '#ff3df0', c: C.flare, u: C.parts[0], r: C.parts[1], d: C.parts[2], l: C.parts[3] },
+      { col: '#ff4d6d', c: C.dr[0], u: C.dr[1], r: C.dr[2], d: C.dr[3], l: C.dr[4] },
+      { col: '#3ef3ff', c: C.rl[0], u: C.rl[1], r: C.rl[2], d: C.rl[3], l: C.rl[4] },
+      { col: '#7dff6a', c: C.rt[0], u: C.rt[1], r: C.rt[2], d: C.rt[3], l: C.rt[4] } ];
+    const inside = (x, y) => x > box.x && x < box.x + box.w && y > box.y && y < box.y + box.h, ARMS = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
+    /* the joysticks (beat, parts, drums, riffs) go on crosses that are whole on screen; the chord crosses fill the rest */
+    const whole = centres.filter(ctr => ARMS.every(([dx, dy]) => inside(ctr.cx + dx * c, ctr.cy + dy * c))); whole.slice(0, TYPES.length).forEach((ctr, k) => { ctr.T = TYPES[k]; });
+    let n = 0;
+    centres.forEach(ctr => { let T = ctr.T; if (!T) { const k = n % 6, oc = Math.floor(n / 6) % 2 ? -1 : 0; T = { col: ['#ffe14d', '#8c6bff', '#ff8a3d', '#3ef3ff', '#ff4aa0', '#7dff6a'][k], c: { kind: 'tri', i: CH[k], style: 'held', oct: oc }, u: { kind: 'tri', i: CH[k], style: 'roll', oct: oc + 1 }, d: { kind: 'tri', i: CH[k], style: 'bass', oct: oc },
+        l: { kind: 'note', i: 5 + [0, 4, 2, 3, 4, 1][k] }, r: { kind: 'note', i: 7 + [0, 4, 2, 3, 4, 1][k] } }; }
+      const cells5 = [['c', 0, 0], ['u', 0, -1], ['d', 0, 1], ['l', -1, 0], ['r', 1, 0]], vis = cells5.filter(([, dx, dy]) => inside(ctr.cx + dx * c, ctr.cy + dy * c)); if (!vis.length) return; if (!ctr.T) n++;
+      const cross = new Path2D(); [[-.5, -1.5], [.5, -1.5], [.5, -.5], [1.5, -.5], [1.5, .5], [.5, .5], [.5, 1.5], [-.5, 1.5], [-.5, .5], [-1.5, .5], [-1.5, -.5], [-.5, -.5]].forEach(([x, y], i) => i ? cross.lineTo(ctr.cx + x * c, ctr.cy + y * c) : cross.moveTo(ctr.cx + x * c, ctr.cy + y * c)); cross.closePath();
+      cells5.forEach(([w, dx, dy]) => { const x = ctr.cx + dx * c, y = ctr.cy + dy * c; if (!inside(x, y)) return; const o = Object.assign({}, T[w], { col: T.col, arm: w, outline: w === 'c' ? cross : null, ccol: T.col, centre: w === 'c' });   /* a cross is one colour, so it reads as one joystick */
+        out.push(key(o, rrPath(x - c * .47, y - c * .47, c * .94, c * .94, c * .12), x, y, c * .4)); }); });
+    return out; }
+
+  /* Cubes: hexagons split into three faces, so the field looks like stacked cubes. On every cube the top face is a chord,
+     the left face its bass note, and the right face a note above it */
+  function layCubes() { const out = [], COLS = 5, w = box.w / (COLS + .5), R = w / Math.sqrt(3), rh = R * 1.5, rows = Math.max(5, Math.floor((box.h - R) / rh) + 1), y0 = box.y + R + (box.h - ((rows - 1) * rh + 2 * R)) / 2, C = CTL();
+    const top4 = [].concat(C.parts, [C.flare, C.crash], C.rl, C.rt, C.dr); let ci = 0, n = 0;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < COLS + 1; k++) { const cx = box.x + w / 2 + k * w + (r % 2 ? w / 2 : 0) - (r % 2 ? 0 : 0), cy = y0 + r * rh; if (cx - w / 2 > box.x + box.w - 2 || cx + w / 2 < box.x + 2) continue;
+      const P = a => [cx + Math.cos(a) * R, cy + Math.sin(a) * R], t = -Math.PI / 2, v = [0, 1, 2, 3, 4, 5].map(i => P(t + i * Math.PI / 3)), m = [cx, cy];
+      const faces = [['top', [v[0], v[1], m, v[5]]], ['left', [v[5], m, v[3], v[4]]], ['right', [m, v[1], v[2], v[3]]]];
+      const step = n % 6, oc = Math.floor(n / 6) % 2 ? 0 : -1; n++;
+      faces.forEach(([f, pts]) => { let o; if (r === 0 && ci < top4.length) o = Object.assign({}, top4[ci++]);
+        else o = f === 'top' ? { kind: 'tri', i: CH[step], style: 'held', oct: oc + 1, col: CHC[step] } : f === 'left' ? { kind: 'note', i: [0, 4, 2, 3, 4, 1][step], col: NOTEC[0] } : { kind: 'note', i: 10 + [0, 4, 2, 3, 4, 1][step], col: NOTEC[2] };
+        o.face = f; const sp = shrink(pts, .9), gx = sp.reduce((a, q) => a + q[0], 0) / 4, gy = sp.reduce((a, q) => a + q[1], 0) / 4; out.push(key(o, polyPath(sp), gx, gy, R * .32)); }); }
+    return out; }
+
+  function build() { const id = KB[kbI()].id; cells = layBeatBar().concat(id === 'tri' ? layTriangles() : id === 'hex' ? layHexes() : id === 'kag' ? layKagome() : id === 'cross' ? layCrosses() : id === 'cube' ? layCubes() : laySquares()); }
   function cellAt(p) { if (!HIT) HIT = document.createElement('canvas').getContext('2d'); for (const q of cells) if (HIT.isPointInPath(q.path, p.x, p.y)) return q;
     let best = null, bd = 1e9; cells.forEach(q => { const d = Math.hypot(p.x - q.cx, p.y - q.cy); if (d < q.r * 1.15 && d < bd) { bd = d; best = q; } }); return best; }
 
   /* ---- the keyboard buttons along the bottom; a dot means that keyboard has music saved ---- */
   const KBIC = ['<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     '<path d="M2 20 L8 8 L14 20 Z"/><path d="M8 8 L14 20 L20 8 Z"/>', '<path d="M12 3 L19 7 L19 15 L12 19 L5 15 L5 7 Z"/>',
-    '<path d="M3 13 C6 7 10 7 12 11 C14 7 18 6 21 9 C18 11 16 14 12 15 C8 16 5 15 3 13 Z"/><circle cx="17.5" cy="9.5" r=".8"/>'];
+    '<path d="M8 4 L12 4 L14 8 L12 12 L8 12 L6 8 Z"/><path d="M12 12 L14 8 L18 8 L20 12 L18 16 L14 16 Z"/><path d="M12 12 L14 16 L12 20 L8 20 L6 16 L8 12 Z"/>',
+    '<path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/>', '<path d="M12 3 L20 7.5 L12 12 L4 7.5 Z"/><path d="M4 7.5 V16.5 L12 21 V12"/><path d="M20 7.5 V16.5 L12 21"/>'];
   function bar() { if (!G.el) return; let el = G.el.querySelector('#gxkb'); if (!el) { el = document.createElement('div'); el.id = 'gxkb'; G.el.appendChild(el); let hold = 0, held = false;
       ['pointerdown', 'pointerup', 'touchstart'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
       el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-kb]'); held = false; clearTimeout(hold); if (b && +b.dataset.kb === kbI()) hold = setTimeout(() => { held = true; clearKb(); }, 900); });
@@ -158,7 +207,8 @@ const grid = (() => {
     if (q.kind === 'tri') return q.style === 'roll' ? { kind: 'n', v: s.a, pat: arpPat(Math.min(5, q.i)), oct: q.oct, gain: .45 } : { kind: 'c', v: s.c, deg: Math.min(5, q.i), oct: q.oct, pat: q.style === 'bass' ? 'x..x..x.x..x..x.' : 'x.......x...x...', gain: .4 };
     return null; }
   function play(q, quiet) { const s = cs(); q.fl = 1;
-    if (q.kind === 'part') MUS.layer(q.i, DEF);
+    if (q.kind === 'tp') { tpPress(q.sub); }
+    else if (q.kind === 'part') MUS.layer(q.i, DEF);
     else if (q.kind === 'rl' || q.kind === 'rt') { const sp = Object.assign({}, (q.kind === 'rl' ? RIFL : RIFT)[q.i]); if (sp.a) sp.v = s.a; if (sp.c) sp.v = s.c; if (!ok(sp.v)) sp.v = 'lead'; MUS.riff('gr' + q.kind + q.i, DEF, sp); }
     else if (q.kind === 'flare') { MUS.solo('flare', 0, DEF, s.a); st.flash = 1; }
     else if (q.kind === 'crash') { MUS.hit(0, DEF, ok('crash') ? 'crash' : 'open', 0, 'gcr', 1.4); MUS.hit(0, DEF, s.d[0], 0, 'gck', 1.6); st.flash = .6; }
@@ -168,18 +218,23 @@ const grid = (() => {
     else if (q.kind === 'drum') MUS.hit(0, DEF, s.d[q.i], 0, 'gdr' + q.i, q.i === 0 ? 2 : 1.2);
     else if (q.kind === 'note') MUS.hit(4 + (q.i % 5), DEF, s.v, noteOct(q), 'gn' + q.i);
     st.played++; spark(q, quiet ? 5 : 10); buzz(quiet ? 4 : 8); st.dirty = true; }
+  /* the beat bar: change the beat or its speed while you play; the loop and riffs carry on in time */
+  function tpPress(sub) { const cur = store.get('mus_groove', DEF), i = Math.max(0, STYLES.findIndex(x => x.id === cur));
+    if (sub === 'prev' || sub === 'next') { const nx = STYLES[(i + (sub === 'next' ? 1 : STYLES.length - 1)) % STYLES.length]; MUS.setGroove(nx.id); st.tpMsg = { t: 1.6, s: nx.n }; }
+    else if (sub === 'play') { const any = [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)); if (any) [0, 1, 2, 3].forEach(k => { if (MUS.layerOn(k)) MUS.layer(k, cur); }); else { MUS.layer(0, cur); MUS.layer(1, cur); } }
+    else { const ORDER = [3, 2, 1, 0, 4], at = ORDER.indexOf(S.tempo || 0), to = sub === 'tempo' ? 0 : ORDER[cl(at + (sub === 'fast' ? 1 : -1), 0, ORDER.length - 1)]; MUS.setTempo(to); st.tpMsg = { t: 1.2, s: TEMPO[to][0] }; } }
   const latchId = q => 'glt' + q.kind + q.i + (q.kind === 'tri' ? q.style + q.oct : '');
   function latch(q) { const sp = specOf(q); if (!sp || !ok(sp.v)) return; const on = MUS.riff(latchId(q), DEF, sp); buzz(on ? [10, 40, 10] : 20); spark(q, 16); st.dirty = true; }
-  const isOn = q => q.kind === 'part' ? MUS.live() && MUS.layerOn(q.i) : q.kind === 'rl' || q.kind === 'rt' ? MUS.riffOn('gr' + q.kind + q.i) : MUS.riffOn(latchId(q));
+  const isOn = q => q.kind === 'tp' ? q.sub === 'play' && [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)) : q.kind === 'part' ? MUS.live() && MUS.layerOn(q.i) : q.kind === 'rl' || q.kind === 'rt' ? MUS.riffOn('gr' + q.kind + q.i) : MUS.riffOn(latchId(q));
   const beatOf = q => q.kind === 'rl' || q.kind === 'rt' ? MUS.riffBeat('gr' + q.kind + q.i) : MUS.riffBeat(latchId(q));
-  const slides = q => q.kind === 'note' || q.kind === 'drum' || q.kind === 'chord' || q.kind === 'roll' || q.kind === 'tri';
+  const slides = q => q.kind !== 'tp' && (q.kind === 'note' || q.kind === 'drum' || q.kind === 'chord' || q.kind === 'roll' || q.kind === 'tri');
   /* which part of the mixer a key belongs to */
-  const SEC = { part: 'beat', rl: 'riffs', rt: 'riffs', chord: 'chords', roll: 'chords', tri: 'chords', drum: 'drums', note: 'notes', flare: 'notes', crash: 'all' };
+  const SEC = { tp: 'beat', part: 'beat', rl: 'riffs', rt: 'riffs', chord: 'chords', roll: 'chords', tri: 'chords', drum: 'drums', note: 'notes', flare: 'notes', crash: 'all' };
   const SECN = { beat: 'Beat', riffs: 'Riffs', chords: 'Chords', drums: 'Drums', notes: 'Notes', all: 'Everything' };
   const vol = k => (MUS.VOL[k] == null ? 5 : MUS.VOL[k]);
 
-  const g = { recentre: true, music: 'always', id: 'grid', n: 'Neon Grid', hue: '#ff3df0', ic: 'ggrid', line: 'Four glowing keyboards that always play in tune.',
-    tag: 'Squares, triangles of chords, a honeycomb of notes and a flock of birds. Each keyboard keeps its own beat, riffs, loop and sounds, so your music is still there when you come back.',
+  const g = { recentre: true, music: 'always', id: 'grid', n: 'Neon Grid', hue: '#ff3df0', ic: 'ggrid', line: 'Six glowing keyboards that always play in tune.',
+    tag: 'Six keyboards: squares, triangles of chords, hexagons of notes, a honeycomb with chords and drums in the gaps, crosses that work like joysticks, and a field of cubes. Each one keeps its own beat, riffs, loop and sounds.',
     how: { touch: 'Tap the keys, or slide across them to play each one. Hold a key for a second to keep it going. Pick a keyboard at the bottom; hold its button to clear it. The loop button records what you play, and the sliders button has the mix and the sound packs.', motion: 'Play the keys with your fingers. Hold a key still, then tilt the top of the phone towards you to turn that section up, or away to turn it down. Tilt left or right for an octave down or up, and swing the phone for a flare and a crash.' },
     best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b } };
   g.sounds = () => SOUNDS.map(o => o.n);
@@ -203,7 +258,7 @@ const grid = (() => {
     if (st.hold && t - st.hold.t > 850 && !(st.mix && st.mix.on)) { latch(st.hold.q); st.hold = null; }
     if (G.mode === 'motion') { const tg = MO.g - MO.g0, o = tg > 11 ? 1 : tg < -11 ? -1 : 0; if (o !== st.oct) { st.oct = o; buzz(6); } } else st.oct = 0;
     st.saveT += dt; if (st.saveT > 2 && (st.dirty || MUS.LP.st !== 'empty')) { st.saveT = 0; st.dirty = false; save(); bar(); }   /* the keyboard's music is kept as you go */
-    cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 3); }); st.flash = Math.max(0, st.flash - dt * 1.6);
+    cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 3); }); st.flash = Math.max(0, st.flash - dt * 1.6); if (st.tpMsg) st.tpMsg.t -= dt;
     st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < 1.1);
     st.P.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - dt * 3; s.vy *= 1 - dt * 3; s.l -= dt; }); st.P = st.P.filter(s => s.l > 0); };
 
@@ -218,12 +273,14 @@ const grid = (() => {
     else if (q.kind === 'roll' || (q.kind === 'tri' && q.style === 'roll')) { c.moveTo(cx - s, cy + s * .6); c.lineTo(cx - s * .35, cy + s * .6); c.lineTo(cx - s * .35, cy); c.lineTo(cx + s * .3, cy); c.lineTo(cx + s * .3, cy - s * .6); c.lineTo(cx + s, cy - s * .6); c.stroke(); }
     else if (q.kind === 'tri' && q.style === 'bass') { [-1, 0].forEach(k => { c.moveTo(cx - s * .8, cy + k * s * .45); c.lineTo(cx + s * .8, cy + k * s * .45); }); c.stroke(); c.beginPath(); c.arc(cx, cy + s * .6, s * .28, 0, TAU); c.fill(); }
     else if (q.kind === 'drum') { c.arc(cx, cy, s * (q.i === 0 ? .8 : .5), 0, TAU); q.i === 0 ? c.fill() : c.stroke(); } }
-  /* a creature's eye, beak and wing, over its glow */
-  function birdMarks(c, q, col) { const s = q.s, x = q.ox, y = q.oy; c.save(); c.globalAlpha = .95;
-    c.fillStyle = '#0a0322'; c.beginPath(); c.arc(x + s * 1.2, y + s * .24, s * .05, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + s * 1.21, y + s * .23, s * .02, 0, TAU); c.fill();   /* eye */
-    c.fillStyle = col; c.beginPath(); c.moveTo(x + s * 1.33, y + s * .24); c.lineTo(x + s * 1.43, y + s * .3); c.lineTo(x + s * 1.32, y + s * .35); c.closePath(); c.fill();   /* beak */
-    c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(x + s * .22, y + s * .18); c.quadraticCurveTo(x + s * .38, y - s * .12, x + s * .45, y - s * .3); c.stroke();   /* wing */
-    c.beginPath(); c.moveTo(x + s * .1, y + s * .85); c.lineTo(x + s * .22, y + s * .7); c.moveTo(x + s * .2, y + s * .92); c.lineTo(x + s * .32, y + s * .74); c.stroke(); c.restore(); }   /* tail feathers */
+  /* the beat bar's keys: arrows, the beat's name with a play or pause sign, the speed */
+  function tpGlyph(c, q, col) { const cx = q.cx, cy = q.cy, s = q.r * .5; c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    if (q.sub === 'prev' || q.sub === 'next') { const d = q.sub === 'next' ? 1 : -1; [-.45, .25].forEach(o => { c.moveTo(cx + (o - .25 * d) * s * d, cy - s * .55); c.lineTo(cx + (o + .45) * s * d - (d < 0 ? .7 * s * d * 0 : 0), cy); c.lineTo(cx + (o - .25 * d) * s * d, cy + s * .55); }); c.stroke(); }
+    else if (q.sub === 'slow' || q.sub === 'fast') { c.moveTo(cx - s * .55, cy); c.lineTo(cx + s * .55, cy); if (q.sub === 'fast') { c.moveTo(cx, cy - s * .55); c.lineTo(cx, cy + s * .55); } c.stroke(); }
+    else { const W2 = q.r * 2; c.font = '800 13px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (q.sub === 'tempo') c.fillText((TEMPO[S.tempo || 0] || TEMPO[0])[0], cx, cy + .5);
+      else { const on = isOn(q), nm = (STYLES.find(x => x.id === store.get('mus_groove', DEF)) || STYLES[0]).n; c.fillText(nm, cx + 10, cy + .5); const ix = cx - c.measureText(nm).width / 2 - 6;
+        if (on) { c.fillRect(ix - 6, cy - 6, 4, 12); c.fillRect(ix, cy - 6, 4, 12); } else { c.beginPath(); c.moveTo(ix - 6, cy - 7); c.lineTo(ix + 5, cy); c.lineTo(ix - 6, cy + 7); c.closePath(); c.fill(); } } } }
   g.draw = c => { if (!st) return; const W = G.W, H = G.H;
     const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0322'); bg.addColorStop(.6, '#22084a'); bg.addColorStop(1, '#3a0d5e'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha = .18; c.strokeStyle = '#ff3df0'; c.lineWidth = 1; for (let x = -W; x <= W * 2; x += 34) { c.beginPath(); c.moveTo(W / 2 + (x - W / 2) * .2, H * .2); c.lineTo(x, H); c.stroke(); } c.restore();
@@ -234,13 +291,17 @@ const grid = (() => {
       const lv = (vol(SEC[q.kind]) / 5) * (q.kind === 'crash' ? 1 : vol('all') / 5), dim = mixing && st.mix.sec !== 'all' && SEC[q.kind] !== st.mix.sec ? .35 : 1;
       const a = (.05 + .05 * Math.min(2, lv)) * dim + beat * .06 + rip * .25 + (on ? .35 + bt * .3 : 0) + q.fl * .7 + (q.kind === 'note' && oct() ? .06 : 0), lift = 1 + q.fl * .06;
       c.save(); c.translate(q.cx, q.cy); c.scale(lift, lift); c.translate(-q.cx, -q.cy); c.globalCompositeOperation = 'lighter'; if (on || q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; }
-      c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); c.fill(q.path); c.shadowBlur = 0;
+      c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a * (q.face === 'top' ? 1.5 : q.face === 'left' ? .7 : q.face === 'right' ? 1 : 1) + (q.face === 'top' ? .06 : 0)); c.fill(q.path); c.shadowBlur = 0;
       c.globalAlpha = Math.min(1, (.3 + .25 * Math.min(1.6, lv)) * dim + q.fl * .45 + (on ? .3 : 0)); c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = on ? 2.5 : 1.5; c.stroke(q.path);
       const gc = q.fl > .3 || on ? '#fff' : q.col; c.globalAlpha = .75 + q.fl * .25;
-      if (q.bird) { birdMarks(c, q, gc); c.globalAlpha = .6; glyph(c, Object.assign({}, q, { cy: q.cy + q.r * .3, r: q.r * .8 }), gc); }
+      if (q.kind === 'tp') { c.globalAlpha = .95; tpGlyph(c, q, q.fl > .3 || on ? '#fff' : q.col); }
       else if (q.kind !== 'note') glyph(c, q, gc);
       else if (q.home) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.r * .55, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
       c.restore(); });
+    /* each cross's outline, so the joysticks read as one shape */
+    c.save(); c.beginPath(); c.rect(box.x - 2, box.y - 2, box.w + 4, box.h + 4); c.clip(); c.lineWidth = 3; c.lineJoin = 'round'; cells.forEach(q => { if (!q.outline) return; c.globalAlpha = .9; c.strokeStyle = q.ccol; c.shadowColor = q.ccol; c.shadowBlur = 8; c.stroke(q.outline); c.shadowBlur = 0; c.globalAlpha = .5; c.lineWidth = 2; c.beginPath(); c.arc(q.cx, q.cy, q.r * 1.05, 0, TAU); c.stroke(); c.lineWidth = 3; }); c.restore();
+    if (st.tpMsg && st.tpMsg.t > 0) { c.save(); c.globalAlpha = Math.min(1, st.tpMsg.t * 2); c.font = '800 22px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(st.tpMsg.s).width + 36;
+      c.fillStyle = 'rgba(10,3,34,.85)'; rr(c, W / 2 - tw / 2, box.y + 10, tw, 44, 22); c.fill(); c.fillStyle = '#fff'; c.fillText(st.tpMsg.s, W / 2, box.y + 32); c.restore(); }
     if (G.mode === 'motion') { const y = H - 70; [-1, 0, 1].forEach(k => { c.fillStyle = k === st.oct ? '#ffe14d' : 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(W / 2 + k * 14, y, k === st.oct ? 4 : 3, 0, TAU); c.fill(); }); }
     if (mixing) { const v = vol(st.mix.sec), x = W - 34, y0 = box.y + 30, y1 = box.y + box.h - 30, fy = y1 - (y1 - y0) * v / 10;
       c.save(); c.fillStyle = 'rgba(10,3,34,.72)'; rr(c, x - 16, y0 - 24, 44, y1 - y0 + 52, 22); c.fill();
@@ -252,6 +313,6 @@ const grid = (() => {
       c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
   g.test = { get st() { return st; }, vol, kb: () => kbI(), openKb, clearKb, saved, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]),
-    cells: () => cells.map(q => ({ kind: q.kind, i: q.i, x: q.cx, y: q.cy, r: q.r, on: isOn(q), style: q.style, up: q.up, oct: q.oct })) };
+    cells: () => cells.map(q => ({ kind: q.kind, sub: q.sub, arm: q.arm, face: q.face, i: q.i, x: q.cx, y: q.cy, r: q.r, on: isOn(q), style: q.style, up: q.up, oct: q.oct })) };
   return g;
 })();
