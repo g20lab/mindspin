@@ -88,10 +88,12 @@ const VOX = {
   stab(ms) { chordEach(ms, f => syn(f, .2, .1, { det: [-7, 7], cut: 3000, cut2: 700, q: 2 })); },
   piano(ms) { chordEach(ms, (f, i) => { tone('triangle', f, null, .9, .13, i * .004); tone('sine', f * 2, null, .4, .04, i * .004); }); },
   rhodes(ms) { chordEach(ms, (f, i) => { tone('sine', f, null, 1.4, .13, i * .006); tone('sine', f * 3.01, null, .25, .02, i * .006); }); },
-  organ(ms) { chordEach(ms, f => { syn(f, .15, .05, { type: 'sine', cut: 4000 }); syn(f * 2, .15, .03, { type: 'sine', cut: 4000 }); syn(f * 3, .12, .015, { type: 'sine', cut: 4000 }); }); },
+  /* a drawbar organ: pipes at the note, its octave, its twelfth and two octaves up, all coming in at once and holding, with a key click */
+  organ(ms) { chordEach(ms, f => { [[1, .05], [2, .035], [3, .02], [4, .012], [.5, .02]].forEach(([h, g]) => syn(f * h, .6, g, { type: 'sine', cut: 6000, att: .008, sus: true, rel: .07 })); }); hiss('bandpass', 2600, null, .012, .05); },
   skank(ms) { chordEach(ms, (f, i) => PL(f * 2, .09, .11 * GM, null, 'sawtooth', 12)); hiss('highpass', 3200, null, .025, .25); },
   pad(ms) { chordEach(ms, f => syn(f, 2.2, .045, { det: [-10, 0, 10], cut: 1600, att: .35, sus: true, rel: .6 })); },
-  strings(ms) { chordEach(ms, f => syn(f, 1.1, .045, { det: [-6, 6], cut: 3200, att: .12, sus: true, rel: .3 })); },
+  /* a string section: several slightly out-of-tune bows, swelling in slowly, warm, with a gentle shimmer, and dying away slowly */
+  strings(ms) { chordEach(ms, f => syn(f, 1.5, .038, { det: [-14, -5, 5, 14], cut: 1900, att: .28, sus: true, rel: .5, lfo: 5.2, lfoAmt: 260 })); },
   strum(ms) { chordEach(ms, (f, i) => PL(f, .55, .13 * GM, null, 'sawtooth', 6 + i)); },
   reed(ms) { chordEach(ms, f => syn(f, .45, .05, { type: 'square', cut: 1900, att: .02, sus: true, rel: .1 })); },
   /* leads and melodic voices */
