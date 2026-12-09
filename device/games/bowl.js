@@ -864,7 +864,13 @@ const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], NOTEC = ['#3ef3ff', '
 const XS = [.95, 1.5, 2.6], ZS = [.8, 2, 3.4, 5, 7.4];   /* sized so each square is as big as the view allows */
 function cells() { const out = []; [-1, 1].forEach(s => { for (let c = 0; c < 2; c++) for (let r = 0; r < 4; r++) {
   const x0 = s * XS[c], x1 = s * XS[c + 1], kind = s < 0 ? (c === 0 ? 'layer' : 'drum') : 'note', i = s < 0 ? r : c * 4 + r;
-  out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZS[r], z1: ZS[r + 1], kind, i, col: kind === 'layer' ? PADC[r] : kind === 'drum' ? PADC[(r + 1) % 4] : NOTEC[i] }); } }); return out; }
+  out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZS[r], z1: ZS[r + 1], kind, i, col: kind === 'layer' ? PADC[r] : kind === 'drum' ? PADC[(r + 1) % 4] : NOTEC[i] }); } });
+  /* a strip of squares right along each edge of the lane, all the way down towards the pins: hand percussion on the left,
+     high sparkling notes on the right */
+  const ZE = [.8, 2, 3.4, 5, 7.4, 10.2, 13.6]; [-1, 1].forEach(s => { for (let r = 0; r < ZE.length - 1; r++) { const x0 = s * .69, x1 = s * .925;
+    out.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: ZE[r], z1: ZE[r + 1], kind: s < 0 ? 'perc' : 'hi', i: r, col: s < 0 ? ['#ff9f43', '#ffe14d', '#7dff6a', '#3ef3ff', '#ff3df0', '#c86bff'][r] : ['#ffffff', '#c6f0ff', '#ffd6f5', '#fff3b0', '#d6ffd0', '#e0d6ff'][r] }); } });
+  return out; }
+const PERC = ['tamb', 'clave', 'bongoH', 'rim', 'snap', 'cow'], PERCPAT = ['xxxxxxxxxxxxxxxx', 'x..x..x...x.x...', 'x.xx.x.xx.x.x.xx', '..x..x..x..x.x..', '....x.......x..x', 'x..x..x...x..x..'];
 const CELLS = cells();
 const cellPts = q => [[q.x0 + .03, 0, q.z0 + .04], [q.x1 - .03, 0, q.z0 + .04], [q.x1 - .03, 0, q.z1 - .04], [q.x0 + .03, 0, q.z1 - .04]].map(p => PO(p[0], p[1], p[2]));
 /* distance from a point to a square's outline, so a finger that lands just beside a small far square still plays it */
@@ -874,8 +880,10 @@ const padsLive = () => !KM() && G.look === 1 && st && st.ph === 'aim' && !(st.in
 function padTouch(p) { if (!padsLive() || (MUS.M.found && !MUS.M.on)) return false;
   let q = null, best = 22; for (const k of CELLS) { if (!seen(k.z0) || (!MUS.M.found && k.kind === 'note')) continue; const pts = cellPts(k); if (inPoly(p.x, p.y, pts)) { q = k; break; } const d = edgeD(p.x, p.y, pts); if (d < best) { best = d; q = k; } }
   if (q) {
-    const cs = curSound(); if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? cs.v : cs.d && cs.d[q.i]);
-    const m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2;
+    const cs = curSound(), m = cellPts(q), cx = (m[0][0] + m[2][0]) / 2, cy = (m[0][1] + m[2][1]) / 2;
+    if (q.kind === 'perc') { const v = KIT[PERC[q.i]] ? PERC[q.i] : 'shaker'; MUS.hit(0, 'synthwave', v, 0, 'pc' + q.i, 1.3); keyLast('pc' + q.i, { kind: 'h', v, pat: PERCPAT[q.i], gain: .6 }, cx, cy, 20, q.col); }
+    else if (q.kind === 'hi') { MUS.hit(4 + [0, 2, 4, 5, 7, 4][q.i], 'synthwave', KIT.bell ? 'bell' : cs.a, 1, 'ph' + q.i, 1.1); keyLast('ph' + q.i, { kind: 'n', v: KIT.bell ? 'bell' : cs.a, pat: arpPat(q.i), oct: 1, gain: .45 }, cx, cy, 20, q.col); }
+    else if (q.kind === 'layer') MUS.layer(q.i, 'synthwave'); else MUS.hit(q.kind === 'drum' ? q.i : 4 + q.i, 'synthwave', q.kind === 'note' ? cs.v : cs.d && cs.d[q.i]);
     if (q.kind === 'drum') keyLast('gd' + q.i, { kind: 'h', v: (cs.d && cs.d[q.i]) || ['hk', 'ds', 'chh', 'clap'][q.i], pat: DRUMPAT[q.i], gain: .8 }, cx, cy, 24, q.col); else if (q.kind === 'note') keyLast('gn' + q.i, { kind: 'n', v: cs.v, pat: arpPat(q.i), gain: .5 }, cx, cy, 24, q.col); for (let k = 0; k < 8; k++) { const a = rnd(0, TAU), v = rnd(60, 160); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
     buzz(8); return true; }
   return false; }
@@ -969,7 +977,7 @@ function drawGrid(c) { if (!st) return; const b = st.ball, roll = st.ph === 'rol
   c.save(); c.globalCompositeOperation = 'lighter';
   if (roll || st.ph === 'sweep') { const bz = b ? b.z : LZ; [-1, 1].forEach(s => { const xs = [.95, 1.4, 2, 2.8, 3.9]; for (let z = 0; z < LZ + 1; z += 1.5) { if (!seen(z)) continue; const gl = Math.max(0, 1 - Math.abs(z + .75 - bz) / 2.2) * (roll ? 1 : .4); if (gl < .03) continue;
       for (let k = 0; k < xs.length - 1; k++) { const pts = [[s * xs[k], 0, z], [s * xs[k + 1], 0, z], [s * xs[k + 1], 0, z + 1.5], [s * xs[k], 0, z + 1.5]].map(p => PO(p[0], p[1], p[2])); c.fillStyle = (s < 0 ? 'rgba(62,243,255,' : 'rgba(255,61,240,') + (gl * (.5 - k * .1)).toFixed(3) + ')'; c.beginPath(); pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); } } }); }
-  if (st.ph === 'aim' && (!found || on)) CELLS.forEach((q, n) => { if (!seen(q.z0) || (!found && q.kind === 'note')) return; const pts = cellPts(q), fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i));
+  if (st.ph === 'aim' && (!found || on)) CELLS.forEach((q, n) => { if (!seen(q.z0) || (!found && q.kind === 'note')) return; const pts = cellPts(q), fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i));
     let a = !found ? .07 + .07 * (.5 + .5 * Math.sin(G.t * 2.2 + n * .7)) : q.kind === 'layer' ? (MUS.layerOn(q.i) ? .42 + .12 * Math.sin(G.t * 6) : .1) : .12; a = Math.min(.9, a + fl * .7);
     c.fillStyle = q.col; c.globalAlpha = a; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
     if (found) { c.globalAlpha = Math.min(1, a + .25); c.strokeStyle = q.col; c.lineWidth = 1.5; c.stroke(); } });
@@ -1018,7 +1026,7 @@ function instTouch(p) { if (!instLive() || (MUS.M.found && !MUS.M.on)) return fa
   for (let k = 0; k < 10; k++) { const a = rnd(0, TAU), v = rnd(60, 170); P.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .55, L: .55, r: 0, vr: 0, sz: 3, k: 'spark', col: q.col }); }
   buzz(8); return true; }
 function drawInst(c) { const k = (KM() ? 3 : 0) + G.look, D = IDRAW[k]; if (!D || !st || !IPADS.length) return; const pts = instPts(); if (!pts.length) return;
-  const found = MUS.M.found, t = G.t; pts.forEach(q => { q.fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i)); q.lit = q.kind === 'layer' && MUS.live() && MUS.layerOn(q.i); q.t = t; q.found = found; });
+  const found = MUS.M.found, t = G.t; pts.forEach(q => { q.fl = MUS.flash(q.kind === 'layer' ? 'l' + q.i : q.kind === 'perc' ? 'pc' + q.i : q.kind === 'hi' ? 'ph' + q.i : 'p' + (q.kind === 'drum' ? q.i : 4 + q.i)); q.lit = q.kind === 'layer' && MUS.live() && MUS.layerOn(q.i); q.t = t; q.found = found; });
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; D.base && D.base(c, pts); pts.forEach(q => { c.save(); c.translate(q.x, q.y); const b = 1 + q.fl * .22; c.scale(b, b); D.pad(c, q, q.R); c.restore();
     if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.strokeStyle = q.col; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, q.R * (1.2 + (1 - q.fl) * 1.4), 0, TAU); c.stroke(); c.globalAlpha = 1; } }); c.restore(); }
 const glow = (c, r, col, a) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.globalAlpha = 1; };
