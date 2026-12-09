@@ -110,18 +110,21 @@ const grid = (() => {
   g.sound = () => sndI();
   g.setSound = i => store.set('gridsnd', cl(i | 0, 0, SOUNDS.length - 1));
   g.lay = () => lay();
-  g.start = () => { cells = build(); st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (G.mode === 'motion') recenter(); };
+  g.start = () => { cells = build(); st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null }; lay(); if (!MUS.M.on) MUS.setOn(true); if (vol('all') < 1) { MUS.setVol('all', 5); toast('Volume was all the way down, so it is back to normal', 2600); } MUS.ui(); if (G.mode === 'motion') recenter(); };
   g.stop = () => { const b = store.get('best_grid', 0) | 0; if (st && st.played > b) store.set('best_grid', st.played); };
   g.down = p => { if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
-    if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], b0: MO.b, v0: vol(SEC[q.kind]), on: false }; };
+    if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
   g.move = p => { if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
   g.up = () => { if (st) { st.drag = null; st.hold = null; st.mix = null; } };
   g.flick = () => { if (!st) return; const f = cells.find(q => q.kind === 'flare'), c = cells.find(q => q.kind === 'crash'); if (f) play(f); if (c) play(c); };
   g.step = dt => { if (!st) return; const t = performance.now();
     /* mixing by moving: once a held key's phone has tilted a few degrees, that section's volume follows the tilt (a step per 3.5°) */
-    if (st.mix && G.mode === 'motion') { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 4) { st.mix.on = true; st.hold = null; buzz(10); }
-      if (st.mix.on) { const v = cl(Math.round(st.mix.v0 + d / 3.5), 0, 10); if (v !== vol(st.mix.sec)) { MUS.setVol(st.mix.sec, v); buzz(v === 0 || v === 10 ? 30 : 5); } } }
-    if (st.hold && t - st.hold.t > 750) { latch(st.hold.q); st.hold = null; }
+    /* only after the key has been held still for a moment does tilting mix; a hand moving while playing never does. By motion
+       a section goes down to 1, never silent (silence is a deliberate choice, made with the sliders) */
+    if (st.mix && G.mode === 'motion') { const held = t - st.mix.t; if (held > 350 && st.mix.b0 == null) st.mix.b0 = MO.b;
+      if (st.mix.b0 != null) { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 7) { st.mix.on = true; st.hold = null; buzz(10); }
+        if (st.mix.on) { const v = cl(Math.round(st.mix.v0 + (d - Math.sign(d) * 7) / 3.5), 1, 10); if (v !== vol(st.mix.sec)) { MUS.setVol(st.mix.sec, v); buzz(v === 1 || v === 10 ? 30 : 5); } } } }
+    if (st.hold && t - st.hold.t > 850 && !(st.mix && st.mix.on)) { latch(st.hold.q); st.hold = null; }
     if (G.mode === 'motion') { const tg = MO.g - MO.g0, o = tg > 11 ? 1 : tg < -11 ? -1 : 0; if (o !== st.oct) { st.oct = o; buzz(6); } } else st.oct = 0;
     cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 3); }); st.flash = Math.max(0, st.flash - dt * 1.6);
     st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < 1.1);

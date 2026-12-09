@@ -590,3 +590,4 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx .gxmix input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
 #gx .gxmix input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff3df0,#3ef3ff)}
 #gx .gxmix input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 0 10px rgba(62,243,255,.8)}
+#gx .gxmixr{float:right;border:0;border-radius:12px;padding:4px 10px;background:rgba(255,255,255,.12);color:#fff;font:700 11px Inter,system-ui,sans-serif;opacity:1}
