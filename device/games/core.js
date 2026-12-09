@@ -40,7 +40,7 @@ const SFX = {
 };
 
 /* ---------- motion: tilt from deviceorientation, flicks and swings from the gyroscope's rotation rate ---------- */
-function onOri(e) { if (e.beta == null) return; MO.seen = true; MO.b = e.beta; MO.g = e.gamma; }
+function onOri(e) { if (e.beta == null) return; MO.seen = true; MO.b = e.beta; MO.g = e.gamma; if (MO.reAfter) { MO.reAfter = false; MO.b0 = e.beta; MO.g0 = e.gamma; } }   /* straight ahead is set from the first real reading if motion went on before it arrived */
 function onMot(e) {
   const r = e.rotationRate; if (!r || r.alpha == null) return; MO.seen = true;
   const a = r.alpha || 0, b = r.beta || 0, g = r.gamma || 0, m = Math.hypot(a, b, g), t = performance.now();
@@ -58,9 +58,13 @@ function motionAsk(cb) {
   const ps = [];
   try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') ps.push(DeviceMotionEvent.requestPermission());
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') ps.push(DeviceOrientationEvent.requestPermission()); } catch (e) {}
-  Promise.all(ps.map(p => p.catch(() => 'denied'))).then(r => { if (r.includes('denied')) return cb(false); listen(); if (MO.seen) return cb(true); setTimeout(() => cb(MO.seen), 800); });
+  /* on iPhone a 'granted' answer is enough: motion goes on straight away and the sensors catch up a moment later (waiting
+     for the first reading used to drop people back to Touch when it was slow to arrive). Elsewhere, wait up to 1.5 s for a
+     reading. Only a real 'denied' means Touch */
+  Promise.all(ps.map(p => p.catch(() => 'denied'))).then(r => { if (r.includes('denied')) { MO.denied = true; return cb(false); } listen(); if (MO.seen || ps.length) return cb(true);
+    let n = 0; const iv = setInterval(() => { if (MO.seen || ++n > 15) { clearInterval(iv); cb(MO.seen); } }, 100); });
 }
-const recenter = () => { MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
+const recenter = () => { if (!MO.seen) MO.reAfter = true; MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
 /* where the phone was pointing just before a swing (the swing itself twists it) */
 const yawBefore = ms => { const t = performance.now() - ms; let y = MO.yaw || 0; for (let i = MO.yh.length - 1; i >= 0; i--) if (MO.yh[i][0] <= t) { y = MO.yh[i][1]; break; } return cl(y / 28, -1, 1); };
 const aimBefore = ms => tiltBefore(ms);   /* the pointer just before a swing (the swing itself twists the phone) */
