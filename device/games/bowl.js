@@ -293,28 +293,55 @@ const TOYBOX = WORLDS[2];   /* the archived Toy Box world, kept whole */
 /* where the eight playable stalks stand on each side: the nearest three come down into the bottom corners, beside and behind
    the bowler, and the rest line the lane; spaced so that on screen they sit at even steps from the edge inwards */
 const STP = [[.314, -2.0], [.397, -1.45], [.457, -.8], [.73, 1.3], [.72, 2.3], [.72, 3.6], [.72, 5.1], [.72, 7.0]], STX = .76, STH = 3.9;
-const VIB = [new Array(8).fill(0), new Array(8).fill(0)];   /* how hard each stalk is still ringing, left and right */
+const VIB = [new Array(8).fill(0), new Array(8).fill(0)];
+/* stone pavers, laid in a running bond, each stone a slightly different grey-green */
+const PAVC = ['#8d8a70', '#7f7c63', '#958f72', '#86846a', '#7a7860', '#9a957a'];
+function pavers(c, x0, x1, z0, z1, tw, td) { if (z1 <= z0) return; quad(c, x0, x1, z0, z1, '#4f4c3c');
+  for (let r = Math.floor(z0 / td); r * td < z1; r++) { const za = Math.max(z0, r * td), zb = Math.min(z1, (r + 1) * td); if (zb <= za || !seen(za)) continue; const off = (r & 1) * tw / 2;
+    for (let x = Math.floor((x0 - off) / tw) * tw + off; x < x1; x += tw) { const xa = Math.max(x0, x + .012), xb = Math.min(x1, x + tw - .012); if (xb <= xa) continue;
+      const h = Math.abs(Math.sin(r * 12.9898 + x * 78.233)) * 43758.5 % 1; quad(c, xa, xb, za + .012, zb - .012, PAVC[Math.floor(h * PAVC.length)]); } } }
+/* the bamboo is segmented: each playable stalk has six joints you can press; higher up is higher in pitch, so a finger run up a
+   stalk climbs the scale, and across the stalks steps along it */
+const SEGN = 6, SEGC = ['#6f9a36', '#86ad3e', '#9fbd4a', '#b3c35a', '#a39a52', '#8c7a44'];   /* how hard each stalk is still ringing, left and right */
 const STALKS = (() => { const out = [], R = seeded(4242); [-1, 1].forEach(s => { STP.forEach(([x, z], i) => out.push({ s, x: s * x, z, i, w: [.07, .08, .085][i] || .085, h: STH + R() * .5, play: true }));
   for (let z = 7.8; z < 18.29 + 1; z += .75 + R() * .3) out.push({ s, x: s * (STX + R() * .05), z, w: .075, h: STH + R() * .6, play: false });
   for (let z = -.4; z < 18.29 + 2; z += .5 + R() * .45) out.push({ s, x: s * (1.05 + R() * .55), z, w: .07, h: STH + .3 + R() * .8, play: false, back: true }); }); return out; })();
 function stalk(c, q, lit) { if (q.z < st.camZ + .5) return; const b = PO(q.x, 0, q.z), sc = b[2], w = Math.max(1.5, q.w * sc), vib = q.play ? VIB[q.s < 0 ? 0 : 1][q.i] : 0, ph = G.t * 46 + q.i;
-  const N = 9, pts = []; for (let k = 0; k <= N; k++) { const y = q.h * k / N, p = PO(q.x, y, q.z), off = vib * Math.sin(Math.PI * k / N) * Math.sin(ph) * w * 1.6 + Math.sin(G.t * .7 + q.z) * (k / N) * (k / N) * w * .35; pts.push([p[0] + off, p[1]]); }
+  const N = q.play ? SEGN * 2 : 9, pts = []; for (let k = 0; k <= N; k++) { const y = q.h * k / N, p = PO(q.x, y, q.z), off = vib * Math.sin(Math.PI * k / N) * Math.sin(ph) * w * 1.6 + Math.sin(G.t * .7 + q.z) * (k / N) * (k / N) * w * .35; pts.push([p[0] + off, p[1]]); }
   const base = q.back ? ['#3f6b2c', '#5f8f3a', '#2c4d20'] : ['#7fae3e', '#c3d96a', '#557f2a'];
   c.beginPath(); pts.forEach((p, k) => { const ww = w * (1 - k / N * .25) / 2; k ? c.lineTo(p[0] - ww, p[1]) : c.moveTo(p[0] - ww, p[1]); }); for (let k = N; k >= 0; k--) { const ww = w * (1 - k / N * .25) / 2; c.lineTo(pts[k][0] + ww, pts[k][1]); } c.closePath();
   const g = c.createLinearGradient(b[0] - w / 2, 0, b[0] + w / 2, 0); g.addColorStop(0, base[2]); g.addColorStop(.38, base[1]); g.addColorStop(1, base[0]); c.fillStyle = g; c.fill();
+  if (q.play) for (let sg = 0; sg < SEGN; sg++) { const k0 = sg * 2, k1 = k0 + 2, fl = MUS.flash('bs' + q.s + q.i + '_' + sg), wa = w * (1 - k0 / N * .25) / 2, wb = w * (1 - k1 / N * .25) / 2;   /* each joint its own shade of green to brown; it flashes when played */
+    c.beginPath(); c.moveTo(pts[k0][0] - wa, pts[k0][1]); c.lineTo(pts[k1][0] - wb, pts[k1][1]); c.lineTo(pts[k1][0] + wb, pts[k1][1]); c.lineTo(pts[k0][0] + wa, pts[k0][1]); c.closePath();
+    c.globalAlpha = .7; c.fillStyle = SEGC[sg]; c.fill(); if (fl > .02) { c.globalAlpha = Math.min(1, fl); c.fillStyle = q.s < 0 ? '#ffd166' : '#d8ff8a'; c.fill(); } c.globalAlpha = 1;
+    c.strokeStyle = '#3d5a1f'; c.lineWidth = Math.max(1.5, w * .22); c.beginPath(); c.moveTo(pts[k1][0] - wb - 1, pts[k1][1]); c.lineTo(pts[k1][0] + wb + 1, pts[k1][1]); c.stroke(); }
   if (lit > .02) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, lit); c.strokeStyle = q.s < 0 ? '#ffd166' : '#b8ff7a'; c.lineWidth = Math.max(1, w * .35); c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.restore(); }
   c.strokeStyle = q.back ? 'rgba(30,50,15,.6)' : 'rgba(60,80,20,.75)'; c.lineWidth = Math.max(1, w * .12); for (let k = 1; k < N; k += 1) { if (k % 2) continue; const p = pts[k], ww = w * (1 - k / N * .25) / 2 + 1; c.beginPath(); c.moveTo(p[0] - ww, p[1]); c.lineTo(p[0] + ww, p[1]); c.stroke(); }
   if (!q.back && sc > 60) { c.fillStyle = '#4f8a2e'; [3, 6].forEach((k, j) => { const p = pts[k], d = (j ? 1 : -1) * q.s; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[0] + d * w * 2.2, p[1] - w * 1.2, p[0] + d * w * 3.6, p[1] + w * .4); c.quadraticCurveTo(p[0] + d * w * 2, p[1] + w * .2, p[0], p[1]); c.fill(); }); } }
+const JT = [];   /* the temple's stone keys as last drawn, in screen space */
 const jLive = () => !KM() && G.look === 2 && st && st.ph === 'aim' && !(st.intro > 0) && (!MUS.M.found || MUS.M.on);
 /* which playable stalk is under a finger, by its drawn position: within a stalk's width (plus a little), between its foot and the top of the screen */
-function stalkAt(p) { let best = null, bd = 1e9; STALKS.forEach(q => { if (!q.play || q.z < st.camZ + .5) return; const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); if (p.y > b[1] + 10 || p.y < Math.max(0, t[1])) return; const k = (b[1] - p.y) / (b[1] - t[1]), x = b[0] + (t[0] - b[0]) * k, d = Math.abs(p.x - x); if (d < Math.max(14, q.w * b[2] * .8) && d < bd) { bd = d; best = q; } }); return best; }
-function pluck(q, v = 1) { const IW = IWORLD[2], vi = jSound(); VIB[q.s < 0 ? 0 : 1][q.i] = Math.min(1.4, VIB[q.s < 0 ? 0 : 1][q.i] + v);
-  if (q.s > 0) MUS.hit(4 + q.i, IW.def, vi.v, 0, 'sr' + q.i); else MUS.hit(4 + q.i, IW.def, vi.lo, -1, 'sl' + q.i);
-  const b0 = PO(q.x, 1.2, q.z); keyLast('bb' + q.s + q.i, { kind: 'n', v: q.s > 0 ? vi.v : vi.lo, pat: arpPat(q.i), oct: q.s > 0 ? 0 : -1, gain: .55 }, b0[0], b0[1], 20, q.s < 0 ? '#ffd166' : '#b8ff7a'); }
-function strumStart(p) { if (!jLive()) return false; const q = stalkAt(p); if (!q) return false; st.strum = { s: q.s, i: q.i }; pluck(q); buzz(6); return true; }
-function strumMove(p) { const S = st.strum; if (!S) return false; const q = stalkAt(p); if (q && q.s === S.s && q.i !== S.i) { const d = q.i > S.i ? 1 : -1; for (let i = S.i + d; i !== q.i + d; i += d) pluck(STALKS.find(k => k.play && k.s === S.s && k.i === i), .7); S.i = q.i; st.hold = null; buzz(4); } return true; }
+function stalkAt(p) { let best = null, bd = 1e9; STALKS.forEach(q => { if (!q.play || q.z < st.camZ + .5) return; const b = PO(q.x, 0, q.z), t = PO(q.x, q.h, q.z); if (p.y > b[1] + 10 || p.y < Math.max(0, t[1])) return; const k = (b[1] - p.y) / (b[1] - t[1]), x = b[0] + (t[0] - b[0]) * k, d = Math.abs(p.x - x); if (d < Math.max(14, q.w * b[2] * .8) && d < bd) { bd = d; best = q; best._seg = cl(Math.floor(k * SEGN), 0, SEGN - 1); } }); return best; }
+function pluck(q, v = 1, sg = 0) { const IW = IWORLD[2], vi = jSound(); VIB[q.s < 0 ? 0 : 1][q.i] = Math.min(1.4, VIB[q.s < 0 ? 0 : 1][q.i] + v * .7);
+  const n = q.i + sg * 2, d = n % 5, oc = (q.s > 0 ? 0 : -1) + Math.floor(n / 5), voice = q.s > 0 ? vi.v : vi.lo, fk = 'bs' + q.s + q.i + '_' + sg;   /* up a stalk: two scale steps a joint; across: one */
+  MUS.hit(4 + d, IW.def, voice, Math.min(2, oc), fk);
+  const b0 = PO(q.x, q.h * (sg + .5) / SEGN, q.z); keyLast('bb' + q.s + q.i + '_' + sg, { kind: 'n', v: voice, pat: arpPat(d), oct: Math.min(2, oc), gain: .55 }, b0[0], b0[1], 20, q.s < 0 ? '#ffd166' : '#b8ff7a'); }
+function templeTouch(p) { if (!jLive()) return false; const q = JT.find(b => p.x >= b.x - 2 && p.x <= b.x + b.w + 2 && p.y >= b.y - 3 && p.y <= b.y + b.h + 3); if (!q) return false;
+  const IW = IWORLD[2], vi = jSound(), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+  if (q.tier === 0) { const sp = Object.assign({}, PRO_LOOPS[q.i % PRO_LOOPS.length]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : vi.v; MUS.riff('jtl' + q.i, IW.def, sp); MUS.M.flash[q.id] = 1; }
+  else if (q.tier === 1) { const sh = PRO_RISE[q.i % PRO_RISE.length], d = q.i % 5; MUS.rise(d, 0, vi.v, sh, IW.def, q.id); keyLast(q.id, { kind: 'n', v: vi.v, pat: (sh.map(k => String(Math.min(9, d + k))).join('.') + '................').slice(0, 16), gain: .5 }, cx, cy, q.h, '#ffcf5a'); }
+  else if (q.tier === 2) { const sp = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }][q.i % 6]; MUS.chordHere(vi.c, Object.assign({ gain: 1.2, fk: q.id }, sp)); keyLast(q.id, { kind: 'c', v: vi.c, oct: sp.oct || 0, pat: 'x...x...x...x...', gain: .6 }, cx, cy, q.h, '#ffcf5a'); }
+  else { MUS.solo('lyric', 0, IW.def, vi.v); MUS.M.flash[q.id] = 1; }
+  for (let n = 0; n < 8; n++) { const a = rnd(0, TAU), v = rnd(40, 120); P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, drag: 3, l: .5, L: .5, r: 0, vr: 0, sz: 2.5, k: 'spark', col: '#ffcf5a' }); }
+  buzz(8); return true; }
+function strumStart(p) { if (!jLive()) return false; const q = stalkAt(p); if (!q) return false; st.strum = { s: q.s, i: q.i, sg: q._seg }; pluck(q, 1, q._seg); buzz(6); return true; }
+/* drag across the stalks to strum them (at the height of the finger), or up and down one stalk to run through its joints */
+function strumMove(p) { const S = st.strum; if (!S) return false; const q = stalkAt(p); if (!q || q.s !== S.s) return true;
+  if (q.i !== S.i) { const d = q.i > S.i ? 1 : -1; for (let i = S.i + d; i !== q.i + d; i += d) pluck(STALKS.find(k => k.play && k.s === S.s && k.i === i), .7, q._seg); S.i = q.i; S.sg = q._seg; st.hold = null; buzz(4); }
+  else if (q._seg !== S.sg) { const d = q._seg > S.sg ? 1 : -1; for (let g = S.sg + d; g !== q._seg + d; g += d) pluck(q, .5, g); S.sg = q._seg; st.hold = null; buzz(4); }
+  return true; }
 WORLDS[2] = { name: 'Jungle', desc: 'A bamboo lane through the rainforest to an old stone temple, with a waterfall and fireflies.', page: '#173a24', font: 'Cinzel',
-  lane: { appr: '#7d7a5c', l0: '#c9a660', l1: '#e3c88a', deck: '#d9bd82', gut: '#5d5a48', gutIn: '#46442f', board: 'rgba(90,60,15,.3)', arrow: '#2f7a3c', foul: '#c0392b', bump: '#6b8e3a', ol: null, bamboo: true },
+  lane: { pavers: true, appr: '#7d7a5c', l0: '#c9a660', l1: '#e3c88a', deck: '#d9bd82', gut: '#5d5a48', gutIn: '#46442f', board: 'rgba(90,60,15,.3)', arrow: '#2f7a3c', foul: '#c0392b', bump: '#6b8e3a', ol: null, bamboo: true },
   hud: { box: 'rgba(40,38,28,.85)', cur: '#c9a64a', ink: '#f3e9c6', dim: 'rgba(243,233,198,.5)', tot: '#ffd166', deck: '#e8a33d' }, ban: ['#ffd166', '#2c4d20', 'shadow'], conf: ['#ff5a3c', '#ffd166', '#3fbf6a', '#2fa3d6', '#ff8ad1'], pk: 'leaf',
   words: { strike: 'STRIKE!', spare: 'SPARE!' },
   bg(c) { const hz = G.H * .43, W = G.W;   /* light through the canopy, layers of distant forest, a waterfall, mist on the ground */
@@ -325,7 +352,8 @@ WORLDS[2] = { name: 'Jungle', desc: 'A bamboo lane through the rainforest to an 
     c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(wx + ww / 2, hz - 2, ww * 1.4, 7, 0, 0, TAU); c.fill();
     c.fillStyle = '#3d5a2a'; c.fillRect(0, hz - 2, W, G.H); c.fillStyle = grad(c, hz - 14, hz + 30, ['rgba(232,234,176,0)', 'rgba(232,234,176,.45)', 'rgba(232,234,176,0)']); c.fillRect(0, hz - 14, W, 44); },
   env(c) { const zs = Math.max(-4, st.camZ + .3), END = LZ + 1.2;
-    [-1, 1].forEach(s => { quad(c, s < 0 ? -7 : LW + .14, s < 0 ? -LW - .14 : 7, zs, END, '#3d5a2a'); quad(c, s < 0 ? -LW - .3 : LW + .14, s < 0 ? -LW - .14 : LW + .3, zs, END, '#6e6a52'); });   /* moss, and a stone kerb along the gutter */
+    [-1, 1].forEach(s => { quad(c, s < 0 ? -7 : LW + .14, s < 0 ? -LW - .14 : 7, zs, END, '#3d5a2a'); pavers(c, s < 0 ? -1.45 : LW + .14, s < 0 ? -LW - .14 : 1.45, zs, Math.min(END, 10), .3, .34); });   /* moss, and stone pavers along the lane where the bamboo grows */
+    pavers(c, -1.9, 1.9, zs, 0, .3, .32);   /* the start of the lane is paved too */
     PROPS.filter(q => q.k === 'fern' && seen(q.z)).sort((a, b) => b.z - a.z).forEach(q => { const p = PO(q.x, 0, q.z), r = p[2] * q.r; c.fillStyle = q.col; for (let k = 0; k < 7; k++) { const a = -Math.PI + (k + .5) / 7 * Math.PI; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[0] + Math.cos(a) * r * .6, p[1] + Math.sin(a) * r * .9, p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r * .5); c.quadraticCurveTo(p[0] + Math.cos(a) * r * .5, p[1] + Math.sin(a) * r * .3, p[0], p[1]); c.fill(); } });
     const found = MUS.M.found && MUS.live();
     STALKS.filter(q => q.back).sort((a, b) => b.z - a.z).forEach(q => stalk(c, q, 0));
@@ -333,7 +361,20 @@ WORLDS[2] = { name: 'Jungle', desc: 'A bamboo lane through the rainforest to an 
   st1(c, q, found) { stalk(c, q, q.play ? Math.max(found && st.ph === 'aim' ? .18 + .08 * Math.sin(G.t * 2 + q.i) : 0, VIB[q.s < 0 ? 0 : 1][q.i]) : 0); },
   near(c) { const found = MUS.M.found && MUS.live(); STALKS.filter(q => !q.back && q.z < 1).sort((a, b) => b.z - a.z).forEach(q => this.st1(c, q, found)); },   /* the stalks beside and behind the bowler stand in front of the lane */
   back(c, x0, x1, top, bot) { const pb = PO(0, 0, LZ + 1.2)[1], tw = (x1 - x0), cx = (x0 + x1) / 2, h = (pb - top);   /* the temple: stepped stone, a carved face, a stone screen */
-    for (let k = 0; k < 4; k++) { const w = tw * (1.9 - k * .32), y = top - (k + 1) * h * .32; c.fillStyle = k % 2 ? '#8d8a70' : '#7d7a63'; c.fillRect(cx - w / 2, y, w, h * .32 + 1); c.strokeStyle = 'rgba(40,38,28,.5)'; c.lineWidth = 1; for (let x = cx - w / 2; x < cx + w / 2; x += h * .3) c.strokeRect(x, y, h * .3, h * .32); }
+    /* the temple's stones are keys: each step of the pyramid plays its own kind, carved with its own pattern:
+       bottom step loops (spirals), then climbing runs (stairs), chords (zigzags), and a solo at the top (suns) */
+    JT.length = 0; const live = jLive();
+    for (let k = 0; k < 4; k++) { const w = tw * (1.9 - k * .32), y = top - (k + 1) * h * .32, bh = h * .32, n = Math.max(2, Math.round(w / (h * .34))), bw = w / n;
+      c.fillStyle = k % 2 ? '#8d8a70' : '#7d7a63'; c.fillRect(cx - w / 2, y, w, bh + 1);
+      for (let j = 0; j < n; j++) { const x = cx - w / 2 + j * bw, id = 'jt' + k + '_' + j, on = k === 0 && MUS.riffOn('jtl' + j), fl = Math.max(MUS.flash(id), on ? .5 + .2 * Math.sin(G.t * 5 + j) : 0);
+        JT.push({ x, y, w: bw, h: bh, tier: k, i: j, id });
+        c.fillStyle = (j + k) % 2 ? '#88856b' : '#7b785f'; c.fillRect(x + 1, y + 1, bw - 2, bh - 1); c.strokeStyle = 'rgba(40,38,28,.65)'; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, bw - 1, bh);
+        const mx = x + bw / 2, my = y + bh / 2, r = Math.min(bw, bh) * .32; c.save(); c.strokeStyle = fl > .02 ? `rgba(255,214,110,${.5 + fl * .5})` : live ? 'rgba(52,48,34,.85)' : 'rgba(52,48,34,.55)'; c.lineWidth = Math.max(1, r * .28); c.beginPath();
+        if (k === 0) { for (let a = 0; a < 9; a += .5) { const rr2 = r * a / 9; a ? c.lineTo(mx + Math.cos(a) * rr2, my + Math.sin(a) * rr2) : c.moveTo(mx, my); } }
+        else if (k === 1) { c.moveTo(mx - r, my + r); c.lineTo(mx - r * .33, my + r); c.lineTo(mx - r * .33, my); c.lineTo(mx + r * .33, my); c.lineTo(mx + r * .33, my - r); c.lineTo(mx + r, my - r); }
+        else if (k === 2) { c.moveTo(mx - r, my + r * .4); for (let z = 1; z <= 4; z++) c.lineTo(mx - r + z * r * .5, my + (z % 2 ? -r * .4 : r * .4)); }
+        else { c.arc(mx, my, r * .45, 0, TAU); for (let a = 0; a < 8; a++) { const t2 = a / 8 * TAU; c.moveTo(mx + Math.cos(t2) * r * .65, my + Math.sin(t2) * r * .65); c.lineTo(mx + Math.cos(t2) * r, my + Math.sin(t2) * r); } }
+        c.stroke(); if (fl > .02) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = fl * .45; c.fillStyle = '#ffcf5a'; c.fillRect(x + 1, y + 1, bw - 2, bh - 1); } c.restore(); } }
     c.fillStyle = 'rgba(60,110,40,.55)'; for (let k = 0; k < 9; k++) { c.beginPath(); c.ellipse(cx - tw * .9 + k * tw * .22, top - h * (.3 + (k % 3) * .35), tw * .06, h * .07, k, 0, TAU); c.fill(); }
     c.fillStyle = '#6e6a52'; c.fillRect(x0 - tw * .45, top, tw * 1.9, bot - top + 2); const fy = top - h * .8, ey = st.fx && st.fx.k === 2 ? Math.min(1, st.fx.t * 2) : .25 + .1 * Math.sin(G.t * 1.5);
     c.fillStyle = '#5b5845'; rr(c, cx - tw * .3, fy - h * .2, tw * .6, h * .55, 4); c.fill(); [-1, 1].forEach(s => { c.save(); c.translate(cx + s * tw * .13, fy); glow(c, h * .5, '#ffcf5a', ey); c.fillStyle = `rgba(255,214,110,${.4 + ey * .6})`; c.beginPath(); c.ellipse(0, 0, tw * .06, h * .05, 0, 0, TAU); c.fill(); c.restore(); });
@@ -673,7 +714,8 @@ function lane(c) {
   if (!w.noBack) { const bw = w.backW, mk = PO(0, 1.5, LZ + 1.2), mk2 = PO(0, .45, LZ + 1.2), wl = PO(-bw, 0, LZ + 1.2), wr = PO(bw, 0, LZ + 1.2); w.back(c, wl[0], wr[0], mk[1], mk2[1]);
     const pit = PO(0, .45, LZ + 1.2), pit2 = PO(0, 0, END); c.fillStyle = w.pit; c.fillRect(wl[0], pit[1], wr[0] - wl[0], Math.max(2, pit2[1] - pit[1])); }
   else { w.back(c); poly(c, [[-LW - .14, 0, END], [LW + .14, 0, END], [LW + .14, 0, LZ + 1.25], [-LW - .14, 0, LZ + 1.25]], w.pit); }
-  if (zs < 0) { quad(c, -LW - .14, LW + .14, zs, 0, L.appr, ol, olw); c.strokeStyle = L.board; c.lineWidth = 1; for (let k = -6; k <= 6; k++) { const x = k * .1, a = PO(x, 0, zs), b = PO(x, 0, 0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  if (zs < 0 && L.pavers) pavers(c, -LW - .14, LW + .14, zs, 0, .3, .32);
+  if (zs < 0 && !L.pavers) { quad(c, -LW - .14, LW + .14, zs, 0, L.appr, ol, olw); c.strokeStyle = L.board; c.lineWidth = 1; for (let k = -6; k <= 6; k++) { const x = k * .1, a = PO(x, 0, zs), b = PO(x, 0, 0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
     c.fillStyle = L.arrow; [-.9, -2.2].forEach(z => { if (z > zs + .2) for (let k = -2; k <= 2; k++) { const q = PO(k * .13, 0, z); c.beginPath(); c.ellipse(q[0], q[1], q[2] * .022, q[2] * .007, 0, 0, TAU); c.fill(); } }); }
   [-1, 1].forEach(s => { const a = s < 0 ? -LW - .14 : LW, b = s < 0 ? -LW : LW + .14; quad(c, a, b, z0, END, L.gut, ol, olw); quad(c, s < 0 ? a + .03 : a + .02, s < 0 ? b - .02 : b - .03, z0, END, L.gutIn);
     if (L.water) for (let z = Math.ceil(z0) + (G.t * 1.5) % 1; z < END; z += 1) { if (!seen(z)) continue; const q = PO((a + b) / 2, 0, z); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = Math.max(1, q[2] * .008); c.beginPath(); c.arc(q[0], q[1], q[2] * .03, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } });
@@ -1250,7 +1292,7 @@ g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t >
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-const keysAt = p => topTouch(p) || rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || strumStart(p);
+const keysAt = p => topTouch(p) || rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || (G.look === 2 && templeTouch(p)) || strumStart(p);
 /* other fingers play keys too, and each one can hold its own key until it keeps going (one thumb holds while the other plays) */
 g.multi = true;
 g.down2 = (p, id) => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null; if (keysAt(p) && LAST) (st.holds || (st.holds = {}))[id] = { k: LAST, t: performance.now() }; };
