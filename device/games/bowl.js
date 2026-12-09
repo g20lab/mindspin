@@ -1035,11 +1035,12 @@ const PRO_H = .13;   /* the ball returns sit low, the balls just above the floor
 /* beside each return, two more racks of balls lie on rails over the next lane: on the left, loops you switch on and off
    (beats, bass lines, chord and tune riffs); on the right, crescendos that climb from the chord the music is on */
 const PRO_RK = [1.3, 1.72], PRO_RZ = [-.6, -.1, .45, 1.05, 1.75, 2.55, 3.45, 4.5];
-const PRO_LOOPS = [{ kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'n', v: 'b808', pat: '0..0..0...0.0..4', oct: -1, gain: 1.2 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 },
-  { kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .45 }, { kind: 'h', v: 'open', pat: '..x...x...x...x.', gain: .4 }, { kind: 'h', v: 'tamb', pat: '.x.x.x.x.x.x.x.x', gain: .4 },
-  { kind: 'h', v: 'rim', pat: 'x..x..x..x..x.x.', gain: .5 }, { kind: 'h', v: 'snap', pat: '....x..x....x...', gain: .6 }, { kind: 'n', v: 'upright', pat: '0...0.4.2...0.4.', oct: -1, gain: 1 },
-  { kind: 'n', v: 'sbass', pat: '0.0...0.2.0...4.', oct: -2, gain: 1 }, { kind: 'c', v: 'rhodes', pat: 'x...x...x...x...', gain: .5 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 },
-  { kind: 'n', v: 'bell', pat: '7.5.4.2.0.......', oct: 1, gain: .4 }, { kind: 'n', v: 'rhodes', pat: '0.2.4.7.4.2.....', gain: .45 }, { kind: 'n', v: 'marim', pat: '4.4.5.7.........', oct: 1, gain: .45 }, { kind: 'n', v: 'lead', pat: '9...7...5...4...', gain: .35 }];
+/* the loops (circle marks): most of them bring in harmony and flow that start a song for you, a few are percussion */
+const PRO_LOOPS = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 }, { kind: 'n', v: 'arp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4 },
+  { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'lead', pat: '4...5.4.2...0...', gain: .4 }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
+  { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'b808', pat: '0..0..0...0.0..4', oct: -1, gain: 1.2 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 },
+  { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'rhodes', pat: '9.7...5.4...2...', gain: .4 }, { kind: 'n', v: 'sbass', pat: '0...0...0...0...', oct: -2, gain: 1 },
+  { kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 }, { kind: 'h', v: 'tamb', pat: '.x.x.x.x.x.x.x.x', gain: .4 }, { kind: 'h', v: 'rim', pat: 'x..x..x..x..x.x.', gain: .5 }];
 const PRO_RISE = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 1, 3, 2, 4], [0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 4, 7], [0, 1, 3, 4, 6, 7], [0, 3, 1, 4, 2, 5, 3, 6]];
 /* (the old two-rack ball layout gave way to four lanes of balls, below) */
 /* ---------- Pro Lanes, the whole room plays (Dec 2026) ----------
@@ -1053,15 +1054,16 @@ const PROC = ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#457b9d', '#6a4c93', 
 /* the four lanes on each side are rows of flat panels set into the floor, running back to the end of the room */
 function proBalls() { const out = []; [-1, 1].forEach((s2, side) => PRO_ROWS.forEach((x, row) => PRO_BZ.forEach((z, j) => { const z1 = (PRO_BZ[j + 1] || z + 1) - .06; if (!seen(z + .02)) return; const xa = s2 * (x - .17), xb = s2 * (x + .17);
   const pts = [[Math.min(xa, xb), .004, z + .02], [Math.max(xa, xb), .004, z + .02], [Math.max(xa, xb), .004, z1], [Math.min(xa, xb), .004, z1]].map(q => PO(q[0], q[1], q[2])); if (pts[0][1] - pts[3][1] < 5) return;   /* too thin to pick: left out */
-  out.push({ t: 'ball', side, s: s2, row, j, z, pts, id: 'pb' + side + row + '_' + j, kind: PRO_KIND[side][row], col: PROC[(j + row * 3 + side * 5) % 8] }); }))); return out; }
+  let kind = PRO_KIND[side][row]; if (['bass', 'hi', 'arp'].includes(kind) && j % 4 === 3) kind = side ? 'rise' : 'loop';   /* a surprise among the notes */
+  out.push({ t: 'ball', side, s: s2, row, j, z, pts, id: 'pb' + side + row + '_' + j, kind, col: PROC[(j + row * 3 + side * 5) % 8] }); }))); return out; }
 const proGut = () => { const out = []; [-1, 1].forEach((s2, side) => { for (let k = 0; k * PRO_GSEG < 18; k++) { const z0 = k * PRO_GSEG + .05, z1 = (k + 1) * PRO_GSEG - .05; if (!seen(z0)) continue; const xa = s2 * LW, xb = s2 * (LW + .14);
   out.push({ t: 'gut', side, j: k, z: z0, id: 'pg' + side + '_' + k, col: PROC[(k * 3 + side) % 8], pts: [[xa, .004, z0], [xb, .004, z0], [xb, .004, z1], [xa, .004, z1]].map(q => PO(q[0], q[1], q[2])) }); } }); return out; };
 const proWall = () => { const out = []; [-1, 1].forEach((s2, side) => [0, 1].forEach(lv => { for (let k = 0; ; k++) { const z0 = 4 + k * 1.35, z1 = z0 + 1.2; if (z0 > 18) break; if (!seen(z0)) continue; const y0 = .25 + lv * .85, y1 = y0 + .75, x = s2 * PRO_WALL;
-  out.push({ t: 'wall', side, lv, j: k, z: z0, id: 'pw' + side + lv + '_' + k, col: PROC[(k + lv * 4 + side * 2) % 8], pts: [[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]].map(q => PO(q[0], q[1], q[2])) }); } })); return out; };
+  out.push({ t: 'wall', side, lv, j: k, z: z0, id: 'pw' + side + lv + '_' + k, col: PROC[(k + lv * 4 + side * 2) % 8], kind: !side && !lv ? 'loop' : undefined, pts: [[x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0]].map(q => PO(q[0], q[1], q[2])) }); } })); return out; };
 const PRO_CZ = (() => { const z = []; let step = .7; for (let v = 1.2; v < 17; v += step, step *= 1.14) z.push(+v.toFixed(2)); return z; })(), PRO_CY = 3.09;
 /* the ceiling is a grid of light tiles, six across, running back like the floor: notes that climb across and further away */
 const proCeil = () => { const out = []; PRO_CZ.forEach((z, r) => { const z1 = (PRO_CZ[r + 1] || z + 1) - .07; if (!seen(z)) return; for (let k = 0; k < 6; k++) { const xa = -2.4 + k * .8 + .04, xb = xa + .72;
-  const pts = [[xa, PRO_CY, z], [xb, PRO_CY, z], [xb, PRO_CY, z1], [xa, PRO_CY, z1]].map(q => PO(q[0], q[1], q[2])); if (Math.abs(pts[3][1] - pts[0][1]) < 4) continue; out.push({ t: 'ceil', r, k, z, id: 'pc' + r + '_' + k, pts, col: PROC[(k + r * 2) % 8] }); } }); return out; };
+  const pts = [[xa, PRO_CY, z], [xb, PRO_CY, z], [xb, PRO_CY, z1], [xa, PRO_CY, z1]].map(q => PO(q[0], q[1], q[2])); if (Math.abs(pts[3][1] - pts[0][1]) < 4) continue; out.push({ t: 'ceil', r, k, z, id: 'pc' + r + '_' + k, pts, col: PROC[(k + r * 2) % 8], kind: (k + r) % 5 === 2 ? ((r & 1) ? 'rise' : 'loop') : undefined }); } }); return out; };
 /* the back wall above the screens: a row of crescendos, and below it chords that hold, with two solo tiles in the middle */
 const proBack = () => { const out = [], z = LZ + 1.18; [0, 1].forEach(lv => { for (let k = 0; k < 8; k++) { const xa = -2.4 + k * .6 + .03, xb = xa + .54, y0 = lv ? 1.98 : 1.5, y1 = y0 + .42;
   out.push({ t: 'back', lv, k, z, id: 'pk' + lv + '_' + k, pts: [[xa, y1, z], [xb, y1, z], [xb, y0, z], [xa, y0, z]].map(q => PO(q[0], q[1], q[2])), col: PROC[(k * 3 + lv) % 8] }); } }); return out; };
@@ -1075,8 +1077,10 @@ const proSlides = k => k && ['bass', 'hi', 'arp', 'chord', 'roll'].includes(k.ki
 function proPlay(k, slid) { const cs = curSound(), IW = IWORLD[0], def = IW.def, cx = k.x != null ? k.x : (k.pts[0][0] + k.pts[2][0]) / 2, cy = k.y != null ? k.y : (k.pts[0][1] + k.pts[2][1]) / 2;
   const note = (n, v, base, gain) => { const d = n % 5, o = Math.min(2, base + Math.floor(n / 5)); MUS.hit(4 + d, def, v, o, k.id, gain || 1.2); if (!slid) keyLast(k.id, { kind: 'n', v, pat: arpPat(d), oct: o, gain: .5 }, cx, cy, 20, k.col); };
   const chord = (sp, v) => { MUS.chordHere(v, Object.assign({ gain: 1.1, fk: k.id }, sp)); if (!slid) keyLast(k.id, { kind: 'c', v, oct: sp.oct || 0, pat: sp.roll ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 }, cx, cy, 20, k.col); };
-  const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }];
-  if (k.t === 'ball') { const j = k.j;
+  const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }], j = k.j != null ? k.j : (k.k || 0) + (k.r || 0) * 6;
+  if (k.kind === 'loop' || k.kind === 'loop2') { if (slid) return; const li = (j + (k.kind === 'loop2' ? 6 : 0) + (k.t === 'wall' ? 0 : k.t === 'ceil' ? 3 : 1) + (k.row || 0) * 5) % PRO_LOOPS.length, sp = Object.assign({}, PRO_LOOPS[li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('brl' + k.id, def, sp); MUS.M.flash[k.id] = 1; return; }
+  if (k.kind === 'rise') { if (slid) return; const sh = PRO_RISE[j % PRO_RISE.length], d = j % 5; MUS.rise(d, j % 10 >= 5 ? 1 : 0, cs.v, sh, def, k.id); keyLast(k.id, { kind: 'n', v: cs.v, pat: (sh.map(q => String(Math.min(9, d + q))).join('.') + '................').slice(0, 16), gain: .5 }, cx, cy, 20, k.col); return; }
+  if (k.t === 'ball') {
     if (k.kind === 'bass') note(j % 10, KIT.upright ? 'upright' : cs.lo, -1, 1.3);
     else if (k.kind === 'hi') note(j % 10, cs.v, 1);
     else if (k.kind === 'arp') note(j % 10, cs.a, 0);
@@ -1099,7 +1103,7 @@ function proSlide(p) { const S = st.pslide; if (!S) return false; if (!S.moved) 
   const k = proHit(p); if (k && k.id !== S.id && proSlides(k)) { proPlay(k, true); S.id = k.id; st.hold = null; buzz(3); } return true; }
 function proDraw(c) { const S = SB[0], found = MUS.M.found, live = proLive() && !(found && !MUS.M.on);
   if (!live) return;
-  proBalls().sort((p, q) => q.z - p.z).forEach(k => proPanel(c, k, (k.kind === 'loop' || k.kind === 'loop2') && MUS.riffOn('brl' + k.kind + k.j)));
+  proBalls().sort((p, q) => q.z - p.z).forEach(k => proPanel(c, k, false));
   return;
   proBalls().sort((p, q) => q.z - p.z).forEach(q => { const on = (q.kind === 'loop' || q.kind === 'loop2') && MUS.riffOn('brl' + q.kind + q.j), fl = Math.max(MUS.flash(q.id), on ? .45 + .25 * Math.sin(G.t * 6 + q.j) : 0), r = q.r * (1 + fl * .15);
     if (fl > .02) glow2(c, q.x, q.y, r * 2.4, q.col, fl * .6);
@@ -1109,7 +1113,7 @@ function proDraw(c) { const S = SB[0], found = MUS.M.found, live = proLive() && 
     else if (q.kind === 'rise') { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, r * .12); c.beginPath(); c.moveTo(q.x - r * .45, q.y + r * .3); c.lineTo(q.x - r * .15, q.y + r * .3); c.lineTo(q.x - r * .15, q.y); c.lineTo(q.x + r * .15, q.y); c.lineTo(q.x + r * .15, q.y - r * .3); c.lineTo(q.x + r * .45, q.y - r * .3); c.stroke(); }
     else { c.fillStyle = 'rgba(20,20,30,.55)'; [[0, -.42], [-.17, -.14], [.17, -.14]].forEach(([dx, dy]) => { c.beginPath(); c.arc(q.x + dx * r, q.y + dy * r, r * .09, 0, TAU); c.fill(); }); } }); }
 /* one flat panel: wood-toned until played, then its colour lights it; a loop that is running pulses; a small mark tells the kinds apart */
-function proPanel(c, k, on) { const fl = Math.max(MUS.flash(k.id), on ? .45 + .25 * Math.sin(G.t * 6 + (k.j || 0)) : 0), lit = LATCH && LATCH[k.id];
+function proPanel(c, k, on) { on = on || ((k.kind === 'loop' || k.kind === 'loop2') && MUS.riffOn('brl' + k.id)); const fl = Math.max(MUS.flash(k.id), on ? .45 + .25 * Math.sin(G.t * 6 + (k.j || 0)) : 0), lit = LATCH && LATCH[k.id];
   c.save(); c.beginPath(); k.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
   c.globalAlpha = .5 + fl * .4; c.fillStyle = fl > .05 || lit ? k.col : (k.t === 'ceil' ? '#fff6e2' : '#e8dccb'); c.fill(); c.globalAlpha = 1; c.strokeStyle = shade(k.col, .8); c.lineWidth = k.t === 'gut' ? 1 : 2; c.stroke();
   if (fl > .05 || lit) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(fl * .5, lit ? .3 : 0); c.fillStyle = k.col; c.fill(); }
