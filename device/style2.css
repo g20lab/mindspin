@@ -599,3 +599,9 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxkb button.on{background:#ff3df0;color:#fff;box-shadow:0 0 14px rgba(255,61,240,.6)}
 #gx #gxkb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #gx #gxkb i{position:absolute;top:6px;right:10px;width:6px;height:6px;border-radius:50%;background:#7dff6a;box-shadow:0 0 6px #7dff6a}
+
+/* the card that explains how to turn motion back on */
+#gx #gxmh{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:20px}#gx #gxmh.on{display:flex}
+#gx .gxmhc{max-width:340px;background:#1b1238;color:#fff;border-radius:22px;padding:18px 18px 14px;font:500 14px/1.45 Inter,system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#gx .gxmhc b{font-weight:800}#gx .gxmhc>b{font-size:17px;display:block;margin-bottom:4px}#gx .gxmhc p{margin:0 0 8px;opacity:.8}#gx .gxmhc ol{margin:0 0 12px;padding-left:20px}#gx .gxmhc li{margin:6px 0}
+#gx .gxmhc button{width:100%;border:0;border-radius:16px;padding:12px;background:#ff3df0;color:#fff;font:800 15px Inter,system-ui,sans-serif}

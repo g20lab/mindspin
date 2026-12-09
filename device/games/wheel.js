@@ -45,16 +45,20 @@ function dom() {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => lp.addEventListener(ev, () => clearTimeout(hold)));
     lp.onclick = e => { e.stopPropagation(); if (held) return; MUS.loop(); hap(); }; }
   /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
+  /* when the phone refuses motion, say plainly why and how to turn it back on, in a card that stays until it is closed */
+  G.motionHelp = () => { let h = G.el.querySelector('#gxmh'); if (!h) { h = document.createElement('div'); h.id = 'gxmh'; G.el.appendChild(h); h.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-mhx]')) h.classList.remove('on'); }); ['pointerdown', 'touchstart'].forEach(ev => h.addEventListener(ev, e => e.stopPropagation())); }
+    const inApp = !/Safari\//.test(navigator.userAgent) || /CriOS|FxiOS|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+    h.innerHTML = `<div class="gxmhc"><b>Motion is switched off for this page</b><p>The phone said no to motion, so the game is on Touch.</p><ol>${inApp ? '<li>This page is open inside another app. Tap the ⋯ or share button and choose <b>Open in Safari</b>.</li>' : ''}<li>Close Safari completely (swipe it away), open the link again, and tap <b>Allow</b> when it asks about motion.</li><li>If it never asks: Settings › Apps › Safari, and turn on <b>Motion &amp; Orientation Access</b>.</li></ol><button data-mhx="1">OK</button></div>`; h.classList.add('on'); };
   d.querySelector('#gxm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
     if (k === 'level') { recenter(); toast('Level set. Hold the phone like this to aim straight.', 1800); return; }
     if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch controls', 1200); return; }
     if (G.mode === 'motion') { recenter(); return; }
-    motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else toast('Safari is blocking motion for this page. Close this tab, open the link again and tap Allow when it asks about motion.', 4200); }); };
+    motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else G.motionHelp(); }); };
   d.querySelector('#gxp').addEventListener('click', e => { const wv = e.target.closest('[data-world]'); if (wv) { G.cur.setWorld(+wv.dataset.world); hap(); worldBar(); return intro(); } const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
     const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
     if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
-    if (go === 'motion') return motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); begin(); } else { G.mode = 'touch'; toast('Safari is blocking motion for this page, so this is Touch. Close this tab, open the link again and tap Allow when it asks about motion.', 5200); begin(); } });
+    if (go === 'motion') return motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); begin(); } else { G.mode = 'touch'; begin(); G.motionHelp(); } });
     if (go === 'again') begin();
     if (go === 'resume') { hidePanel(); G.last = performance.now(); }
     if (go === 'ini') { const inp = G.el.querySelector('#gxini'), v = (inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'YOU'; store.set('ginit', v); const t = top(G.cur); if (t[G.rank]) { t[G.rank].i = v; store.set('gt_' + skey(G.cur), t); }
@@ -157,7 +161,7 @@ function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.class
   MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); MUS.ui(); worldBar(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
-  if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) toast('Safari is blocking motion for this page. Close this tab, open the link again and tap Allow when it asks about motion.', 5200); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
+  if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) G.motionHelp(); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is
    cleared and taken away as soon as it has done its job, and anything still focused is let go before a game starts. */
 function noUndo() { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); document.querySelectorAll('#gx input, #sheet input').forEach(i => { i.value = ''; i.remove(); }); }
