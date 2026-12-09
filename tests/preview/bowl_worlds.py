@@ -16,7 +16,7 @@ with sync_playwright() as pw:
             st = "__gx.list.find(g=>g.id==='bowl').test"
             if not kids and w == 1:
                 cells = J(f"{st}.cells().map(c=>({{k:c.q.kind,i:c.q.i,x:(c.pts[0][0]+c.pts[2][0])/2,y:(c.pts[0][1]+c.pts[2][1])/2}}))")
-                lay = {'x': 80, 'y': 110}; note = [c for c in cells if c['k'] == 'note' and c['i'] == 1][0]
+                lay = {'x': 76, 'y': 72}; note = [c for c in cells if c['k'] == 'note' and c['i'] == 1][0]
                 pg.mouse.click(lay['x'], lay['y']); pg.wait_for_timeout(600)
                 found = J("__gx.MUS.M.found"); beat = J("window.__B.on"); btn = J("!document.getElementById('gxmu').hidden")
                 pg.mouse.click(note['x'], note['y']); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/bowl_a1_pads.png')

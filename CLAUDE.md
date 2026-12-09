@@ -27,6 +27,8 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
    A visible Motion | Touch switch and a ⟲ re-level button stay on screen.
 7. Never remove an established feature or redesign an approved component without the founder's say-so.
 8. Write for the founder in plain words: what changed and what to try on the phone, not code talk.
+9. **Fine-tuning mode (since 9 Dec 2026).** Change only what the founder asked for in that message. Touch nothing else, even
+   to "improve" it: what works stays exactly as it is. If another change seems needed, propose it and wait for a yes.
 
 ## Build and run
 

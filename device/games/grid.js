@@ -290,6 +290,11 @@ const grid = (() => {
     if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
   g.move = p => { if (SIMON()) return; if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
   g.up = () => { if (st) { st.drag = null; st.hold = null; st.mix = null; } };
+  /* other fingers play too: each slides and holds on its own, so both thumbs and more can play at once */
+  g.multi = true;
+  g.down2 = (p, id) => { if (SIMON() || !st) return; const q = cellAt(p); if (!q) return; play(q); (st.fh || (st.fh = {}))[id] = { q, drag: q, t: performance.now(), hold: slides(q) }; };
+  g.move2 = (p, id) => { const f = st && st.fh && st.fh[id]; if (!f) return; const q = cellAt(p); if (q && q !== f.drag && slides(q) && slides(f.drag)) { f.drag = q; f.hold = false; play(q, true); } };
+  g.up2 = (p, id) => { if (st && st.fh) delete st.fh[id]; };
   /* what a swing of the phone plays, chosen in the music panel: an electronic drum or a bass drop by default, the flare's
      solo, or nothing. Never a cymbal, and only a real swing counts, not a hand moving while playing */
   const SWING = [{ n: '808 kick', v: ['k808'] }, { n: 'Electro kick', v: ['hk'] }, { n: 'Bass drop', b: 'sub' }, { n: 'Kick and clap', v: ['k808', 'clap'] }, { n: 'Snare', v: ['ds'] }, { n: 'Clap', v: ['clap'] }, { n: 'Solo', solo: true }, { n: 'Off' }];
@@ -305,6 +310,7 @@ const grid = (() => {
       if (st.mix.b0 != null) { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 7) { st.mix.on = true; st.hold = null; buzz(10); }
         if (st.mix.on) { const v = cl(Math.round(st.mix.v0 + (d - Math.sign(d) * 7) / 3.5), 1, 10); if (v !== vol(st.mix.sec)) { MUS.setVol(st.mix.sec, v); buzz(v === 1 || v === 10 ? 30 : 5); st.dirty = true; } } } }
     if (st.hold && t - st.hold.t > 850 && !(st.mix && st.mix.on)) { latch(st.hold.q); st.hold = null; }
+    if (st.fh) for (const id in st.fh) { const f = st.fh[id]; if (f.hold && t - f.t > 850) { latch(f.q); f.hold = false; } }
     if (G.mode === 'motion') { const tg = MO.g - MO.g0, o = tg > 11 ? 1 : tg < -11 ? -1 : 0; if (o !== st.oct) { st.oct = o; buzz(6); } } else st.oct = 0;
     st.saveT += dt; if (st.saveT > 2 && (st.dirty || MUS.LP.st !== 'empty')) { st.saveT = 0; st.dirty = false; save(); bar(); }   /* the keyboard's music is kept as you go */
     cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 3); }); st.flash = Math.max(0, st.flash - dt * 1.6); if (st.tpMsg) st.tpMsg.t -= dt;

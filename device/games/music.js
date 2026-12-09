@@ -65,7 +65,7 @@ const MUS = (() => {
   function bus(k) { if (!AC) return null; if (!ALLB) { ALLB = AC.createGain(); ALLB.gain.value = vv('all'); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -1; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .2; ALLB.connect(lim); lim.connect(OUT || AC.destination); }   /* a limiter: loud mixes stay clean */
     if (!BUS[k]) { BUS[k] = AC.createGain(); BUS[k].gain.value = vv(k) * busK(k); BUS[k].connect(ALLB); } return BUS[k]; }
   /* the notes sit on top of the mix: the beat plays a little under them, and the notes' own level has room to grow */
-  const busK = k => k === 'notes' ? 1.6 : 1;
+  const busK = k => k === 'notes' ? 1.6 : k === 'riffs' ? 1.4 : 1;   /* held keys that keep going sit just under what you play */
   function bassVol() { try { const on = M.mine && B.on; BPART.bass = on ? 1.05 * vv('bass') : 1; BPART.up = on; } catch (e) {} }
   function beatVol() { bassVol(); try { if (B.bus && AC) B.bus.gain.setTargetAtTime(M.mine && B.on ? vv('beat') * vv('all') * .6 : 1, AC.currentTime, .03); } catch (e) {} }
   function setVol(k, v) { VOL[k] = cl(+v, 0, 10); store.set('mus_mix', VOL); if (k === 'bass') return bassVol(); if (!AC) return; if (k === 'all') { if (ALLB) ALLB.gain.setTargetAtTime(vv('all'), AC.currentTime, .03); } else if (BUS[k]) BUS[k].gain.setTargetAtTime(vv(k) * busK(k), AC.currentTime, .03); beatVol(); }
