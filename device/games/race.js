@@ -37,12 +37,18 @@ const race = (() => {
   const NOTEJ = ['#ff3df0', '#ff6fb5', '#ffe14d', '#7dff6a', '#3ef3ff'];
   const pathLane = gi => { const sec = Math.floor(gi / 32) % 4, k = gi % 32;
     return sec === 0 ? Math.round(3.5 + 3 * Math.sin(k * .4)) : sec === 1 ? Math.abs((k % 14) - 7) : sec === 2 ? Math.floor(k / 4) % 8 : Math.round(3.5 + 3 * Math.sin(k * .3) * Math.cos(k * .11)); };
+  /* the path comes in pieces with breaks between them (3, 4, 5, 6 tiles long, then 2, 3, 5, 8...), so there is time to get ready for the next one */
+  const PSEG = [[3, 2], [4, 2], [5, 3], [6, 2], [2, 3], [3, 2], [5, 2], [8, 3]], PCYC = PSEG.reduce((a, [l, g]) => a + l + g, 0);
+  const pathAt = gi => { let k = gi % PCYC; for (const [l, g] of PSEG) { if (k < l) return { on: true, last: k === l - 1 }; k -= l; if (k < g) return { on: false }; k -= g; } return { on: false }; };
+  /* the other tiles, for your fingers: each one a little surprise (a loop, a harmony, a run, a sparkle...) */
+  const TFX = ['bassl', 'sparkle', 'comp', 'spare', 'arp', 'swell', 'pad', 'flare', 'bellm', 'rise', 'melo', 'solo', 'congas', 'strike', 'shaker', 'claps', 'tamb', 'bongo', 'cow'];
+  const tileFx = (col, gi) => TFX[(col * 7 + gi * 3) % TFX.length];
   const tileNote = (col, gi) => { const tune = TUNES[Math.floor(gi / 32) % TUNES.length]; return tune[gi % tune.length] + (col - pathLane(gi)); };
   function joyTiles() { st.band = []; const K = [], N = RD.segs.length, i0 = Math.floor(st.pos / RD.L), W = G.W, H = G.H;
     for (let n = 1; n < 70; n++) { const a = RD.segs[(i0 + n) % N]; if (a.i % 3) continue; const b = RD.segs[(i0 + n + 3) % N], pa = a.p, pb = b.p;
       if (!pa || !pb || pa.n !== n || pb.n !== n + 3 || pb.hid) continue; const ya = Math.min(pa.Y1, pa.clip), yb = pb.Y1; if (ya - yb < 2 || yb > H + 40) continue; const gi = a.i / 3;
       for (let col = 0; col < JN; col++) { const o0 = JX0 + col * JW + .03, o1 = o0 + JW - .06, A = [pa.X1 + pa.W1 * o0, ya], B = [pa.X1 + pa.W1 * o1, ya], C = [pb.X1 + pb.W1 * o1, yb], Dd = [pb.X1 + pb.W1 * o0, yb];
-        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; const nt = tileNote(col, gi), on = col === pathLane(gi); K.push({ id: 'jt' + col + '_' + gi, col: NOTEJ[((nt % 5) + 5) % 5], on, pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); }
+        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; const nt = tileNote(col, gi), on = col === pathLane(gi) && pathAt(gi).on; K.push({ id: 'jt' + col + '_' + gi, col: NOTEJ[((nt % 5) + 5) % 5], on, t: 'floor', kind: on ? 'hi' : 'fx', j: ((nt % 10) + 10) % 10, fx: on ? undefined : { f: tileFx(col, gi) }, pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); }
       st.band.push({ y: ya, l: pa.X1 - pa.W1 * 1.06, r: pa.X1 + pa.W1 * 1.06 }); }
     return K.sort((p, q) => q.z - p.z); }
   function joyDraw(c) { const plain = new Map(), lit = []; for (const k of st.tiles) { if (MUS.flash(k.id) > .05) { lit.push(k); continue; } let P = plain.get(k.col); if (!P) plain.set(k.col, P = new Path2D()); k.pts.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); }
@@ -50,10 +56,11 @@ const race = (() => {
     st.tiles.forEach(k => { if (!k.on || MUS.flash(k.id) > .05) return; c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .62; c.fillStyle = k.col; c.fill(); c.globalAlpha = .9; c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.stroke(); });   /* the bright path: the tune painted on the road */
     lit.forEach(k => { const f = MUS.flash(k.id); c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .4 + f * .5; c.shadowColor = k.col; c.shadowBlur = 18 * f; c.fillStyle = k.col; c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }); c.restore(); }
   function joyPlay() { const col = Math.max(0, Math.min(JN - 1, Math.floor((st.px - JX0) / JW))), gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3), id = 'jt' + col + '_' + gi; if (id === st.lastT) return; st.lastT = id; st.notes++;
-    const Gv = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = tileNote(col, gi) + 10;
-    MUS.hit(4 + n % 5, Gv, v, Math.floor(n / 5) - 2, id, col === pathLane(gi) ? 1.25 : 1); MUS.M.flash[id] = 1;
-    /* the score: the bright path scores 10, a tile beside it 2; staying on the path builds a streak (every 16 in a row adds to the multiplier, up to ×3); speed adds more */
-    const off2 = Math.abs(col - pathLane(gi)), sx = .5 + st.sp / D().top, mult = Math.min(3, 1 + Math.floor(st.streak / 16));
+    const Gv = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = tileNote(col, gi) + 10, pa = pathAt(gi), hitP = pa.on && col === pathLane(gi);
+    if (hitP) { MUS.hit(4 + n % 5, Gv, v, Math.floor(n / 5) - 2, id, 1.3, true); MUS.hit(4 + n % 5, Gv, KIT.bell ? 'bell' : v, Math.floor(n / 5) - 1, id, .45, true); MUS.M.flash[id] = 1;   /* the path sings: its note, with a bell an octave up */
+      if (pa.last) MUS.rise(n % 5, 1, KIT.bell ? 'bell' : v, [0, 2, 4, 7], Gv, id); }   /* the end of a piece: a little flourish */
+    /* the score: the bright path scores 10, a tile beside it 2; staying on the path builds a streak (every 16 in a row adds to the multiplier, up to ×3); in the breaks there is nothing to miss; speed adds more */
+    if (!pa.on) return; const off2 = Math.abs(col - pathLane(gi)), sx = .5 + st.sp / D().top, mult = Math.min(3, 1 + Math.floor(st.streak / 16));
     if (!off2) { st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.jsc += Math.round(10 * mult * sx); if (st.streak % 16 === 0 && st.streak <= 32) { st.ban = mkBanner('×' + (1 + st.streak / 16), '#ffe14d', { z: 40, d: .8 }); buzz([10, 30, 10]); } }
     else { if (off2 === 1) st.jsc += Math.round(2 * sx); st.streak = 0; } }
   /* the still keyboard beside the Joyride road: worked out once from the straight road's perspective, then left in place */
@@ -151,7 +158,7 @@ const race = (() => {
     if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(7); } else if (!k) st.lastK = null; }
   g.jamAlways = () => G.gm >= 3;   /* Joyride brings the dashboard and side pads with it */
   g.jam = { score: () => st && st.joy ? { score: st.jsc, streak: st.streak, mult: Math.min(3, 1 + Math.floor(st.streak / 16)), left: st.timed ? st.jleft : null } : null, sides: () => false, speed: () => st ? { kmh: st.sp / D().top * 240, m: st.dist } : { kmh: 0, m: 0 }, noScore: true, get moving() { return !st || (st.jam && st.sp > 60); }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
-    keys: () => (st && (st.jam || st.joy) && st.keys) || [] };
+    keys: () => st ? (st.joy ? (st.keys || []).concat(st.tiles || []) : st.jam ? st.keys || [] : []) : [] };   /* Joyride: the road's tiles can be tapped too */
   g.start = () => {
     const joy = G.gm >= 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
