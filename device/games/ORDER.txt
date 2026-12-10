@@ -6,6 +6,7 @@ derby.js
 pens.js
 bowl.js
 grid.js
+pad.js
 maze.js
 toss.js
 darts.js

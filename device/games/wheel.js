@@ -1,4 +1,4 @@
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, skate, surf, rodeo, grid];
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, skate, surf, rodeo, grid, pad];
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
   gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
   gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
@@ -23,6 +23,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
   ghoop: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 2.8 3 9.2 0 12M18 6c-3 2.8-3 9.2 0 12"/>',
   gball: '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5c1.7 1.9 2.6 4.4 2.6 7s-.9 5.1-2.6 7M16.8 5c-1.7 1.9-2.6 4.4-2.6 7s.9 5.1 2.6 7"/><path d="M8.6 7.5l1.4-.4M9.6 10.5l1.4-.1M9.6 13.5l1.4.1M8.6 16.5l1.4.4M15.4 7.5l-1.4-.4M14.4 10.5l-1.4-.1M14.4 13.5l-1.4.1M15.4 16.5l-1.4.4"/>',
   ggoal: '<path d="M2.5 18.5V6.5h19v12"/><path d="M2.5 6.5l3 3h13l3-3M5.5 9.5v9M18.5 9.5v9M9 9.5v9M12 9.5v9M15 9.5v9M5.5 13h13M5.5 16h13"/>',
+  gpad: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="5" y="10" width="3.5" height="3.5" rx=".6"/><rect x="9.5" y="10" width="3.5" height="3.5" rx=".6"/><rect x="14" y="10" width="3.5" height="3.5" rx=".6"/><rect x="5" y="15" width="3.5" height="3.5" rx=".6"/><rect x="9.5" y="15" width="3.5" height="3.5" rx=".6"/><rect x="14" y="15" width="3.5" height="3.5" rx=".6"/><circle cx="7" cy="7" r="1"/><circle cx="11" cy="7" r="1"/>',
   ggrid: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/>',
   gpin: '<path d="M12 2.6c-1.5 0-2.2 1.2-2.2 2.5 0 1.4.9 2.2.9 3.2 0 1.3-3 3.7-3 7.8 0 2.7 1.6 5.3 4.3 5.3s4.3-2.6 4.3-5.3c0-4.1-3-6.5-3-7.8 0-1 .9-1.8.9-3.2 0-1.3-.7-2.5-2.2-2.5z"/><path d="M10.6 8.6h2.8"/>',
   gmaze: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7.5 3v8.5H12M16.5 7.5V17h-5M7.5 15.5V21M12 7.5h0"/><circle cx="15" cy="12.5" r="1.4"/>' });
@@ -75,7 +76,7 @@ function dom() {
 function swipe() { const h = G.hist, a = h[0], b = h[h.length - 1]; let k = h.length - 1; while (k > 0 && b.t - h[k - 1].t < 90) k--; const r0 = h[Math.max(0, k - 1)], dt = Math.max(16, b.t - r0.t) / 1000;
   const cx = b.x - a.x, cy = b.y - a.y, L = Math.hypot(cx, cy) || 1; let cur = 0; h.forEach(p => { const s = ((p.x - a.x) * cy - (p.y - a.y) * cx) / L; if (Math.abs(s) > Math.abs(cur)) cur = s; });
   return { dx: cx, dy: cy, len: L, vx: (b.x - r0.x) / dt, vy: (b.y - r0.y) / dt, dur: (b.t - a.t) / 1000, curve: -cur / L, a, b }; }
-function size() { const vw = innerWidth, vh = innerHeight, w = Math.min(vw, Math.round(vh * .62)); G.W = w; G.H = vh; G.dpr = Math.min(3, devicePixelRatio || 1);
+function size() { const vw = innerWidth, vh = innerHeight, w = G.cur && G.cur.wide ? vw : Math.min(vw, Math.round(vh * .62));   /* a game that can use a sideways phone (the Drum Pad) gets the full width */ G.W = w; G.H = vh; G.dpr = Math.min(3, devicePixelRatio || 1);
   G.cv.width = Math.round(w * G.dpr); G.cv.height = Math.round(vh * G.dpr); G.cv.style.width = w + 'px'; G.cv.style.height = vh + 'px'; G.cur.lay && G.cur.lay(); }
 function chip() { const m = G.el.querySelector('#gxm'); m.classList.toggle('mo', G.mode === 'motion'); m.classList.toggle('nomo', !canMotion()); m.querySelectorAll('[data-in]').forEach(b => b.classList.toggle('on', b.dataset.in === G.mode)); }
 const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
