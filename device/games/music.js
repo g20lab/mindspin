@@ -191,5 +191,9 @@ const MUS = (() => {
       <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  /* how many things are playing: beat parts on, loops and held keys, beat-changers; for a saved song, the same from its snapshot (the Jam challenge counts these) */
+  const PARTS = ['drums', 'bass', 'chords', 'melody'];
+  function running() { let n = Object.keys(RF.on).filter(k => RF.on[k]).length; if (B.on && M.mine) n += PARTS.filter(k => !BMUTE[k]).length; n += (BMOD.prog ? 1 : 0) + (BMOD.key ? 1 : 0) + (BMOD.harm ? 1 : 0) + (BMOD.call ? 1 : 0); return n; }
+  function runningIn(sn) { if (!sn) return 0; let n = Object.keys(sn.riffs || {}).length; if (sn.beat) n += PARTS.filter(k => !(sn.mute || {})[k]).length; const m = sn.mod || {}; return n + (m.prog ? 1 : 0) + (m.key ? 1 : 0) + (m.harm ? 1 : 0) + (m.call ? 1 : 0); }
+  return { running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

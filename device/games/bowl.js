@@ -884,7 +884,7 @@ function topTouch(p) { if (G.kids || !st || st.ph !== 'aim') return false; if (s
   buzz(8); return true; }
 function hud(c) { const w = WD(), H = w.hud, F = frames(st.rolls), n = NF(), y0 = G.hudY;
   if (G.kids) return kidsSign(c);
-  if (!G.kids) { if (st.sbOn || st.ph !== 'aim') monitor(c); else topStrip(c); return; }
+  if (!G.kids) { const sb = st.sbOn || st.ph !== 'aim'; if (sb) monitor(c); else topStrip(c); if (JAMM()) JAM.draw(c, G.hudY - 2 + (sb ? 66 : TOPH + 6)); return; }
   deck(c); const bw = (G.W - 16) / n, bh = 46;
   F.forEach((fr, i) => { const x = 8 + i * bw, pp = st.pop[i] || 0; c.save(); c.translate(x + bw / 2, y0 + bh / 2); c.scale(1 + pp * .18, 1 + pp * .18); c.translate(-(x + bw / 2), -(y0 + bh / 2));
     c.fillStyle = i === st.frame && !G.panel ? H.cur : H.box; rr(c, x + 1.5, y0, bw - 3, bh, w.lane.toy ? 9 : 7); c.fill(); if (H.ol) { c.strokeStyle = H.ol; c.lineWidth = 2; c.stroke(); } else if (H.glow && i === st.frame) { c.strokeStyle = H.glow; c.lineWidth = 1.5; c.stroke(); }
@@ -918,7 +918,8 @@ const DRUMPAT = ['x...x...x...x...', '....x.......x...', 'x.x.x.x.x.x.x.x.', '..
 const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
 const bassPat = d => { const a = d % 10; return `${a}..${a}..${a}.${a}..${a}..${a}.`; };
 const wDef = () => (IWORLD[wk()] || {}).def || 'synthwave';
-const keyLast = (id, spec, x, y, r, col) => { LAST = { id, spec, x, y, r: r || 22, col: col || '#fff' }; };
+const JAMM = () => !KM() && G.gm === 1;   /* the Jam challenge mode */
+const keyLast = (id, spec, x, y, r, col) => { LAST = { id, spec, x, y, r: r || 22, col: col || '#fff' }; if (JAMM()) JAM.press(id); };
 function latchToggle(k) { if (!k.spec || !k.spec.v || !KIT[k.spec.v]) return; const on = MUS.riff('lt' + k.id, wDef(), k.spec); if (on) LATCH[k.id] = k; else delete LATCH[k.id]; buzz(on ? [10, 40, 10] : 20); }
 function drawLatch(c) { if (!st || st.ph !== 'aim') return; for (const id in LATCH) { if (!MUS.riffOn('lt' + id)) { delete LATCH[id]; continue; } const k = LATCH[id], bt = MUS.riffBeat('lt' + id);
     c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r * .9); g.addColorStop(0, k.col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = .18 + bt * .4; c.fillStyle = g; c.beginPath(); c.arc(k.x, k.y, k.r * .9, 0, TAU); c.fill(); c.restore(); } }
@@ -1070,7 +1071,7 @@ const proKeys = () => G.look === 2 ? [].concat(jGourds(), JPY, proBalls(), proGu
 function proHit(p) { let best = null, bd = 1e9; proKeys().forEach(k => { if (k.pts) { if (inPoly(p.x, p.y, k.pts)) { const d = 0; if (d < bd) { bd = d; best = k; } } else { const d = edgeD(p.x, p.y, k.pts) + 4; if (d < 10 && d < bd) { bd = d; best = k; } } }
   else { const d = Math.hypot(p.x - k.x, p.y - k.y) - k.r; if (d < 8 && d < bd) { bd = d; best = k; } } }); return best; }
 const proSlides = k => k && ['bass', 'hi', 'arp', 'chord', 'roll', 'note', 'note2', 'stair'].includes(k.kind) || (k && k.t === 'pyr' && k.kind !== 'solo') || (k && (k.t === 'gut' || k.t === 'spot' || k.t === 'wall' || k.t === 'ceil' || k.t === 'back'));
-function proPlay(k, slid) { const cs = curSound(), IW = IWORLD[0], def = IW.def, cx = k.x != null ? k.x : (k.pts[0][0] + k.pts[2][0]) / 2, cy = k.y != null ? k.y : (k.pts[0][1] + k.pts[2][1]) / 2;
+function proPlay(k, slid) { if (JAMM()) JAM.press(k.id); const cs = curSound(), IW = IWORLD[0], def = IW.def, cx = k.x != null ? k.x : (k.pts[0][0] + k.pts[2][0]) / 2, cy = k.y != null ? k.y : (k.pts[0][1] + k.pts[2][1]) / 2;
   if (k.t === 'gourd' && slid) return;
   const note = (n, v, base, gain) => { const d = n % 5, o = Math.min(2, base + Math.floor(n / 5)); MUS.hit(4 + d, def, v, o, k.id, gain || 1.2); if (!slid) keyLast(k.id, { kind: 'n', v, pat: arpPat(d), oct: o, gain: .5 }, cx, cy, 20, k.col); };
   const chord = (sp, v) => { MUS.chordHere(v, Object.assign({ gain: 1.1, fk: k.id }, sp)); if (!slid) keyLast(k.id, { kind: 'c', v, oct: sp.oct || 0, pat: sp.roll ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 }, cx, cy, 20, k.col); };
@@ -1374,7 +1375,8 @@ Object.assign(IDRAW_TOY, /* 2 · Toy Box: a hanging mobile. Letter blocks switch
       else { star(c, R * 1.05); c.fillStyle = q.col; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-R * .25, -R * .25, R * .18, 0, TAU); c.fill(); } } });
 
 /* ---------- the end of a game: the score panel, or for kids a trophy first ---------- */
-function finish() { const tot = G.kids ? st.rolls.reduce((a, b) => a + b, 0) : frames(st.rolls)[9].s, strikes = st.marks.filter(m => m === 2).length, w = WD();
+function finish() { if (JAMM()) { st.rolls = []; st.marks = []; toast('Ten frames done: a new game starts, the jam goes on', 2200); return; }   /* in the Jam challenge the bowling never ends the session */
+  const tot = G.kids ? st.rolls.reduce((a, b) => a + b, 0) : frames(st.rolls)[9].s, strikes = st.marks.filter(m => m === 2).length, w = WD();
   if (G.kids) { st.trophy = { t: 0, n: tot >= 40 ? 3 : tot >= 25 ? 2 : 1, tot }; celebrate(60); SF().jingle(); return; }
   celebrate(40); SF().strike(); GA.end({ head: tot + ' points', sub: strikes + ' strike' + (strikes === 1 ? '' : 's') + ' · ' + w.name, score: tot }); }
 function trophy(c) { const tr = st.trophy, w = WD(), t = tr.t, ol = w.hud.ol || INK, cx = G.W / 2, base = G.H * .62; c.save(); c.fillStyle = `rgba(0,0,0,${Math.min(.45, t)})`; c.fillRect(0, 0, G.W, G.H);
@@ -1392,7 +1394,11 @@ function trophy(c) { const tr = st.trophy, w = WD(), t = tr.t, ol = w.hud.ol || 
 const g = { recentre: true, music: true, id: 'bowl', n: 'Bowling', hue: '#c08bff', ic: 'gpin', line: 'Ten frames, ten pins, six worlds.',
   tag: 'A full game of ten frames with strikes, spares and the tenth-frame bonus, in the world you choose. Kids play five frames against chicks, aliens or penguins.',
   how: { touch: 'Slide the ball left or right to line up, then swipe up to roll. Swipe faster for speed; curve your swipe to hook the ball.', motion: 'Tilt the phone left or right to aim the arrow, then swing it forward like a bowling arm: the harder the swing, the faster the ball. Drag a finger to move along the line.' },
-  best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } };
+  best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b },
+  modes: [{ n: 'Bowling', tag: 'A full game of ten frames with strikes, spares and the tenth-frame bonus.', best: { fmt: b => 'High score: ' + b, better: (a, b) => a > b } },
+    { n: 'Jam', tag: 'The Jam challenge: every key you play and everything you leave playing scores, in every skin. When you are ready, tap Wrap up, pick a time, and switch it all off before the clock runs out for a bonus.',
+      how: { touch: 'Play the keys all around the lane and switch on loops; the more that plays, the faster the score climbs. Switch skins to build there too. Then Wrap up, pick 1 to 5 minutes, and turn everything off in time.', motion: 'Play the keys with your fingers; bowl by swinging as usual. Wrap up when you are ready and turn everything off before the clock runs out.' },
+      best: { fmt: b => 'Best jam: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } }] };
 g.worlds = () => WNAMES[KM() ? 1 : 0];
 g.sounds = () => SOUNDS[wk()].map(o => o.n);
 g.sound = () => sndI();
@@ -1408,13 +1414,16 @@ g.setWorld = i => { const was = G.look, nw = cl(i | 0, 0, 2);
   store.set(KM() ? 'gkworld' : 'gworld', nw); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
 g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
-g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); if (!KM() && !store.get('bsong' + G.look, null)) store.set('mus_groove', IWORLD[G.look].def); };   /* a skin's own beat until the player picks another */
+g.start = () => { start(); instLay(); st.introPending = KM(); ambStart();
+  if (JAMM()) { [0, 1, 2].forEach(i => store.set('bsong' + i, null)); MUS.restore(null);   /* a jam starts from silence in every skin */
+    JAM.attach({ id: 'bowl', others: () => [0, 1, 2].filter(i => i !== G.look).map(i => { try { return MUS.runningIn(JSON.parse(store.get('bsong' + i, 'null'))); } catch (e) { return 0; } }),
+      clear: () => { MUS.quit(); [0, 1, 2].forEach(i => store.set('bsong' + i, null)); Object.keys(LATCH).forEach(k => delete LATCH[k]); } }); } else JAM.detach(); if (!KM() && !store.get('bsong' + G.look, null)) store.set('mus_groove', IWORLD[G.look].def); };   /* a skin's own beat until the player picks another */
 g.stop = () => { ambStop(); };
-g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t > 750) { latchToggle(st.hold.k); st.hold = null; } if (st.holds) for (const id in st.holds) if (performance.now() - st.holds[id].t > 750) { latchToggle(st.holds[id].k); delete st.holds[id]; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
+g.step = dt => { if (!st) return; if (JAMM()) JAM.tick(dt); if (st.hold && performance.now() - st.hold.t > 750) { latchToggle(st.hold.k); st.hold = null; } if (st.holds) for (const id in st.holds) if (performance.now() - st.holds[id].t > 750) { latchToggle(st.holds[id].k); delete st.holds[id]; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }
   step(dt); };
 g.draw = c => { if (!st) return; draw(c); if (st.trophy) trophy(c); };
-const keysAt = p => topTouch(p) || rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || (KM() && strumStart(p));
+const keysAt = p => (JAMM() && JAM.touch(p)) || topTouch(p) || rackTouch(p) || proTouch(p) || spotTouch(p) || (G.look === 1 && pinsTouch(p)) || (G.look === 1 && !G.kids && sunStart(p)) || padTouch(p) || lowTouch(p) || instTouch(p) || (KM() && strumStart(p));
 /* other fingers play keys too, and each one can hold its own key until it keeps going (one thumb holds while the other plays) */
 g.multi = true;
 g.down2 = (p, id) => { if (!st || st.ph !== 'aim' || st.intro > 0 || st.trophy) return; LAST = null; if (keysAt(p) && LAST) (st.holds || (st.holds = {}))[id] = { k: LAST, t: performance.now() }; };
