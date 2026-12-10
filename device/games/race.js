@@ -36,7 +36,7 @@ const race = (() => {
         const g2 = .08; [A, B, C, D] = [mid(A, D, g2), mid(B, C, g2), mid(C, B, g2), mid(D, A, g2)];   /* a gap between rows */
         K.push({ t: 'floor', side, row: l, j: gi, kind: KK[side][l], id: 'rk' + side + l + '_' + gi, pts: shape(A, B, C, D, sec), col: pal[(gi + l * 2 + side * 3) % 8], glow: true, z: n }); })); }
     return K.sort((p, q) => q.z - p.z); }
-  g.jam = { noScore: true, moving: true, keys: () => (st && st.keys) || [] };
+  g.jam = { noScore: true, moving: true, kb: true, keys: () => (st && st.keys) || [] };
   g.start = () => {
     const jm = STAGE.enabled(g), hw = G.gm === 1 || jm;
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */

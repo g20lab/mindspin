@@ -44,7 +44,7 @@ const STAGE = (() => {
   const active = () => !!(S && G.on && G.cur && S.gid === G.cur.id);
   function start(g) { S = { gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; G.jamStage = SND; lay();
     if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
-  function stop() { if (S) { S = null; fxStop(); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
+  function stop() { if (S) { S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
   /* ---------- the room's shape: a few quads, each cut into panels ---------- */
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const Q = (q, u, v) => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v);   /* a point inside a quad: q = [u0v0, u1v0, u1v1, u0v1] */
@@ -72,27 +72,77 @@ const STAGE = (() => {
     S.keys = K;
     const d = 34, y0 = (G.hudY || 64) - 15;   /* over the game's score line, so the line under it (wind, hole, round) stays in view */ S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
   /* a game with its own keyboard (g.jam): no room; along the top, the beat parts and then the effects bank, two rows of round buttons */
-  const FX = [{ f: 'minor', m: 'minor' }, { f: 'gospel', m: 'gospel' }, { f: 'lift', m: 'lift' },
+  /* first row, right: three loops that join the band and follow the chords (a bass line, offbeat chords, an arpeggio);
+     second row: solos, a drum fill, percussion that joins the groove, and the build-up */
+  const FX = [{ f: 'bassl' }, { f: 'comp' }, { f: 'arp' },
     { f: 'solo' }, { f: 'flare' }, { f: 'fill' }, { f: 'congas' }, { f: 'shaker' }, { f: 'claps' }, { f: 'rise' }];
-  const FXC = { minor: '#8c6bff', gospel: '#ffb86b', lift: '#6bffb8', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
-  const GROOVE = { congas: [{ kind: 'h', v: 'congaO', pat: 'x..x..x...x.x...', gain: .6 }, { kind: 'h', v: 'congaS', pat: '....x.......x..x', gain: .55 }], shaker: [{ kind: 'h', v: 'shaker', pat: 'x.xxx.xxx.xxx.xx', gain: .45 }], claps: [{ kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 }, { kind: 'h', v: 'clap', pat: '...........x....', gain: .35 }] };
-  function layOwn() { const d = 38, gp = 6, y0 = (G.hudY || 64) - 15, row2 = y0 + d + 8, n2 = FX.length - 3, x2 = (G.W - (n2 * d + (n2 - 1) * gp)) / 2; S.keys = [];
+  const FXC = { bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
+  const GROOVE = { bassl: () => [{ kind: 'n', v: KIT.upright ? 'upright' : 'sbass', pat: '0..0..4.0...7.4.', oct: -1, gain: 1.05 }], comp: () => [{ kind: 'c', v: snd().c, pat: '..x...x...x...x.', gain: .42 }],
+    arp: () => [{ kind: 'n', v: snd().a, pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .32 }], congas: [{ kind: 'h', v: 'congaO', pat: 'x..x..x...x.x...', gain: .6 }, { kind: 'h', v: 'congaS', pat: '....x.......x..x', gain: .55 }], shaker: [{ kind: 'h', v: 'shaker', pat: 'x.xxx.xxx.xxx.xx', gain: .45 }], claps: [{ kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 }, { kind: 'h', v: 'clap', pat: '...........x....', gain: .35 }] };
+  /* a game with its own keyboard can also have a keyboard along the top, like the Neon Keyboard's: the beat bar (the beat
+     before, its name: tap to start or stop it, the beat after, slower, the speed, faster), then hexagons: the parts and the
+     effects in the top row, the loops in the next, a row of rolled chords, and notes below (each the next note along a row,
+     each row up two notes higher); hold a note or a chord to keep it going */
+  function layKb() { const W = G.W, H = G.H, y0 = (G.hudY || 64) - 15, bh = 36, gp = 6, w1 = 42, K = [];
+    const wl = (W - 16 - 5 * gp - w1 * 4) * .62, wt = W - 16 - 5 * gp - w1 * 4 - wl; let x = 8;
+    [['prev', w1], ['play', wl], ['next', w1], ['slow', w1], ['tempo', wt], ['fast', w1]].forEach(([sub, w]) => { K.push({ t: 'hexk', kind: 'tp', sub, still: true, glow: true, id: 'tp' + sub, col: sub === 'play' ? '#ff3df0' : sub === 'tempo' ? '#3ef3ff' : '#cfc6ff', pts: [[x, y0], [x + w, y0], [x + w, y0 + bh], [x, y0 + bh]] }); x += w + gp; });
+    const COLS = 7, w = W / (COLS + .5), R = w / Math.sqrt(3), rowH = R * 1.5, top = y0 + bh + 6, bot = H * (S.own.kbBottom || .47), rows = Math.max(4, Math.floor((bot - top - R * .5) / rowH));
+    const ctl = PADC.map((col, i) => ({ kind: 'part', i, col })).concat([{ f: 'solo' }, { f: 'flare' }, { f: 'fill' }, { f: 'rise' }, { f: 'bassl' }, { f: 'comp' }, { f: 'arp' }, { f: 'congas' }, { f: 'shaker' }, { f: 'claps' }].map(q => ({ kind: 'fx', fx: q, col: FXC[q.f] })));
+    let ci = 0; for (let r = 0; r < rows; r++) { const cy = top + R + r * rowH, off = r % 2 ? w / 2 : 0;
+      for (let k = 0; k <= COLS; k++) { const cx = w / 2 + k * w + off - w / 4; if (cx - w / 2 < -2 || cx + w / 2 > W + 2) continue;
+        const pts = []; for (let a = 0; a < 6; a++) { const t = Math.PI / 6 + a * Math.PI / 3; pts.push([cx + Math.cos(t) * R * .92, cy + Math.sin(t) * R * .92]); }
+        let o; if (r < 2 && ci < ctl.length) o = ctl[ci++]; else if (r === 2) o = { kind: 'roll', j: k, col: ['#ffd166', '#f4a261', '#ef476f', '#c77dff', '#4cc9f0', '#80ed99'][k % 6] };
+        else { const n = Math.max(0, (rows - 1 - r) * 2 + k); o = { kind: 'note', j: n, col: ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0'][n % 5] }; }
+        if (!o) continue; K.push(Object.assign({ t: 'hexk', still: true, glow: true, j: 0, id: 'kb' + r + '_' + k, pts }, o)); } }
+    S.keys = K; S.top = []; S.stripY = y0; S.bankB = top + rows * rowH + R * .5; }
+  function tpPress(sub) { const cur = def(), i = Math.max(0, STYLES.findIndex(q => q.id === cur));
+    if (sub === 'prev' || sub === 'next') { const nx = STYLES[(i + (sub === 'next' ? 1 : STYLES.length - 1)) % STYLES.length]; MUS.setGroove(nx.id); toast(nx.n, 1200); }
+    else if (sub === 'play') { const any = [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)); if (any) [0, 1, 2, 3].forEach(k => { if (MUS.layerOn(k)) MUS.layer(k, cur); }); else { MUS.layer(0, cur); MUS.layer(1, cur); } }
+    else { const ORDER = [3, 2, 1, 0, 4], at = ORDER.indexOf(store.get('tempo', 0) || 0), to = sub === 'tempo' ? 0 : ORDER[Math.max(0, Math.min(ORDER.length - 1, at + (sub === 'fast' ? 1 : -1)))]; MUS.setTempo(to); toast(TEMPO[to][0], 1000); } }
+  function layOwn() { if (S.own.kb) return layKb(); const d = 38, gp = 6, y0 = (G.hudY || 64) - 15, row2 = y0 + d + 8, n2 = FX.length - 3, x2 = (G.W - (n2 * d + (n2 - 1) * gp)) / 2; S.keys = [];
     S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + gp), y: y0, w: d, h: d }))
       .concat(FX.slice(0, 3).map((q, k) => ({ fx: q, col: FXC[q.f], x: G.W - 8 - (3 - k) * (d + gp) + gp, y: y0, w: d, h: d })))
       .concat(FX.slice(3).map((q, k) => ({ fx: q, col: FXC[q.f], x: x2 + k * (d + gp), y: row2, w: d, h: d })));
     S.stripY = y0; S.bankB = row2 + d; }
   let fxT = []; const fxStop = () => { fxT.forEach(clearTimeout); fxT = []; };
+  const grooveOf = f => typeof GROOVE[f] === 'function' ? GROOVE[f]() : GROOVE[f];
   const fxOn = q => q.m ? MUS.modOn(q.m) : GROOVE[q.f] ? MUS.riffOn('jfx' + q.f + 0) : false;
   function fxPlay(q) { const D = def(), cs = snd(); MUS.M.flash['jfx' + q.f] = 1; JAM.press('jfx' + q.f);
     if (q.m) return MUS.modToggle(q.m);   /* a beat-changer: the song turns minor, takes a gospel turn, or lifts a key */
-    if (GROOVE[q.f]) return GROOVE[q.f].forEach((sp, i) => { const s2 = Object.assign({}, sp); if (!KIT[s2.v]) s2.v = 'shaker'; MUS.riff('jfx' + q.f + i, D, s2); });   /* a percussion part joins the beat, or leaves it */
+    if (GROOVE[q.f]) return grooveOf(q.f).forEach((sp, i) => { const s2 = Object.assign({}, sp); if (!KIT[s2.v]) s2.v = 'shaker'; MUS.riff('jfx' + q.f + i, D, s2); });   /* a percussion part joins the beat, or leaves it */
     if (q.f === 'solo') return MUS.solo('lyric', 0, D, cs.v);
     if (q.f === 'flare') return MUS.solo('flare', 0, D, cs.a);
-    if (q.f === 'rise') { const sh = RISE[(Math.random() * RISE.length) | 0]; return MUS.rise((Math.random() * 5) | 0, 0, cs.v, sh, D, 'jfxrise'); }
+    if (q.f === 'rise') return build(D, cs);
     if (q.f === 'fill') { const bpm = B.on ? B.bpm : 110, st = 60 / bpm / 4 * 1000, seq = ['asnare', 'asnare', 'tom', 'asnare', 'tom', 'tom', 'asnare', 'akick'];   /* a drum fill: a bar's worth of snare and toms into the next bar */
       fxStop(); seq.forEach((v, i) => fxT.push(setTimeout(() => { try { MUS.hit(i === 7 ? 0 : 1, D, KIT[v] ? v : 'asnare', 0, 'jfxfill', i === 7 ? 1.3 : .8 + i * .05, true); } catch (e) {} }, i * st))); } }
+  /* the build-up: starting on the next beat, a bar of snare that speeds up from quarters to thirty-seconds under notes climbing
+     the chord, getting louder, and landing on the next bar with a kick and the full chord */
+  function build(D, cs) { if (!AC) return; const bpm = B.on ? B.bpm : 110, sx = 60 / bpm / 4, beat = sx * 4, now = AC.currentTime, wait = B.on ? beat - (((now - B.start) % beat) + beat) % beat : 0, T = [];
+    [0, 4, 8, 10, 12, 13, 14, 15, 15.5].forEach((q, i) => T.push([q, () => MUS.hit(1, D, 'asnare', 0, 'jfxrise', .55 + i * .07, true)]));
+    for (let q = 0; q < 16; q += 2) T.push([q, () => MUS.hit(4 + q / 2, D, cs.v, q > 8 ? 1 : 0, 'jfxrise', .6 + q * .04, true)]);
+    T.push([16, () => { MUS.hit(0, D, 'akick', 0, 'jfxrise', 1.4, true); MUS.chordHere(cs.c, { gain: 1.35, fk: 'jfxrise' }); MUS.hit(4, D, cs.v, 1, 'jfxrise', 1.1, true); }]);
+    T.forEach(([q, f]) => fxT.push(setTimeout(() => { try { f(); } catch (e) {} }, (wait + q * sx) * 1000))); }
+  /* the drums button: a choice of beats, each a full drum pattern that replaces the groove's own drums */
+  const DRUMS = [{ n: 'Steady', k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' }, { n: 'Four on the floor', k: 'x...x...x...x...', s: '....x.......x...', sv: 'clap', h: '..x...x...x...x.', hv: 'ohh' },
+    { n: 'Funk', k: 'x..x..x...x..x..', s: '....x..x.x..x...', h: 'xxxxxxxxxxxxxxxx', hg: .35 }, { n: 'Hip-hop', k: 'x......x..x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.xx' },
+    { n: 'Half-time', k: 'x.........x.....', s: '........x.......', h: 'x.x.x.x.x.x.x.x.' }, { n: 'One drop', k: '........x.......', s: '........x.......', sv: 'rim', h: '..x...x...x...x.' },
+    { n: 'Afrobeat', k: 'x...x..x..x.x...', s: '....x.......x..x', h: 'x.xxx.xxx.xxx.xx', hv: 'shaker' }, { n: 'Breakbeat', k: 'x.x.......x.....', s: '....x..x.x..x..x', h: 'x.x.x.x.x.x.x.x.' },
+    { n: 'Bossa', k: 'x..x..x.x..x..x.', s: 'x..x...x..x..x..', sv: 'rim', h: 'x.x.x.x.x.x.x.x.', hv: 'shaker' }, { n: 'Soft', k: 'x.......x.......', s: '....x.......x...', sv: 'rim', h: 'x.x.x.x.x.x.x.x.', hv: 'shaker', hg: .4 }];
+  let drumI = -1;
+  function drumSet(i) { ['k', 's', 'h'].forEach(t => { if (MUS.riffOn('jdr' + t)) MUS.riff('jdr' + t, def(), {}); }); drumI = i;
+    if (i < 0) return MUS.ui(); const d = DRUMS[i], v = (x, f) => (x && KIT[x] ? x : f);
+    if (MUS.live() && MUS.layerOn(0)) MUS.layer(0, def());   /* the groove's own drums step aside */
+    MUS.riff('jdrk', def(), { kind: 'h', v: v('akick', 'kick'), pat: d.k, gain: .95 }); MUS.riff('jdrs', def(), { kind: 'h', v: v(d.sv, v('asnare', 'snare')), pat: d.s, gain: .75 }); MUS.riff('jdrh', def(), { kind: 'h', v: v(d.hv, v('chh', 'hat')), pat: d.h, gain: d.hg || .45 }); }
+  function drumMenu(open) { const el = G.el; let m = el.querySelector('#gxdp'); if (!open) { if (m) m.classList.remove('on'); return; }
+    if (!m) { m = document.createElement('div'); m.id = 'gxdp'; el.appendChild(m); m.addEventListener('pointerdown', e => e.stopPropagation());
+      m.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) return drumMenu(false); const i = +b.dataset.dr; drumSet(drumI === i ? -1 : i); JAM.press('jdr' + i); MUS.M.flash.jl0 = 1; buzz(8); drumMenu(true); }); }
+    m.innerHTML = `<div class="h"><b>Drums</b><span>pick a beat; tap it again to stop</span><button data-x="1" aria-label="Close">✕</button></div><div class="dl">${DRUMS.map((d, i) => `<button data-dr="${i}" class="${drumI === i ? 'on' : ''}">${d.n}</button>`).join('')}<button data-dr="-1" class="${drumI < 0 ? 'on' : ''}">No drums</button></div>`;
+    m.classList.add('on'); }
   function fxIcon(c, f, cx, cy, s, col) { c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
-    if (f === 'minor' || f === 'gospel' || f === 'lift') { c.arc(cx, cy, s, -.4, TAU - 1.2); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .32, 0, TAU); c.fill();   /* a beat-changer: the circle with a dot */
+    if (f === 'bassl') { c.moveTo(cx - s, cy + s * .2); for (let k = 0; k <= 8; k++) c.lineTo(cx - s + k * s / 4, cy + s * .2 + Math.sin(k * 1.4) * s * .45 * (k % 2 ? 1 : -.4)); c.stroke(); c.beginPath(); c.arc(cx - s * .55, cy + s * .85, s * .2, 0, TAU); c.fill(); }   /* a bass line: a low wave */
+    else if (f === 'comp') { [-.6, 0, .6].forEach(dx => { c.beginPath(); c.moveTo(cx + dx * s, cy - s * .75); c.lineTo(cx + dx * s, cy + s * .75); c.stroke(); [-.45, 0, .45].forEach(dy => { c.beginPath(); c.arc(cx + dx * s, cy + dy * s, s * .14, 0, TAU); c.fill(); }); }); }   /* chords on the offbeat: stacked notes */
+    else if (f === 'arp') { c.moveTo(cx - s, cy + s * .6); c.lineTo(cx - s * .5, cy); c.lineTo(cx, cy - s * .6); c.lineTo(cx + s * .5, cy); c.lineTo(cx + s, cy + s * .6); c.stroke(); [-1, -.5, 0, .5, 1].forEach((dx, i) => { c.beginPath(); c.arc(cx + dx * s, cy + [.6, 0, -.6, 0, .6][i] * s, s * .14, 0, TAU); c.fill(); }); }   /* an arpeggio: notes up and down */
+    else if (f === 'minor' || f === 'gospel' || f === 'lift') { c.arc(cx, cy, s, -.4, TAU - 1.2); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .32, 0, TAU); c.fill();   /* a beat-changer: the circle with a dot */
       c.beginPath(); if (f === 'minor') { c.moveTo(cx - s * .5, cy + s * 1.25); c.lineTo(cx + s * .5, cy + s * 1.25); } else if (f === 'lift') { c.moveTo(cx - s * .4, cy - s * 1.05); c.lineTo(cx, cy - s * 1.45); c.lineTo(cx + s * .4, cy - s * 1.05); } else { c.arc(cx, cy, s * 1.35, Math.PI * 1.15, Math.PI * 1.85); } c.stroke(); }
     else if (f === 'solo') { for (let a = 0; a < 5; a++) { const t1 = -Math.PI / 2 + a * TAU / 5, t2 = t1 + TAU / 10; c.lineTo(cx + Math.cos(t1) * s, cy + Math.sin(t1) * s); c.lineTo(cx + Math.cos(t2) * s * .45, cy + Math.sin(t2) * s * .45); } c.closePath(); c.fill(); }   /* a star: a solo */
     else if (f === 'flare') { c.moveTo(cx + s * .2, cy - s); c.lineTo(cx - s * .45, cy + s * .1); c.lineTo(cx + s * .05, cy + s * .1); c.lineTo(cx - s * .2, cy + s); c.lineTo(cx + s * .5, cy - s * .15); c.lineTo(cx, cy - s * .15); c.closePath(); c.fill(); }   /* a bolt: a quick flashy run */
@@ -105,12 +155,15 @@ const STAGE = (() => {
   /* ---------- playing ---------- */
   function loopSlot(k) { const li = (k.j + (k.kind === 'loop2' ? 6 : 0) + (k.t === 'wall' ? 0 : k.t === 'ceil' ? 3 : 1) + (k.row || 0) * 5) % 16; return li % 4 === 1 ? { mod: MODK[Math.floor(li / 4) % MODK.length] } : { li }; }
   const isLoop = k => k.kind === 'loop' || k.kind === 'loop2';
-  const slides = k => !isLoop(k) && k.kind !== 'rise' && k.kind !== 'solo';
+  const slides = k => !isLoop(k) && !['rise', 'solo', 'tp', 'part', 'fx'].includes(k.kind);
   const center = k => [(k.pts[0][0] + k.pts[2][0]) / 2, (k.pts[0][1] + k.pts[2][1]) / 2];
   function play(k, slid) { const cs = snd(), D = def(), j = k.j; MUS.M.flash[k.id] = 1; JAM.press(k.id); let spec = null;
     const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }];
     const note = (n, v, base, gain) => { const d = n % 5, o = Math.min(2, base + Math.floor(n / 5)); MUS.hit(4 + d, D, v, o, k.id, gain || 1.2); spec = { kind: 'n', v, pat: arpPat(d), oct: o, gain: .5 }; };
     const chord = (sp, v) => { MUS.chordHere(v, Object.assign({ gain: 1.1, fk: k.id }, sp)); spec = { kind: 'c', v, oct: sp.oct || 0, pat: sp.roll ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 }; };
+    if (k.kind === 'tp') { if (!slid) tpPress(k.sub); return null; }
+    if (k.kind === 'part') { if (!slid) { MUS.layer(k.i, D); MUS.M.flash['jl' + k.i] = 1; } return null; }
+    if (k.kind === 'fx') { if (!slid) fxPlay(k.fx); return null; }
     if (isLoop(k)) { if (slid) return null; const sl = loopSlot(k); if (sl.mod) { MUS.modToggle(sl.mod); return null; } const sp = Object.assign({}, LOOPS[sl.li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('jrl' + k.id, D, sp); return null; }
     if (k.kind === 'rise') { if (slid) return null; const sh = RISE[j % RISE.length], d = j % 5; MUS.rise(d, j % 10 >= 5 ? 1 : 0, cs.v, sh, D, k.id); return { kind: 'n', v: cs.v, pat: (sh.map(q => String(Math.min(9, d + q))).join('.') + '................').slice(0, 16), gain: .5 }; }
     if (k.kind === 'solo') { if (!slid) MUS.solo('lyric', 0, D, cs.v); return null; }
@@ -120,33 +173,37 @@ const STAGE = (() => {
     else if (k.t === 'gut') note(j % 15, k.side ? cs.a : cs.v, k.side ? 1 : 0, 1.1);   /* along the kerb: a step up the scale with every segment */
     else if (k.t === 'wall') { if (!k.lv) note(k.j + k.side * 3 + 2, cs.v, 1, 1.1); else chord(SP[(k.j + k.side * 3) % 6], cs.c); }
     else if (k.t === 'ceil') note(k.k + k.r * 2, cs.a, 0, 1.1);
+    else if (k.t === 'hexk') { if (k.kind === 'roll') chord(Object.assign({}, SP[k.j % 6], { roll: true }), cs.c); else note(k.j, cs.v, 0, 1.15); }   /* the hexagon keyboard: notes up the scale, a row of rolled chords */
     else if (k.t === 'back') chord(SP[k.k % 6], KIT.pad ? 'pad' : cs.c);
     return spec; }
   const inPoly = (x, y, pts) => { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
-  const hit = p => { const K = S.own ? S.own.keys() : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i]; return null; };
+  const hit = p => { const K = S.own ? S.own.keys().concat(S.keys) : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i]; return null; };
   const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
-    const tp = topHit(p); if (tp && tp.fx) { fxPlay(tp.fx); S.ptr[id] = { none: true }; buzz(9); return true; } if (tp) { MUS.layer(tp.i, def()); MUS.M.flash['jl' + tp.i] = 1; JAM.press('jl' + tp.i); S.ptr[id] = { none: true }; buzz(8); return true; }
+    const tp = topHit(p); if (tp && tp.fx) { fxPlay(tp.fx); S.ptr[id] = { none: true }; buzz(9); return true; } if (tp && tp.i === 0 && S.own) { drumMenu(!(G.el.querySelector('#gxdp') || {}).classList?.contains('on')); S.ptr[id] = { none: true }; buzz(8); return true; } if (tp) { MUS.layer(tp.i, def()); MUS.M.flash['jl' + tp.i] = 1; JAM.press('jl' + tp.i); S.ptr[id] = { none: true }; buzz(8); return true; }
     const k = hit(p); if (!k) return false;
     if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held key: tapping it lets it go */
-    const sp = play(k, false); S.ptr[id] = { k: k.id, p0: p, at: p, moved: false, hold: sp && !(S.own && S.own.moving) ? performance.now() : 0, spec: sp }; buzz(6); return true; }
+    const sp = play(k, false); S.ptr[id] = { k: k.id, p0: p, at: p, moved: false, hold: sp && (!(S.own && S.own.moving) || k.still) ? performance.now() : 0, spec: sp }; buzz(6); return true; }
   function move(p, id) { const P = S && S.ptr[id]; if (!P || P.none) return; P.at = p; if (!P.moved && Math.hypot(p.x - P.p0.x, p.y - P.p0.y) < 16) return; P.moved = true; P.hold = 0;   /* a resting finger wobbles a little: that is a hold, not a slide */
     const k = hit(p); if (k && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; buzz(3); } }
   function up(id) { if (S) delete S.ptr[id]; }
   const owns = id => !!(S && S.ptr[id]);
   function step(dt) { if (!active()) return; JAM.tick(dt); const now = performance.now();
     /* keys that move (the road's): a finger resting on the ground plays each key that slides in under it */
-    if (S.own && S.own.moving) for (const id in S.ptr) { const P = S.ptr[id]; if (P.none || !P.at) continue; const k = hit(P.at); if (k && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; } }
+    if (S.own && S.own.moving) for (const id in S.ptr) { const P = S.ptr[id]; if (P.none || !P.at || P.hold) continue; const k = hit(P.at); if (k && !k.still && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; } }
     for (const id in S.ptr) { const P = S.ptr[id]; if (P.hold && now - P.hold > 750) { P.hold = 0; if (MUS.riff('jlt' + P.k, def(), P.spec)) { S.latch[P.k] = P.spec; buzz(14); toast('Held: it keeps playing. Tap it to stop', 1400); } } } }
   /* ---------- drawing: dim room surfaces, then Pro Lanes panels (pale until played, lit in their colour) ---------- */
   const poly = (c, pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
   const shade = (h, f) => { const n = parseInt(h.slice(1), 16), r = (n >> 16) * f, g2 = ((n >> 8) & 255) * f, b = (n & 255) * f; return `rgb(${r | 0},${g2 | 0},${b | 0})`; };
-  function panel(c, k) { const sl = isLoop(k) ? loopSlot(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : false, lit = !!S.latch[k.id], fl = Math.max(MUS.flash(k.id), on ? .45 + .25 * Math.sin(G.t * 6 + k.j) : 0);
+  function panel(c, k) { const sl = isLoop(k) ? loopSlot(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : false, ctlOn = k.kind === 'part' ? MUS.live() && MUS.layerOn(k.i) : k.kind === 'fx' ? fxOn(k.fx) : k.kind === 'tp' && k.sub === 'play' ? [0, 1, 2, 3].some(i => MUS.live() && MUS.layerOn(i)) : false, lit = !!S.latch[k.id] || ctlOn, fl = Math.max(MUS.flash(k.id), MUS.flash(k.kind === 'fx' ? 'jfx' + k.fx.f : ''), on ? .45 + .25 * Math.sin(G.t * 6 + k.j) : 0);
     c.save(); poly(c, k.pts); if (k.glow) { c.globalAlpha = .3 + fl * .55; c.fillStyle = k.col; c.fill(); c.globalAlpha = .9; c.strokeStyle = k.col; c.lineWidth = k.lw || 1.6; c.stroke(); c.globalAlpha = 1; }   /* a glowing key (the road's): its own colour, brighter when played */
     else { c.globalAlpha = .46 + fl * .4; c.fillStyle = fl > .05 || lit ? k.col : k.t === 'ceil' ? '#fff6e2' : '#e8dccb'; c.fill(); c.globalAlpha = 1; c.strokeStyle = shade(k.col, .8); c.lineWidth = k.t === 'gut' ? 1 : 2; c.stroke(); }
     if (fl > .05 || lit) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(fl * .5, lit ? .3 : 0); c.fillStyle = k.col; c.fill(); c.globalCompositeOperation = 'source-over'; }
     const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * (k.glow ? .2 : .24);
+    if (k.kind === 'part' || k.kind === 'fx') { const ic = lit ? '#14101f' : k.col, sz = Math.max(6, r * 1.05); if (k.kind === 'fx') fxIcon(c, k.fx.f, mx, my, sz, ic); else topIcon(c, k.i, mx, my, sz * .95, ic); c.restore(); return; }
+    if (k.kind === 'tp') { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = lit || k.sub === 'play' ? '#fff' : k.col; c.font = `800 ${k.sub === 'play' ? 13 : 16}px ${G.font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const nm = (STYLES.find(q => q.id === def()) || STYLES[0]).n; c.fillText({ prev: '‹', next: '›', slow: '−', fast: '+', tempo: (TEMPO[store.get('tempo', 0) || 0] || TEMPO[0])[0], play: nm }[k.sub], mx, my + 1); c.restore(); return; }
     if (r > 3 && k.t !== 'gut') { c.globalAlpha = .8; c.strokeStyle = k.glow ? 'rgba(255,255,255,.85)' : shade(k.col, .6); c.fillStyle = c.strokeStyle; c.lineWidth = Math.max(1, r * .25); c.lineCap = 'round'; c.beginPath();
       if (sl) { c.arc(mx, my, r, -.4, TAU - 1.2); c.stroke(); if (sl.mod) { c.beginPath(); c.arc(mx, my, r * .32, 0, TAU); c.fill(); } }   /* a loop: a circle; a beat-changer: a circle with a dot in it */
       else if (k.kind === 'rise') { c.moveTo(mx - r, my + r * .6); c.lineTo(mx - r * .33, my + r * .6); c.lineTo(mx - r * .33, my); c.lineTo(mx + r * .33, my); c.lineTo(mx + r * .33, my - r * .6); c.lineTo(mx + r, my - r * .6); c.stroke(); }
@@ -159,8 +216,8 @@ const STAGE = (() => {
     else if (i === 2) { [-1, 0, 1].forEach(k => { c.beginPath(); c.ellipse(cx - k * s * .25, cy - k * s * .6, s * .38, s * .28, -.3, 0, TAU); c.fill(); }); }   /* a chord */
     else { c.ellipse(cx - s * .35, cy + s * .55, s * .42, s * .32, -.3, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + s * .05, cy + s * .5); c.lineTo(cx + s * .05, cy - s); c.quadraticCurveTo(cx + s * .4, cy - s * .5, cx + s * .8, cy - s * .55); c.stroke(); }   /* the tune */
     c.restore(); }
-  function drawTop(c) { const W = G.W; c.save(); c.fillStyle = 'rgba(12,10,24,.55)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 10); c.restore();
-    S.top.forEach(t => { const on = t.fx ? fxOn(t.fx) : MUS.live() && MUS.layerOn(t.i), fl = MUS.flash(t.fx ? 'jfx' + t.fx.f : 'jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 14; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
+  function drawTop(c) { const W = G.W; if (S.own.kb) { c.save(); c.fillStyle = 'rgba(12,10,24,.35)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 4); c.restore(); S.keys.forEach(k => panel(c, k)); return; } c.save(); c.fillStyle = 'rgba(12,10,24,.55)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 10); c.restore();
+    S.top.forEach(t => { const on = t.fx ? fxOn(t.fx) : (t.i === 0 && drumI >= 0) || (MUS.live() && MUS.layerOn(t.i)), fl = MUS.flash(t.fx ? 'jfx' + t.fx.f : 'jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 14; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); if (fl > .02) { c.globalAlpha = fl * .5; c.fillStyle = t.col; c.fill(); c.globalAlpha = 1; }
       if (t.fx) fxIcon(c, t.fx.f, t.x + t.w / 2, t.y + t.h / 2, 8.5, on ? '#14101f' : t.col); else topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); }); }
   function draw(c) { if (!active()) return; if (S.own) return drawTop(c); const W = G.W, g = S.geo;
@@ -175,5 +232,5 @@ const STAGE = (() => {
     JAM.draw(c, S.stripY - 2, { x0: S.stripX, w: W - S.stripX - 8 }); }
   /* when the game's own round ends during a jam, a new round starts instead (the jam ends only after Wrap up) */
   function endRound(r) { if (!active() || JAM.wrapping) return false; S.round++; toast(`${r && r.head ? r.head + ' · ' : ''}new round, the jam goes on`, 2200); setTimeout(() => { if (active()) { G.cur.start(G); G.cur.lay && G.cur.lay(); } }, 900); return true; }
-  return { panel: (c, k) => S && panel(c, k), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
+  return { panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
 })();
