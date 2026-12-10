@@ -764,6 +764,8 @@ const GS = () => STYLES[B.si] || STYLES[0];
 const BMUTE = { drums: false, bass: false, chords: false, melody: false };
 /* extra loudness for a part of the beat, set by the games' music (Neon Grid's Bass); 1 everywhere else */
 const BPART = { drums: 1, bass: 1, chords: 1, melody: 1, up: false };
+/* changes the player can switch on that reshape the beat: another chord path (prog), a lift in key (key), every note given a harmony (harm), an answer to every phrase (call) */
+const BMOD = { prog: null, key: 0, harm: false, call: false };
 const trLayer = tr => tr.t === 'h' ? 'drums' : tr.t === 'c' ? 'chords' : (tr.o || 0) < 0 ? 'bass' : 'melody';
 const s16 = () => 60 / B.bpm / (SIMPLE ? GS().div || 4 : 4), barLen = () => (SIMPLE ? GS().bpb || 4 : 4) * 60 / B.bpm;
 function beatTick() {
@@ -788,7 +790,7 @@ function grooveTick() {
   const recOn = !!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub';
   for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
     const at = B.start + n * d + (div === 4 && mod(n, 2) ? (G.sw || 0) * d : 0); if (at < B.from || at >= end) continue;
-    const st = mod(n, spb), bar = Math.floor(n / spb), ch = G.prog[mod(bar, G.prog.length)], root = G.key + ch[0] - (ch[0] >= 6 ? 12 : 0);
+    const PR = BMOD.prog || G.prog, st = mod(n, spb), bar = Math.floor(n / spb), ch = PR[mod(bar, PR.length)], root = G.key + BMOD.key + ch[0] - (ch[0] >= 6 ? 12 : 0);
     AT0 = Math.max(0, at - AC.currentTime);
     if (S.fsnd) for (const tr of G.tr) {
       const c = tr.p[mod(n, tr.p.length)]; if (c === '.' || BMUTE[trLayer(tr)]) continue;

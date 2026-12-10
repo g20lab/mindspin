@@ -1027,6 +1027,16 @@ const PRO_LOOPS = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, {
   { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'b808', pat: '0..0..0...0.0..4', oct: -1, gain: 1.2 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 },
   { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'rhodes', pat: '9.7...5.4...2...', gain: .4 }, { kind: 'n', v: 'sbass', pat: '0...0...0...0...', oct: -2, gain: 1 },
   { kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 }, { kind: 'h', v: 'tamb', pat: '.x.x.x.x.x.x.x.x', gain: .4 }, { kind: 'h', v: 'rim', pat: 'x..x..x..x..x.x.', gain: .5 }];
+/* the Jungle's band: marimba, thumb piano, log drum, steel, oud, reed, with a few hand-drum grooves */
+const JNG_LOOPS = [{ kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'kal', pat: '0..2..4.2..0....', oct: 1, gain: .45 }, { kind: 'n', v: 'logd', pat: '0...0.0...0.2...', oct: -1, gain: 1 },
+  { kind: 'n', v: 'steel', pat: '4.2.0...2.4.7...', oct: 1, gain: .4 }, { kind: 'c', v: 'marim', pat: 'x..x..x.x..x..x.', gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0..4.0..0..2.', oct: -1, gain: 1 },
+  { kind: 'n', v: 'reed', pat: '7...5.4.........', gain: .35 }, { kind: 'c', v: 'pad', pat: 'x...............', gain: .45 }, { kind: 'n', v: 'oud', pat: '0.1.2.4.2.1.0...', gain: .4 },
+  { kind: 'n', v: 'bell', pat: '..7...9...7...4.', oct: 1, gain: .3 }, { kind: 'c', v: 'kal', pat: '.x.x.x.x.x.x.x.x', gain: .3 }, { kind: 'n', v: 'sbass', pat: '0.......0.......', oct: -2, gain: 1 },
+  { kind: 'h', v: 'shaker', pat: 'x.x.x.x.x.x.x.x.', gain: .5 }, { kind: 'h', v: 'bongoH', pat: 'x.x..x.x..x.x...', gain: .5 }, { kind: 'h', v: 'tamb', pat: '.x.x.x.x.x.x.x.x', gain: .4 }, { kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .4 }];
+/* one loop in four reshapes the beat itself instead: a minor turn, a gospel turn, a lift in key, harmony on every note, an answer to every phrase */
+const MODK = ['minor', 'harm', 'gospel', 'call', 'lift'];
+function loopSlot(k) { const j = k.j != null ? k.j : (k.k || 0) + (k.r || 0) * 6, li = (j + (k.kind === 'loop2' ? 6 : 0) + (k.t === 'wall' ? 0 : k.t === 'ceil' ? 3 : k.t === 'gourd' ? 2 : 1) + (k.row || 0) * 5) % 16;
+  return li % 4 === 1 ? { mod: MODK[Math.floor(li / 4) % MODK.length] } : { li, L: G.look === 2 ? JNG_LOOPS : PRO_LOOPS }; }
 const PRO_RISE = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 1, 3, 2, 4], [0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 4, 7], [0, 1, 3, 4, 6, 7], [0, 3, 1, 4, 2, 5, 3, 6]];
 /* (the old two-rack ball layout gave way to four lanes of balls, below) */
 /* ---------- Pro Lanes, the whole room plays (Dec 2026) ----------
@@ -1056,16 +1066,18 @@ const proBack = () => { const out = [], z = LZ + 1.18; [0, 1].forEach(lv => { fo
 const proTracks = () => { const out = []; PRO_TRACK.forEach((z, b) => { if (!seen(z)) return; const a = PO(-2.3, PRO_TY, z), e = PO(2.3, PRO_TY, z), th = Math.max(5, a[2] * .05);
   out.push({ t: 'bar', b, z, id: 'pt' + b, pts: [[a[0], a[1] - th / 2], [e[0], e[1] - th / 2], [e[0], e[1] + th / 2], [a[0], a[1] + th / 2]], col: '#fff3d6' });
   for (let k = 0; k < PRO_SPOTS; k++) { const x = -1.9 + k * 3.8 / (PRO_SPOTS - 1), p = PO(x, PRO_TY - .08, z); out.push({ t: 'spot', b, k, z, x: p[0], y: p[1] + th * .4, r: Math.max(6, p[2] * .07), id: 'ps' + b + '_' + k, col: PROC[(k + b * 2) % 8] }); } }); return out; };
-const proKeys = () => G.look === 2 ? [].concat(JPY, proBalls(), proGut(), proWall()) : [].concat(proCeil(), proBack(), proBalls(), proGut(), proWall());
+const proKeys = () => G.look === 2 ? [].concat(jGourds(), JPY, proBalls(), proGut(), proWall()) : [].concat(proCeil(), proBack(), proBalls(), proGut(), proWall());
 function proHit(p) { let best = null, bd = 1e9; proKeys().forEach(k => { if (k.pts) { if (inPoly(p.x, p.y, k.pts)) { const d = 0; if (d < bd) { bd = d; best = k; } } else { const d = edgeD(p.x, p.y, k.pts) + 4; if (d < 10 && d < bd) { bd = d; best = k; } } }
   else { const d = Math.hypot(p.x - k.x, p.y - k.y) - k.r; if (d < 8 && d < bd) { bd = d; best = k; } } }); return best; }
 const proSlides = k => k && ['bass', 'hi', 'arp', 'chord', 'roll', 'note', 'note2', 'stair'].includes(k.kind) || (k && k.t === 'pyr' && k.kind !== 'solo') || (k && (k.t === 'gut' || k.t === 'spot' || k.t === 'wall' || k.t === 'ceil' || k.t === 'back'));
 function proPlay(k, slid) { const cs = curSound(), IW = IWORLD[0], def = IW.def, cx = k.x != null ? k.x : (k.pts[0][0] + k.pts[2][0]) / 2, cy = k.y != null ? k.y : (k.pts[0][1] + k.pts[2][1]) / 2;
+  if (k.t === 'gourd' && slid) return;
   const note = (n, v, base, gain) => { const d = n % 5, o = Math.min(2, base + Math.floor(n / 5)); MUS.hit(4 + d, def, v, o, k.id, gain || 1.2); if (!slid) keyLast(k.id, { kind: 'n', v, pat: arpPat(d), oct: o, gain: .5 }, cx, cy, 20, k.col); };
   const chord = (sp, v) => { MUS.chordHere(v, Object.assign({ gain: 1.1, fk: k.id }, sp)); if (!slid) keyLast(k.id, { kind: 'c', v, oct: sp.oct || 0, pat: sp.roll ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 }, cx, cy, 20, k.col); };
   const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }], j = k.j != null ? k.j : (k.k || 0) + (k.r || 0) * 6;
-  if (k.kind === 'loop' || k.kind === 'loop2') { if (slid) return; const li = (j + (k.kind === 'loop2' ? 6 : 0) + (k.t === 'wall' ? 0 : k.t === 'ceil' ? 3 : 1) + (k.row || 0) * 5) % PRO_LOOPS.length, sp = Object.assign({}, PRO_LOOPS[li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('brl' + k.id, def, sp); MUS.M.flash[k.id] = 1; return; }
+  if (k.kind === 'loop' || k.kind === 'loop2') { if (slid) return; const sl = loopSlot(k); if (sl.mod) { MUS.modToggle(sl.mod); MUS.M.flash[k.id] = 1; return; } const sp = Object.assign({}, sl.L[sl.li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('brl' + k.id, def, sp); MUS.M.flash[k.id] = 1; return; }
   if (k.kind === 'rise') { if (slid) return; const sh = PRO_RISE[j % PRO_RISE.length], d = j % 5; MUS.rise(d, j % 10 >= 5 ? 1 : 0, cs.v, sh, def, k.id); keyLast(k.id, { kind: 'n', v: cs.v, pat: (sh.map(q => String(Math.min(9, d + q))).join('.') + '................').slice(0, 16), gain: .5 }, cx, cy, 20, k.col); return; }
+  if (k.t === 'gourd') return;   /* gourds are loops and crescendos, handled above */
   if (k.t === 'ball') {
     if (k.kind === 'bass') note(j % 10, KIT.upright ? 'upright' : cs.lo, -1, 1.3);
     else if (k.kind === 'hi') note(j % 10, cs.v, 1);
@@ -1102,13 +1114,13 @@ function proDraw(c) { const S = SB[0], found = MUS.M.found, live = proLive() && 
     else if (q.kind === 'rise') { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, r * .12); c.beginPath(); c.moveTo(q.x - r * .45, q.y + r * .3); c.lineTo(q.x - r * .15, q.y + r * .3); c.lineTo(q.x - r * .15, q.y); c.lineTo(q.x + r * .15, q.y); c.lineTo(q.x + r * .15, q.y - r * .3); c.lineTo(q.x + r * .45, q.y - r * .3); c.stroke(); }
     else { c.fillStyle = 'rgba(20,20,30,.55)'; [[0, -.42], [-.17, -.14], [.17, -.14]].forEach(([dx, dy]) => { c.beginPath(); c.arc(q.x + dx * r, q.y + dy * r, r * .09, 0, TAU); c.fill(); }); } }); }
 /* one flat panel: wood-toned until played, then its colour lights it; a loop that is running pulses; a small mark tells the kinds apart */
-function proPanel(c, k, on) { on = on || ((k.kind === 'loop' || k.kind === 'loop2') && MUS.riffOn('brl' + k.id)); const fl = Math.max(MUS.flash(k.id), on ? .45 + .25 * Math.sin(G.t * 6 + (k.j || 0)) : 0), lit = LATCH && LATCH[k.id];
+function proPanel(c, k, on) { const sl0 = (k.kind === 'loop' || k.kind === 'loop2') ? loopSlot(k) : null; on = on || (sl0 && (sl0.mod ? MUS.modOn(sl0.mod) : MUS.riffOn('brl' + k.id))); const fl = Math.max(MUS.flash(k.id), on ? .45 + .25 * Math.sin(G.t * 6 + (k.j || 0)) : 0), lit = LATCH && LATCH[k.id];
   c.save(); c.beginPath(); k.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
   const jg = G.look === 2; c.globalAlpha = jg ? .9 : .5 + fl * .4; c.fillStyle = fl > .05 || lit ? k.col : (jg ? (k.t === 'pyr' ? ((k.j + k.tier) % 2 ? '#9a9478' : '#8f896d') : '#a39d80') : k.t === 'ceil' ? '#fff6e2' : '#e8dccb'); c.fill(); c.globalAlpha = 1; c.strokeStyle = jg ? (fl > .05 || lit ? '#fff3c4' : 'rgba(46,42,28,.75)') : shade(k.col, .8); c.lineWidth = k.t === 'gut' ? 1 : jg ? 1.5 : 2; c.stroke();
   if (fl > .05 || lit) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(fl * .5, lit ? .3 : 0); c.fillStyle = k.col; c.fill(); }
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = .75; const mx = (k.pts[0][0] + k.pts[2][0]) / 2, my = (k.pts[0][1] + k.pts[2][1]) / 2, r = Math.min(Math.abs(k.pts[1][0] - k.pts[0][0]), Math.abs(k.pts[2][1] - k.pts[0][1])) * .22;
   if (r > 3) { c.strokeStyle = G.look === 2 ? (fl > .05 || lit ? '#fff7d8' : 'rgba(46,42,28,.8)') : shade(k.col, .6); c.lineWidth = Math.max(1, r * .25); c.beginPath();
-    if (k.kind === 'loop' || k.kind === 'loop2') c.arc(mx, my, r, -.4, TAU - 1.2);
+    if (k.kind === 'loop' || k.kind === 'loop2') { c.arc(mx, my, r, -.4, TAU - 1.2); if (sl0 && sl0.mod) { c.moveTo(mx + r * .32, my); c.arc(mx, my, r * .32, 0, TAU); } }   /* a beat-changer: a circle with a dot in it */
     else if (k.kind === 'rise' || (k.t === 'back' && k.lv)) { c.moveTo(mx - r, my + r * .6); c.lineTo(mx - r * .33, my + r * .6); c.lineTo(mx - r * .33, my); c.lineTo(mx + r * .33, my); c.lineTo(mx + r * .33, my - r * .6); c.lineTo(mx + r, my - r * .6); }
     else if (k.kind === 'chord' || k.kind === 'roll' || (k.t === 'wall' && !k.lv) || (k.t === 'back' && !k.lv)) { [-1, 0, 1].forEach(d => { c.moveTo(mx - r, my + d * r * .5); c.lineTo(mx + r, my + d * r * .5); }); }
     else if (k.kind === 'solo') { c.arc(mx, my, r * .45, 0, TAU); for (let a = 0; a < 8; a++) { const t2 = a / 8 * TAU; c.moveTo(mx + Math.cos(t2) * r * .7, my + Math.sin(t2) * r * .7); c.lineTo(mx + Math.cos(t2) * r * 1.1, my + Math.sin(t2) * r * 1.1); } }
@@ -1116,7 +1128,7 @@ function proPanel(c, k, on) { on = on || ((k.kind === 'loop' || k.kind === 'loop
     if (k.t !== 'gut') c.stroke(); }
   c.restore(); }
 /* drawn after the lane: the segmented strips along it and the panels on the side walls */
-function proNear(c) { if (!proLive() || (MUS.M.found && !MUS.M.on)) return; [].concat(proWall(), proGut()).sort((a, b) => b.z - a.z).forEach(k => proPanel(c, k, false)); }
+function proNear(c) { if (!proLive() || (MUS.M.found && !MUS.M.on)) return; [].concat(proWall(), proGut()).sort((a, b) => b.z - a.z).forEach(k => proPanel(c, k, false)); if (G.look === 2) drawJGourds(c); }
 /* the ceiling: track lights in bars across the room, running away in perspective; each spot glows when it plays */
 /* ---------- the Jungle temple: a stepped pyramid of playable stones ----------
    Seven steps, with a stairway up the middle. From the bottom: notes, loops, chords, crescendos, high notes, more loops, and
@@ -1142,6 +1154,19 @@ function jPyramid(c, cx, base, hh) { JPY.length = 0; const W = G.W, T = 7, Ht = 
   [-1, 1].forEach(s2 => { c.save(); c.translate(cx + s2 * sw2 * .17, ty - th * .95); glow(c, th * 1.4, '#ffcf5a', ey); c.fillStyle = `rgba(255,214,110,${.4 + ey * .6})`; c.beginPath(); c.ellipse(0, 0, sw2 * .07, th * .16, 0, 0, TAU); c.fill(); c.restore(); });
   c.fillStyle = '#3a382c'; c.fillRect(cx - sw2 * .14, ty - th * .5, sw2 * .28, th * .14);
   c.fillStyle = 'rgba(70,120,50,.55)'; [[-.42, .2], [.38, .5], [-.3, .75], [.46, .1], [-.47, .55]].forEach(([fx, fy], i) => { c.beginPath(); c.ellipse(cx + fx * b0, base - fy * Ht * .3, 14, 5, i, 0, TAU); c.fill(); }); }   /* moss */
+/* Jungle: gourds hanging in a column by the left wall (to match the drums on the right) and from vines strung down both
+   sides of the alley, getting smaller with distance; each is an effect: loops, beat-changers, crescendos */
+const JGZ = [2.2, 3.6, 5.2, 7, 9.2, 11.8];
+function jGourds() { const out = [], hR = Math.min(19, G.W * .05); for (let n = 0; n < 8; n++) { const col = n % 2, row = n >> 1; out.push({ t: 'gourd', j: n, x: G.W * (.165 - col * .115), y: G.H * .14 + row * Math.min(40, hR * 2.3), r: hR, id: 'jgl' + n, kind: n % 3 === 2 ? 'rise' : 'loop', col: PROC[n % 8] }); }
+  [-1, 1].forEach((s2, side) => JGZ.forEach((z, i) => { if (!seen(z)) return; const p = PO(s2 * 1.15, 1.75 - (i % 2) * .18, z), r = Math.max(6, p[2] * .13); out.push({ t: 'gourd', j: 8 + side * 6 + i, x: p[0], y: p[1], r, z, id: 'jga' + side + '_' + i, kind: (i + side) % 3 === 1 ? 'rise' : 'loop', col: PROC[(i * 3 + side) % 8], vine: s2 }); }));
+  return out; }
+function drawJGourds(c) { const gs = jGourds(), live = proLive() && !(MUS.M.found && !MUS.M.on); if (!live) return;
+  [-1, 1].forEach(s2 => { const a = PO(s2 * 1.15, 2.05, Math.max(st.camZ + .5, 1.4)), b = PO(s2 * 1.15, 2.05, 13); c.strokeStyle = '#2d5a28'; c.lineWidth = Math.max(1.5, a[2] * .012); c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 14, b[0], b[1]); c.stroke(); });   /* the vines strung down the alley */
+  gs.sort((p, q) => (q.z || 0) - (p.z || 0)).forEach(q => { const sl = loopSlot(q), on = q.kind === 'loop' && (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('brl' + q.id)), fl = Math.max(MUS.flash(q.id), on ? .55 + .25 * Math.sin(G.t * 5 + q.j) : 0, LATCH[q.id] ? .5 : 0);
+    c.save(); c.translate(q.x, q.y); IDRAW[2].pad(c, { side: 1, t: G.t, i: q.j, fl, lit: on }, q.r); c.restore();
+    c.save(); c.strokeStyle = 'rgba(255,247,210,.9)'; c.lineWidth = Math.max(1.2, q.r * .12); c.beginPath(); const mx = q.x, my = q.y + q.r * .2, r = q.r * .34;   /* its mark, carved into the gourd */
+    if (q.kind === 'rise') { c.moveTo(mx - r, my + r * .6); c.lineTo(mx - r * .33, my + r * .6); c.lineTo(mx - r * .33, my); c.lineTo(mx + r * .33, my); c.lineTo(mx + r * .33, my - r * .6); c.lineTo(mx + r, my - r * .6); }
+    else { c.arc(mx, my, r, -.4, TAU - 1.2); if (sl.mod) { c.moveTo(mx + r * .3, my); c.arc(mx, my, r * .3, 0, TAU); } } c.stroke(); c.restore(); }); }
 function proCeilTiles(c) { proCeil().sort((a, b) => b.z - a.z).forEach(k => proPanel(c, k, false)); }
 function proBackTiles(c) { if (!KM() && G.look === 0) proBack().forEach(k => proPanel(c, k, false)); }
 function proCeilTracks(c) { const live = proLive() && !(MUS.M.found && !MUS.M.on); proTracks().sort((a, b) => b.z - a.z).forEach(k => { const fl = MUS.flash(k.id);
@@ -1375,10 +1400,15 @@ g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, SOUNDS[wk()].length - 1)
 g.preview = () => { const cs = curSound(); MUS.preview(wDef(), cs.v, cs.c); };
 g.world = () => LOOK();
 /* switching world keeps the game going: same score, same frame, new scenery, sounds and score display */
-g.setWorld = i => { store.set(KM() ? 'gkworld' : 'gworld', cl(i | 0, 0, 2)); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
+g.setWorld = i => { const was = G.look, nw = cl(i | 0, 0, 2);
+  if (!KM() && nw !== was && st) { try { store.set('bsong' + was, JSON.stringify(MUS.snapshot())); } catch (e) {} Object.keys(LATCH).forEach(k => delete LATCH[k]);
+    let sn = null; try { sn = JSON.parse(store.get('bsong' + nw, 'null')); } catch (e) {}
+    if (sn) { MUS.restore(sn, IWORLD[nw].def); Object.keys(sn.riffs || {}).forEach(id => { if (id.startsWith('lt')) LATCH[id.slice(2)] = { id: id.slice(2), spec: sn.riffs[id] }; }); }
+    else { MUS.restore(null); store.set('mus_groove', IWORLD[nw].def); } }   /* every skin is its own band with its own song */
+  store.set(KM() ? 'gkworld' : 'gworld', nw); if (!st) start(); else { makeProps(); P.length = 0; } instLay(); ambStart(); };
 g.canSwitch = () => !!st && st.ph === 'aim' && !(st.intro > 0) && !st.trophy;
 g.lay = () => { f = GA.W * 1.55; instLay(); const bar = GA.el && GA.el.querySelector('.gxbar'); HUDY = bar ? Math.round(bar.getBoundingClientRect().bottom) + 6 : 60; };
-g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); };
+g.start = () => { start(); instLay(); st.introPending = KM(); ambStart(); if (!KM() && !store.get('bsong' + G.look, null)) store.set('mus_groove', IWORLD[G.look].def); };   /* a skin's own beat until the player picks another */
 g.stop = () => { ambStop(); };
 g.step = dt => { if (!st) return; if (st.hold && performance.now() - st.hold.t > 750) { latchToggle(st.hold.k); st.hold = null; } if (st.holds) for (const id in st.holds) if (performance.now() - st.holds[id].t > 750) { latchToggle(st.holds[id].k); delete st.holds[id]; } if (st.flare) st.flare = Math.max(0, st.flare - dt * 1.4); SPOTF.forEach((v, i) => { SPOTF[i] = Math.max(0, v - dt * 2.5); }); VIB.forEach(a => a.forEach((v, i) => { a[i] = Math.max(0, v - dt * 1.6 * (v + .2)); })); if (st.trophy) { st.trophy.t += dt; if (st.trophy.t > 3.2 && !st.trophy.done) { st.trophy.done = true; GA.end({ head: 'You knocked down ' + st.trophy.tot + ' ' + WD().words.many + '!', sub: ['Good try!', 'Great bowling!', 'Superstar!'][st.trophy.n - 1], score: st.trophy.tot }); } }
   if (st.introPending) { st.introPending = false; st.intro = INTRO; SF().jingle(); }

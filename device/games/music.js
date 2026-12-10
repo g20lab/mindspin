@@ -10,9 +10,9 @@ const MUS = (() => {
   const layerOn = i => B.on && M.mine && !BMUTE[LAY[i]];
   /* ---- saving and bringing back a whole piece of music: the beat and which of its parts play, the riffs and held keys,
      the loop, and the mix. A keyboard in Neon Grid keeps one of these, so its music is there when you come back. ---- */
-  function snapshot() { return { groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, tempox: S.tfx || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
+  function snapshot() { return { mod: Object.assign({}, BMOD), groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, tempox: S.tfx || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
     riffs: Object.fromEntries(Object.entries(RF.on).map(([k, r]) => [k, Object.assign({}, r, { hitAt: 0 })])), loop: LP.len ? { ev: LP.ev.map(e => ({ v: e.v, m: e.m, g: e.g, t: e.t })), len: LP.len } : null, vol: Object.assign({}, VOL) }; }
-  function restore(sn, def) { stop(); lpClear(); rfStop(); if (!sn) { beatVol(); ui(); return; } audioInit();
+  function restore(sn, def) { stop(); lpClear(); rfStop(); modClear(); if (!sn) { beatVol(); ui(); return; } audioInit(); if (sn.mod) Object.assign(BMOD, sn.mod);
     Object.keys(sn.vol || {}).forEach(k => setVol(k, sn.vol[k]));
     if (sn.groove) store.set('mus_groove', sn.groove); if (sn.tempo != null) { S.tempo = sn.tempo; store.set('tempo', sn.tempo); S.tfx = sn.tempox || 0; store.set('tempox', S.tfx); }
     const needClock = sn.beat || Object.keys(sn.riffs || {}).length || (sn.loop && sn.loop.len);
@@ -24,7 +24,13 @@ const MUS = (() => {
   function chordHere(voice, o = {}) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const w = wait(), c = chordAt(AC.currentTime + w), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, v = voice && KIT[voice] ? voice : 'stab', base = c.root + 12 + 12 * (o.oct || 0), d16 = 60 / (B.on ? B.bpm : 110) / 4;
     const tones = o.roll ? [0, 2, 4, 5] : [0, 2, 4]; tones.forEach((j, n) => play(v, base + sc[j], (o.gain || .5), w + (o.roll ? n * d16 : 0), 'chords'));
     if (o.bass) play(KIT.upright ? 'upright' : 'sbass', c.root, 1.1, w, 'chords'); M.flash[o.fk || 'ch'] = 1; }
-  function quit() { stop(); lpClear(); rfStop(); beatVol(); }
+  function quit() { stop(); lpClear(); rfStop(); beatVol(); modClear(); }
+  /* the loops that reshape the beat: two other chord paths, a lift in key, harmony on every note, an answer to every phrase */
+  const MODS = { minor: { prog: [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']] }, gospel: { prog: [[5, 'M7'], [4, 'm7'], [2, 'm7'], [7, '7']] }, lift: { key: 2 }, harm: { harm: true }, call: { call: true } };
+  function modOn(k) { const m = MODS[k]; return !!m && (m.prog ? BMOD.prog === m.prog : m.key ? BMOD.key === m.key : !!BMOD[k]); }
+  function modToggle(k) { discover(); const m = MODS[k]; if (!m) return false; const on = !modOn(k);
+    if (m.prog) BMOD.prog = on ? m.prog : null; else if (m.key) BMOD.key = on ? m.key : 0; else BMOD[k] = on; M.flash['mod' + k] = 1; return on; }
+  function modClear() { BMOD.prog = null; BMOD.key = 0; BMOD.harm = false; BMOD.call = false; }
   function stop() { if (M.mine) { try { beatStop(); } catch (e) {} M.mine = false; } LAY.forEach(k => { BMUTE[k] = false; }); try { BPART.bass = 1; BPART.up = false; } catch (e) {} ui(); }
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); setTimeout(beatVol, 80); setTimeout(beatVol, 400);   /* the mixer's beat level, once the groove has its channel */ if (B.on) try { beatStop(); } catch (e) {}
@@ -37,10 +43,10 @@ const MUS = (() => {
     if (LAY.every(x => BMUTE[x]) && !Object.keys(RF.on).length && !LP.len) { stop(); return false; }   /* the clock keeps going while riffs or a loop play */ M.flash['l' + i] = 1; return !BMUTE[k]; }
   /* how long until the next sixteenth, so taps land on the beat */
   function wait() { if (!B.on || !AC) return 0; const g = GS(), d = 60 / B.bpm / (g.div || 4), now = AC.currentTime, n = Math.ceil((now - B.start) / d - .12); return Math.max(0, B.start + n * d - now); }
-  function chordAt(t) { const g = GS(); if (!B.on) return { root: g.key, q: g.prog[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((t - B.start) / d + 1e-6), bar = Math.floor(n / spb), ch = g.prog[mod(bar, g.prog.length)];
-    return { root: g.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
-  function chordNow() { const g = GS(); if (!B.on) return { root: g.key, q: g.prog[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((AC.currentTime - B.start) / d), bar = Math.floor(n / spb), ch = g.prog[mod(bar, g.prog.length)];
-    return { root: g.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
+  function chordAt(t) { const g = GS(); if (!B.on) return { root: g.key, q: (BMOD.prog || g.prog)[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((t - B.start) / d + 1e-6), bar = Math.floor(n / spb), ch = (BMOD.prog || g.prog)[mod(bar, (BMOD.prog || g.prog).length)];
+    return { root: g.key + BMOD.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
+  function chordNow() { const g = GS(); if (!B.on) return { root: g.key, q: (BMOD.prog || g.prog)[0][1] }; const spb = (g.div || 4) * (g.bpb || 4), d = 60 / B.bpm / (g.div || 4), n = Math.floor((AC.currentTime - B.start) / d), bar = Math.floor(n / spb), ch = (BMOD.prog || g.prog)[mod(bar, (BMOD.prog || g.prog).length)];
+    return { root: g.key + BMOD.key + ch[0] - (ch[0] >= 6 ? 12 : 0), q: ch[1] }; }
   const PENTA = { major: [0, 2, 4, 7, 9, 12, 14, 16], minor: [0, 3, 5, 7, 10, 12, 15, 17] };
   /* a play pad: 0–3 are drum hits from the current groove's own kit, 4–11 are notes in the key of the chord playing right now */
   function hit(i, def, voice, oct = 0, fk = null, loud = 1, now = false) {   /* now: right away, not on the next step of the beat (for playing drums by moving) */   /* oct shifts a note by octaves; fk names the key that flashes */ discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
@@ -49,6 +55,8 @@ const MUS = (() => {
     else { const c = chordNow(), sc = /^m/.test(c.q) ? PENTA.minor : PENTA.major, mel = g.tr.find(t => t.t === 'n' && (t.o || 0) >= 0);
       v = voice && KIT[voice] ? voice : mel && KIT[mel.v] ? mel.v : 'lead';   /* a world can give the notes its own voice */ m = c.root + 12 + sc[(i - 4) % 8] + 12 * oct; gain = oct < 0 ? 1 : .8; }
     play(v, m, gain * loud, now ? 0 : wait(), i < 4 ? 'drums' : 'notes');
+    if (i >= 4 && BMOD.harm) { const c = chordNow(), sc = /^m/.test(c.q) ? PENTA.minor : PENTA.major; play(v, c.root + 12 + sc[((i - 4) + 2) % 8] + 12 * oct, gain * loud * .5, now ? 0 : wait(), 'notes'); }   /* harmonize: a second voice a third above */
+    if (i >= 4 && BMOD.call && B.on) play(KIT.bell ? 'bell' : v, m + 12, gain * loud * .45, wait() + 120 / B.bpm, 'notes');   /* call and response: the phrase answered two beats later, an octave up */
     M.flash[fk || 'p' + i] = 1; }
   /* a chord on a step of the groove's scale: 0 is the home chord, 1 the next step up, and so on (7 is home an octave up) */
   function chord(k, def, voice, fk, roll, oc = 0) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const g = B.on && M.mine ? GS() : (STYLES.find(s => s.id === store.get('mus_groove', def || 'synthwave')) || GS());
@@ -183,5 +191,5 @@ const MUS = (() => {
       <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;
     sh.classList.add('on'); M.sheet = true; }
-  return { preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
