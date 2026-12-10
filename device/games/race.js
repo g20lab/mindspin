@@ -15,7 +15,7 @@ const race = (() => {
   const COLS = ['#3a8dff', '#ffd23a', '#36c26b', '#b45cff', '#ff8a2a', '#e8e8e8'];
   const TH = { sky: ['#4a9fe8', '#cfe9ff'], hills: '#5f8f4e', grass: ['#4f9a3c', '#458a34'], road: ['#5c5f66', '#56595f'], rumble: ['#e8e8e8', '#d23b3b'], lane: '#f0f0f0', lanes: [-.33, .33] };
   const TH2 = { sky: ['#1a1440', '#ff7e5f'], hills: '#2e2a4f', grass: ['#2d3a2a', '#283526'], road: ['#3c3e46', '#383a41'], rumble: ['#ddd', '#555'], lane: '#ffd23a', lanes: [-.5, 0, .5] };
-  const TH3 = Object.assign({}, TH2, { hz: .27 });   /* Jam: the horizon raised high, so the ground (and the keyboard on it) fills the screen */
+  const TH3 = Object.assign({}, TH2, { hz: .45 });   /* Jam: the horizon raised high, so the ground (and the keyboard on it) fills the screen */
   g.lay = () => {};
   /* ---------- Jam: the keyboard is the ground. Keys lie on both sides of the road, bend with every curve, climb every hill and
      slide past as you drive, so the keyboard never stops changing. Every few hundred metres the keys change shape and colour.
@@ -29,14 +29,18 @@ const race = (() => {
   const LW = .5, LG = .07, NL = 14, laneX = l => 1.22 + l * (LW + LG);
   const PAL = [['#ff3df0', '#ff6fb5', '#c86bff', '#8c6bff', '#3ef3ff', '#5fd0ff', '#ffe14d', '#7dff6a'], ['#ffb86b', '#ff7e5f', '#ffd23a', '#ff5d73', '#f4a261', '#ffe14d', '#ff9ec7', '#ffd8a8'],
     ['#3ef3ff', '#4cc9f0', '#80ed99', '#57cc99', '#6bffb8', '#a0f0ff', '#c7f9cc', '#38a3a5'], ['#c86bff', '#7b5cff', '#ff6fb5', '#b8c0ff', '#e0aaff', '#9d4edd', '#ff9ef0', '#6a4c93']];
-  const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], FXL = ['solo', 'fill', 'rise', 'flare'], FXR = ['bassl', 'comp', 'arp', 'congas', 'shaker', 'claps'];
-  const FXCOL = { solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', rise: '#7dff6a', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0' };
+  const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], FXL = ['solo', 'rise', 'flare'], FXR = ['bassl', 'comp', 'arp', 'congas', 'shaker', 'claps', 'pad', 'bellm', 'tamb', 'cow'], EGG = ['congas', 'bellm', 'rise', 'shaker', 'pad', 'solo', 'arp'];
+  const FXCOL = { solo: '#ffe14d', flare: '#ff6fb5', rise: '#7dff6a', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf' };
   const mid = (a, b, t = .5) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const hexQ = (A, B, C, D) => [mid(A, B, .22), mid(A, B, .78), mid(B, C), mid(D, C, .78), mid(D, C, .22), mid(A, D)];
   /* what a key is, from its side, lane and place along the road */
   function laneKey(side, l, gi) { const pal = PAL[Math.floor(gi / 16) % 4], g10 = gi % 10, id = 'rk' + side + l + '_' + g10;   /* every ten rows the keys repeat */
-    if (l === 0) return { t: 'floor', side, row: l, kind: 'roll', j: g10 + side * 3, col: pal[(g10 + side * 3) % 8], id };
-    const n = (l - 1) * 2 + g10; return { t: 'floor', side, row: l, kind: l % 4 === 0 ? 'roll' : side ? (l > 6 ? 'bell' : 'hi') : (l > 6 ? 'arp' : 'low'), j: n, col: pal[(n + side * 3) % 8], id }; }
+    /* first lane: the controls (left: drums, bass, chords, tune, solo, steps, quick run; right: ten loops); then rolled chords; then notes, with a surprise loop or crescendo hidden here and there */
+    if (l === 0 && !side) { const c = g10 % 7; return c < 4 ? { t: 'floor', kind: 'part', i: c, col: PADC[c], id, j: g10 } : { t: 'floor', kind: 'fx', fx: { f: FXL[c - 4] }, col: FXCOL[FXL[c - 4]], id, j: g10 }; }
+    if (l === 0) { const f = FXR[g10]; return { t: 'floor', kind: 'fx', fx: { f }, col: FXCOL[f], id, j: g10 }; }
+    if (l === 1) return { t: 'floor', side, row: l, kind: 'roll', j: g10 + side * 3, col: pal[(g10 + side * 3) % 8], id };
+    const n = (l - 2) * 2 + g10; if (l > 2 && (n * 3 + side * 5 + l) % 11 === 4) { const f = EGG[(n + l + side) % EGG.length]; return { t: 'floor', kind: 'fx', fx: { f }, egg: true, col: FXCOL[f], id, j: g10 }; }   /* an Easter egg */
+    return { t: 'floor', side, row: l, kind: l % 4 === 1 ? 'roll' : side ? (l > 7 ? 'bell' : 'hi') : (l > 7 ? 'arp' : 'low'), j: n, col: pal[(n + side * 3) % 8], id }; }
   /* drawing hundreds of keys cheaply: the plain ones in one pass per colour; only keys that are lit, flashing or big enough to
      show a mark (the controls, chords) are drawn one by one */
   function drawKeys(c) { const plain = new Map(), one = [];
@@ -58,37 +62,47 @@ const race = (() => {
     return K.sort((p, q) => q.z - p.z); }
   const EDGE = [.97, 1.13];
   const edgeKey = (side, gi, pts, z) => ({ t: 'gut', side, j: gi % 15, id: 'rg' + side + '_' + (gi % 15), pts, z, lw: 1.3, glow: true, col: side ? '#ffffff' : '#fff3c4' });
-  /* ---------- the Jam game: build it up, then take it apart ----------
-     Switch things on as you drive: hold a key on the road a moment (it latches, and every copy of it further down the road
-     lights up), or switch on beat parts, loops and chord progressions in the strip at the top. Then tap Wrap up: a clock
-     starts and you must switch everything off again while driving (tap any lit copy of a key as it passes; stopping helps,
-     but the clock keeps running). At the end: how far you drove, how long you were moving, how many things you switched
-     on and off, and how fast you cleared it all. */
-  const WRB = () => ({ x: 10, y: G.H - 56, w: st && st.wrap ? 150 : 110, h: 40 });
+  /* ---------- the Jam game: switch things on as you drive, clear them when you stop ----------
+     Hold a key on the road a moment and it latches on (every copy of it further down the road lights up too); the controls
+     beside the road and the keyboard across the sky switch parts and loops on. Tip the phone all the way back and the car
+     stops: whatever is lit on that screen comes up as big buttons filling the screen. Switch them all off for points (the
+     quicker, the more), then tilt forward and drive on. Finish ends the drive: distance, driving time, how many things you
+     switched on and off, screens cleared, and points. */
+  const FINB = () => ({ x: 10, y: G.H - 56, w: 96, h: 40 });
   const meters = () => Math.round(st.dist), kmTxt = m => (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km', clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  function jamEnd() { const w = st.wrap, m = meters(), sc = st.on * 10 + st.off * 10 + Math.round(m / 20) + Math.max(0, Math.round(300 - w.t * 2)); st.over = true; STAGE.stop(); SFX.cheer && SFX.cheer();
-    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · cleared in ${clock(w.t)}`, score: sc }), 600); }
+  function clearOpen() { const seen = new Set(), sig = k => k.kind === 'part' ? 'p' + k.i : k.kind === 'fx' ? 'f' + k.fx.f : k.id, lit = st.keys.filter(k => k.t === 'floor').filter(k => STAGE.isOn(k) && !seen.has(sig(k)) && seen.add(sig(k)));   /* each thing once, however many copies are in view */
+    if (!lit.length) return; const n = lit.length, cols = n <= 2 ? 1 : n <= 6 ? 2 : 3, rows = Math.ceil(n / cols), top = G.H * .18, bot = G.H - 90, gp = 12, w = (G.W - 24 - gp * (cols - 1)) / cols, h = Math.min(150, (bot - top - gp * (rows - 1)) / rows);
+    st.clr = { t: 0, n, tiles: lit.map((k, i) => { const x = 12 + (i % cols) * (w + gp), y = top + Math.floor(i / cols) * (h + gp); return Object.assign({}, k, { pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], glow: false, tile: true }); }) }; buzz([15, 40, 15]); }
+  function clearTap(p) { const c = st.clr, k = c.tiles.find(q => p.x >= q.pts[0][0] && p.x <= q.pts[1][0] && p.y >= q.pts[0][1] && p.y <= q.pts[2][1]); if (!k || !STAGE.isOn(k)) return; STAGE.off(k); buzz(10);
+    if (c.tiles.every(q => !STAGE.isOn(q))) { const pts = c.n * 10 + Math.max(0, Math.round((8 - c.t) * c.n * 2)); st.pts += pts; st.cleared++; st.clr = null; st.ban = mkBanner('Cleared +' + pts, '#7dffb0', { z: 36, d: 1.1 }); SFX.chime && SFX.chime(); } }
+  function finish2() { const m = meters(); st.over = true; STAGE.stop(); const sc = st.pts + st.on * 5 + Math.round(m / 20);
+    const best = +store.get('race_jam_best', 0) || 0, nb = sc > best; if (nb) store.set('race_jam_best', sc);   /* Jam keeps its own best, apart from the race modes' */
+    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points' + (nb ? ' · new best!' : ''), sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · ${st.cleared} screen${st.cleared === 1 ? '' : 's'} cleared${nb ? '' : ' · best ' + best.toLocaleString('en-US')}`, score: null }), 400); }
   /* the car plays what it drives over: the edge segments, then the keys beside the road */
   function carPlays() { const ax = Math.abs(st.px), side = st.px < 0 ? 0 : 1, gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3); let k = null;
-    for (let l = NL - 1; l >= 0; l--) if (ax >= laneX(l) && ax < laneX(l) + LW) { k = laneKey(side, l, gi); break; }
-    if (!k && ax + .26 >= EDGE[0] && ax < laneX(0)) k = { t: 'gut', side, j: gi % 15, id: 'rg' + side + '_' + (gi % 15) };
-    if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(k.t === 'gut' ? 4 : 7); } else if (!k) st.lastK = null; }
-  g.jam = { noScore: true, get moving() { return !st || st.sp > 60; }, strip: true,   /* stopped, the keys can be held like any keyboard's */
-    keys: () => (st && st.keys) || [], onToggle: on => { if (!st) return; if (on) st.on++; else st.off++; } };
+    for (let l = NL - 1; l >= 1; l--) if (ax >= laneX(l) && ax < laneX(l) + LW) { k = laneKey(side, l, gi); break; }
+    const edge = ax + .26 >= EDGE[0] && ax < laneX(0) + .1, D = store.get('mus_groove', 'funk');   /* skimming the white line: a harmonic loop plays while you ride it */
+    if (edge !== MUS.riffOn('redge')) MUS.riff('redge', D, { kind: 'n', v: KIT.bell ? 'bell' : 'arp', pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .4 });
+    if (edge) { const e = 'rg' + side + '_' + (gi % 15); if (e !== st.lastE) { st.lastE = e; MUS.M.flash[e] = 1; buzz(3); } }
+    if (k && (k.kind === 'part' || (k.kind === 'fx' && !k.egg))) k = null;
+    if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(7); } else if (!k) st.lastK = null; }
+  g.jam = { noScore: true, get moving() { return !st || st.sp > 60; }, embed: () => grid.embed, embedOpt: { kb: 'kag' }, kbBottom: .44, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
+    keys: () => (st && st.keys) || [] };
   g.start = () => {
     const jm = STAGE.enabled(g), hw = G.gm >= 1 || jm;
     RD.camH = jm ? 2500 : 1000;   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { jam: jm, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, wrap: null, cruise: G.gm === 2 && !jm, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { jam: jm, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 && !jm, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
     else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
   const DRV = () => ({ x: G.W / 2 - 70, y: G.H * .62, w: 140, h: 52 });   /* the Drive button (touch play, while parked) */
-  g.down = p => { if (st.jam || st.cruise) { const b = WRB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {   /* Wrap up (Jam) or Finish (Cruise) */
+  g.down = p => { if (st.jam && st.clr) return clearTap(p);
+    if (st.jam || st.cruise) { const b = FINB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {   /* Finish */
       if (st.cruise) { st.over = true; return setTimeout(() => G.end({ head: kmTxt(meters()), sub: clock(st.drive) + ' of driving', score: meters() }), 300); }
-      if (!st.wrap) { if (!MUS.running()) { toast('Switch something on first: hold a key, or tap the strip at the top', 2200); return; } st.wrap = { t: 0, start: MUS.running() }; toast('Switch everything off!', 1600); buzz([20, 40, 20]); } return; } }
+      return finish2(); } }
     if (st.jam && st.park && G.mode !== 'motion') { const b = DRV(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.go = true; return; } } st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
   const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
   g.step = dt => { if (!st) return; stepBanner(st, dt); if (st.over) return;
@@ -97,13 +111,13 @@ const race = (() => {
     const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1));
     const brake = G.mode === 'motion' && MO.ty > .35; st.steer = lerp(st.steer, steer, Math.min(1, dt * 8));
     /* Jam: the car waits, so you can build your soundtrack first. Tilt the phone forward (or press Drive) to set off; tip it back to slow to a stop and wait again */
-    if (st.jam) { const fwd = G.mode === 'motion' ? MO.ty < -.3 : st.go; if (st.park && fwd) { st.park = false; st.go = false; st.ban = mkBanner('Drive', '#7dffb0', { z: 40, d: .8 }); SFX.beep(660); }
-      if (!st.park && brake && st.sp < top * .06) st.park = true; }
+    if (st.jam) { const fwd = G.mode === 'motion' ? MO.ty < -.3 : st.go; if (st.park && fwd) { st.park = false; st.go = false; st.clr = null; st.ban = mkBanner('Drive', '#7dffb0', { z: 40, d: .8 }); SFX.beep(660); }
+      if (!st.park && brake && st.sp < top * .06) { st.park = true; if (STAGE.active()) clearOpen(); } if (st.clr) st.clr.t += dt; }
     const off = Math.abs(st.px) > 1.05, target = st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
     st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
-    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6); if (st.jam && STAGE.active() && st.sp > 300) carPlays();
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6); if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
+    if (st.jam) { const n = MUS.running() - (MUS.riffOn('redge') ? 1 : 0), d = n - (st.run || 0); if (d > 0) st.on += d; else if (d < 0) st.off -= d; st.run = n; }   /* everything switched on or off, wherever */
     if (st.jam || st.cruise) { st.dist += dt * st.sp / D().top * 50; if (st.sp > 60) st.drive += dt; }   /* metres: top speed is about 180 km/h */
-    if (st.wrap && !st.over) { st.wrap.t += dt; if (!MUS.running()) return jamEnd(); }
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
     for (const c of st.cars) { const cs = RD.seg(c.z); c.z += c.sp * dt * (!st.hw ? (1 - Math.abs(cs.c) * .04) : 1); if (c.z >= RD.len) { c.z -= RD.len; if (c.lap) c.lap++; }
       if (!st.hw) c.x = lerp(c.x, cl(-cs.c * .12 + (c.x > 0 ? .4 : -.4), -.7, .7), dt * .5);
@@ -122,11 +136,14 @@ const race = (() => {
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
     const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; carSprite(c, W / 2, H * .92 + bounce, Math.min(W * .34, 150), '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
-    if (st.jam || st.cruise) { const b = WRB(), wr = st.wrap; c.save(); c.fillStyle = wr ? '#ff3b4e' : st.cruise ? 'rgba(12,10,24,.7)' : '#ffe14d'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore();   /* Wrap up / Finish, and the distance */
-      txt(c, st.cruise ? 'Finish' : wr ? `${clock(wr.t)} · ${MUS.running()} on` : 'Wrap up', b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 15, w: 800, c: st.cruise ? '#fff' : wr ? '#fff' : '#1b1238' });
+    if (st.jam || st.cruise) { const b = FINB(); c.save(); c.fillStyle = 'rgba(12,10,24,.7)'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.stroke(); c.restore();   /* Finish, and the distance */
+      txt(c, 'Finish', b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 15, w: 800, c: '#fff' });
       txt(c, kmTxt(meters()), G.W - 14, G.H - 36, { s: 15, w: 800, c: 'rgba(255,255,255,.85)', sh: 1, a: 'right' });
       if (st.cruise) { scoreHud(c, ['DISTANCE', kmTxt(meters()), '#7dffb0'], ['TIME', clock(st.drive)]); banner(c, st.ban); return; } }
     if (st.jam) {
+      if (st.clr) { const cl2 = st.clr, left = cl2.tiles.filter(q => STAGE.isOn(q)).length; c.save(); c.fillStyle = 'rgba(8,6,20,.9)'; c.fillRect(0, 0, W, H); c.restore();   /* the clear-up: this screen's lit keys, big */
+        txt(c, left ? 'Switch these off' : 'All off', W / 2, H * .12, { s: 22, w: 900, c: '#fff' }); txt(c, `${left} of ${cl2.n} still on · ${clock(cl2.t)}`, W / 2, H * .12 + 28, { s: 14, w: 700, c: 'rgba(255,255,255,.75)' });
+        cl2.tiles.forEach(q => STAGE.panel(c, q)); txt(c, 'Tilt forward to drive on', W / 2, H - 70, { s: 14, w: 700, c: 'rgba(255,255,255,.6)' }); return banner(c, st.ban); }
       if (st.park && st.sp < 1) { const b = DRV();   /* parked: how to set off */
         if (G.mode === 'motion') txt(c, 'Tilt forward to drive', W / 2, H * .62 + 26, { s: 18, w: 800, c: `rgba(255,255,255,${.7 + .3 * Math.sin(G.t * 3)})`, sh: 1 });
         else { c.save(); c.fillStyle = '#22c55e'; c.shadowColor = '#22c55e'; c.shadowBlur = 16; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, 'Drive', W / 2, b.y + b.h / 2 + 1, { s: 19, w: 800, c: '#06210f' }); } }
