@@ -68,6 +68,12 @@ const race = (() => {
     return K.sort((p, q) => q.z - p.z); }
   const onRoad = k => { const ys = k.pts.map(q => q[1]), cy = (Math.min(...ys) + Math.max(...ys)) / 2, xs = k.pts.map(q => q[0]); let b = null, bd = 1e9; for (const e of st.band) { const d = Math.abs(e.y - cy); if (d < bd) { bd = d; b = e; } }
     return !!b && bd < 40 && Math.max(...xs) > b.l && Math.min(...xs) < b.r; };
+  /* each still key slides sideways with the road at its own distance, so the keyboard stays parallel to the road through every bend (it never scrolls toward you; only the road does) */
+  const roadMid = y => { const B2 = st.band.slice().sort((a, b) => b.y - a.y), W = G.W; if (!B2.length) return 0; return cAtB(B2, y, W); };
+  const cAtB = (B2, y, W) => { if (y >= B2[0].y) return (B2[0].l + B2[0].r) / 2 - W / 2; for (let i = 1; i < B2.length; i++) if (y >= B2[i].y) { const a = B2[i - 1], b = B2[i], t = (y - b.y) / Math.max(1, a.y - b.y); return ((a.l + a.r) / 2 * t + (b.l + b.r) / 2 * (1 - t)) - W / 2; } const e = B2[B2.length - 1]; return (e.l + e.r) / 2 - W / 2; };
+  function hugRoad(keys) { const B2 = st.band.slice().sort((a, b) => b.y - a.y); if (!B2.length) return keys; const W = G.W;
+    const cAt = y => { if (y >= B2[0].y) return (B2[0].l + B2[0].r) / 2 - W / 2; for (let i = 1; i < B2.length; i++) if (y >= B2[i].y) { const a = B2[i - 1], b = B2[i], t = (y - b.y) / Math.max(1, a.y - b.y); return ((a.l + a.r) / 2 * t + (b.l + b.r) / 2 * (1 - t)) - W / 2; } const e = B2[B2.length - 1]; return (e.l + e.r) / 2 - W / 2; };
+    return keys.map(k => { const ys = k.pts.map(q => q[1]), dx = cAt((Math.min(...ys) + Math.max(...ys)) / 2); return dx ? Object.assign({}, k, { pts: k.pts.map(q => [q[0] + dx, q[1]]) }) : k; }); }
   const sideBoard = () => { if (!SK || SKW !== G.W * 1e4 + G.H) { SK = sideKeys(); SKW = G.W * 1e4 + G.H; } return SK; };
   const CARW = 560;   /* Jam: every car's width, in road units (a lane is about 660) */
   g.lay = () => {};
@@ -150,7 +156,7 @@ const race = (() => {
     const joy = G.gm >= 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
-      : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it can stand still */
+      : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it stays level */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
     st = { jam: jm, joy, timed: G.gm === 4, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
@@ -191,13 +197,13 @@ const race = (() => {
     setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
       : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
   g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
-    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = sideBoard().filter(k => !onRoad(k)); drawKeys(c); } }   /* where the road bends across them, the still keys step aside */
+    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = hugRoad(sideBoard()); drawKeys(c); } }   /* the keys beside the road hug it, bending with every curve */
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }
     const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, st.jam ? CARW : 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
     const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * CARW * W / 2 : Math.min(W * .34, 150);   /* Jam: your car and the others the same size, a lane wide, so you squeeze between them */
-    const carX = st.joy ? W / 2 + st.px * ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 : W / 2;
+    const carX = st.joy ? W / 2 + roadMid(H * .92) + st.px * ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 : W / 2;
     carSprite(c, carX, H * .92 + bounce, st.joy ? ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * 520 * W / 2 : cw, '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
     if (st.jam || st.cruise) { const b = FINB(); c.save(); c.fillStyle = 'rgba(12,10,24,.7)'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.stroke(); c.restore();   /* Finish, and the distance */
