@@ -66,7 +66,7 @@ const race = (() => {
   /* the still keyboard beside the Joyride road: worked out once from the straight road's perspective, then left in place */
   let SK = null, SKW = 0;
   function sideKeys() { const W = G.W, H = G.H, HZ = H * TH4.hz, k2 = RD.camH * H / 2, sAt = y => (y - HZ) / k2, K = [], ys = [];
-    for (let y = H + 30, step = H * .07; y > HZ + 10 && ys.length < 30; y -= step, step = Math.max(6, step * .86)) ys.push(y);   /* rows shrinking into the distance */
+    for (let y = H + 30, step = (H - HZ) * .13; y > HZ + 10 && ys.length < 36; y -= step, step = Math.max(5, step * .86)) ys.push(y);   /* rows shrinking into the distance */
     for (let r = 0; r + 1 < ys.length; r++) { const ya = ys[r], yb = ys[r + 1], sa = sAt(ya), sb = sAt(yb), ha = sa * RD.rw * W / 2, hb = sb * RD.rw * W / 2;
       [-1, 1].forEach((sd, side) => { for (let l = 0; l < 12; l++) { const o0 = 1.1 + l * .57, o1 = o0 + .5, A = [W / 2 + sd * ha * o0, ya], B = [W / 2 + sd * ha * o1, ya], C = [W / 2 + sd * hb * o1, yb], Dd = [W / 2 + sd * hb * o0, yb];
         if (Math.min(A[0] * sd, Dd[0] * sd) > (sd > 0 ? W : 0) + 4 && sd > 0) break; if (sd < 0 && Math.max(A[0], Dd[0]) < -4) break; if (Math.abs(B[0] - A[0]) < 5) continue;
@@ -81,7 +81,7 @@ const race = (() => {
   function hugRoad(keys) { const B2 = st.band.slice().sort((a, b) => b.y - a.y); if (!B2.length) return keys; const W = G.W;
     const cAt = y => { if (y >= B2[0].y) return (B2[0].l + B2[0].r) / 2 - W / 2; for (let i = 1; i < B2.length; i++) if (y >= B2[i].y) { const a = B2[i - 1], b = B2[i], t = (y - b.y) / Math.max(1, a.y - b.y); return ((a.l + a.r) / 2 * t + (b.l + b.r) / 2 * (1 - t)) - W / 2; } const e = B2[B2.length - 1]; return (e.l + e.r) / 2 - W / 2; };
     return keys.map(k => { const ys = k.pts.map(q => q[1]), dx = cAt((Math.min(...ys) + Math.max(...ys)) / 2); return dx ? Object.assign({}, k, { pts: k.pts.map(q => [q[0] + dx, q[1]]) }) : k; }); }
-  const sideBoard = () => { if (!SK || SKW !== G.W * 1e4 + G.H) { SK = sideKeys(); SKW = G.W * 1e4 + G.H; } return SK; };
+  const sideBoard = () => { const key = G.W * 1e4 + G.H + TH4.hz; if (!SK || SKW !== key) { SK = sideKeys(); SKW = key; } return SK; };
   const CARW = 560;   /* Jam: every car's width, in road units (a lane is about 660) */
   g.lay = () => {};
   /* ---------- Jam: the keyboard is the ground. Keys lie on both sides of the road, bend with every curve, climb every hill and
@@ -203,7 +203,7 @@ const race = (() => {
   function finish() { st.over = true; const hw = G.gm === 1, p = place(); if (!hw && p === 1) SFX.cheer();
     setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
       : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
-  g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; TH3.hz = TH4.hz = STAGE.active() && STAGE.folded() ? .17 : .45; if (st.joy) RD.camH = 1600 * (1 - TH4.hz) / .55; else if (st.jam) RD.camH = 2500 * (1 - TH3.hz) / .55;   /* the camera rises with it, so the road keeps its size */   /* the dashboard folded away: the horizon rises and the road and keys fill the screen */ RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
     if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = hugRoad(sideBoard()); drawKeys(c); } }   /* the keys beside the road hug it, bending with every curve */
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }

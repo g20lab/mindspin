@@ -130,7 +130,11 @@ const STAGE = (() => {
   const DDRUM = ['kick4', 'hats', 'ohat', 'rim', 'snapx', 'toms', 'clavex', 'ride'];
   const DPROG = [[[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], [[2, 'm'], [7, '7'], [0, 'M'], [0, 'M']], [[0, '7'], [5, '7'], [0, '7'], [7, '7']], [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']], [[0, 'M'], [5, 'M']]];
   const RAINB = ['#ff5d73', '#ffb86b', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff9ec7', '#a0f0ff', '#caffbf'];
-  function layDash() { const W = G.W, y0 = (G.hudY || 64) - 10, R2 = Math.min(58, W * .15), K = [], sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  /* the dashboard folds away: a handle under it folds it into a thin strip (speed, distance, score, clock) so the road and
+     keys fill the screen; tap the strip to bring it back. Remembered between drives. */
+  const folded = () => !!store.get('dash_fold', false);
+  function layDash() { if (folded()) { const W = G.W, y0 = (G.hudY || 64) - 10; S.keys = [{ t: 'dash', kind: 'unfold', still: true, id: 'dunf', pts: [[0, y0 - 4], [W, y0 - 4], [W, y0 + 34], [0, y0 + 34]] }]; S.top = []; S.stripY = y0; S.dashTop = y0 - 4; S.bankB = y0 + 34; return; }
+    const W = G.W, y0 = (G.hudY || 64) - 10, R2 = Math.min(58, W * .15), K = [], sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
     const gy = y0 + R2 + 10, lx = 10 + R2, rx = W - 10 - R2;
     K.push({ t: 'dash', kind: 'speedo', still: true, id: 'dsp', cx: lx, cy: gy, r: R2, pts: [] }, { t: 'dash', kind: 'beat', still: true, id: 'dbt', cx: rx, cy: gy, r: R2, pts: [] });
     const mx = W / 2, sr = Math.min(22, (W - 4 * R2 - 40) / 4.6);
@@ -149,8 +153,10 @@ const STAGE = (() => {
       DDRUM.forEach((f, k) => { const y = top + k * (ph + 6); K.push({ t: 'dash', kind: 'side', fx: { f }, still: true, id: 'dsd' + f, cx: 6 + pw / 2, cy: y + ph / 2, w: pw, h: ph, col: RAINB[k], pts: sq(4, y, pw + 4, ph) }); });
       DPROG.map((p2, i) => ({ kind: 'sprog', prog: p2, col: RAINB[(i * 2 + 1) % 12] })).concat([{ kind: 'side', fx: { f: 'solo' }, col: FXC.solo }, { kind: 'side', fx: { f: 'flare' }, col: FXC.flare }]).forEach((o, k) => { const y = top + k * (ph + 6);
         K.push(Object.assign({ t: 'dash', still: true, id: 'dsr' + k, cx: W - 6 - pw / 2, cy: y + ph / 2, w: pw, h: ph, pts: sq(W - pw - 8, y, pw + 4, ph) }, o)); }); }
+    K.push({ t: 'dash', kind: 'fold', still: true, id: 'dfold', cx: W / 2, cy: S.bankB + 12, pts: [[W / 2 - 44, S.bankB - 4], [W / 2 + 44, S.bankB - 4], [W / 2 + 44, S.bankB + 28], [W / 2 - 44, S.bankB + 28]] });   /* the handle */
     S.keys = K; S.top = []; S.stripY = y0; S.dashTop = y0 - 4; }
   function dashPress(k, p) { const D = def(), cs = snd(); MUS.M.flash[k.id] = 1;
+    if (k.kind === 'fold' || k.kind === 'unfold') { store.set('dash_fold', k.kind === 'fold'); lay(); buzz(10); return; }
     if (k.kind === 'gpart') { toggled(MUS.layer(k.i, D)); MUS.M.flash['jl' + k.i] = 1; buzz(8); return; }
     if (k.kind === 'loopc' || (k.kind === 'side' && GROOVE[k.fx.f])) { const was = fxOn(k.fx); fxPlay(k.fx); toggled(fxOn(k.fx), was); buzz(10); return; }
     if (k.kind === 'stairs') { const sh = RISE[k.j % RISE.length]; MUS.rise(k.j % 5, k.j >= 5 ? 1 : 0, cs.v, sh, D, k.id); buzz(6); return; }
@@ -176,7 +182,12 @@ const STAGE = (() => {
     txt(c, sco.mult > 1 ? '×' + sco.mult : 'points', bt.cx, bt.cy + bt.r * .3, { s: 10, w: 800, c: sco.mult > 1 ? '#ffe14d' : 'rgba(255,255,255,.6)' });
     if (sco.left != null) { const t = Math.ceil(sco.left); txt(c, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, bt.cx, bt.cy + bt.r * .55, { s: 11, w: 800, c: t <= 10 ? '#ff5d73' : '#fff' }); }
     drawRest(c, ks); }
-  function drawDash(c) { const W = G.W, top = S.dashTop, bot = S.bankB, ks = S.keys, sp = ks[0], bt = ks[1];
+  function drawStrip(c) { const W = G.W, y = S.stripY, car = S.own.speed ? S.own.speed() : { kmh: 0, m: 0 }, sco = S.own.score ? S.own.score() : null;
+    c.save(); const pg = c.createLinearGradient(0, y - 4, 0, y + 34); pg.addColorStop(0, '#22252d'); pg.addColorStop(1, '#0d0e12'); c.fillStyle = pg; rr(c, 6, y - 2, W - 12, 34, 14); c.fill(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1.2; c.stroke(); c.restore();
+    txt(c, `${Math.round(car.kmh)} km/h · ${(car.m / 1000).toFixed(2)} km`, 18, y + 15, { s: 13, w: 800, c: '#fff', a: 'left' });
+    if (sco) txt(c, `${sco.score.toLocaleString('en-US')}${sco.mult > 1 ? ' ×' + sco.mult : ''}${sco.left != null ? ' · ' + Math.floor(Math.ceil(sco.left) / 60) + ':' + String(Math.ceil(sco.left) % 60).padStart(2, '0') : ''}`, W - 18, y + 15, { s: 13, w: 800, c: '#ffe14d', a: 'right' });
+    c.save(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(W / 2 - 8, y + 12); c.lineTo(W / 2, y + 19); c.lineTo(W / 2 + 8, y + 12); c.stroke(); c.restore(); }   /* a chevron: pull the dash back down */
+  function drawDash(c) { if (folded()) return drawStrip(c); const W = G.W, top = S.dashTop, bot = S.bankB, ks = S.keys, sp = ks[0], bt = ks[1];
     /* the dash itself: a wide moulded panel with a hood over each big dial */
     c.save(); const pg = c.createLinearGradient(0, top, 0, bot); pg.addColorStop(0, '#2a2d36'); pg.addColorStop(.25, '#17191f'); pg.addColorStop(1, '#0b0c10'); c.fillStyle = pg;
     c.beginPath(); c.moveTo(0, bot + 10); c.lineTo(0, sp.cy - 4); c.quadraticCurveTo(sp.cx - sp.r * 1.1, top - 6, sp.cx, top - 6); c.quadraticCurveTo(sp.cx + sp.r * 1.2, top - 6, sp.cx + sp.r * 1.35, sp.cy - sp.r * .55);
@@ -196,7 +207,8 @@ const STAGE = (() => {
     drawRest(c, ks); }
   function drawRest(c, ks) { const ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 0;
     ks.forEach(k => { const fl = MUS.flash(k.id);
-      if (k.kind === 'gpart') { const on = MUS.live() && MUS.layerOn(k.i); gauge(c, k, on ? .35 + .4 * Math.abs(Math.sin(G.t * 3 + k.i)) * (1 - ph * .5) : .02, 6, false);
+      if (k.kind === 'fold') { c.save(); c.fillStyle = '#17191f'; rr(c, k.cx - 30, k.cy - 9, 60, 20, 10); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.2; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(k.cx - 7, k.cy + 4); c.lineTo(k.cx, k.cy - 3); c.lineTo(k.cx + 7, k.cy + 4); c.stroke(); c.restore(); }   /* the handle: fold the dash away */
+      else if (k.kind === 'gpart') { const on = MUS.live() && MUS.layerOn(k.i); gauge(c, k, on ? .35 + .4 * Math.abs(Math.sin(G.t * 3 + k.i)) * (1 - ph * .5) : .02, 6, false);
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = on ? .55 : .15 + fl * .5; c.fillStyle = k.col; c.beginPath(); c.arc(k.cx, k.cy, k.r * .88, 0, TAU); c.fill(); c.restore(); txt(c, ['Drums', 'Bass', 'Chords', 'Tune'][k.i], k.cx, k.cy + k.r * .5, { s: 8, w: 800, c: on ? '#fff' : 'rgba(255,255,255,.7)' }); }
       else if (k.kind === 'btn') { c.save(); const g2 = c.createRadialGradient(k.cx - 3, k.cy - 4, 1, k.cx, k.cy, k.r + 3); g2.addColorStop(0, '#e9edf2'); g2.addColorStop(1, '#5c626d'); c.fillStyle = g2; c.beginPath(); c.arc(k.cx, k.cy, k.r + 3, 0, TAU); c.fill();
         c.fillStyle = '#16181e'; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.restore(); fxIcon(c, k.fx.f, k.cx, k.cy, k.r * .55, fl > .05 ? '#fff' : k.col); }
@@ -371,5 +383,5 @@ const STAGE = (() => {
   /* what is switched on, and switching it off (Car Racing's clear-up) */
   const isOnK = k => !!S && (!!S.latch[k.id] || (k.kind === 'part' && MUS.live() && MUS.layerOn(k.i)) || (k.kind === 'fx' && !!GROOVE[k.fx.f] && fxOn(k.fx)));
   function offK(k) { if (!S || !isOnK(k)) return; if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); return; } play(k, false); }
-  return { isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
+  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
 })();
