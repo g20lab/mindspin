@@ -74,7 +74,7 @@ const STAGE = (() => {
      second row: solos, a drum fill, percussion that joins the groove, and the build-up */
   const FX = [{ f: 'bassl' }, { f: 'comp' }, { f: 'arp' },
     { f: 'solo' }, { f: 'flare' }, { f: 'fill' }, { f: 'congas' }, { f: 'shaker' }, { f: 'claps' }, { f: 'rise' }];
-  const FXC = { melo: '#ff9ef0', bongo: '#ffd166', kick4: '#ff5d73', hats: '#ffe14d', ohat: '#3ef3ff', rim: '#ffb86b', snapx: '#c86bff', toms: '#7dff6a', clavex: '#5fd0ff', ride: '#ff9ec7', pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
+  const FXC = { strike: '#ffd166', spare: '#a0f0ff', swell: '#c7f9cc', drop: '#5fd0ff', sparkle: '#fff3b0', kickhit: '#ff5d73', claphit: '#ffb86b', melo: '#ff9ef0', bongo: '#ffd166', kick4: '#ff5d73', hats: '#ffe14d', ohat: '#3ef3ff', rim: '#ffb86b', snapx: '#c86bff', toms: '#7dff6a', clavex: '#5fd0ff', ride: '#ff9ec7', pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
   const GROOVE = { bassl: () => [{ kind: 'n', v: KIT.upright ? 'upright' : 'sbass', pat: '0..0..4.0...7.4.', oct: -1, gain: 1.05 }], comp: () => [{ kind: 'c', v: snd().c, pat: '..x...x...x...x.', gain: .42 }],
     arp: () => [{ kind: 'n', v: snd().a, pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .32 }], pad: () => [{ kind: 'c', v: KIT.pad ? 'pad' : snd().c, pat: 'x.......x.......', gain: .38 }],
     melo: () => [{ kind: 'n', v: snd().v, pat: '4...5.4.2...0...', oct: 0, gain: .35 }], bongo: [{ kind: 'h', v: 'bongoH', pat: 'x.xx.x.xx.x.x.xx', gain: .5 }],
@@ -135,8 +135,10 @@ const STAGE = (() => {
     K.push({ t: 'dash', kind: 'speedo', still: true, id: 'dsp', cx: lx, cy: gy, r: R2, pts: [] }, { t: 'dash', kind: 'beat', still: true, id: 'dbt', cx: rx, cy: gy, r: R2, pts: [] });
     const mx = W / 2, sr = Math.min(22, (W - 4 * R2 - 40) / 4.6);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => { const cx = mx + a * (sr + 5), cy = gy - R2 * .45 + (b > 0 ? sr * 2 + 8 : 0); K.push({ t: 'dash', kind: 'gpart', i, still: true, id: 'dg' + i, cx, cy, r: sr, col: PADC[i], pts: sq(cx - sr, cy - sr, sr * 2, sr * 2) }); });
-    const by = gy + R2 * .45 + sr * 2 + 20; [['solo', -1], ['flare', 1]].forEach(([f, a]) => { const cx = mx + a * (sr + 5); K.push({ t: 'dash', kind: 'btn', fx: { f }, still: true, id: 'db' + f, cx, cy: by, r: 11, col: FXC[f], pts: sq(cx - 15, by - 15, 30, 30) }); });
-    const ly = Math.max(gy + R2 + 26, by + 34), lw = (W - 16) / DLOOP.length;   /* the loop row clears the Solo and run buttons */
+    /* a row of chrome effect buttons right under the dials: solos, runs, a swell, a bass drop, sparkles and hits */
+    const BTN = ['solo', 'flare', 'strike', 'spare', 'swell', 'drop', 'sparkle', 'kickhit', 'claphit'], bw2 = (W - 16) / BTN.length, by = gy + R2 + 18;
+    BTN.forEach((f, k) => { const cx = 8 + bw2 * (k + .5); K.push({ t: 'dash', kind: 'btn', fx: { f }, still: true, id: 'db' + f, cx, cy: by, r: Math.min(13, bw2 * .38), col: FXC[f] || RAINB[k], pts: sq(cx - bw2 / 2, by - 17, bw2, 34) }); });
+    const ly = by + 38, lw = (W - 16) / DLOOP.length;
     DLOOP.forEach((f, k) => { const cx = 8 + lw * (k + .5); K.push({ t: 'dash', kind: 'loopc', fx: { f }, still: true, id: 'dlp' + f, cx, cy: ly, r: Math.min(13, lw * .42), col: FXC[f] || RAINB[k], pts: sq(cx - lw / 2, ly - 16, lw, 32) }); });
     const kw = (W - 16) / 10, ks = Math.min(28, kw - 6);
     for (let k = 0; k < 10; k++) { const cx = 8 + kw * (k + .5), sy = ly + 30, cy2 = sy + ks + 6;
@@ -208,6 +210,12 @@ const STAGE = (() => {
     if (GROOVE[q.f]) return grooveOf(q.f).forEach((sp, i) => { const s2 = Object.assign({}, sp); if (!KIT[s2.v]) s2.v = 'shaker'; MUS.riff('jfx' + q.f + i, D, s2); });   /* a percussion part joins the beat, or leaves it */
     if (q.f === 'solo') return MUS.solo('lyric', 0, D, cs.v);
     if (q.f === 'flare') return MUS.solo('flare', 0, D, cs.a);
+    if (q.f === 'strike' || q.f === 'spare') return MUS.solo(q.f, 0, D, q.f === 'strike' ? cs.v : cs.a);   /* a long run, a short flourish */
+    if (q.f === 'swell') { MUS.chordHere(KIT.pad ? 'pad' : cs.c, { roll: true, gain: 1.1, fk: 'jfxswell' }); return MUS.chordHere(cs.c, { oct: 1, gain: .6, fk: 'jfxswell' }); }
+    if (q.f === 'drop') return MUS.hit(4, D, KIT.sub ? 'sub' : 'sbass', -2, 'jfxdrop', 2, true);
+    if (q.f === 'sparkle') return MUS.rise((Math.random() * 5) | 0, 1, KIT.bell ? 'bell' : cs.a, [0, 2, 4, 7, 9, 7], D, 'jfxsparkle');
+    if (q.f === 'kickhit') return MUS.hit(0, D, KIT.k808 ? 'k808' : 'akick', 0, 'jfxkick', 1.8, true);
+    if (q.f === 'claphit') return MUS.hit(0, D, KIT.clap ? 'clap' : 'snap', 0, 'jfxclap', 1.6, true);
     if (q.f === 'rise') { const sh = RISE[(Math.random() * RISE.length) | 0]; return MUS.rise((Math.random() * 5) | 0, 0, cs.v, sh, D, 'jfxrise'); }   /* steps up through the notes, like the Keyboard's stepped keys */
     if (q.f === 'fill') { const bpm = B.on ? B.bpm : 110, st = 60 / bpm / 4 * 1000, seq = ['asnare', 'asnare', 'tom', 'asnare', 'tom', 'tom', 'asnare', 'akick'];   /* a drum fill: a bar's worth of snare and toms into the next bar */
       fxStop(); seq.forEach((v, i) => fxT.push(setTimeout(() => { try { MUS.hit(i === 7 ? 0 : 1, D, KIT[v] ? v : 'asnare', 0, 'jfxfill', i === 7 ? 1.3 : .8 + i * .05, true); } catch (e) {} }, i * st))); } }
@@ -244,6 +252,13 @@ const STAGE = (() => {
     else if (f === 'cow') { c.moveTo(cx - s * .5, cy - s * .8); c.lineTo(cx + s * .5, cy - s * .8); c.lineTo(cx + s * .8, cy + s * .8); c.lineTo(cx - s * .8, cy + s * .8); c.closePath(); c.stroke(); }   /* a cowbell */
     else if (f === 'minor' || f === 'gospel' || f === 'lift') { c.arc(cx, cy, s, -.4, TAU - 1.2); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .32, 0, TAU); c.fill();   /* a beat-changer: the circle with a dot */
       c.beginPath(); if (f === 'minor') { c.moveTo(cx - s * .5, cy + s * 1.25); c.lineTo(cx + s * .5, cy + s * 1.25); } else if (f === 'lift') { c.moveTo(cx - s * .4, cy - s * 1.05); c.lineTo(cx, cy - s * 1.45); c.lineTo(cx + s * .4, cy - s * 1.05); } else { c.arc(cx, cy, s * 1.35, Math.PI * 1.15, Math.PI * 1.85); } c.stroke(); }
+    else if (f === 'strike') { [-1, 1].forEach(d => { c.moveTo(cx + d * s * .35 + s * .15, cy - s); c.lineTo(cx + d * s * .35 - s * .3, cy + s * .05); c.lineTo(cx + d * s * .35 + s * .05, cy + s * .05); c.lineTo(cx + d * s * .35 - s * .15, cy + s); }); c.stroke(); }   /* a double bolt: a long run */
+    else if (f === 'spare') { c.arc(cx, cy, s * .55, Math.PI, 0); c.lineTo(cx + s * .55, cy + s * .5); c.stroke(); c.beginPath(); c.arc(cx + s * .55, cy + s * .55, s * .18, 0, TAU); c.fill(); }   /* a flourish */
+    else if (f === 'swell') { c.moveTo(cx - s, cy + s * .5); c.quadraticCurveTo(cx, cy - s * 1.2, cx + s, cy + s * .5); c.moveTo(cx - s * .6, cy + s * .5); c.quadraticCurveTo(cx, cy - s * .5, cx + s * .6, cy + s * .5); c.stroke(); }   /* a swell */
+    else if (f === 'drop') { c.moveTo(cx, cy - s); c.lineTo(cx, cy + s * .7); c.moveTo(cx - s * .55, cy + s * .15); c.lineTo(cx, cy + s * .75); c.lineTo(cx + s * .55, cy + s * .15); c.stroke(); }   /* a bass drop */
+    else if (f === 'sparkle') { [[0, 0, 1], [-.6, -.55, .5], [.6, .5, .45]].forEach(([dx, dy, k]) => { c.moveTo(cx + dx * s, cy + dy * s - s * .5 * k); c.lineTo(cx + dx * s, cy + dy * s + s * .5 * k); c.moveTo(cx + dx * s - s * .5 * k, cy + dy * s); c.lineTo(cx + dx * s + s * .5 * k, cy + dy * s); }); c.stroke(); }   /* sparkles */
+    else if (f === 'kickhit') { c.arc(cx, cy, s * .8, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, s * .3, 0, TAU); c.fill(); }   /* a kick drum */
+    else if (f === 'claphit') { [-1, 1].forEach(k => { c.beginPath(); c.ellipse(cx + k * s * .3, cy + s * .1, s * .32, s * .7, k * .35, 0, TAU); c.stroke(); }); }   /* a clap */
     else if (f === 'solo') { for (let a = 0; a < 5; a++) { const t1 = -Math.PI / 2 + a * TAU / 5, t2 = t1 + TAU / 10; c.lineTo(cx + Math.cos(t1) * s, cy + Math.sin(t1) * s); c.lineTo(cx + Math.cos(t2) * s * .45, cy + Math.sin(t2) * s * .45); } c.closePath(); c.fill(); }   /* a star: a solo */
     else if (f === 'flare') { c.moveTo(cx + s * .2, cy - s); c.lineTo(cx - s * .45, cy + s * .1); c.lineTo(cx + s * .05, cy + s * .1); c.lineTo(cx - s * .2, cy + s); c.lineTo(cx + s * .5, cy - s * .15); c.lineTo(cx, cy - s * .15); c.closePath(); c.fill(); }   /* a bolt: a quick flashy run */
     else if (f === 'fill') { c.ellipse(cx, cy - s * .2, s, s * .38, 0, 0, TAU); c.moveTo(cx - s, cy - s * .2); c.lineTo(cx - s, cy + s * .5); c.moveTo(cx + s, cy - s * .2); c.lineTo(cx + s, cy + s * .5); c.stroke(); c.beginPath(); c.moveTo(cx - s * .9, cy - s * 1.2); c.lineTo(cx - s * .1, cy - s * .55); c.moveTo(cx + s * .9, cy - s * 1.2); c.lineTo(cx + s * .1, cy - s * .55); c.stroke(); }   /* a drum and two sticks */

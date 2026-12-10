@@ -26,19 +26,29 @@ const race = (() => {
      straight and the camera holds still, so the keyboard beside the road (the same keys as Jam's: notes, chords, loops,
      solos, drum parts, steps) does not move at all: play it with your fingers while the car plays the road. */
   const TH4 = { sky: ['#1a1440', '#ff7e5f'], hills: '#2e2a4f', grass: ['#150f22', '#130d1f'], road: ['#0f0c16', '#0d0a13'], rumble: ['#3a3050', '#3a3050'], hz: .45 };
-  const JX0 = -1, JW = .25, JN = 8, JCOL = ['#ff5d73', '#ffb86b', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff', '#ff3df0'], JFIG = [0, 2, 1, 3];
-  function joyTiles() { const K = [], N = RD.segs.length, i0 = Math.floor(st.pos / RD.L), W = G.W, H = G.H;
+  const JX0 = -1, JW = .25, JN = 8, JCOL = ['#ff5d73', '#ffb86b', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff', '#ff3df0'];
+  /* the road is painted with a tune: a bright path of tiles snakes along it (a wave, a zigzag, steps, a swirl, changing as you
+     go), and the path's tiles play the tune's notes; the tiles either side play the notes around it, so wherever you drive
+     you play a melody, and following the bright path plays the tune itself */
+  const TUNES = [[0, 2, 4, 2, 0, 2, 4, 7, 4, 2, 4, 7, 9, 7, 4, 2], [4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2, 0], [7, 4, 2, 4, 7, 9, 7, 4, 5, 4, 2, 0, 2, 4, 2, 0], [0, 4, 7, 9, 7, 4, 2, 4, 5, 7, 5, 4, 2, 0, 2, 0]];
+  const NOTEJ = ['#ff3df0', '#ff6fb5', '#ffe14d', '#7dff6a', '#3ef3ff'];
+  const pathLane = gi => { const sec = Math.floor(gi / 32) % 4, k = gi % 32;
+    return sec === 0 ? Math.round(3.5 + 3 * Math.sin(k * .4)) : sec === 1 ? Math.abs((k % 14) - 7) : sec === 2 ? Math.floor(k / 4) % 8 : Math.round(3.5 + 3 * Math.sin(k * .3) * Math.cos(k * .11)); };
+  const tileNote = (col, gi) => { const tune = TUNES[Math.floor(gi / 32) % TUNES.length]; return tune[gi % tune.length] + (col - pathLane(gi)); };
+  function joyTiles() { st.band = []; const K = [], N = RD.segs.length, i0 = Math.floor(st.pos / RD.L), W = G.W, H = G.H;
     for (let n = 1; n < 70; n++) { const a = RD.segs[(i0 + n) % N]; if (a.i % 3) continue; const b = RD.segs[(i0 + n + 3) % N], pa = a.p, pb = b.p;
       if (!pa || !pb || pa.n !== n || pb.n !== n + 3 || pb.hid) continue; const ya = Math.min(pa.Y1, pa.clip), yb = pb.Y1; if (ya - yb < 2 || yb > H + 40) continue; const gi = a.i / 3;
       for (let col = 0; col < JN; col++) { const o0 = JX0 + col * JW + .03, o1 = o0 + JW - .06, A = [pa.X1 + pa.W1 * o0, ya], B = [pa.X1 + pa.W1 * o1, ya], C = [pb.X1 + pb.W1 * o1, yb], Dd = [pb.X1 + pb.W1 * o0, yb];
-        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; K.push({ id: 'jt' + col + '_' + gi, col: JCOL[col], pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); } }
+        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; const nt = tileNote(col, gi), on = col === pathLane(gi); K.push({ id: 'jt' + col + '_' + gi, col: NOTEJ[((nt % 5) + 5) % 5], on, pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); }
+      st.band.push({ y: ya, l: pa.X1 - pa.W1 * 1.06, r: pa.X1 + pa.W1 * 1.06 }); }
     return K.sort((p, q) => q.z - p.z); }
   function joyDraw(c) { const plain = new Map(), lit = []; for (const k of st.tiles) { if (MUS.flash(k.id) > .05) { lit.push(k); continue; } let P = plain.get(k.col); if (!P) plain.set(k.col, P = new Path2D()); k.pts.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); }
-    c.save(); plain.forEach((P, col) => { c.globalAlpha = .22; c.fillStyle = col; c.fill(P); c.globalAlpha = .75; c.strokeStyle = col; c.lineWidth = 1.2; c.stroke(P); });
+    c.save(); plain.forEach((P, col) => { c.globalAlpha = .18; c.fillStyle = col; c.fill(P); c.globalAlpha = .6; c.strokeStyle = col; c.lineWidth = 1.2; c.stroke(P); });
+    st.tiles.forEach(k => { if (!k.on || MUS.flash(k.id) > .05) return; c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .62; c.fillStyle = k.col; c.fill(); c.globalAlpha = .9; c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.stroke(); });   /* the bright path: the tune painted on the road */
     lit.forEach(k => { const f = MUS.flash(k.id); c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .4 + f * .5; c.shadowColor = k.col; c.shadowBlur = 18 * f; c.fillStyle = k.col; c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }); c.restore(); }
   function joyPlay() { const col = Math.max(0, Math.min(JN - 1, Math.floor((st.px - JX0) / JW))), gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3), id = 'jt' + col + '_' + gi; if (id === st.lastT) return; st.lastT = id; st.notes++;
-    const D = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = col + JFIG[gi % 4];
-    MUS.hit(4 + n % 5, D, v, Math.floor(n / 5) - (col < 2 ? 1 : 0), id, 1.1); MUS.M.flash[id] = 1; }
+    const D = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = tileNote(col, gi) + 10;
+    MUS.hit(4 + n % 5, D, v, Math.floor(n / 5) - 2, id, col === pathLane(gi) ? 1.25 : 1); MUS.M.flash[id] = 1; }
   /* the still keyboard beside the Joyride road: worked out once from the straight road's perspective, then left in place */
   let SK = null, SKW = 0;
   function sideKeys() { const W = G.W, H = G.H, HZ = H * TH4.hz, k2 = RD.camH * H / 2, sAt = y => (y - HZ) / k2, K = [], ys = [];
@@ -49,6 +59,8 @@ const race = (() => {
         const q = [mid(A, Dd, .07), mid(B, C, .07), mid(C, B, .07), mid(Dd, A, .07)];
         K.push(Object.assign(laneKey(side, l, r), { id: 'sk' + side + l + '_' + r, pts: hexQ(...q), glow: true, still: true, z: 100 - r })); } }); }
     return K.sort((p, q) => q.z - p.z); }
+  const onRoad = k => { const ys = k.pts.map(q => q[1]), cy = (Math.min(...ys) + Math.max(...ys)) / 2, xs = k.pts.map(q => q[0]); let b = null, bd = 1e9; for (const e of st.band) { const d = Math.abs(e.y - cy); if (d < bd) { bd = d; b = e; } }
+    return !!b && bd < 40 && Math.max(...xs) > b.l && Math.min(...xs) < b.r; };
   const sideBoard = () => { if (!SK || SKW !== G.W * 1e4 + G.H) { SK = sideKeys(); SKW = G.W * 1e4 + G.H; } return SK; };
   const CARW = 560;   /* Jam: every car's width, in road units (a lane is about 660) */
   g.lay = () => {};
@@ -129,10 +141,10 @@ const race = (() => {
     const joy = G.gm === 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
-      : joy ? [[600, 0, 0]]   /* Joyride: straight and level, so the keyboard beside it can stand still */
+      : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it can stand still */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { jam: jm, joy, tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? 'Joyride' : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { jam: jm, joy, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? 'Joyride' : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (st.cruise) {} else if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
     else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
@@ -169,7 +181,7 @@ const race = (() => {
     setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
       : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
   g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
-    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = sideBoard(); drawKeys(c); } }
+    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = sideBoard().filter(k => !onRoad(k)); drawKeys(c); } }   /* where the road bends across them, the still keys step aside */
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }
     const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, st.jam ? CARW : 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
