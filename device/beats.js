@@ -22,6 +22,13 @@ function syn(f, dur, gain, o) {
   if (o.lfo) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.lfo; lg.gain.value = o.lfoAmt || 900; l.connect(lg); lg.connect(lp.frequency); oscs.push(l); }
   vreg(oscs, out, t); oscs.forEach(os => { os.start(t); os.stop(t + dur + .05); });
 }
+function bowed(f, dur, gain) { const t = AC.currentTime + AT0, out = AC.createGain(), lp = AC.createBiquadFilter(), hp = AC.createBiquadFilter(), peak = Math.max(.0002, gain * GM);
+  lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = .7; hp.type = 'highpass'; hp.frequency.value = 180;
+  out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(peak, t + .2); out.gain.setValueAtTime(peak, t + Math.max(.2, dur - .45)); out.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  hp.connect(lp); lp.connect(out); out.connect(dest());
+  const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5.4; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(7, t + .45); vib.connect(vg);   /* the vibrato, coming in late */
+  const oscs = [vib]; [-12, -6, 0, 6, 12].forEach(c => { const os = AC.createOscillator(); os.type = 'sawtooth'; os.frequency.value = f; os.detune.value = c; vg.connect(os.detune); os.connect(hp); oscs.push(os); });
+  vreg(oscs, out, t); oscs.forEach(os => { os.start(t); os.stop(t + dur + .05); }); }
 const partials = (f, list, a) => list.forEach(([m, g, du]) => tone('sine', f * m, null, du, g * a));
 const chordEach = (ms, fn) => (Array.isArray(ms) ? ms : [ms]).forEach((m, i) => fn(mtof(m), i));
 const VOX = {
@@ -93,7 +100,15 @@ const VOX = {
   skank(ms) { chordEach(ms, (f, i) => PL(f * 2, .09, .11 * GM, null, 'sawtooth', 12)); hiss('highpass', 3200, null, .025, .25); },
   pad(ms) { chordEach(ms, f => syn(f, 2.2, .045, { det: [-10, 0, 10], cut: 1600, att: .35, sus: true, rel: .6 })); },
   /* a string section: several slightly out-of-tune bows, swelling in slowly, warm, with a gentle shimmer, and dying away slowly */
-  strings(ms) { chordEach(ms, f => syn(f, 1.5, .038, { det: [-14, -5, 5, 14], cut: 1900, att: .28, sus: true, rel: .5, lfo: 5.2, lfoAmt: 260 })); },
+  /* strings: an ensemble, five bowed voices slightly out of tune with each other, a soft bow attack, a warm top end and a
+     vibrato that comes in after the note starts, as a real section plays it */
+  strings(ms) { chordEach(ms, f => bowed(f, 1.6, .03)); },
+  /* more instruments */
+  harp(ms) { chordEach(ms, (f, i) => { tone('triangle', f, null, 1.5, .12, i * .035); tone('sine', f * 2, null, .7, .045, i * .035); tone('sine', f * 3, null, .3, .015, i * .035); }); },
+  flute(ms) { chordEach(ms, f => { syn(f, .9, .05, { type: 'sine', det: [0, 4], cut: 5000, att: .07, sus: true, rel: .18 }); syn(f * 2, .9, .008, { type: 'sine', att: .09, sus: true, rel: .15 }); hiss('bandpass', f * 2, null, .22, .018); }); },
+  brass(ms) { chordEach(ms, f => syn(f, .8, .05, { det: [-6, 6], cut: 700, cut2: 3200, sweep: .12, att: .04, sus: true, rel: .14, q: 2 })); },
+  choir(ms) { chordEach(ms, f => { syn(f, 1.8, .03, { det: [-9, 0, 9], cut: 1100, att: .3, sus: true, rel: .5, q: 4 }); syn(f, 1.8, .018, { type: 'triangle', det: [-4, 4], cut: 2600, att: .35, sus: true, rel: .5, q: 6 }); }); },
+  nylon(ms) { chordEach(ms, (f, i) => { syn(f, .9, .06, { det: [0], cut: 2600, cut2: 500, sweep: .5, att: .003, q: 1.2, at: i * .025 }); tone('sine', f, null, .7, .05, i * .025); }); },
   strum(ms) { chordEach(ms, (f, i) => PL(f, .55, .13 * GM, null, 'sawtooth', 6 + i)); },
   reed(ms) { chordEach(ms, f => syn(f, .45, .05, { type: 'square', cut: 1900, att: .02, sus: true, rel: .1 })); },
   /* leads and melodic voices */

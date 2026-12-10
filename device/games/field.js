@@ -26,9 +26,7 @@ const field = (() => {
   const FALL = { h: 'shaker', n: 'lead', c: 'stab' };
   const spec = (col, row) => { const f = FAM[col][row % FAM[col].length], v = KIT[f[1]] ? f[1] : FALL[f[0]]; return { kind: f[0], v, pat: f[2], gain: f[3], oct: f[4] || 0 }; };
   /* the sound packs for Colours */
-  const PACKS = [{ n: 'Electric piano', v: 'rhodes', a: 'rhodes', c: 'rhodes' }, { n: 'Synthwave', v: 'lead', a: 'arp', c: 'stab' }, { n: 'Vibes', v: 'bell', a: 'bell', c: 'pad' }, { n: 'Marimba', v: 'marim', a: 'marim', c: 'marim' },
-    { n: 'Steel drums', v: 'steel', a: 'steel', c: 'steel' }, { n: 'Thumb piano', v: 'kal', a: 'kal', c: 'kal' }, { n: 'Grand piano', v: 'piano', a: 'piano', c: 'piano' }, { n: 'Strings', v: 'strings', a: 'strings', c: 'strings' },
-    { n: 'Organ', v: 'organ', a: 'organ', c: 'organ' }, { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL' }, { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab' }, { n: 'Oud', v: 'oud', a: 'oud', c: 'pad' }];
+  const PACKS = grid.packs();   /* the full sound panel, the same as the Neon Keyboard's */
   const sndI = () => cl(store.get('field_snd', 0) | 0, 0, PACKS.length - 1), ok = v => v && KIT[v];
   const pk = () => { const o = PACKS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab' }; };
   let st = null, box = { x: 0, y: 0, w: 0, h: 0 }, cells = [], loops = [];
@@ -68,10 +66,12 @@ const field = (() => {
   /* ---------- Chase and Beat Chase ---------- */
   const pickTarget = () => { const all = grid.embed.keys().filter(q => q.kind === 'note' && q.x - q.r > box.x && q.x + q.r < box.x + box.w && q.y - q.r > box.y && q.y + q.r < box.y + box.h).map(q => ({ id: q.uid, cx: q.x, cy: q.y, r: q.r }));
     const pool = all.filter(q => !st.tgt || q.id !== st.tgt.q.id).filter(q => !st.fin || Math.hypot(q.cx - st.fin.x, q.cy - st.fin.y) > box.w * .35);
-    const src = pool.length ? pool : all; if (!src.length) return; const q = src[(Math.random() * src.length) | 0]; st.tgt = { q, t: 0, life: MODE() === 2 ? 2 * beat() : 99 }; };
+    const src = pool.length ? pool : all; if (!src.length) return; const q = src[(Math.random() * src.length) | 0]; st.tgt = { q, t: 0, life: MODE() === 2 ? BC()[0] * beat() / SPD[st.spd] : 99 }; };
+  /* Beat Chase: how many beats you get to reach a square, and how big its ring starts, by level (Easy, Normal, Hard); the speed switch at the top cuts the time again and multiplies the points */
+  const BC = () => [[1.6, .13], [1.1, .1], [.75, .075]][KM() ? 0 : G.diff], SPD = [1, 1.5, 2], SPB = () => ({ x: G.W / 2 - 42, y: box.y - 46, w: 84, h: 34 });
   const beat = () => 60 / (B.on ? B.bpm : 100);
   function reach(q) { const t = st.tgt; if (!t || t.q.id !== q.id) return; const D = store.get('mus_groove', DEF);
-    let pts; if (MODE() === 1) pts = Math.max(10, Math.round(100 * (1 - t.t / 3))); else { const left = 1 - t.t / t.life; pts = 50 + Math.round(50 * (1 - left)); }   /* Beat Chase: the later (closer to the ring closing) the better */
+    let pts; if (MODE() === 1) pts = Math.max(10, Math.round(100 * (1 - t.t / 3))); else { const left = 1 - t.t / t.life; pts = Math.round((left < .2 ? 100 : left < .45 ? 60 : 30) * SPD[st.spd]); if (left < .2) st.pop.push({ x: q.cx, y: q.cy - 26, t: 0, s: 'Perfect' }); }   /* only arriving right as the ring closes is perfect */   /* Beat Chase: the later (closer to the ring closing) the better */
     st.streak = t.t < (MODE() === 1 ? 1.6 : t.life) ? st.streak + 1 : 0; const mult = 1 + Math.floor(st.streak / 5); st.score += pts * mult; st.hits++;
     st.pop.push({ x: q.cx, y: q.cy, t: 0, s: '+' + pts * mult }); buzz([10, 30, 10]); pickTarget(); }
   /* ---------- Colours: each field a note on an instrument ---------- */
@@ -82,7 +82,7 @@ const field = (() => {
   const cellCol = q => `hsl(${Math.round(q.k / 7 * 330)},${92 - q.r * 3}%,${64 - q.r * 5}%)`;
   /* ---------- fingers ---------- */
   const reachAt = p => { const u = grid.embed.at(p); if (u != null && st.tgt && st.tgt.q.id === u) reach(st.tgt.q); };
-  function fdown(p, id) { if (!st || st.over) return; if (LIT() && st.lv < 3) { const b = CLB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) return lvGo(3); }   /* Clear: on to level 3 */ if (KBD()) { grid.embed.down(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } st.f[id] = { q: null, p, t: 0 }; fmove(p, id); }
+  function fdown(p, id) { if (!st || st.over) return; if (MODE() === 2) { const b = SPB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.spd = (st.spd + 1) % SPD.length; buzz(8); return; } }   /* the speed switch */ if (LIT() && st.lv < 3) { const b = CLB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) return lvGo(3); }   /* Clear: on to level 3 */ if (KBD()) { grid.embed.down(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } st.f[id] = { q: null, p, t: 0 }; fmove(p, id); }
   function fmove(p, id) { if (st && KBD()) { if (st.over) return; grid.embed.move(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } const f = st && st.f[id]; if (!f) return; f.p = p; const q = cellAt(p), m = MODE();
     if (m === 3) { if (q && q !== f.q) { f.q = q; f.t = 0; sound(q); } return; }
     const lp = loopAt(p), key = lp || q; if (key === f.q) return; f.q = key; if (!key) return;
@@ -110,7 +110,7 @@ const field = (() => {
   g.preview = () => { if (KBD()) return grid.embed.preview(); const s = pk(); MUS.preview(store.get('mus_groove', DEF), s.v, s.c); };
   g.panelRows = () => KBD() ? grid.embed.panelRows() : [];
   g.lay = () => lay();
-  g.start = () => { st = { lv: 1, lvT: 0, dotN: 0, sqN: 0, offN: 0, bonus: [], ban: null, f: {}, rip: [], pop: [], tgt: null, score: 0, hits: 0, streak: 0, chain: [], left: 60, notes: 0, most: 0, over: false, fin: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui();
+  g.start = () => { st = { spd: 0, lv: 1, lvT: 0, dotN: 0, sqN: 0, offN: 0, bonus: [], ban: null, f: {}, rip: [], pop: [], tgt: null, score: 0, hits: 0, streak: 0, chain: [], left: 60, notes: 0, most: 0, over: false, fin: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui();
     const D = store.get('mus_groove', DEF); if ((MODE() === 2 || MODE() === 3) && !(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, D); MUS.layer(1, D); }   /* the beats to play in time with */
     if (GAME()) pickTarget(); if (LIT()) { MUS.quit(); lvGo(1); } };
   g.stop = () => { grid.embed.stop(); if (st && (GAME() || LIT())) MUS.quit(); };
@@ -144,7 +144,7 @@ const field = (() => {
         c.globalAlpha = .55 + q.fl * .45; c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = 1.5; c.stroke();
         if (q.n % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.h * .3, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
         if (tg) { const t = st.tgt, pu = .5 + .5 * Math.sin(G.t * 10); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, q.x + 2 - pu * 2, q.y + 2 - pu * 2, q.w - 4 + pu * 4, q.h - 4 + pu * 4, 12); c.stroke();
-          if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.x - gr, q.y - gr, q.w + gr * 2, q.h + gr * 2, 16 + gr * .3); c.stroke(); } }   /* the ring closing in */
+          if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * BC()[1]; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.x - gr, q.y - gr, q.w + gr * 2, q.h + gr * 2, 16 + gr * .3); c.stroke(); } }   /* the ring closing in */
         c.restore(); });
       loops.forEach(q => { const on = MUS.riffOn(q.id), b = on ? MUS.riffBeat(q.id) : 0, r = q.rad * (1 + b * .15 + q.fl * .1), s2 = r * .55;   /* the loop circles, with the Keyboard's loop mark */
         c.save(); c.shadowColor = q.col; c.shadowBlur = on ? 12 + b * 14 : q.fl * 14; c.fillStyle = on ? q.col : 'rgba(12,6,30,.95)'; c.beginPath(); c.arc(q.cx, q.cy, r, 0, TAU); c.fill(); c.shadowBlur = 0; c.strokeStyle = q.col; c.lineWidth = 2; c.stroke();
@@ -152,13 +152,14 @@ const field = (() => {
         c.beginPath(); c.moveTo(q.cx + s2 * .75, q.cy - s2 * .45); c.lineTo(q.cx + s2 * .8, q.cy + s2 * .1); c.lineTo(q.cx + s2 * .3, q.cy - s2 * .05); c.stroke(); c.restore(); }); }
     else { grid.embed.draw(c); const t = st.tgt;   /* the Neon Keyboard's Crosses, as they are */
       if (t && GAME()) { const q = t.q, h = q.r * 1.25, pu = .5 + .5 * Math.sin(G.t * 10); c.save(); c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, q.cx - h - pu * 2, q.cy - h - pu * 2, (h + pu * 2) * 2, (h + pu * 2) * 2, 12); c.stroke();
-        if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.cx - h - gr, q.cy - h - gr, (h + gr) * 2, (h + gr) * 2, 16 + gr * .3); c.stroke(); } c.restore(); } }   /* the lit square, and in Beat Chase the ring closing in */
+        if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * BC()[1]; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.cx - h - gr, q.cy - h - gr, (h + gr) * 2, (h + gr) * 2, 16 + gr * .3); c.stroke(); } c.restore(); } }   /* the lit square, and in Beat Chase the ring closing in */
     st.rip.forEach(r => { c.save(); c.globalAlpha = 1 - r.t / .6; c.strokeStyle = r.col; c.lineWidth = 2; c.beginPath(); c.arc(r.x, r.y, 20 + r.t * 90, 0, TAU); c.stroke(); c.restore(); });
     st.pop.forEach(r => txt(c, r.s, r.x, r.y - r.t * 40, { s: 18, w: 900, c: `rgba(255,225,77,${1 - r.t / .9})`, sh: 1 }));
     if (LIT()) { scoreHud(c, ['SCORE', st.score, '#ffe14d'], ['TIME', Math.ceil(st.lvT), st.lvT < 10 ? '#ff6b6b' : '#fff']);
       const top = box.y - 26, tx = st.lv === 1 ? `Dots ${dotsOn()} of ${loops.length}` : st.lv === 2 ? `Squares ${sqsOn()} of ${cells.length}` : `${dotsOn() + sqsOn()} still on`; txt(c, `Level ${st.lv} · ${tx}`, W / 2, top, { s: 14, w: 800, c: '#fff', sh: 1 });
       if (st.lv < 3) { const b = CLB(); c.save(); c.fillStyle = '#ff5d73'; c.shadowColor = '#ff5d73'; c.shadowBlur = 12; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, 'Clear', b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 16, w: 800, c: '#fff' }); }
       banner(c, st.ban); }
+    if (MODE() === 2) { const b = SPB(); c.save(); c.fillStyle = st.spd ? '#ff5d73' : 'rgba(255,255,255,.14)'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, ['Speed ×1', 'Speed ×1.5', 'Speed ×2'][st.spd], b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 13, w: 800, c: '#fff' }); }
     if (GAME()) scoreHud(c, ['SCORE', st.score, '#ffe14d'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']); };
   g.test = { get st() { return st; }, keys: () => grid.embed.keys(), tgt: () => st && st.tgt && { x: st.tgt.q.cx, y: st.tgt.q.cy } };
   return g;

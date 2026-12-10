@@ -31,12 +31,10 @@ const STAGE = (() => {
   const NR = 15;   /* floor rows, far to near */
   const KIND = [['bass', 'loop', 'chord', 'loop2'], ['hi', 'rise', 'arp', 'roll']];   /* the floor lanes, from the play area outward: left side, right side */
   /* the sound packs, the same set as Pro Lanes, picked in the music panel */
-  const PACKS = [{ n: 'Electric piano', v: 'rhodes', a: 'rhodes', c: 'rhodes' }, { n: 'Organ', v: 'organ', a: 'organ', c: 'organ' }, { n: 'Vibes', v: 'bell', a: 'bell', c: 'pad' }, { n: 'Synthwave', v: 'lead', a: 'arp', c: 'stab' },
-    { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab' }, { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL' }, { n: 'Dream', v: 'bell', a: 'arp', c: 'pad' }, { n: 'Grand piano', v: 'piano', a: 'piano', c: 'piano' },
-    { n: 'Strings', v: 'strings', a: 'strings', c: 'strings' }, { n: 'Marimba', v: 'marim', a: 'marim', c: 'marim' }, { n: 'Steel drums', v: 'steel', a: 'steel', c: 'steel' }, { n: 'Thumb piano', v: 'kal', a: 'kal', c: 'kal' }];
-  const sndI = () => Math.max(0, Math.min(PACKS.length - 1, store.get('jsnd', 0) | 0));
-  const snd = () => { const o = PACKS[sndI()], ok = v => v && KIT[v]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : (ok(o.v) ? o.v : 'arp'), c: ok(o.c) ? o.c : 'stab' }; };
-  const SND = { sounds: () => PACKS.map(p => p.n), sound: sndI, setSound: i => store.set('jsnd', Math.max(0, Math.min(PACKS.length - 1, i | 0))), preview: () => { const s = snd(); MUS.preview(def(), s.v, s.c); } };
+  const PACKS_ = () => grid.packs();   /* the full sound panel, the same as the Neon Keyboard's */
+  const sndI = () => Math.max(0, Math.min(PACKS_().length - 1, store.get('jsnd', 0) | 0));
+  const snd = () => { const o = PACKS_()[sndI()], ok = v => v && KIT[v]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : (ok(o.v) ? o.v : 'arp'), c: ok(o.c) ? o.c : 'stab' }; };
+  const SND = { sounds: () => PACKS_().map(p => p.n), sound: sndI, setSound: i => store.set('jsnd', Math.max(0, Math.min(PACKS_().length - 1, i | 0))), preview: () => { const s = snd(); MUS.preview(def(), s.v, s.c); } };
   const def = () => store.get('mus_groove', 'funk');
   const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
   let S = null;

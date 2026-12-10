@@ -59,7 +59,16 @@ const grid = (() => {
     { n: 'Amapiano', v: 'logd', a: 'bell', c: 'pad', d: ['k808', 'shaker', 'chh', 'clap', 'open', 'logd'] },
     { n: 'Dubstep', v: 'wob', a: 'reese', c: 'stab', d: ['k808', 'snap', 'chh', 'clap', 'open', 'tom'] },
     { n: '808 bass', v: 'b808', a: 'sub', c: 'stab', d: ['k808', 'clap', 'chh', 'snap', 'open', 'cow'] },
-    { n: 'Chip octaves', v: 'oct', a: 'tri', c: 'chipL', d: ['ck', 'ns', 'chh', 'clap', 'open', 'cow'] } ];
+    { n: 'Chip octaves', v: 'oct', a: 'tri', c: 'chipL', d: ['ck', 'ns', 'chh', 'clap', 'open', 'cow'] },
+    /* added Dec 2026, at the end so saved picks keep their sounds */
+    { n: 'Orchestra', v: 'strings', a: 'harp', c: 'strings', d: ['akick', 'asnare', 'shaker', 'clap', 'ride', 'tom'] },
+    { n: 'Harp', v: 'harp', a: 'harp', c: 'harp', d: ['tk', 'bigs', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Flute', v: 'flute', a: 'harp', c: 'pad', d: ['tk', 'bigs', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Brass', v: 'brass', a: 'brass', c: 'brass', d: ['akick', 'asnare', 'chh', 'clap', 'open', 'tom'] },
+    { n: 'Soul horns', v: 'brass', a: 'rhodes', c: 'brass', d: ['akick', 'asnare', 'tamb', 'clap', 'open', 'conga'] },
+    { n: 'Choir', v: 'choir', a: 'bell', c: 'choir', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] },
+    { n: 'Nylon guitar', v: 'nylon', a: 'nylon', c: 'nylon', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Vibes', v: 'bell', a: 'bell', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] } ];
   const ok = v => v && KIT[v];
 
   /* ---- the four keyboards, each with its own saved music ---- */
@@ -317,6 +326,7 @@ const grid = (() => {
         best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } }] };
   const SIMON = () => !EMB && G.gm === 1;
   g.sounds = () => SOUNDS.map(o => o.n);
+  g.packs = () => SOUNDS;   /* the full sound panel, shared with Loop Field and the Jam games */
   g.sound = () => sndI();
   g.setSound = i => setSnd(i);
   g.preview = () => { const s = cs(); MUS.preview(DEF, s.v, s.c); };
