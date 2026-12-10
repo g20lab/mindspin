@@ -9,6 +9,7 @@ pens.js
 bowl.js
 grid.js
 pad.js
+field.js
 maze.js
 toss.js
 darts.js
