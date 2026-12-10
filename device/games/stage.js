@@ -12,7 +12,7 @@
    can tune where its room sits (ROOM below) and later get its own shapes and skins.
    The game itself needs no changes: wheel.js routes touches on the panels here and draws the room over the game. */
 const STAGE = (() => {
-  const NO = new Set(['bowl', 'grid', 'pad']);   /* bowling has its own room; the Keyboard and the Drum Pad are instruments already */
+  const NO = new Set(['bowl', 'grid', 'pad', 'field']);   /* bowling has its own room; the Keyboard and the Drum Pad are instruments already */
   const has = g => !!g && !NO.has(g.id);
   const ON = { has: id => !NO.has(id) };
   /* where the room sits, as parts of the screen: top of the ceiling, ceiling to back wall, back wall's foot (the floor's far

@@ -69,7 +69,6 @@ const field = (() => {
     if (m === 3) { if (q && q !== f.q) { f.q = q; f.t = 0; sound(q); } return; }
     const lp = loopAt(p), key = lp || q; if (key === f.q) return; f.q = key; if (!key) return;
     if (lp) { toggle(lp); return; }   /* a loop circle: on or off */
-    if (m === 4) return;   /* Loops: only the circles play; nothing underneath */
     if (m !== 0 && st.tgt && st.tgt.q.id === q.id) return reach(q); note(q, m !== 0 && m !== 4); }
   function fup(id) { if (st && KBD()) return grid.embed.up(null, id); if (st) delete st.f[id]; }
   const g = { music: 'always', id: 'field', n: 'Loop Field', hue: '#3ef3ff', ic: 'gfield', line: 'The Neon Keyboard\'s squares over the whole screen. Trace a finger to play.',
@@ -83,8 +82,8 @@ const field = (() => {
         how: { touch: 'Trace to each lit square before its ring closes. Arriving right as it closes scores most; streaks multiply.', motion: 'Trace your finger to each lit square in time.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
       { n: 'Colours', tag: 'Fields of colour: each column a note, each row an instrument. Move to play, rest to repeat with the beat.',
         how: { touch: 'Move a finger across the colours to play. Top rows are tunes, then arpeggio, chords, bass and low bass. Rest your finger and it repeats in time.', motion: 'Play with your fingers across the colours.' }, best: { fmt: b => 'Most notes in one go: ' + b, better: (a, b) => a > b } },
-      { n: 'Loops', tag: 'A screen of loop circles: cross one to switch its loop on, cross it again to switch it off.',
-        how: { touch: 'Slide a finger across the circles: each one you cross switches its loop on or off.', motion: 'Slide your finger across the circles to switch loops on and off.' }, best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } }] };
+      { n: 'Loops', tag: 'Squares to play, with small loop circles where four squares meet: trace across the squares for notes, cross a circle to switch its loop on or off.',
+        how: { touch: 'Trace across the squares to play notes. Cross a small circle to switch its loop on; cross it again to switch it off.', motion: 'Trace across the squares; cross the small circles to switch loops.' }, best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } }] };
   /* the sounds: the Neon Keyboard's own on its squares, the packs below on Colours */
   g.sounds = () => KBD() ? grid.embed.sounds() : PACKS.map(o => o.n); g.sound = () => KBD() ? grid.embed.sound() : sndI(); g.setSound = i => KBD() ? grid.embed.setSound(i) : store.set('field_snd', cl(i | 0, 0, PACKS.length - 1));
   g.preview = () => { if (KBD()) return grid.embed.preview(); const s = pk(); MUS.preview(store.get('mus_groove', DEF), s.v, s.c); };
@@ -117,7 +116,7 @@ const field = (() => {
     if (m === 3) { cells.forEach(q => { c.save(); c.fillStyle = cellCol(q); c.globalAlpha = .62 + q.fl * .38 + bt * .05; rr(c, q.x + 2, q.y + 2, q.w - 4, q.h - 4, 14); c.fill();
         if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.shadowColor = cellCol(q); c.shadowBlur = 24; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } c.restore(); });
       for (const id in st.f) { const f = st.f[id]; c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, 70); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(f.p.x - 70, f.p.y - 70, 140, 140); c.restore(); } }
-    else if (m === 4) {[].forEach(q => {   /* Loops: no squares underneath, just the loop circles */ const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
+    else if (m === 4) {cells.forEach(q => { const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
         c.save(); c.globalCompositeOperation = 'lighter'; if (q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; } c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); rr(c, q.x + 4, q.y + 4, q.w - 8, q.h - 8, Math.min(q.w, q.h) * .18); c.fill(); c.shadowBlur = 0;
         c.globalAlpha = .55 + q.fl * .45; c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = 1.5; c.stroke();
         if (q.n % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.h * .3, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
