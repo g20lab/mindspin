@@ -202,7 +202,8 @@ const STAGE = (() => {
     else if (k.t === 'back') chord(SP[k.k % 6], KIT.pad ? 'pad' : cs.c);
     return spec; }
   const inPoly = (x, y, pts) => { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
-  const hit = p => { const K = S.own ? S.own.keys().concat(S.keys) : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i]; return null; };
+  const hit = p => { const K = S.own ? S.own.keys().concat(S.keys) : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i];
+    if (!(S.own && S.own.moving !== undefined)) return null; let best = null, bd = 22; for (const k of K) { if (k.still) continue; const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - (Math.min(...xs) + Math.max(...xs)) / 2, p.y - (Math.min(...ys) + Math.max(...ys)) / 2); if (d < bd) { bd = d; best = k; } } return best; };   /* small moving keys: the nearest one within reach */
   const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
@@ -212,7 +213,7 @@ const STAGE = (() => {
     if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held key: tapping it lets it go */
     if (S.own && S.own.onTap && S.own.onTap(k)) { S.ptr[id] = { none: true }; buzz(12); return true; }
     const sp = play(k, false); S.ptr[id] = { k: k.id, p0: p, at: p, moved: false, hold: sp ? performance.now() : 0, spec: sp }; buzz(6); return true; }
-  function move(p, id) { const P = S && S.ptr[id]; if (P && P.emb) return S.emb.move(p, id); if (!P || P.none) return; P.at = p; if (!P.moved && Math.hypot(p.x - P.p0.x, p.y - P.p0.y) < 16) return; P.moved = true; P.hold = 0;   /* a resting finger wobbles a little: that is a hold, not a slide */
+  function move(p, id) { const P = S && S.ptr[id]; if (P && P.emb) return S.emb.move(p, id); if (!P || P.none) return; P.at = p; if (!P.moved && Math.hypot(p.x - P.p0.x, p.y - P.p0.y) < (S.own && S.own.moving ? 6 : 16)) return; P.moved = true; P.hold = 0;   /* a resting finger wobbles a little: that is a hold, not a slide */
     const k = hit(p); if (k && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; buzz(3); } }
   function up(id) { if (S) { const P = S.ptr[id]; if (P && P.emb && S.emb) S.emb.up(null, id); delete S.ptr[id]; } }
   const owns = id => !!(S && S.ptr[id]);

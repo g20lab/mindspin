@@ -36,9 +36,10 @@ const race = (() => {
   /* what a key is, from its side, lane and place along the road */
   function laneKey(side, l, gi) { const pal = PAL[Math.floor(gi / 16) % 4], g10 = gi % 10, id = 'rk' + side + l + '_' + g10;   /* every ten rows the keys repeat */
     /* first lane: the controls (left: drums, bass, chords, tune, solo, steps, quick run; right: ten loops); then rolled chords; then notes, with a surprise loop or crescendo hidden here and there */
-    if (l === 0 && !side) { const c = g10 % 7; return c < 4 ? { t: 'floor', kind: 'part', i: c, col: PADC[c], id, j: g10 } : { t: 'floor', kind: 'fx', fx: { f: FXL[c - 4] }, col: FXCOL[FXL[c - 4]], id, j: g10 }; }
-    if (l === 0) { const f = FXR[g10]; return { t: 'floor', kind: 'fx', fx: { f }, col: FXCOL[f], id, j: g10 }; }
-    if (l === 1) return { t: 'floor', side, row: l, kind: 'roll', j: g10 + side * 3, col: pal[(g10 + side * 3) % 8], id };
+    if (l === 0) return { t: 'floor', side, row: l, kind: side ? 'hi' : 'low', j: g10, col: pal[(g10 + side * 3) % 8], id };   /* the car's rows: a run of notes, */
+    if (l === 1) return { t: 'floor', side, row: l, kind: 'roll', j: g10 + side * 3, col: pal[(g10 + side * 3 + 4) % 8], id };   /* then rolled chords */
+    const ci = (g10 * 7 + l * 3 + side * 5) % 9; if (ci === 0 || ci === 5) { const z = (g10 + l * 2) % (side ? FXR.length : 7);   /* the controls, scattered across the sides for your fingers */
+      if (side) { const f = FXR[z]; return { t: 'floor', kind: 'fx', fx: { f }, col: FXCOL[f], id, j: g10 }; } return z < 4 ? { t: 'floor', kind: 'part', i: z, col: PADC[z], id, j: g10 } : { t: 'floor', kind: 'fx', fx: { f: FXL[z - 4] }, col: FXCOL[FXL[z - 4]], id, j: g10 }; }
     const n = (l - 2) * 2 + g10; if (l > 2 && (n * 3 + side * 5 + l) % 11 === 4) { const f = EGG[(n + l + side) % EGG.length]; return { t: 'floor', kind: 'fx', fx: { f }, egg: true, col: FXCOL[f], id, j: g10 }; }   /* an Easter egg */
     return { t: 'floor', side, row: l, kind: l % 4 === 1 ? 'roll' : side ? (l > 7 ? 'bell' : 'hi') : (l > 7 ? 'arp' : 'low'), j: n, col: pal[(n + side * 3) % 8], id }; }
   /* drawing hundreds of keys cheaply: the plain ones in one pass per colour; only keys that are lit, flashing or big enough to
@@ -80,8 +81,8 @@ const race = (() => {
     setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points' + (nb ? ' · new best!' : ''), sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · ${st.cleared} screen${st.cleared === 1 ? '' : 's'} cleared${nb ? '' : ' · best ' + best.toLocaleString('en-US')}`, score: null }), 400); }
   /* the car plays what it drives over: the edge segments, then the keys beside the road */
   function carPlays() { const ax = Math.abs(st.px), side = st.px < 0 ? 0 : 1, gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3); let k = null;
-    for (let l = NL - 1; l >= 1; l--) if (ax >= laneX(l) && ax < laneX(l) + LW) { k = laneKey(side, l, gi); break; }
-    const edge = ax + .26 >= EDGE[0] && ax < laneX(0) + .1, D = store.get('mus_groove', 'funk');   /* skimming the white line: a harmonic loop plays while you ride it */
+    for (let l = 1; l >= 0; l--) if (ax >= laneX(l) - .05 && ax < laneX(l) + LW + .05) { k = laneKey(side, l, gi); break; }   /* the car plays the two rows beside the road */
+    const edge = ax + .2 >= EDGE[0] && ax < laneX(0), D = store.get('mus_groove', 'funk');   /* skimming the white line: a harmonic loop plays while you ride it */
     if (edge !== MUS.riffOn('redge')) MUS.riff('redge', D, { kind: 'n', v: KIT.bell ? 'bell' : 'arp', pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .4 });
     if (edge) { const e = 'rg' + side + '_' + (gi % 15); if (e !== st.lastE) { st.lastE = e; MUS.M.flash[e] = 1; buzz(3); } }
     if (k && (k.kind === 'part' || (k.kind === 'fx' && !k.egg))) k = null;
@@ -115,7 +116,7 @@ const race = (() => {
       if (!st.park && brake && st.sp < top * .06) { st.park = true; if (STAGE.active()) clearOpen(); } if (st.clr) st.clr.t += dt; }
     const off = Math.abs(st.px) > 1.05, target = st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
     st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
-    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6); if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : -1.6, st.jam ? 2.5 : 1.6);   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
     if (st.jam) { const n = MUS.running() - (MUS.riffOn('redge') ? 1 : 0), d = n - (st.run || 0); if (d > 0) st.on += d; else if (d < 0) st.off -= d; st.run = n; }   /* everything switched on or off, wherever */
     if (st.jam || st.cruise) { st.dist += dt * st.sp / D().top * 50; if (st.sp > 60) st.drive += dt; }   /* metres: top speed is about 180 km/h */
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
@@ -134,7 +135,8 @@ const race = (() => {
       }
     const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
-    const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; carSprite(c, W / 2, H * .92 + bounce, Math.min(W * .34, 150), '#ff3b3b', st.steer * 3);
+    const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? Math.max(44, ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 * .85) : Math.min(W * .34, 150);   /* Jam: as wide as a lane of the road, like the other cars */
+    carSprite(c, W / 2, H * .92 + bounce, cw, '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
     if (st.jam || st.cruise) { const b = FINB(); c.save(); c.fillStyle = 'rgba(12,10,24,.7)'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.stroke(); c.restore();   /* Finish, and the distance */
       txt(c, 'Finish', b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 15, w: 800, c: '#fff' });
