@@ -4,8 +4,9 @@ Kept so work can pick up where it left off. Newest at the top.
 
 ## Car Racing: Joyride (as of 10 Dec 2026)
 
-Done 10 Dec: the folded view's horizon sits right under the strip; the road's unlit tiles are plain (only the car's
-path plays); thumb targets ride down both edges of the road in uneven runs, tapped off for notes and points.
+Done 10 Dec: the folded view's horizon sits right under the strip; thumb targets ride down both edges of the road in
+uneven runs, tapped off for notes and points (a switch at the bottom right turns them off). The road's unlit tiles stay
+tappable sound effects (the founder likes them; keep them).
 
 4. **Fine-tune the hexagon keys beside the road** (they are small; their sounds sit well together, keep that).
 
