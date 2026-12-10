@@ -64,18 +64,18 @@ const grid = (() => {
 
   /* ---- the four keyboards, each with its own saved music ---- */
   const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'kag', n: 'Honeycomb', snd: 3 }, { id: 'cross', n: 'Crosses', snd: 1 }, { id: 'cube', n: 'Cubes', snd: 8 }, { id: 'floor', n: 'Floor', snd: 0 }];
-  const kbI = () => cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1);
+  const kbI = () => (EMB ? 2 : cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1));   /* set into another game, it is always the Hexagons */
   const saved = () => store.get('grid_kbs', null) || {};
   const sndI = () => { const sv = saved()[KB[kbI()].id]; return cl(sv && sv.snd != null ? sv.snd : KB[kbI()].snd, 0, SOUNDS.length - 1); };
   const cs = () => { const o = SOUNDS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab', d: o.d.map((x, i) => ok(x) ? x : (ok(DRUMV[i]) ? DRUMV[i] : DRUMF[i])) }; };
-  function save() { if (!st) return; const all = saved(); all[KB[kbI()].id] = Object.assign(MUS.snapshot(), { snd: sndI() }); try { store.set('grid_kbs', all); } catch (e) {} }
+  function save() { if (!st || EMB) return; const all = saved(); all[KB[kbI()].id] = Object.assign(MUS.snapshot(), { snd: sndI() }); try { store.set('grid_kbs', all); } catch (e) {} }
   function setSnd(i) { const all = saved(), id = KB[kbI()].id; all[id] = Object.assign(all[id] || MUS.snapshot(), { snd: cl(i | 0, 0, SOUNDS.length - 1) }); store.set('grid_kbs', all); }
   function openKb(i) { save(); store.set('grid_kb', cl(i, 0, KB.length - 1)); MUS.restore(saved()[KB[kbI()].id] || null, DEF); build(); bar(); buzz(10); }
   function clearKb() { const all = saved(); delete all[KB[kbI()].id]; store.set('grid_kbs', all); MUS.restore(null, DEF); MUS.setOn(true); build(); bar(); toast(KB[kbI()].n + ' is cleared', 1600); }
 
   const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
-  let st = null, cells = [], box = { x: 0, y: 0, w: 0, h: 0 }, tbar = { x: 0, y: 0, w: 0, h: 0 }, HIT = null;
-  function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = b ? Math.round(b.getBoundingClientRect().bottom) + 10 : 64;
+  let EMB = null, st = null, cells = [], box = { x: 0, y: 0, w: 0, h: 0 }, tbar = { x: 0, y: 0, w: 0, h: 0 }, HIT = null;
+  function lay() { if (EMB) { box = Object.assign({}, EMB.box); if (st) build(); return; } const b = G.el && G.el.querySelector('.gxbar'), top = b ? Math.round(b.getBoundingClientRect().bottom) + 10 : 64;
     box = { x: 8, y: top, w: G.W - 16, h: G.H - top - 76 }; if (st) build(); }
 
   /* ---- geometry: each key is a path, with its centre (cx, cy) and a size (r) for its symbol and sparks ---- */
@@ -249,7 +249,7 @@ const grid = (() => {
       return `<button data-kb="${i}" class="${i === kbI() ? 'on' : ''}" aria-label="${k.n}${has ? ', has music saved' : ''}"><svg viewBox="0 0 24 24">${KBIC[i]}</svg>${has ? '<i></i>' : ''}</button>`; }).join(''); }
 
   /* ---- playing ---- */
-  const oct = () => G.mode === 'motion' && st ? st.oct : 0;
+  const oct = () => G.mode === 'motion' && st && !EMB ? st.oct : 0;
   function spark(q, n = 10) { for (let k = 0; k < n; k++) { const a = rnd(0, TAU), v = rnd(70, 200); st.P.push({ x: q.cx, y: q.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .55, L: .55, col: q.col }); }
     st.rip.push({ x: q.cx, y: q.cy, t: 0, col: q.col }); if (st.rip.length > 8) st.rip.shift(); }
   const noteOct = q => Math.min(2, Math.floor(q.i / 5) - 1) + oct();   /* four octaves at most, however many keys */
@@ -315,7 +315,7 @@ const grid = (() => {
       { n: 'Simon Says', tag: 'Listen, then play it back; every round adds a note. Easy is classic Simon on four pads. Normal is real tunes on a wheel of eight notes. Hard adds the chords, so what you play back is a little arrangement.',
         how: { touch: 'Listen while the pads light up, then tap them back in the same order.', motion: 'Listen while the pads light up. Then point the phone at a pad to light it and swing to play it, or just tap.' },
         best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } }] };
-  const SIMON = () => G.gm === 1;
+  const SIMON = () => !EMB && G.gm === 1;
   g.sounds = () => SOUNDS.map(o => o.n);
   g.sound = () => sndI();
   g.setSound = i => setSnd(i);
@@ -327,7 +327,7 @@ const grid = (() => {
     MUS.ui(); bar(); if (G.mode === 'motion') recenter(); };
   g.stop = () => { if (sm) { clearInterval(sm.timer); sm = null; } save(); const el = G.el && G.el.querySelector('#gxkb'); if (el) el.hidden = true; };
   g.down = p => { if (SIMON()) { if (sm && sm.phase === 'play') { const q = padAt(p); if (q) smInput(q.step); } return; } if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
-    if (G.mode === 'motion') st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
+    if (G.mode === 'motion' && !EMB) st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
   g.move = p => { if (SIMON()) return; if (!st || !st.drag || (st.mix && st.mix.on)) return; const q = cellAt(p); if (q && q !== st.drag && slides(q) && slides(st.drag)) { st.drag = q; st.hold = null; play(q, true); } };
   g.up = () => { if (st) { st.drag = null; st.hold = null; st.mix = null; } };
   /* other fingers play too: each slides and holds on its own, so both thumbs and more can play at once */
@@ -382,9 +382,11 @@ const grid = (() => {
       else { const on = isOn(q), nm = (STYLES.find(x => x.id === store.get('mus_groove', DEF)) || STYLES[0]).n; c.fillText(nm, cx + 10, cy + .5); const ix = cx - c.measureText(nm).width / 2 - 6;
         if (on) { c.fillRect(ix - 6, cy - 6, 4, 12); c.fillRect(ix, cy - 6, 4, 12); } else { c.beginPath(); c.moveTo(ix - 6, cy - 7); c.lineTo(ix + 5, cy); c.lineTo(ix - 6, cy + 7); c.closePath(); c.fill(); } } } }
   g.draw = c => { if (SIMON()) { if (sm) smDraw(c); return; } if (!st) return; const W = G.W, H = G.H;
+    if (EMB) { c.save(); c.fillStyle = 'rgba(10,3,34,.78)'; rr(c, box.x - 6, box.y - 6, box.w + 12, box.h + 12, 18); c.fill(); c.restore(); } else {   /* set into another game: its own dark panel, not the whole screen */
     const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a0322'); bg.addColorStop(.6, '#22084a'); bg.addColorStop(1, '#3a0d5e'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.save(); c.globalAlpha = .18; c.strokeStyle = '#ff3df0'; c.lineWidth = 1; for (let x = -W; x <= W * 2; x += 34) { c.beginPath(); c.moveTo(W / 2 + (x - W / 2) * .2, H * .2); c.lineTo(x, H); c.stroke(); } c.restore();
     if (st.flash > .01) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = st.flash * .5; const fg = c.createRadialGradient(W / 2, box.y, 0, W / 2, box.y, H * .8); fg.addColorStop(0, '#fff6c0'); fg.addColorStop(1, 'rgba(255,61,240,0)'); c.fillStyle = fg; c.fillRect(0, 0, W, H); c.restore(); }
+    }
     let beat = 0; if (MUS.live() && typeof B !== 'undefined' && B.on && AC) { const d = 60 / B.bpm, ph = ((AC.currentTime - B.start) / d % 1 + 1) % 1; beat = Math.max(0, 1 - ph * 4); }
     const mixing = st.mix && st.mix.on;
     c.save(); c.beginPath(); c.rect(box.x - 1, box.y - 1, box.w + 2, box.h + 2); c.clip();
@@ -407,7 +409,7 @@ const grid = (() => {
     c.save(); c.beginPath(); c.rect(box.x - 2, box.y - 2, box.w + 4, box.h + 4); c.clip(); c.lineWidth = 3; c.lineJoin = 'round'; cells.forEach(q => { if (!q.outline) return; c.globalAlpha = .9; c.strokeStyle = q.ccol; c.shadowColor = q.ccol; c.shadowBlur = 8; c.stroke(q.outline); c.shadowBlur = 0; c.globalAlpha = .5; c.lineWidth = 2; c.beginPath(); c.arc(q.cx, q.cy, q.r * 1.05, 0, TAU); c.stroke(); c.lineWidth = 3; }); c.restore();
     if (st.tpMsg && st.tpMsg.t > 0) { c.save(); c.globalAlpha = Math.min(1, st.tpMsg.t * 2); c.font = '800 22px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(st.tpMsg.s).width + 36;
       c.fillStyle = 'rgba(10,3,34,.85)'; rr(c, W / 2 - tw / 2, box.y + 10, tw, 44, 22); c.fill(); c.fillStyle = '#fff'; c.fillText(st.tpMsg.s, W / 2, box.y + 32); c.restore(); }
-    if (G.mode === 'motion') { const y = H - 70; [-1, 0, 1].forEach(k => { c.fillStyle = k === st.oct ? '#ffe14d' : 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(W / 2 + k * 14, y, k === st.oct ? 4 : 3, 0, TAU); c.fill(); }); }
+    if (G.mode === 'motion' && !EMB) { const y = H - 70; [-1, 0, 1].forEach(k => { c.fillStyle = k === st.oct ? '#ffe14d' : 'rgba(255,255,255,.25)'; c.beginPath(); c.arc(W / 2 + k * 14, y, k === st.oct ? 4 : 3, 0, TAU); c.fill(); }); }
     if (mixing) { const v = vol(st.mix.sec), x = W - 34, y0 = box.y + 30, y1 = box.y + box.h - 30, fy = y1 - (y1 - y0) * v / 10;
       c.save(); c.fillStyle = 'rgba(10,3,34,.72)'; rr(c, x - 16, y0 - 24, 44, y1 - y0 + 52, 22); c.fill();
       c.fillStyle = 'rgba(255,255,255,.12)'; rr(c, x - 4, y0, 8, y1 - y0, 4); c.fill(); const gr = c.createLinearGradient(0, y1, 0, y0); gr.addColorStop(0, '#ff3df0'); gr.addColorStop(1, '#3ef3ff'); c.fillStyle = gr; rr(c, x - 4, fy, 8, y1 - fy, 4); c.fill();
@@ -417,6 +419,11 @@ const grid = (() => {
       c.fillStyle = 'rgba(10,3,34,.8)'; const lbl = SECN[st.mix.sec]; c.font = '800 16px Inter, system-ui, sans-serif'; const tw = c.measureText(lbl).width + 28; rr(c, W / 2 - tw / 2, box.y - 4, tw, 32, 16); c.fill();
       c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
+  /* the Hexagons keyboard set into another game (Car Racing's Jam): the same keys, controls, sounds and solos, in a box */
+  g.embed = { start: bx => { EMB = { box: bx }; st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build(); },
+    stop: () => { if (!EMB) return; EMB = null; st = null; cells = []; }, on: () => !!EMB, hit: p => !!(EMB && st && cellAt(p)),
+    down: (p, id) => g.down2(p, id), move: (p, id) => g.move2(p, id), up: (p, id) => g.up2(p, id), step: dt => g.step(dt), draw: c => g.draw(c),
+    sounds: () => g.sounds(), sound: () => g.sound(), setSound: i => g.setSound(i), preview: () => g.preview(), panelRows: () => g.panelRows() };
   g.test = { loud: (v, m = 64) => new Promise(res => { audioInit(); const an = AC.createAnalyser(); an.fftSize = 2048; const gn = AC.createGain(); gn.connect(an); DEST = gn; GM = 1; try { KIT[v](m); } catch (e) {} DEST = null; let pk = 0, sum = 0, n = 0; const buf = new Float32Array(2048);
       const iv = setInterval(() => { an.getFloatTimeDomainData(buf); let r = 0; for (const x of buf) { r += x * x; pk = Math.max(pk, Math.abs(x)); } r = Math.sqrt(r / buf.length); sum += r; n++; }, 20); setTimeout(() => { clearInterval(iv); res({ v, rms: +(sum / n).toFixed(4), pk: +pk.toFixed(3) }); }, 450); }),
     get sm() { return sm; }, smPads: () => sm ? pads().map(q => { const w = wheel(), am = (q.a0 + q.a1) / 2, rm = (q.r0 + q.r1) / 2; return { t: q.step.t, i: q.step.i, x: w.cx + Math.cos(am) * rm, y: w.cy + Math.sin(am) * rm }; }) : [], get st() { return st; }, vol, kb: () => kbI(), openKb, clearKb, saved, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]),

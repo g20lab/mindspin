@@ -42,9 +42,9 @@ const STAGE = (() => {
   let S = null;
   const enabled = g => has(g) && !KM() && !!store.get('jam_' + g.id, false);
   const active = () => !!(S && G.on && G.cur && S.gid === G.cur.id);
-  function start(g) { S = { gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; G.jamStage = SND; lay();
+  function start(g) { S = { gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
     if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
-  function stop() { if (S) { S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
+  function stop() { if (S) { if (S.emb) S.emb.stop(); S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
   /* ---------- the room's shape: a few quads, each cut into panels ---------- */
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const Q = (q, u, v) => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v);   /* a point inside a quad: q = [u0v0, u1v0, u1v1, u0v1] */
@@ -99,7 +99,9 @@ const STAGE = (() => {
     if (sub === 'prev' || sub === 'next') { const nx = STYLES[(i + (sub === 'next' ? 1 : STYLES.length - 1)) % STYLES.length]; MUS.setGroove(nx.id); toast(nx.n, 1200); }
     else if (sub === 'play') { const any = [0, 1, 2, 3].some(k => MUS.live() && MUS.layerOn(k)); if (any) [0, 1, 2, 3].forEach(k => { if (MUS.layerOn(k)) MUS.layer(k, cur); }); else { MUS.layer(0, cur); MUS.layer(1, cur); } }
     else { const ORDER = [3, 2, 1, 0, 4], at = ORDER.indexOf(store.get('tempo', 0) || 0), to = sub === 'tempo' ? 0 : ORDER[Math.max(0, Math.min(ORDER.length - 1, at + (sub === 'fast' ? 1 : -1)))]; MUS.setTempo(to); toast(TEMPO[to][0], 1000); } }
-  function layOwn() { if (S.own.kb) return layKb(); const d = 38, gp = 6, y0 = (G.hudY || 64) - 15, row2 = y0 + d + 8, n2 = FX.length - 3, x2 = (G.W - (n2 * d + (n2 - 1) * gp)) / 2; S.keys = [];
+  function layOwn() { if (S.own.bare) { S.keys = []; S.top = []; S.stripY = 0; S.bankB = 0; return; }   /* the game's own keys are the whole keyboard */
+    if (S.emb) { const y = (G.hudY || 64) - 8; S.keys = []; S.top = []; S.stripY = y; S.bankB = G.H * .475; S.emb.start({ x: 14, y, w: G.W - 28, h: S.bankB - y }); return; }   /* the real Hexagons keyboard across the top */
+    if (S.own.kb) return layKb(); const d = 38, gp = 6, y0 = (G.hudY || 64) - 15, row2 = y0 + d + 8, n2 = FX.length - 3, x2 = (G.W - (n2 * d + (n2 - 1) * gp)) / 2; S.keys = [];
     S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + gp), y: y0, w: d, h: d }))
       .concat(FX.slice(0, 3).map((q, k) => ({ fx: q, col: FXC[q.f], x: G.W - 8 - (3 - k) * (d + gp) + gp, y: y0, w: d, h: d })))
       .concat(FX.slice(3).map((q, k) => ({ fx: q, col: FXC[q.f], x: x2 + k * (d + gp), y: row2, w: d, h: d })));
@@ -181,15 +183,17 @@ const STAGE = (() => {
   const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
+    if (S.emb && S.emb.hit(p)) { S.emb.down(p, id); S.ptr[id] = { emb: true }; return true; }
     const tp = topHit(p); if (tp && tp.fx) { fxPlay(tp.fx); S.ptr[id] = { none: true }; buzz(9); return true; } if (tp && tp.i === 0 && S.own) { drumMenu(!(G.el.querySelector('#gxdp') || {}).classList?.contains('on')); S.ptr[id] = { none: true }; buzz(8); return true; } if (tp) { MUS.layer(tp.i, def()); MUS.M.flash['jl' + tp.i] = 1; JAM.press('jl' + tp.i); S.ptr[id] = { none: true }; buzz(8); return true; }
     const k = hit(p); if (!k) return false;
     if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held key: tapping it lets it go */
+    if (S.own && S.own.onTap && S.own.onTap(k)) { S.ptr[id] = { none: true }; buzz(12); return true; }
     const sp = play(k, false); S.ptr[id] = { k: k.id, p0: p, at: p, moved: false, hold: sp && (!(S.own && S.own.moving) || k.still) ? performance.now() : 0, spec: sp }; buzz(6); return true; }
-  function move(p, id) { const P = S && S.ptr[id]; if (!P || P.none) return; P.at = p; if (!P.moved && Math.hypot(p.x - P.p0.x, p.y - P.p0.y) < 16) return; P.moved = true; P.hold = 0;   /* a resting finger wobbles a little: that is a hold, not a slide */
+  function move(p, id) { const P = S && S.ptr[id]; if (P && P.emb) return S.emb.move(p, id); if (!P || P.none) return; P.at = p; if (!P.moved && Math.hypot(p.x - P.p0.x, p.y - P.p0.y) < 16) return; P.moved = true; P.hold = 0;   /* a resting finger wobbles a little: that is a hold, not a slide */
     const k = hit(p); if (k && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; buzz(3); } }
-  function up(id) { if (S) delete S.ptr[id]; }
+  function up(id) { if (S) { const P = S.ptr[id]; if (P && P.emb && S.emb) S.emb.up(null, id); delete S.ptr[id]; } }
   const owns = id => !!(S && S.ptr[id]);
-  function step(dt) { if (!active()) return; JAM.tick(dt); const now = performance.now();
+  function step(dt) { if (!active()) return; JAM.tick(dt); if (S.emb) S.emb.step(dt); const now = performance.now();
     /* keys that move (the road's): a finger resting on the ground plays each key that slides in under it */
     if (S.own && S.own.moving) for (const id in S.ptr) { const P = S.ptr[id]; if (P.none || !P.at || P.hold) continue; const k = hit(P.at); if (k && !k.still && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; } }
     for (const id in S.ptr) { const P = S.ptr[id]; if (P.hold && now - P.hold > 750) { P.hold = 0; if (MUS.riff('jlt' + P.k, def(), P.spec)) { S.latch[P.k] = P.spec; buzz(14); toast('Held: it keeps playing. Tap it to stop', 1400); } } } }
@@ -201,6 +205,7 @@ const STAGE = (() => {
     else { c.globalAlpha = .46 + fl * .4; c.fillStyle = fl > .05 || lit ? k.col : k.t === 'ceil' ? '#fff6e2' : '#e8dccb'; c.fill(); c.globalAlpha = 1; c.strokeStyle = shade(k.col, .8); c.lineWidth = k.t === 'gut' ? 1 : 2; c.stroke(); }
     if (fl > .05 || lit) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.max(fl * .5, lit ? .3 : 0); c.fillStyle = k.col; c.fill(); c.globalCompositeOperation = 'source-over'; }
     const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * (k.glow ? .2 : .24);
+    if ((k.kind === 'part' || k.kind === 'fx') && r < 3) { c.restore(); return; }
     if (k.kind === 'part' || k.kind === 'fx') { const ic = lit ? '#14101f' : k.col, sz = Math.max(6, r * 1.05); if (k.kind === 'fx') fxIcon(c, k.fx.f, mx, my, sz, ic); else topIcon(c, k.i, mx, my, sz * .95, ic); c.restore(); return; }
     if (k.kind === 'tp') { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = lit || k.sub === 'play' ? '#fff' : k.col; c.font = `800 ${k.sub === 'play' ? 13 : 16}px ${G.font}`; c.textAlign = 'center'; c.textBaseline = 'middle';
       const nm = (STYLES.find(q => q.id === def()) || STYLES[0]).n; c.fillText({ prev: '‹', next: '›', slow: '−', fast: '+', tempo: (TEMPO[store.get('tempo', 0) || 0] || TEMPO[0])[0], play: nm }[k.sub], mx, my + 1); c.restore(); return; }
@@ -216,7 +221,7 @@ const STAGE = (() => {
     else if (i === 2) { [-1, 0, 1].forEach(k => { c.beginPath(); c.ellipse(cx - k * s * .25, cy - k * s * .6, s * .38, s * .28, -.3, 0, TAU); c.fill(); }); }   /* a chord */
     else { c.ellipse(cx - s * .35, cy + s * .55, s * .42, s * .32, -.3, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + s * .05, cy + s * .5); c.lineTo(cx + s * .05, cy - s); c.quadraticCurveTo(cx + s * .4, cy - s * .5, cx + s * .8, cy - s * .55); c.stroke(); }   /* the tune */
     c.restore(); }
-  function drawTop(c) { const W = G.W; if (S.own.kb) { c.save(); c.fillStyle = 'rgba(12,10,24,.35)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 4); c.restore(); S.keys.forEach(k => panel(c, k)); return; } c.save(); c.fillStyle = 'rgba(12,10,24,.55)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 10); c.restore();
+  function drawTop(c) { const W = G.W; if (S.own.bare) return; if (S.emb) return S.emb.draw(c); if (S.own.kb) { c.save(); c.fillStyle = 'rgba(12,10,24,.35)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 4); c.restore(); S.keys.forEach(k => panel(c, k)); return; } c.save(); c.fillStyle = 'rgba(12,10,24,.55)'; c.fillRect(0, S.stripY - 4, W, S.bankB - S.stripY + 10); c.restore();
     S.top.forEach(t => { const on = t.fx ? fxOn(t.fx) : (t.i === 0 && drumI >= 0) || (MUS.live() && MUS.layerOn(t.i)), fl = MUS.flash(t.fx ? 'jfx' + t.fx.f : 'jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 14; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); if (fl > .02) { c.globalAlpha = fl * .5; c.fillStyle = t.col; c.fill(); c.globalAlpha = 1; }
       if (t.fx) fxIcon(c, t.fx.f, t.x + t.w / 2, t.y + t.h / 2, 8.5, on ? '#14101f' : t.col); else topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); }); }

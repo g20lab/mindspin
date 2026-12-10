@@ -8,13 +8,14 @@ function mkRoad() {
   /* th: { sky: [top, bottom], grass: [a, b], road: [a, b], rumble: [a, b], lane, hills } */
   R.render = (c, W, H, pos, px, th) => {
     const N = R.segs.length, i0 = Math.floor(pos / R.L), pct = (pos % R.L) / R.L, camY = R.camH + R.hAt(pos), camX = px * R.rw;
-    let gr = c.createLinearGradient(0, 0, 0, H * .62); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-    if (th.hills) { c.fillStyle = th.hills; const sh = R.seg(pos).c * 0; c.beginPath(); c.moveTo(0, H * .5); for (let x = 0; x <= W; x += 12) c.lineTo(x, H * .5 - 30 - Math.sin((x + pos * .002) * .015) * 18 - Math.sin(x * .041) * 9 + sh); c.lineTo(W, H); c.lineTo(0, H); c.fill(); }
+    const HZ = H * (th.hz || .5);   /* where the horizon sits (half way down unless a game raises it) */
+    let gr = c.createLinearGradient(0, 0, 0, HZ * 1.24); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    if (th.hills) { c.fillStyle = th.hills; const sh = R.seg(pos).c * 0; c.beginPath(); c.moveTo(0, HZ); for (let x = 0; x <= W; x += 12) c.lineTo(x, HZ - 30 - Math.sin((x + pos * .002) * .015) * 18 - Math.sin(x * .041) * 9 + sh); c.lineTo(W, H); c.lineTo(0, H); c.fill(); }
     let x = 0, dx = -R.segs[i0 % N].c * pct, maxy = H; const ldy = R.segs[N - 1].y2 - R.segs[0].y1;   /* a looping course that drops overall (downhill) keeps dropping past the seam */
     for (let n = 0; n < R.draw; n++) {
       const s = R.segs[(i0 + n) % N], yo = (Math.floor((i0 + n) / N) - Math.floor(i0 / N)) * ldy, z1 = Math.max(1, (n - pct) * R.L), z2 = (n + 1 - pct) * R.L, s1 = R.depth / z1, s2 = R.depth / z2;
-      const X1 = W / 2 + s1 * (x - camX) * W / 2, Y1 = H / 2 - s1 * (s.y1 + yo - camY) * H / 2, W1 = s1 * R.rw * W / 2;
-      const X2 = W / 2 + s2 * (x + dx - camX) * W / 2, Y2 = H / 2 - s2 * (s.y2 + yo - camY) * H / 2, W2 = s2 * R.rw * W / 2;
+      const X1 = W / 2 + s1 * (x - camX) * W / 2, Y1 = HZ - s1 * (s.y1 + yo - camY) * H / 2, W1 = s1 * R.rw * W / 2;
+      const X2 = W / 2 + s2 * (x + dx - camX) * W / 2, Y2 = HZ - s2 * (s.y2 + yo - camY) * H / 2, W2 = s2 * R.rw * W / 2;
       s.p = { X1, Y1, W1, s: s1, n, clip: maxy }; x += dx; dx += s.c;
       if (Y2 >= maxy || Y2 >= Y1) { s.p.hid = true; continue; }
       const alt = Math.floor((i0 + n) / 3) % 2, quad = (col, a1, b1, a2, b2) => { c.fillStyle = col; c.beginPath(); c.moveTo(a1, Y1); c.lineTo(b1, Y1); c.lineTo(b2, Y2); c.lineTo(a2, Y2); c.fill(); };
