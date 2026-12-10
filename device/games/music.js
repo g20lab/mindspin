@@ -35,7 +35,7 @@ const MUS = (() => {
   /* the groove starts with every part silent, so the first switch brings in just that part */
   function begin(def) { if (B.on && M.mine) return; audioInit(); setTimeout(beatVol, 80); setTimeout(beatVol, 400);   /* the mixer's beat level, once the groove has its channel */ if (B.on) try { beatStop(); } catch (e) {}
     LAY.forEach(k => { BMUTE[k] = true; }); const id = store.get('mus_groove', def || 'synthwave'), i = STYLES.findIndex(s => s.id === id); beatPick(i >= 0 ? i : 0); M.mine = true; ui(); }
-  const always = () => typeof G !== 'undefined' && G.cur && G.cur.music === 'always';   /* a music game: nothing to discover */
+  const always = () => typeof G !== 'undefined' && G.cur && (G.cur.music === 'always' || !!G.jamStage);   /* a music game: nothing to discover */
   function discover() { if (M.found || always()) return false; M.found = true; M.on = true; store.set('mus_found', true); store.set('mus_on', true); ui(true);
     if (!KM()) toast('You found the music. The ♪ switch at the top turns it on or off.', 2800); return true; }
   /* a layer switch: returns whether that part is now playing */
@@ -166,8 +166,8 @@ const MUS = (() => {
   function setTempo(i) { S.tfx = 0; store.set('tempox', 0); S.tempo = i; store.set('tempo', i); if (B.on) { const t = now_(), beats = (t - B.start) / (60 / B.bpm), bpm = GS().bpm * tf(); B.bpm = bpm; B.start = t - beats * 60 / bpm; } ui(); }
   /* the music switch in the game's top bar: hidden until the instrument is found */
   function ui(sparkle) { const el = typeof G !== 'undefined' && G.el, b = el && el.querySelector('#gxmu'); if (!b) return;
-    const has = !!(G.cur && G.cur.music);   /* only games with a hidden instrument show the music buttons */
-    const fd = M.found || G.cur.music === 'always'; b.hidden = !fd || !has; b.classList.toggle('on', fd && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
+    const has = !!(G.cur && (G.cur.music || G.jamStage));   /* a game in Jam mode has the music buttons too */   /* only games with a hidden instrument show the music buttons */
+    const fd = M.found || G.cur.music === 'always' || !!G.jamStage; b.hidden = !fd || !has; b.classList.toggle('on', fd && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
     const on = fd && M.on && has, gb = el.querySelector('#gxgr'), lb = el.querySelector('#gxlp'); el.classList.toggle('musf', fd && has);
     if (gb) gb.hidden = !on; if (lb) { lb.hidden = !on; ['armed', 'rec', 'play', 'dub'].forEach(k => lb.classList.toggle(k, LP.st === k)); lb.setAttribute('aria-label', { empty: 'Loop pedal: tap to record', armed: 'Loop pedal: waiting for your first sound', rec: 'Recording: tap to loop it', play: 'Loop playing: tap to record on top, hold to clear', dub: 'Recording on top: tap to stop recording' }[LP.st]); }
     if (sparkle) { b.classList.remove('spark'); void b.offsetWidth; b.classList.add('spark'); }
@@ -177,14 +177,14 @@ const MUS = (() => {
       sh.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.spd) { setSpeed(+e.target.value / 100); const b = e.target.parentNode.querySelector('b'); if (b) b.textContent = Math.round(GS().bpm * tf()); sh.querySelectorAll('[data-gt]').forEach(x => x.classList.remove('on')); return; }
         const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
       sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
-        if (sd) { G.cur.setSound(+sd.dataset.gsd); if (G.cur.preview) G.cur.preview(); return sheet(); }   /* picking a sound plays a taste of it straight away, right here in the panel */
+        if (sd) { const so = G.jamStage || G.cur; so.setSound(+sd.dataset.gsd); if (so.preview) so.preview(); return sheet(); }   /* picking a sound plays a taste of it straight away, right here in the panel */
         const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); G.cur.panelRows()[ri].set(i); return sheet(); }
         if (e.target.closest('[data-mixr]')) { MIXK.forEach(([k]) => setVol(k, 5)); return sheet(); }
         if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; beatVol(); }   /* picking a beat always brings in its drums and bass, so it is a beat, even if they were switched off */
         else if (t) setTempo(+t.dataset.gt); else if (x || e.target === sh) { M.sheet = false; sh.classList.remove('on'); } }); }
     const cur = store.get('mus_groove', 'synthwave');
     const extra = G.cur && G.cur.panelRows ? G.cur.panelRows().map((r, ri) => `<h4 class="gxmss">${esc(r.title)}</h4><div class="gxmst">${r.items.map((n, i) => `<button data-gex="${ri}:${i}" class="${i === r.sel ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`).join('') : '';
-    const snd = G.cur && G.cur.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${G.cur.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === G.cur.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
+    const so = G.jamStage || G.cur, snd = so && so.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${so.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === so.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
     const mix = `<h4 class="gxmss">Mix <button class="gxmixr" data-mixr="1">Reset</button></h4><div class="gxmix">${MIXK.map(([k, n]) => `<label class="${k === 'all' ? 'all' : ''}"><span>${n}</span><input type="range" min="0" max="10" step="1" value="${VOL[k]}" data-mix="${k}" aria-label="${n} volume"><b>${VOL[k]}</b></label>`).join('')}</div>`;
     sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${mix}${snd}${extra}<h4 class="gxmss">Beat</h4>
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${!S.tfx && (S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>

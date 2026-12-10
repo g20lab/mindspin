@@ -83,7 +83,7 @@ function chip() { const m = G.el.querySelector('#gxm'); m.classList.toggle('mo',
 const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 /* games with a Jam mode get a Play | Jam switch on their start screen */
-const jamRow = g => STAGE.ON.has(g.id) && !KM() ? `<div class="gxdiff gxmode" role="group" aria-label="Jam"><button data-jam="0" class="${store.get('jam_' + g.id, false) ? '' : 'on'}">Play</button><button data-jam="1" class="${store.get('jam_' + g.id, false) ? 'on' : ''}">Jam</button></div>` : '';
+const jamRow = g => STAGE.has(g) && !KM() ? `<div class="gxdiff gxmode" role="group" aria-label="Jam"><button data-jam="0" class="${store.get('jam_' + g.id, false) ? '' : 'on'}">Play</button><button data-jam="1" class="${store.get('jam_' + g.id, false) ? 'on' : ''}">Jam</button></div>` : '';
 const modeRow = g => g.modes ? `<div class="gxdiff gxmode" role="group" aria-label="Mode">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
 /* for games that come in worlds: the worlds as buttons along the bottom of the game, usable between throws */
 function worldBar() { let w = G.el.querySelector('#gxwd'); if (!w) { w = document.createElement('div'); w.id = 'gxwd'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'World'); G.el.appendChild(w);

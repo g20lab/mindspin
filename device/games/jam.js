@@ -33,15 +33,15 @@ const JAM = (() => {
     if (J.cfg.clear) J.cfg.clear();
     G.end({ head: fmt(final) + ' jam points', sub: won ? `All off with ${Math.ceil(w.left)} s to spare · ×${w.x} bonus` : `Time ran out · ${total()} still playing · no bonus`, score: final }); }
   /* the strip: score, how many things are playing (and in how many skins), and the Wrap up button or the clock */
-  function draw(c, y) { if (!J) return; const W = G.W, x0 = 8, w = W - 16, h = 38, n = total(), sk = skinsLive(); J.ui = [];
+  function draw(c, y, o) { if (!J) return; o = o || {}; const W = G.W, x0 = o.x0 || 8, w = o.w || W - 16, h = 38, n = total(), sk = skinsLive(); J.ui = [];
     c.save(); c.fillStyle = 'rgba(12,10,24,.72)'; rr(c, x0, y, w, h, h / 2); c.fill(); c.strokeStyle = J.wrap ? '#ff5d73' : 'rgba(255,225,77,.6)'; c.lineWidth = 1.5; c.stroke();
     c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#ffe14d'; c.font = `800 ${16 + J.flash * 3}px ${G.font}`; c.fillText(fmt(J.score), x0 + 16, y + h / 2 + 1);
-    c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `700 12px ${G.font}`; c.fillText(`${n} playing${sk > 1 ? ` · ${sk} skins ×${mult()}` : ''}`, x0 + 16 + Math.max(60, c.measureText(fmt(J.score)).width * 1.4 + 8), y + h / 2 + 1);
-    const bw = 104, bx = x0 + w - bw - 4, by = y + 4, bh = h - 8;
+    if (w > 250) { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `700 12px ${G.font}`; c.fillText(`${n} playing${sk > 1 ? ` · ${sk} skins ×${mult()}` : ''}`, x0 + 16 + Math.max(60, c.measureText(fmt(J.score)).width * 1.4 + 8), y + h / 2 + 1); }
+    const bw = w > 250 ? 104 : 92, bx = x0 + w - bw - 4, by = y + 4, bh = h - 8;
     if (J.wrap) { const s = Math.max(0, Math.ceil(J.wrap.left)); c.fillStyle = s < 15 ? '#ff5d73' : '#ffffff'; c.font = `800 16px ${G.font}`; c.textAlign = 'right'; c.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, x0 + w - 16, y + h / 2 + 1); }
     else { c.fillStyle = '#ffe14d'; rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.fillStyle = '#1b1238'; c.font = `800 13px ${G.font}`; c.textAlign = 'center'; c.fillText('Wrap up', bx + bw / 2, by + bh / 2 + 1); J.ui.push({ k: 'wrap', x: bx, y: by, w: bw, h: bh }); }
     c.restore();
-    if (J.pick) { const py = y + h + 8, pw = (w - 30) / 4; LIM.forEach(([min, x], i) => { const bx2 = x0 + 6 + i * (pw + 6); c.fillStyle = '#2a1f55'; rr(c, bx2, py, pw, 52, 12); c.fill(); c.strokeStyle = '#ffe14d'; c.lineWidth = 1.5; c.stroke();
+    if (J.pick) { const py = y + h + 8, pw = (W - 16 - 30) / 4; LIM.forEach(([min, x], i) => { const bx2 = 8 + 6 + i * (pw + 6); c.fillStyle = '#2a1f55'; rr(c, bx2, py, pw, 52, 12); c.fill(); c.strokeStyle = '#ffe14d'; c.lineWidth = 1.5; c.stroke();
       c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 15px ${G.font}`; c.fillText(`${min} min`, bx2 + pw / 2, py + 19); c.fillStyle = '#ffe14d'; c.font = `700 12px ${G.font}`; c.fillText(`×${x} bonus`, bx2 + pw / 2, py + 37); J.ui.push({ k: 'lim', i, x: bx2, y: py, w: pw, h: 52 }); }); } }
   function touch(p) { if (!J) return false; const u = J.ui.find(q => p.x >= q.x && p.x <= q.x + q.w && p.y >= q.y && p.y <= q.y + q.h); if (!u) { if (J.pick) { J.pick = false; return true; } return false; }
     if (u.k === 'wrap') { if (total() === 0) { toast('Play something first: there is nothing to switch off', 2000); return true; } J.pick = !J.pick; buzz(8); return true; }
