@@ -40,7 +40,7 @@ const STAGE = (() => {
   let S = null;
   const enabled = g => has(g) && !KM() && (!!store.get('jam_' + g.id, false) || !!(g.jamAlways && g.jamAlways()));   /* a mode can bring the stage with it (Car Racing's Joyride) */
   const active = () => !!(S && G.on && G.cur && S.gid === G.cur.id);
-  function start(g) { S = { gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
+  function start(g) { S = { rep: {}, gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
     if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
   function stop() { if (S) { if (S.emb) S.emb.stop(); S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
   /* ---------- the room's shape: a few quads, each cut into panels ---------- */
@@ -159,8 +159,11 @@ const STAGE = (() => {
     if (k.kind === 'fold' || k.kind === 'unfold') { store.set('dash_fold', k.kind === 'fold'); lay(); buzz(10); return; }
     if (k.kind === 'gpart') { toggled(MUS.layer(k.i, D)); MUS.M.flash['jl' + k.i] = 1; buzz(8); return; }
     if (k.kind === 'loopc' || (k.kind === 'side' && GROOVE[k.fx.f])) { const was = fxOn(k.fx); fxPlay(k.fx); toggled(fxOn(k.fx), was); buzz(10); return; }
-    if (k.kind === 'stairs') { const sh = RISE[k.j % RISE.length]; MUS.rise(k.j % 5, k.j >= 5 ? 1 : 0, cs.v, sh, D, k.id); buzz(6); return; }
-    if (k.kind === 'chordk') { MUS.chord(k.j % 6, D, k.j >= 6 ? cs.a : cs.c, k.id, k.j >= 6); buzz(6); return; }
+    /* steps and chords: press again quickly and each press climbs a step higher (a crescendo); hold one and it keeps going as a loop of two notes, it and the next one up */
+    if (k.kind === 'stairs' || k.kind === 'chordk') { const now = performance.now(), r = S.rep[k.id] || { t: 0, n: 0 }; r.n = now - r.t < 600 ? r.n + 1 : 0; r.t = now; S.rep[k.id] = r;
+      const d = (k.j + r.n) % 10, o = (k.j >= 5 ? 1 : 0) + Math.floor((k.j % 5 + r.n) / 5);
+      if (k.kind === 'stairs') { const sh = RISE[k.j % RISE.length]; MUS.rise(d % 5, Math.min(2, o), cs.v, sh, D, k.id); buzz(6); return { kind: 'n', v: cs.v, pat: `${d % 10}.${(d + 1) % 10}.`.repeat(4), oct: Math.min(1, o), gain: .45 }; }
+      MUS.chord((k.j + r.n) % 6, D, k.j >= 6 ? cs.a : cs.c, k.id, k.j >= 6); buzz(6); return { kind: 'c', v: k.j >= 6 ? cs.a : cs.c, deg: (k.j + r.n) % 6, pat: 'x...x...x...x...', gain: .42 }; }
     if (k.kind === 'sprog') { const was = BMOD.prog; BMOD.prog = BMOD.prog === k.prog ? null : k.prog; if (!MUS.live()) MUS.layer(2, D); toggled(!!BMOD.prog, !!was); MUS.ui(); buzz(10); return; }
     if (k.kind === 'btn' || k.kind === 'side') { fxPlay(k.fx); buzz(8); } }
   function dashDrag() {}
@@ -213,7 +216,7 @@ const STAGE = (() => {
       else if (k.kind === 'btn') { c.save(); const g2 = c.createRadialGradient(k.cx - 3, k.cy - 4, 1, k.cx, k.cy, k.r + 3); g2.addColorStop(0, '#e9edf2'); g2.addColorStop(1, '#5c626d'); c.fillStyle = g2; c.beginPath(); c.arc(k.cx, k.cy, k.r + 3, 0, TAU); c.fill();
         c.fillStyle = '#16181e'; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.restore(); fxIcon(c, k.fx.f, k.cx, k.cy, k.r * .55, fl > .05 ? '#fff' : k.col); }
       else if (k.kind === 'loopc') { const on = fxOn(k.fx); c.save(); c.shadowColor = k.col; c.shadowBlur = on ? 12 : fl * 12; c.fillStyle = on ? k.col : '#101218'; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.shadowBlur = 0; c.strokeStyle = k.col; c.lineWidth = 1.8; c.stroke(); c.restore(); loopMark(c, k.cx, k.cy, k.r * .62, on ? '#14101f' : k.col); }
-      else if (k.kind === 'stairs' || k.kind === 'chordk') { c.save(); c.fillStyle = fl > .05 ? k.col : '#101218'; c.globalAlpha = fl > .05 ? .45 + fl * .5 : 1; rr(c, k.cx - k.s / 2, k.cy - k.s / 2, k.s, k.s, 6); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 1.5; c.stroke(); c.restore();
+      else if (k.kind === 'stairs' || k.kind === 'chordk') { const held = !!S.latch[k.id]; c.save(); c.fillStyle = fl > .05 || held ? k.col : '#101218'; c.globalAlpha = held ? .7 + .2 * Math.sin(G.t * 6 + k.j) : fl > .05 ? .45 + fl * .5 : 1; rr(c, k.cx - k.s / 2, k.cy - k.s / 2, k.s, k.s, 6); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 1.5; c.stroke(); c.restore();
         (k.kind === 'stairs' ? stairMark : chordMark)(c, k.cx, k.cy, k.s, fl > .3 ? '#fff' : k.col); }
       else if (k.kind === 'side' || k.kind === 'sprog') { const on = k.kind === 'sprog' ? BMOD.prog === k.prog : !!GROOVE[k.fx.f] && fxOn(k.fx); c.save(); c.fillStyle = on ? k.col : 'rgba(16,18,24,.85)'; c.shadowColor = k.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, k.cx - k.w / 2, k.cy - k.h / 2, k.w, k.h, 10); c.fill(); c.shadowBlur = 0; c.strokeStyle = k.col; c.lineWidth = 1.8; c.stroke(); c.restore();
         const ic = on ? '#14101f' : k.col; if (k.kind === 'sprog') chordMark(c, k.cx, k.cy, k.h * .8, ic); else if (GROOVE[k.fx.f]) loopMark(c, k.cx, k.cy, Math.min(k.w, k.h) * .34, ic); else fxIcon(c, k.fx.f, k.cx, k.cy, k.h * .22, ic); } }); }
@@ -323,7 +326,9 @@ const STAGE = (() => {
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
     if (S.emb && S.emb.hit(p)) { S.emb.down(p, id); S.ptr[id] = { emb: true }; return true; }
-    if (S.own && S.own.dash) { const dk = S.keys.find(k => k.pts.length && inPoly(p.x, p.y, k.pts)); if (dk) { dashPress(dk, p); S.ptr[id] = { none: true }; return true; } }
+    if (S.own && S.own.dash) { const dk = S.keys.find(k => k.pts.length && inPoly(p.x, p.y, k.pts)); if (dk) {
+      if (S.latch[dk.id]) { MUS.riff('jlt' + dk.id, def(), S.latch[dk.id]); delete S.latch[dk.id]; toggled(false); S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held step or chord: tap it to let go */
+      const sp = dashPress(dk, p); S.ptr[id] = sp ? { k: dk.id, p0: p, at: p, moved: false, hold: performance.now(), spec: sp, dash: true } : { none: true }; return true; } }
     const tp = topHit(p); if (tp && tp.fx) { fxPlay(tp.fx); S.ptr[id] = { none: true }; buzz(9); return true; } if (tp && tp.i === 0 && S.own) { drumMenu(!(G.el.querySelector('#gxdp') || {}).classList?.contains('on')); S.ptr[id] = { none: true }; buzz(8); return true; } if (tp) { MUS.layer(tp.i, def()); MUS.M.flash['jl' + tp.i] = 1; JAM.press('jl' + tp.i); S.ptr[id] = { none: true }; buzz(8); return true; }
     const k = hit(p); if (!k) return false;
     if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held key: tapping it lets it go */
@@ -336,7 +341,7 @@ const STAGE = (() => {
   function step(dt) { if (!active()) return; JAM.tick(dt); if (S.emb) S.emb.step(dt); const now = performance.now();
     /* keys that move (the road's): a finger resting on the ground plays each key that slides in under it */
     if (S.own && S.own.moving) for (const id in S.ptr) { const P = S.ptr[id]; if (P.none || !P.at || P.hold) continue; const k = hit(P.at); if (k && !k.still && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; } }
-    for (const id in S.ptr) { const P = S.ptr[id]; if (P.hold && now - P.hold > (S.own && S.own.moving ? 450 : 750)) { P.hold = 0; if (MUS.riff('jlt' + P.k, def(), P.spec)) { S.latch[P.k] = P.spec; buzz(14); toggled(true); if (!store.get('jam_holdtip')) { store.set('jam_holdtip', 1); toast('Held: it keeps playing. Tap it again to stop', 1600); } } } } }
+    for (const id in S.ptr) { const P = S.ptr[id]; if (P.hold && now - P.hold > (S.own && S.own.moving && !P.dash ? 450 : 750)) { P.hold = 0; if (MUS.riff('jlt' + P.k, def(), P.spec)) { S.latch[P.k] = P.spec; buzz(14); toggled(true); if (!store.get('jam_holdtip')) { store.set('jam_holdtip', 1); toast('Held: it keeps playing. Tap it again to stop', 1600); } } } } }
   /* ---------- drawing: dim room surfaces, then Pro Lanes panels (pale until played, lit in their colour) ---------- */
   const poly = (c, pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
   const shade = (h, f) => { const n = parseInt(h.slice(1), 16), r = (n >> 16) * f, g2 = ((n >> 8) & 255) * f, b = (n & 255) * f; return `rgb(${r | 0},${g2 | 0},${b | 0})`; };
