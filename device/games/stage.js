@@ -168,6 +168,14 @@ const STAGE = (() => {
   const loopMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.6, s * .2); c.lineCap = 'round'; c.beginPath(); c.arc(x, y, s * .75, -Math.PI * .1, Math.PI * 1.6); c.stroke(); c.beginPath(); c.moveTo(x + s * .75, y - s * .45); c.lineTo(x + s * .8, y + s * .1); c.lineTo(x + s * .3, y - s * .05); c.stroke(); c.restore(); };   /* the loop sign, as on the Keyboard */
   const stairMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.5, s * .1); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - s * .4, y + s * .25); c.lineTo(x - s * .13, y + s * .25); c.lineTo(x - s * .13, y); c.lineTo(x + s * .13, y); c.lineTo(x + s * .13, y - s * .25); c.lineTo(x + s * .4, y - s * .25); c.stroke(); c.restore(); };
   const chordMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.5, s * .09); c.lineCap = 'round'; c.beginPath(); [-1, 0, 1].forEach(d => { c.moveTo(x - s * .32, y + d * s * .17); c.lineTo(x + s * .32, y + d * s * .17); }); c.stroke(); c.restore(); };
+  function dialScore(c, bt, sco, ks) { gauge(c, bt, null, 0, false); const fill = sco.mult >= 3 ? 16 : sco.streak % 16, live = MUS.live(), ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 1;
+    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i / 16 * TAU, x = bt.cx + Math.cos(a) * bt.r * .74, y = bt.cy + Math.sin(a) * bt.r * .74, on = i < fill, col = sco.mult >= 3 ? '#ff3df0' : sco.mult === 2 ? '#ffe14d' : '#7dffb0';   /* the streak: lights filling the ring */
+      c.save(); c.fillStyle = on ? col : 'rgba(255,255,255,.12)'; if (on) { c.shadowColor = col; c.shadowBlur = 8; } c.beginPath(); c.arc(x, y, bt.r * .055, 0, TAU); c.fill(); c.restore(); }
+    if (live) { c.save(); c.globalAlpha = .15 + (1 - ph) * .25; c.fillStyle = '#ff3df0'; c.beginPath(); c.arc(bt.cx, bt.cy, bt.r * .55, 0, TAU); c.fill(); c.restore(); }   /* the beat, pulsing behind the number */
+    txt(c, sco.score.toLocaleString('en-US'), bt.cx, bt.cy - bt.r * .02, { s: Math.round(bt.r * (sco.score > 9999 ? .26 : .32)), w: 900, c: '#fff' });
+    txt(c, sco.mult > 1 ? '×' + sco.mult : 'points', bt.cx, bt.cy + bt.r * .3, { s: 10, w: 800, c: sco.mult > 1 ? '#ffe14d' : 'rgba(255,255,255,.6)' });
+    if (sco.left != null) { const t = Math.ceil(sco.left); txt(c, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, bt.cx, bt.cy + bt.r * .55, { s: 11, w: 800, c: t <= 10 ? '#ff5d73' : '#fff' }); }
+    drawRest(c, ks); }
   function drawDash(c) { const W = G.W, top = S.dashTop, bot = S.bankB, ks = S.keys, sp = ks[0], bt = ks[1];
     /* the dash itself: a wide moulded panel with a hood over each big dial */
     c.save(); const pg = c.createLinearGradient(0, top, 0, bot); pg.addColorStop(0, '#2a2d36'); pg.addColorStop(.25, '#17191f'); pg.addColorStop(1, '#0b0c10'); c.fillStyle = pg;
@@ -179,12 +187,14 @@ const STAGE = (() => {
     txt(c, String(Math.round(car.kmh)), sp.cx, sp.cy + sp.r * .36, { s: Math.round(sp.r * .28), w: 800, c: '#fff' }); txt(c, 'km/h', sp.cx, sp.cy + sp.r * .58, { s: 8, w: 700, c: 'rgba(255,255,255,.6)' });
     c.save(); c.fillStyle = '#0a0b0e'; rr(c, sp.cx - sp.r * .42, sp.cy + sp.r * .68, sp.r * .84, sp.r * .24, 3); c.fill(); c.restore(); txt(c, (car.m / 1000).toFixed(2) + ' km', sp.cx, sp.cy + sp.r * .8, { s: 9, w: 800, c: '#7dffb0' });
     /* the beat lights: a ring of sixteen that runs round with the music */
+    const sco = S.own.score ? S.own.score() : null; if (sco) return dialScore(c, bt, sco, ks);   /* Joyride: the right dial keeps the score */
     gauge(c, bt, null, 0, false); const n16 = B.on && AC ? Math.floor(((AC.currentTime - B.start) / (60 / B.bpm / 4)) % 16 + 16) % 16 : -1, live = MUS.live();
     for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i / 16 * TAU, x = bt.cx + Math.cos(a) * bt.r * .68, y = bt.cy + Math.sin(a) * bt.r * .68, on = live && n16 >= 0 && ((n16 - i + 16) % 16) < 3, head = live && i === n16;
       c.save(); c.fillStyle = on ? RAINB[i % 12] : 'rgba(255,255,255,.12)'; if (on) { c.shadowColor = RAINB[i % 12]; c.shadowBlur = head ? 14 : 6; } c.globalAlpha = head ? 1 : on ? .6 : 1; c.beginPath(); c.arc(x, y, bt.r * (i % 4 === 0 ? .085 : .06), 0, TAU); c.fill(); c.restore(); }
     const pulse = live && n16 >= 0 ? (n16 % 4 === 0 ? 1 : .3) : 0; c.save(); c.globalAlpha = .25 + pulse * .6; c.fillStyle = '#ff3df0'; c.shadowColor = '#ff3df0'; c.shadowBlur = 16 * pulse; c.beginPath(); c.arc(bt.cx, bt.cy, bt.r * .2, 0, TAU); c.fill(); c.restore();
     txt(c, live ? String(Math.round(B.bpm)) : '', bt.cx, bt.cy + bt.r * .45, { s: 10, w: 800, c: 'rgba(255,255,255,.7)' });
-    const ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 0;
+    drawRest(c, ks); }
+  function drawRest(c, ks) { const ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 0;
     ks.forEach(k => { const fl = MUS.flash(k.id);
       if (k.kind === 'gpart') { const on = MUS.live() && MUS.layerOn(k.i); gauge(c, k, on ? .35 + .4 * Math.abs(Math.sin(G.t * 3 + k.i)) * (1 - ph * .5) : .02, 6, false);
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = on ? .55 : .15 + fl * .5; c.fillStyle = k.col; c.beginPath(); c.arc(k.cx, k.cy, k.r * .88, 0, TAU); c.fill(); c.restore(); txt(c, ['Drums', 'Bass', 'Chords', 'Tune'][k.i], k.cx, k.cy + k.r * .5, { s: 8, w: 800, c: on ? '#fff' : 'rgba(255,255,255,.7)' }); }

@@ -11,9 +11,12 @@ const race = (() => {
       { n: 'Cruise', tag: 'Just you and the open road: no traffic, no laps, no clock. Go slow, go fast, see how far you go. Tap Finish when you are done.',
         how: { touch: 'Press on the left or right of the screen to steer. The car cruises on its own.', motion: 'Tilt the phone like a steering wheel. Tip it forward to speed up, back to slow down; the car keeps the speed you set.' },
         best: { fmt: b => 'Furthest: ' + (b / 1000).toFixed(1) + ' km', better: (a, b) => a > b } },
-      { n: 'Joyride', tag: 'The road is the music: every lane is a note, so where you steer is what you play, on the road and off it. Loops, chords, solos and drums wait on the dashboard and down both sides.',
+      { n: 'Joyride', tag: 'The road is the music: every lane is a note, so where you steer is what you play. Follow the bright path to score; streaks and speed multiply it. Drive as long as you like.',
         how: { touch: 'Steer with a press on the road; the car plays the notes under its wheels. Tap the dashboard and the side pads to add loops, drums, chords and solos.', motion: 'Tilt to steer: the car plays the notes under its wheels. Tip forward to speed up, back to slow down. Tap the dashboard and side pads to add to the music.' },
-        best: { fmt: b => 'Furthest: ' + (b / 1000).toFixed(1) + ' km', better: (a, b) => a > b } }] };
+        best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } },
+      { n: 'Joyride Sprint', tag: 'Joyride against the clock: two minutes to score as much as you can on the bright path.',
+        how: { touch: 'Steer onto the bright path of tiles: each one scores, streaks multiply, speed adds more. Two minutes.', motion: 'Tilt to steer onto the bright path; tip forward to go faster for more points. Two minutes.' },
+        best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } }] };
   const D = () => [{ top: 11000, ai: .9, traffic: 18 }, { top: 12000, ai: .97, traffic: 26 }, { top: 13000, ai: 1.02, traffic: 34 }][G.diff];   /* the Grand Prix rivals drive fast */
   const COLS = ['#3a8dff', '#ffd23a', '#36c26b', '#b45cff', '#ff8a2a', '#e8e8e8'];
   const TH = { sky: ['#4a9fe8', '#cfe9ff'], hills: '#5f8f4e', grass: ['#4f9a3c', '#458a34'], road: ['#5c5f66', '#56595f'], rumble: ['#e8e8e8', '#d23b3b'], lane: '#f0f0f0', lanes: [-.33, .33] };
@@ -47,8 +50,12 @@ const race = (() => {
     st.tiles.forEach(k => { if (!k.on || MUS.flash(k.id) > .05) return; c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .62; c.fillStyle = k.col; c.fill(); c.globalAlpha = .9; c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.stroke(); });   /* the bright path: the tune painted on the road */
     lit.forEach(k => { const f = MUS.flash(k.id); c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.globalAlpha = .4 + f * .5; c.shadowColor = k.col; c.shadowBlur = 18 * f; c.fillStyle = k.col; c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }); c.restore(); }
   function joyPlay() { const col = Math.max(0, Math.min(JN - 1, Math.floor((st.px - JX0) / JW))), gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3), id = 'jt' + col + '_' + gi; if (id === st.lastT) return; st.lastT = id; st.notes++;
-    const D = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = tileNote(col, gi) + 10;
-    MUS.hit(4 + n % 5, D, v, Math.floor(n / 5) - 2, id, col === pathLane(gi) ? 1.25 : 1); MUS.M.flash[id] = 1; }
+    const Gv = store.get('mus_groove', 'funk'), pk = grid.packs()[Math.max(0, Math.min(grid.packs().length - 1, store.get('jsnd', 0) | 0))], v = KIT[pk.v] ? pk.v : 'lead', n = tileNote(col, gi) + 10;
+    MUS.hit(4 + n % 5, Gv, v, Math.floor(n / 5) - 2, id, col === pathLane(gi) ? 1.25 : 1); MUS.M.flash[id] = 1;
+    /* the score: the bright path scores 10, a tile beside it 2; staying on the path builds a streak (every 16 in a row adds to the multiplier, up to ×3); speed adds more */
+    const off2 = Math.abs(col - pathLane(gi)), sx = .5 + st.sp / D().top, mult = Math.min(3, 1 + Math.floor(st.streak / 16));
+    if (!off2) { st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); st.jsc += Math.round(10 * mult * sx); if (st.streak % 16 === 0 && st.streak <= 32) { st.ban = mkBanner('×' + (1 + st.streak / 16), '#ffe14d', { z: 40, d: .8 }); buzz([10, 30, 10]); } }
+    else { if (off2 === 1) st.jsc += Math.round(2 * sx); st.streak = 0; } }
   /* the still keyboard beside the Joyride road: worked out once from the straight road's perspective, then left in place */
   let SK = null, SKW = 0;
   function sideKeys() { const W = G.W, H = G.H, HZ = H * TH4.hz, k2 = RD.camH * H / 2, sAt = y => (y - HZ) / k2, K = [], ys = [];
@@ -123,6 +130,8 @@ const race = (() => {
     st.clr = { t: 0, n, tiles: lit.map((k, i) => { const x = 12 + (i % cols) * (w + gp), y = top + Math.floor(i / cols) * (h + gp); return Object.assign({}, k, { pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], glow: false, tile: true }); }) }; buzz([15, 40, 15]); }
   function clearTap(p) { const c = st.clr, k = c.tiles.find(q => p.x >= q.pts[0][0] && p.x <= q.pts[1][0] && p.y >= q.pts[0][1] && p.y <= q.pts[2][1]); if (!k || !STAGE.isOn(k)) return; STAGE.off(k); buzz(10);
     if (c.tiles.every(q => !STAGE.isOn(q))) { const pts = c.n * 10 + Math.max(0, Math.round((8 - c.t) * c.n * 2)); st.pts += pts; st.cleared++; st.clr = null; st.ban = mkBanner('Cleared +' + pts, '#7dffb0', { z: 36, d: 1.1 }); SFX.chime && SFX.chime(); } }
+  function joyEnd() { st.over = true; STAGE.stop(); const sc = st.jsc;
+    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: `longest streak ${st.bestStreak} · ${kmTxt(meters())} · ${st.notes} notes played`, score: sc }), 400); }
   function finish2() { const m = meters(); st.over = true; STAGE.stop(); const sc = st.pts + st.on * 5 + Math.round(m / 20);
     const best = +store.get('race_jam_best', 0) || 0, nb = sc > best; if (nb) store.set('race_jam_best', sc);   /* Jam keeps its own best, apart from the race modes' */
     setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points' + (nb ? ' · new best!' : ''), sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · ${st.cleared} screen${st.cleared === 1 ? '' : 's'} cleared${nb ? '' : ' · best ' + best.toLocaleString('en-US')}`, score: null }), 400); }
@@ -134,24 +143,25 @@ const race = (() => {
     if (edge) { const e = 'rg' + side + '_' + (gi % 15); if (e !== st.lastE) { st.lastE = e; MUS.M.flash[e] = 1; buzz(3); } }
     if (k && (k.kind === 'part' || (k.kind === 'fx' && !k.egg))) k = null;
     if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(7); } else if (!k) st.lastK = null; }
-  g.jamAlways = () => G.gm === 3;   /* Joyride brings the dashboard and side pads with it */
-  g.jam = { sides: () => false, speed: () => st ? { kmh: st.sp / D().top * 240, m: st.dist } : { kmh: 0, m: 0 }, noScore: true, get moving() { return !st || (st.jam && st.sp > 60); }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
+  g.jamAlways = () => G.gm >= 3;   /* Joyride brings the dashboard and side pads with it */
+  g.jam = { score: () => st && st.joy ? { score: st.jsc, streak: st.streak, mult: Math.min(3, 1 + Math.floor(st.streak / 16)), left: st.timed ? st.jleft : null } : null, sides: () => false, speed: () => st ? { kmh: st.sp / D().top * 240, m: st.dist } : { kmh: 0, m: 0 }, noScore: true, get moving() { return !st || (st.jam && st.sp > 60); }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
     keys: () => (st && (st.jam || st.joy) && st.keys) || [] };
   g.start = () => {
-    const joy = G.gm === 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
+    const joy = G.gm >= 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
       : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it can stand still */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { jam: jm, joy, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? 'Joyride' : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { jam: jm, joy, timed: G.gm === 4, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (st.cruise) {} else if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
     else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
   const DRV = () => ({ x: G.W / 2 - 70, y: G.H * .62, w: 140, h: 52 });   /* the Drive button (touch play, while parked) */
   g.down = p => { if (st.jam && st.clr) return clearTap(p);
     if (st.jam || st.cruise) { const b = FINB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) {   /* Finish */
-      if (st.cruise) { st.over = true; if (st.joy) STAGE.stop(); return setTimeout(() => G.end({ head: kmTxt(meters()), sub: clock(st.drive) + ' of driving' + (st.joy ? ' · ' + st.notes + ' notes played' : ''), score: meters() }), 300); }
+      if (st.joy) return joyEnd();
+      if (st.cruise) { st.over = true; return setTimeout(() => G.end({ head: kmTxt(meters()), sub: clock(st.drive) + ' of driving' + (st.joy ? ' · ' + st.notes + ' notes played' : ''), score: meters() }), 300); }
       return finish2(); } }
     if (st.jam && st.park && G.mode !== 'motion') { const b = DRV(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.go = true; return; } } st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
   const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
@@ -166,7 +176,7 @@ const race = (() => {
     if (st.cruise) { if (G.mode === 'motion') st.cs = cl(st.cs + (MO.ty < -.25 ? dt * .35 : MO.ty > .25 ? -dt * .5 : 0), 0, 1); else st.cs = .65; }   /* Cruise and Joyride: tip forward to speed up, back to slow down; the car holds the speed you set */
     const off = Math.abs(st.px) > 1.05, target = st.cruise ? top * st.cs * (off ? (st.joy ? .7 : .4) : 1) : st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
     st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
-    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : st.joy ? -.92 : -1.6, st.jam ? 2.5 : st.joy ? .92 : 1.6); if (st.joy && st.sp > 200) joyPlay();   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : st.joy ? -.92 : -1.6, st.jam ? 2.5 : st.joy ? .92 : 1.6); if (st.joy && st.sp > 200) joyPlay(); if (st.timed && !st.over) { st.jleft -= dt; if (st.jleft <= 0) { st.jleft = 0; return joyEnd(); } }   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
     if (st.jam) { const n = MUS.running() - (MUS.riffOn('redge') ? 1 : 0), d = n - (st.run || 0); if (d > 0) st.on += d; else if (d < 0) st.off -= d; st.run = n; }   /* everything switched on or off, wherever */
     if (st.jam || st.cruise) { st.dist += dt * st.sp / D().top * 50; if (st.sp > 60) st.drive += dt; }   /* metres: top speed is about 180 km/h */
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
