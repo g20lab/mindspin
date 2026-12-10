@@ -48,7 +48,7 @@ const race = (() => {
     for (let n = 1; n < 70; n++) { const a = RD.segs[(i0 + n) % N]; if (a.i % 3) continue; const b = RD.segs[(i0 + n + 3) % N], pa = a.p, pb = b.p;
       if (!pa || !pb || pa.n !== n || pb.n !== n + 3 || pb.hid) continue; const ya = Math.min(pa.Y1, pa.clip), yb = pb.Y1; if (ya - yb < 2 || yb > H + 40) continue; const gi = a.i / 3;
       for (let col = 0; col < JN; col++) { const o0 = JX0 + col * JW + .03, o1 = o0 + JW - .06, A = [pa.X1 + pa.W1 * o0, ya], B = [pa.X1 + pa.W1 * o1, ya], C = [pb.X1 + pb.W1 * o1, yb], Dd = [pb.X1 + pb.W1 * o0, yb];
-        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; const nt = tileNote(col, gi), on = col === pathLane(gi) && pathAt(gi).on; K.push({ id: 'jt' + col + '_' + gi, col: NOTEJ[((nt % 5) + 5) % 5], on, t: 'floor', kind: on ? 'hi' : 'fx', j: ((nt % 10) + 10) % 10, fx: on ? undefined : { f: tileFx(col, gi) }, pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); }
+        if (Math.max(B[0], C[0]) < 0 || Math.min(A[0], Dd[0]) > W) continue; const nt = tileNote(col, gi), on = col === pathLane(gi) && pathAt(gi).on; K.push({ id: 'jt' + col + '_' + gi, col: NOTEJ[((nt % 5) + 5) % 5], on, pts: [mid(A, Dd, .08), mid(B, C, .08), mid(C, B, .08), mid(Dd, A, .08)], z: n }); }
       st.band.push({ y: ya, l: pa.X1 - pa.W1 * 1.06, r: pa.X1 + pa.W1 * 1.06 }); }
     return K.sort((p, q) => q.z - p.z); }
   function joyDraw(c) { const plain = new Map(), lit = []; for (const k of st.tiles) { if (MUS.flash(k.id) > .05) { lit.push(k); continue; } let P = plain.get(k.col); if (!P) plain.set(k.col, P = new Path2D()); k.pts.forEach((q, i) => i ? P.lineTo(q[0], q[1]) : P.moveTo(q[0], q[1])); P.closePath(); }
@@ -82,6 +82,28 @@ const race = (() => {
     const cAt = y => { if (y >= B2[0].y) return (B2[0].l + B2[0].r) / 2 - W / 2; for (let i = 1; i < B2.length; i++) if (y >= B2[i].y) { const a = B2[i - 1], b = B2[i], t = (y - b.y) / Math.max(1, a.y - b.y); return ((a.l + a.r) / 2 * t + (b.l + b.r) / 2 * (1 - t)) - W / 2; } const e = B2[B2.length - 1]; return (e.l + e.r) / 2 - W / 2; };
     return keys.map(k => { const ys = k.pts.map(q => q[1]), dx = cAt((Math.min(...ys) + Math.max(...ys)) / 2); return dx ? Object.assign({}, k, { pts: k.pts.map(q => [q[0] + dx, q[1]]) }) : k; }); }
   const sideBoard = () => { const key = G.W * 1e4 + G.H + TH4.hz; if (!SK || SKW !== key) { SK = sideKeys(); SKW = key; } return SK; };
+  /* ---------- Joyride's thumb targets (Guitar Hero style) ----------
+     While the car follows the bright path, glowing targets ride down both edges of the road in uneven runs (one, then a
+     pair, a gap, three on one side, one on the other...). Tap them off with your thumbs as they pass: each plays the next
+     note of a counter-melody and scores 20, more as your thumb combo grows (every 8 in a row adds ×1, up to ×3). Let one
+     past and the combo starts again. */
+  const TPAT = '..L...R..LL....R.L...RRR...L..R..L.L..R....LLL..R.R...L..RR...';
+  const TMEL = [7, 9, 7, 4, 5, 4, 2, 4, 7, 9, 11, 9, 7, 4, 2, 0];
+  const tgtSide = gi => { const ch = TPAT[gi % TPAT.length]; return ch === 'L' ? 0 : ch === 'R' ? 1 : -1; };
+  function thumbTargets() { const K = [], N = RD.segs.length, i0 = Math.floor(st.pos / RD.L), W = G.W, H = G.H;
+    for (let n = 3; n < 46; n++) { const a = RD.segs[(i0 + n) % N]; if (a.i % 3) continue; const gi = a.i / 3, sd = tgtSide(gi); if (sd < 0 || st.thit.has(gi)) continue; const p = a.p; if (!p || p.n !== n || p.hid) continue;
+      const b = RD.segs[(i0 + n + 3) % N].p, y = b && b.n === n + 3 ? (Math.min(p.Y1, p.clip) + b.Y1) / 2 : p.Y1, cx = (b ? (p.X1 + b.X1) / 2 : p.X1) + (sd ? 1 : -1) * (b ? (p.W1 + b.W1) / 2 : p.W1) * 1.2, r = Math.max(7, (b ? (p.W1 + b.W1) / 2 : p.W1) * .2);
+      if (cx < -r || cx > W + r || y > H + r) continue; const pts = []; for (let k = 0; k < 10; k++) { const t = k / 10 * TAU; pts.push([cx + Math.cos(t) * r * 1.5, y + Math.sin(t) * r * 1.5]); }
+      K.push({ t: 'tgt', kind: 'tgt', gi, side: sd, cx, cy: y, r, id: 'tg' + gi, pts, z: n }); }
+    return K; }
+  function thumbHit(k) { if (!st || st.thit.has(k.gi)) return true; st.thit.add(k.gi); st.tcombo++; st.tbest = Math.max(st.tbest, st.tcombo); const m = Math.min(3, 1 + Math.floor(st.tcombo / 8)), pts = Math.round(20 * m * (.5 + st.sp / D().top));
+    st.jsc += pts; st.tn++; const Gv = store.get('mus_groove', 'funk'), d = TMEL[st.tn % TMEL.length]; MUS.hit(4 + d % 5, Gv, KIT.bell ? 'bell' : 'lead', Math.floor(d / 5), 'tgx', 1.3, true); MUS.hit(4 + (d + 2) % 5, Gv, KIT.steel ? 'steel' : 'arp', 0, 'tgx', .5, true);
+    st.pops.push({ x: k.cx, y: k.cy, t: 0, s: '+' + pts, col: k.side ? '#ff3df0' : '#3ef3ff' }); if (st.tcombo % 8 === 0 && st.tcombo <= 16) st.ban = mkBanner('Thumbs ×' + (1 + st.tcombo / 8), '#3ef3ff', { z: 32, d: .8 }); buzz([8, 25, 8]); return true; }
+  function thumbMiss() { const cg = Math.floor(RD.seg(st.pos + RD.L * 2).i / 3); for (let g2 = st.tlast + 1; g2 < cg; g2++) if (tgtSide(g2) >= 0 && !st.thit.has(g2)) { st.tcombo = 0; } st.tlast = Math.max(st.tlast, cg - 1); if (st.thit.size > 400) st.thit = new Set([...st.thit].slice(-200)); }
+  function thumbDraw(c) { st.tgts.forEach(k => { const pu = .5 + .5 * Math.sin(G.t * 8 + k.gi), col = k.side ? '#ff3df0' : '#3ef3ff'; c.save(); c.shadowColor = col; c.shadowBlur = 14 + pu * 10;
+      const g2 = c.createRadialGradient(k.cx, k.cy, 0, k.cx, k.cy, k.r); g2.addColorStop(0, '#fff'); g2.addColorStop(.45, col); g2.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g2; c.beginPath(); c.arc(k.cx, k.cy, k.r * (1 + pu * .12), 0, TAU); c.fill();
+      c.shadowBlur = 0; c.strokeStyle = col; c.lineWidth = Math.max(1.5, k.r * .14); c.beginPath(); c.arc(k.cx, k.cy, k.r * 1.35, 0, TAU); c.stroke(); c.restore(); });
+    st.pops.forEach(q => { const f = q.t / .7; c.save(); c.globalAlpha = 1 - f; c.strokeStyle = q.col; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, 10 + f * 46, 0, TAU); c.stroke(); c.restore(); txt(c, q.s, q.x, q.y - 16 - f * 30, { s: 15, w: 900, c: q.col, sh: 1 }); }); }
   const CARW = 560;   /* Jam: every car's width, in road units (a lane is about 660) */
   g.lay = () => {};
   /* ---------- Jam: the keyboard is the ground. Keys lie on both sides of the road, bend with every curve, climb every hill and
@@ -144,7 +166,7 @@ const race = (() => {
   function clearTap(p) { const c = st.clr, k = c.tiles.find(q => p.x >= q.pts[0][0] && p.x <= q.pts[1][0] && p.y >= q.pts[0][1] && p.y <= q.pts[2][1]); if (!k || !STAGE.isOn(k)) return; STAGE.off(k); buzz(10);
     if (c.tiles.every(q => !STAGE.isOn(q))) { const pts = c.n * 10 + Math.max(0, Math.round((8 - c.t) * c.n * 2)); st.pts += pts; st.cleared++; st.clr = null; st.ban = mkBanner('Cleared +' + pts, '#7dffb0', { z: 36, d: 1.1 }); SFX.chime && SFX.chime(); } }
   function joyEnd() { st.over = true; STAGE.stop(); const sc = st.jsc;
-    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: `longest streak ${st.bestStreak} · ${kmTxt(meters())} · ${st.notes} notes played`, score: sc }), 400); }
+    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: `path streak ${st.bestStreak} · ${st.tn} thumb targets (best run ${st.tbest}) · ${kmTxt(meters())}`, score: sc }), 400); }
   function finish2() { const m = meters(); st.over = true; STAGE.stop(); const sc = st.pts + st.on * 5 + Math.round(m / 20);
     const best = +store.get('race_jam_best', 0) || 0, nb = sc > best; if (nb) store.set('race_jam_best', sc);   /* Jam keeps its own best, apart from the race modes' */
     setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points' + (nb ? ' · new best!' : ''), sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · ${st.cleared} screen${st.cleared === 1 ? '' : 's'} cleared${nb ? '' : ' · best ' + best.toLocaleString('en-US')}`, score: null }), 400); }
@@ -158,7 +180,7 @@ const race = (() => {
     if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(7); } else if (!k) st.lastK = null; }
   g.jamAlways = () => G.gm >= 3;   /* Joyride brings the dashboard and side pads with it */
   g.jam = { score: () => st && st.joy ? { score: st.jsc, streak: st.streak, mult: Math.min(3, 1 + Math.floor(st.streak / 16)), left: st.timed ? st.jleft : null } : null, sides: () => false, speed: () => st ? { kmh: st.sp / D().top * 240, m: st.dist } : { kmh: 0, m: 0 }, noScore: true, get moving() { return !st || (st.jam && st.sp > 60); }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
-    keys: () => st ? (st.joy ? (st.keys || []).concat(st.tiles || []) : st.jam ? st.keys || [] : []) : [] };   /* Joyride: the road's tiles can be tapped too */
+    keys: () => st ? (st.joy ? (st.keys || []).concat(st.tgts || []) : st.jam ? st.keys || [] : []) : [], onTap: k => k.kind === 'tgt' ? thumbHit(k) : false };   /* Joyride: the thumb targets can be tapped (the road's tiles are the car's alone) */
   g.start = () => {
     const joy = G.gm >= 3, jm = !!store.get('jam_race', false) && !KM() && !joy, hw = G.gm >= 1 || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
@@ -166,7 +188,7 @@ const race = (() => {
       : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it stays level */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { jam: jm, joy, timed: G.gm === 4, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { tgts: [], thit: new Set(), tcombo: 0, tbest: 0, tn: 0, tlast: 0, pops: [], jam: jm, joy, timed: G.gm === 4, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (st.cruise) {} else if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
     else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
@@ -189,7 +211,7 @@ const race = (() => {
     if (st.cruise) { if (G.mode === 'motion') st.cs = cl(st.cs + (MO.ty < -.25 ? dt * .35 : MO.ty > .25 ? -dt * .5 : 0), 0, 1); else st.cs = .65; }   /* Cruise and Joyride: tip forward to speed up, back to slow down; the car holds the speed you set */
     const off = Math.abs(st.px) > 1.05, target = st.cruise ? top * st.cs * (off ? (st.joy ? .7 : .4) : 1) : st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
     st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
-    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : st.joy ? -.92 : -1.6, st.jam ? 2.5 : st.joy ? .92 : 1.6); if (st.joy && st.sp > 200) joyPlay(); if (st.timed && !st.over) { st.jleft -= dt; if (st.jleft <= 0) { st.jleft = 0; return joyEnd(); } }   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : st.joy ? -.92 : -1.6, st.jam ? 2.5 : st.joy ? .92 : 1.6); if (st.joy && st.sp > 200) joyPlay(); if (st.joy) { thumbMiss(); st.pops.forEach(q => { q.t += dt; }); st.pops = st.pops.filter(q => q.t < .7); } if (st.timed && !st.over) { st.jleft -= dt; if (st.jleft <= 0) { st.jleft = 0; return joyEnd(); } }   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
     if (st.jam) { const n = MUS.running() - (MUS.riffOn('redge') ? 1 : 0), d = n - (st.run || 0); if (d > 0) st.on += d; else if (d < 0) st.off -= d; st.run = n; }   /* everything switched on or off, wherever */
     if (st.jam || st.cruise) { st.dist += dt * st.sp / D().top * 50; if (st.sp > 60) st.drive += dt; }   /* metres: top speed is about 180 km/h */
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
@@ -203,8 +225,8 @@ const race = (() => {
   function finish() { st.over = true; const hw = G.gm === 1, p = place(); if (!hw && p === 1) SFX.cheer();
     setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
       : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
-  g.draw = c => { if (!st) return; const W = G.W, H = G.H; TH3.hz = TH4.hz = STAGE.active() && STAGE.folded() ? .17 : .45; if (st.joy) RD.camH = 1600 * (1 - TH4.hz) / .55; else if (st.jam) RD.camH = 2500 * (1 - TH3.hz) / .55;   /* the camera rises with it, so the road keeps its size */   /* the dashboard folded away: the horizon rises and the road and keys fill the screen */ RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
-    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = hugRoad(sideBoard()); drawKeys(c); } }   /* the keys beside the road hug it, bending with every curve */
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; TH3.hz = TH4.hz = STAGE.active() && STAGE.folded() ? .115 : .45; if (st.joy) RD.camH = 1600 * (1 - TH4.hz) / .55; else if (st.jam) RD.camH = 2500 * (1 - TH3.hz) / .55;   /* the camera rises with it, so the road keeps its size */   /* the dashboard folded away: the horizon rises and the road and keys fill the screen */ RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
+    if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = hugRoad(sideBoard()); drawKeys(c); } st.tgts = thumbTargets(); thumbDraw(c); }   /* the keys beside the road hug it, bending with every curve */
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }
     const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, st.jam ? CARW : 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
