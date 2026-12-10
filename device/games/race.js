@@ -42,20 +42,24 @@ const race = (() => {
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { jam: jm, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: mkBanner(jm ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { jam: jm, park: jm, go: false, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
     else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
-  g.down = p => { st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
+  const DRV = () => ({ x: G.W / 2 - 70, y: G.H * .62, w: 140, h: 52 });   /* the Drive button (touch play, while parked) */
+  g.down = p => { if (st.jam && st.park && G.mode !== 'motion') { const b = DRV(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.go = true; return; } } st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
   const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
   g.step = dt => { if (!st) return; stepBanner(st, dt); if (st.over) return;
     if (st.cd > 0) { const k = Math.ceil(st.cd); st.cd -= dt; if (Math.ceil(st.cd) !== k) { if (st.cd > 0) { SFX.beep(440); st.ban = mkBanner(String(Math.ceil(st.cd)), '#fff', { z: 60, d: .8 }); } else { SFX.beep(880); st.ban = mkBanner('GO!', '#7dffb0', { z: 60, d: .8 }); } } return; }
     st.t += dt; const top = D().top, s = RD.seg(st.pos);
     const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1));
     const brake = G.mode === 'motion' && MO.ty > .35; st.steer = lerp(st.steer, steer, Math.min(1, dt * 8));
-    const off = Math.abs(st.px) > 1.05, target = brake ? top * .35 : off ? top * .35 : top;
-    st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6));
-    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(.25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6);
+    /* Jam: the car waits, so you can build your soundtrack first. Tilt the phone forward (or press Drive) to set off; tip it back to slow to a stop and wait again */
+    if (st.jam) { const fwd = G.mode === 'motion' ? MO.ty < -.3 : st.go; if (st.park && fwd) { st.park = false; st.go = false; st.ban = mkBanner('Drive', '#7dffb0', { z: 40, d: .8 }); SFX.beep(660); }
+      if (!st.park && brake && st.sp < top * .06) st.park = true; }
+    const off = Math.abs(st.px) > 1.05, target = st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
+    st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
+    const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, -1.6, 1.6);
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
     for (const c of st.cars) { const cs = RD.seg(c.z); c.z += c.sp * dt * (!st.hw ? (1 - Math.abs(cs.c) * .04) : 1); if (c.z >= RD.len) { c.z -= RD.len; if (c.lap) c.lap++; }
       if (!st.hw) c.x = lerp(c.x, cl(-cs.c * .12 + (c.x > 0 ? .4 : -.4), -.7, .7), dt * .5);
@@ -73,7 +77,10 @@ const race = (() => {
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
     const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; carSprite(c, W / 2, H * .92 + bounce, Math.min(W * .34, 150), '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
-    if (st.jam) return banner(c, st.ban);   /* Jam: nothing to count, just drive */
+    if (st.jam) { if (st.park && st.sp < 1) { const b = DRV();   /* parked: how to set off */
+        if (G.mode === 'motion') txt(c, 'Tilt forward to drive', W / 2, H * .62 + 26, { s: 18, w: 800, c: `rgba(255,255,255,${.7 + .3 * Math.sin(G.t * 3)})`, sh: 1 });
+        else { c.save(); c.fillStyle = '#22c55e'; c.shadowColor = '#22c55e'; c.shadowBlur = 16; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, 'Drive', W / 2, b.y + b.h / 2 + 1, { s: 19, w: 800, c: '#06210f' }); } }
+      return banner(c, st.ban); }   /* Jam: nothing to count, just drive */
     if (G.gm === 0) scoreHud(c, ['PLACE', place() + ' / 6', '#ff8a8a'], ['LAP', Math.min(st.lap, 3) + ' / 3']); else scoreHud(c, ['PASSED', st.passed, '#ffd23a'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']);
     txt(c, kmh + ' km/h', W / 2, 118, { s: 15, w: 800, c: 'rgba(255,255,255,.85)', sh: 1 }); banner(c, st.ban); };
   g.test = { get st() { return st; } };

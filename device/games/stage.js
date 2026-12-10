@@ -61,11 +61,11 @@ const STAGE = (() => {
       const fl = [[X(cx - it), yF], [X(0), yO], [X(0), H], [X(cx - ib), H]], vc = steps(NR, 1.09);   /* u: from the play area outward; v: from the far end to the near */
       /* two lanes a side, so the panels lie flat like floor tiles: the inner lane notes (bass on the left, high on the right), the
          outer lane taking turns (left: chords and loops; right: arpeggio notes, rolled chords and crescendos) */
-      for (let r = 0; r < 2; r++) for (let j = 0; j < NR; j++) { const u0 = .1 + r * .45, jj = NR - 1 - j;   /* jj counts from the near end */
+      for (let r = 0; r < 2; r++) for (let j = 0; j < NR; j++) { const u0 = .2 + r * .4, jj = NR - 1 - j;   /* jj counts from the near end */
         let kind = r ? KIND[side][[2, 1, 2, 3][jj % 4]] : KIND[side][0]; if (r === 1 && !side && jj % 4 === 1) kind = jj % 8 === 1 ? 'loop' : 'loop2';
         if (!r && jj % 4 === 3) kind = side ? 'rise' : 'loop';   /* a surprise among the notes */
-        K.push({ t: 'floor', side, row: r, j: jj, id: 'jf' + side + r + '_' + jj, pts: cell(fl, u0, u0 + .45, vc[j], vc[j + 1], .01, .008), kind, col: PROC[(jj + r * 3 + side * 5) % 8], z: 1 - vc[j] }); }
-      const kc = steps(11, 1.1); for (let j = 0; j < 11; j++) K.push({ t: 'gut', side, j: 10 - j, id: 'jg' + side + '_' + (10 - j), pts: cell(fl, .015, .085, kc[j], kc[j + 1], 0, .006), col: PROC[((10 - j) * 3 + side) % 8], z: 1 - kc[j] });
+        K.push({ t: 'floor', side, row: r, j: jj, id: 'jf' + side + r + '_' + jj, pts: cell(fl, u0, u0 + .4, vc[j], vc[j + 1], .01, .008), kind, col: PROC[(jj + r * 3 + side * 5) % 8], z: 1 - vc[j] }); }
+      const kc = steps(11, 1.1); for (let j = 0; j < 11; j++) K.push({ t: 'gut', side, j: 10 - j, id: 'jg' + side + '_' + (10 - j), pts: cell(fl, .01, .18, kc[j], kc[j + 1], .008, .008), col: PROC[((10 - j) * 3 + side) % 8], z: 1 - kc[j] });
       void s2; });
     for (let lv = 0; lv < 2; lv++) for (let k = 0; k < 8; k++) { const x0 = cx - it + k * it / 4, y0 = lv ? yC + (yF - yC) * .5 : yC;   /* the back wall: lv 0 on top (crescendos), lv 1 below (chords, solos) */
       K.push({ t: 'back', lv, k, j: k, id: 'jb' + lv + k, pts: [[x0 + 1.5, y0 + 2], [x0 + it / 4 - 1.5, y0 + 2], [x0 + it / 4 - 1.5, y0 + (yF - yC) * .5 - 2], [x0 + 1.5, y0 + (yF - yC) * .5 - 2]], col: PROC[(k * 3 + lv) % 8], kind: lv ? (k === 3 || k === 4 ? 'solo' : 'chord') : 'rise', z: 4 }); }

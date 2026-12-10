@@ -88,18 +88,36 @@ const MUS = (() => {
   /* ---- the loop pedal: record what you play on the scenery, then it keeps playing while you add more on top ----
      Tap: arm (recording starts at your first sound) → tap again to close the loop, which then plays → tap to record over it
      (overdub) → tap to just play. Hold for a second to clear it. With the beat on, loops are whole bars and start on the bar. */
-  const LP = { st: 'empty', ev: [], len: 0, t0: 0, start: 0, from: 0, timer: 0, layer: 0 };
+  const LP = { st: 'empty', ev: [], len: 0, t0: 0, start: 0, from: 0, timer: 0, layer: 0, mute: {} };
   const bar = () => { const g = GS(); return 60 / B.bpm * (g.bpb || 4); };
   function lpRec(e, at) { if (LP.st === 'armed') { LP.st = 'rec'; LP.layer = 1; LP.t0 = B.on ? B.start + Math.floor((at - B.start) / bar() + .15) * bar() : at; ui(); }
     if (LP.st === 'rec') LP.ev.push({ ...e, t: at - LP.t0, l: LP.layer });
     else if (LP.st === 'dub') LP.ev.push({ ...e, t: ((at - LP.start) % LP.len + LP.len) % LP.len, l: LP.layer }); }
   function lpTick() { if (!AC || !LP.len || !M.on) return; const end = AC.currentTime + .12;
-    for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); GM = e.g * .9; DEST = bus('loop'); KIT[e.v](e.m); } catch (er) {} finally { AT0 = 0; GM = 1; DEST = null; } }
+    for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { if (LP.mute[e.l]) continue; const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); GM = e.g * .9; DEST = bus('loop'); KIT[e.v](e.m); } catch (er) {} finally { AT0 = 0; GM = 1; DEST = null; } }
     LP.from = end; }
   function lpRun(at) { clearInterval(LP.timer); LP.start = at; LP.from = Math.max(AC.currentTime, at); LP.timer = setInterval(lpTick, 25); lpTick(); }
-  function lpClear() { clearInterval(LP.timer); Object.assign(LP, { st: 'empty', ev: [], len: 0, timer: 0, layer: 0 }); ui(); }
+  function lpClear() { clearInterval(LP.timer); Object.assign(LP, { st: 'empty', ev: [], len: 0, timer: 0, layer: 0, mute: {} }); ui(); }
+  /* the loop's tracks: each pass recorded on top is a track; any can be muted, erased, or the last one undone, or the whole loop cleared */
+  const lpTracks = () => [...new Set(LP.ev.map(e => e.l))].sort((a, b) => a - b);
+  function lpErase(l) { LP.ev = LP.ev.filter(e => e.l !== l); delete LP.mute[l]; if (LP.st === 'dub' && l === LP.layer) LP.st = 'play'; if (!LP.ev.length) return lpClear(); ui(); }
+  function lpUndo() { const t = lpTracks(); if (LP.st === 'dub') { LP.st = 'play'; if (LP.ev.some(e => e.l === LP.layer)) return lpErase(LP.layer); return ui(); } if (t.length) lpErase(t[t.length - 1]); }
+  function lpMute(l) { LP.mute[l] = !LP.mute[l]; ui(); }
+  function lpTray(open) { const el = G.el; let tr = el.querySelector('#gxlt'); if (open === false) { if (tr) tr.classList.remove('on'); return; }
+    if (!tr) { tr = document.createElement('div'); tr.id = 'gxlt'; el.appendChild(tr);
+      tr.addEventListener('pointerdown', e => e.stopPropagation());
+      tr.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; try { hap(); } catch (er) {}
+        if (b.dataset.x) return lpTray(false); if (b.dataset.undo) lpUndo(); else if (b.dataset.clr) { lpClear(); toast('Loop cleared', 1200); return lpTray(false); }
+        else if (b.dataset.er) lpErase(+b.dataset.er); else if (b.dataset.mu) lpMute(+b.dataset.mu); lpTray(true); }); }
+    if (open !== true && !tr.classList.contains('on')) return;
+    const t = lpTracks();
+    if (!t.length && LP.st !== 'rec') { tr.classList.remove('on'); return; }
+    tr.innerHTML = `<div class="h"><b>Loop</b><span>${t.length} track${t.length === 1 ? '' : 's'}${LP.st === 'dub' ? ' · recording on top' : ''}</span><button data-x="1" aria-label="Close">✕</button></div>
+      <div class="tk">${t.map((l, i) => `<span class="${LP.mute[l] ? 'off' : ''}"><button data-mu="${l}" aria-label="Track ${i + 1}: tap to ${LP.mute[l] ? 'turn on' : 'mute'}">${i + 1}</button><button class="er" data-er="${l}" aria-label="Erase track ${i + 1}">✕</button></span>`).join('')}</div>
+      <div class="ac"><button data-undo="1">↶ Undo last</button><button data-clr="1" class="clr">Clear all</button></div>`;
+    tr.classList.add('on'); }
   function loop() { audioInit(); if (!AC) return; if (!M.on) setOn(true);
-    if (LP.st === 'empty') { LP.st = 'armed'; if (!store.get('mus_lp_tip')) { store.set('mus_lp_tip', 1); toast('Recording starts when you play. Tap again to loop it. Hold to clear.', 3200); } }
+    if (LP.st === 'empty') { LP.st = 'armed'; if (!store.get('mus_lp_tip')) { store.set('mus_lp_tip', 1); toast('Recording starts when you play. Tap again to loop it. Hold for your tracks: undo, mute or clear.', 3400); } }
     else if (LP.st === 'armed') LP.st = 'empty';
     else if (LP.st === 'rec') { let len = AC.currentTime - LP.t0; if (B.on) len = Math.max(bar(), Math.round(len / bar()) * bar());
       if (len < .4 || !LP.ev.length) return lpClear(); LP.len = len; LP.ev = LP.ev.map(e => e.t < 0 ? { ...e, t: e.t + len } : e).filter(e => e.t < len); LP.st = 'play'; lpRun(LP.t0 + len); }
@@ -169,7 +187,7 @@ const MUS = (() => {
     const has = !!(G.cur && (G.cur.music || G.jamStage));   /* a game in Jam mode has the music buttons too */   /* only games with a hidden instrument show the music buttons */
     const fd = M.found || G.cur.music === 'always' || !!G.jamStage; b.hidden = !fd || !has; b.classList.toggle('on', fd && M.on); b.setAttribute('aria-label', M.on ? 'Music on' : 'Music off');
     const on = fd && M.on && has, gb = el.querySelector('#gxgr'), lb = el.querySelector('#gxlp'); el.classList.toggle('musf', fd && has);
-    if (gb) gb.hidden = !on; if (lb) { lb.hidden = !on; ['armed', 'rec', 'play', 'dub'].forEach(k => lb.classList.toggle(k, LP.st === k)); lb.setAttribute('aria-label', { empty: 'Loop pedal: tap to record', armed: 'Loop pedal: waiting for your first sound', rec: 'Recording: tap to loop it', play: 'Loop playing: tap to record on top, hold to clear', dub: 'Recording on top: tap to stop recording' }[LP.st]); }
+    if (gb) gb.hidden = !on; if (lb) { lb.hidden = !on; ['armed', 'rec', 'play', 'dub'].forEach(k => lb.classList.toggle(k, LP.st === k)); lb.dataset.n = LP.len ? lpTracks().length : ''; lpTray(); lb.setAttribute('aria-label', { empty: 'Loop pedal: tap to record', armed: 'Loop pedal: waiting for your first sound', rec: 'Recording: tap to loop it', play: 'Loop playing: tap to record on top, hold for your tracks', dub: 'Recording on top: tap to stop recording' }[LP.st]); }
     if (sparkle) { b.classList.remove('spark'); void b.offsetWidth; b.classList.add('spark'); }
     const sh = el.querySelector('#gxms'); if (sh && M.sheet) sheet(); }
   /* the groove picker: every style, grouped by family, and the tempo steps */
@@ -195,5 +213,5 @@ const MUS = (() => {
   const PARTS = ['drums', 'bass', 'chords', 'melody'];
   function running() { let n = Object.keys(RF.on).filter(k => RF.on[k]).length; if (B.on && M.mine) n += PARTS.filter(k => !BMUTE[k]).length; n += (BMOD.prog ? 1 : 0) + (BMOD.key ? 1 : 0) + (BMOD.harm ? 1 : 0) + (BMOD.call ? 1 : 0); return n; }
   function runningIn(sn) { if (!sn) return 0; let n = Object.keys(sn.riffs || {}).length; if (sn.beat) n += PARTS.filter(k => !(sn.mute || {})[k]).length; const m = sn.mod || {}; return n + (m.prog ? 1 : 0) + (m.key ? 1 : 0) + (m.harm ? 1 : 0) + (m.call ? 1 : 0); }
-  return { running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { lpTray, lpUndo, running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

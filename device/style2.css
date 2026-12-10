@@ -606,3 +606,12 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx .gxmhc b{font-weight:800}#gx .gxmhc>b{font-size:17px;display:block;margin-bottom:4px}#gx .gxmhc p{margin:0 0 8px;opacity:.8}#gx .gxmhc ol{margin:0 0 12px;padding-left:20px}#gx .gxmhc li{margin:6px 0}
 #gx .gxmhc button{width:100%;border:0;border-radius:16px;padding:12px;background:#ff3df0;color:#fff;font:800 15px Inter,system-ui,sans-serif}
 #gx .gxmhc button.sec{margin-top:8px;background:rgba(255,255,255,.12)}#gx .gxmhc .why{margin:10px 0 0;font-size:11px;opacity:.5}
+
+/* the loop pedal's tracks: a count on the button, and a tray to undo, mute, erase or clear */
+#gx #gxlp{position:relative}#gx #gxlp[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#fff;color:#14101f;font:800 10px/16px system-ui;text-align:center;padding:0 3px;box-sizing:border-box}
+#gx #gxlt{position:absolute;top:calc(env(safe-area-inset-top,0px) + 54px);left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 20px));background:rgba(16,12,32,.94);border:1.5px solid #22c55e;border-radius:18px;padding:10px 12px 12px;color:#fff;z-index:30;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#gx #gxlt.on{display:block}#gx #gxlt .h{display:flex;align-items:center;gap:8px;margin-bottom:8px}#gx #gxlt .h b{font-size:15px}#gx #gxlt .h span{flex:1;font-size:12px;opacity:.75}
+#gx #gxlt button{border:0;cursor:pointer;font:700 13px system-ui;color:#fff}#gx #gxlt .h button{background:none;font-size:16px;padding:4px 6px}
+#gx #gxlt .tk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#gx #gxlt .tk span{display:flex;align-items:center;background:#22c55e;border-radius:20px;padding:2px}
+#gx #gxlt .tk span.off{background:rgba(255,255,255,.14)}#gx #gxlt .tk span button{background:none;min-width:38px;height:34px;font-size:15px}#gx #gxlt .tk span .er{min-width:28px;font-size:12px;opacity:.8}
+#gx #gxlt .ac{display:flex;gap:8px}#gx #gxlt .ac button{flex:1;height:40px;border-radius:20px;background:rgba(255,255,255,.14)}#gx #gxlt .ac .clr{background:#ff3b4e}

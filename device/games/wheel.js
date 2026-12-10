@@ -42,8 +42,8 @@ function dom() {
   d.querySelector('#gxx').onclick = close;
   d.querySelector('#gxmu').onclick = e => { e.stopPropagation(); MUS.setOn(!MUS.M.on); hap(); };
   d.querySelector('#gxgr').onclick = e => { e.stopPropagation(); MUS.sheet(); };
-  { const lp = d.querySelector('#gxlp'); let hold = 0, held = false;   /* tap: record / loop / record on top; hold: clear */
-    lp.addEventListener('pointerdown', e => { e.stopPropagation(); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; MUS.lpClear(); hap(); toast('Loop cleared', 1400); }, 700); });
+  { const lp = d.querySelector('#gxlp'); let hold = 0, held = false;   /* tap: record / loop / record on top; hold: the tracks */
+    lp.addEventListener('pointerdown', e => { e.stopPropagation(); held = false; clearTimeout(hold); hold = setTimeout(() => { held = true; hap(); if (MUS.LP.len) MUS.lpTray(true); else { MUS.lpClear(); toast('Loop cleared', 1400); } }, 600); });   /* hold: the loop's tracks (undo, mute, erase, clear all) */
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => lp.addEventListener(ev, () => clearTimeout(hold)));
     lp.onclick = e => { e.stopPropagation(); if (held) return; MUS.loop(); hap(); }; }
   /* the Motion | Touch switch, always on screen; ⟲ re-levels the phone in motion mode */
