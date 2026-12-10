@@ -24,9 +24,9 @@ with sync_playwright() as pw:
                 if not (found and beat and btn): bad.append('neon pads')
             if kids or w != 1:   # every other world: its scenery keys find the music and play it
                 J("localStorage.removeItem('ms_mus_found'); __gx.MUS.M.found=false; __gx.MUS.stop()")
-                if not kids and w == 0:   # Pro Lanes: balls, strips, wall panels and track lights all play
-                    pk = J(f"{st}.pro()"); sp = [q for q in pk if q['t'] == 'ceil' and 0 < q['x'] < 390 and q['y'] > 100][0]; pg.mouse.click(sp['x'], sp['y']); pg.wait_for_timeout(300)
-                    bl = [q for q in pk if q['t'] == 'ball' and q['kind'] == 'hi' and 0 < q['x'] < 390][2]; pg.mouse.click(bl['x'], bl['y']); pg.wait_for_timeout(300)
+                if not kids and w in (0, 2):   # Pro Lanes and Jungle: balls, strips, wall panels and track lights all play
+                    pk = J(f"{st}.pro()"); sp = [q for q in pk if q['t'] in ('ceil', 'pyr') and 0 < q['x'] < 390 and q['y'] > 100][0]; pg.mouse.click(sp['x'], sp['y']); pg.wait_for_timeout(300)
+                    bl = [q for q in pk if q['t'] == 'ball' and q['kind'] == 'hi' and 0 < q['x'] < 390][0]; pg.mouse.click(bl['x'], bl['y']); pg.wait_for_timeout(300)
                     ok = len(pk) > 100 and J("__gx.MUS.M.found") and J(f"{st}.st.ph") == 'aim'; print(tag, 'pro keys', len(pk), 'found and waiting:', ok)
                     if not ok: bad.append(tag + ' instrument')
                     J(f"{st}.throwBall(9,0,.2)"); pg.wait_for_timeout(1400)
