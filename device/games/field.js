@@ -33,18 +33,36 @@ const field = (() => {
   const pk = () => { const o = PACKS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab' }; };
   let st = null, box = { x: 0, y: 0, w: 0, h: 0 }, cells = [], loops = [];
   const NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0'];
-  const MODE = () => G.gm || 0, GAME = () => MODE() === 1 || MODE() === 2, COLS = () => MODE() === 3 ? 7 : 6;
+  const MODE = () => G.gm || 0, LIT = () => MODE() === 5, GAME = () => MODE() === 1 || MODE() === 2, COLS = () => MODE() === 3 ? 7 : 6;
   const KBD = () => MODE() < 3;   /* Play, Chase and Beat Chase use the Neon Keyboard's Crosses */
-  function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = (b ? Math.round(b.getBoundingClientRect().bottom) : 56) + (GAME() ? 52 : 8);
+  function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = (b ? Math.round(b.getBoundingClientRect().bottom) : 56) + (GAME() || LIT() ? 52 : 8);
     box = { x: 6, y: top, w: G.W - 12, h: G.H - top - 14 }; if (KBD()) { cells = []; loops = []; grid.embed.start(Object.assign({}, box), { kb: 'cross', notesOnly: true, bg: true }); return; } const C = COLS(), cw = box.w / C, R = MODE() === 3 ? 6 : Math.max(5, Math.floor(box.h / cw)), ch = box.h / R; cells = [];
     for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const n = (R - 1 - r) * 2 + k; cells.push({ r, k, n, x: box.x + k * cw, y: box.y + r * ch, w: cw, h: ch, cx: box.x + (k + .5) * cw, cy: box.y + (r + .5) * ch, rad: Math.min(cw, ch) * .42, id: 'fq' + k + '_' + r, fl: 0, col: NOTEC[n % 5] }); }
     loops = []; if (MODE() !== 3) { let i = 0; for (let r = 1; r < R; r++) for (let k = 1; k < C; k++) { const fam = (k - 1 + (r - 1) * 2) % 6, row = Math.floor(i / 6); i++;   /* where four squares meet: a loop circle */
-      loops.push({ fam, row, cx: box.x + k * cw, cy: box.y + r * ch, rad: Math.min(cw, ch) * .19, id: 'fl' + k + '_' + r, fl: 0, col: COLC[fam] }); } } }
+      loops.push({ fam, row, cx: box.x + k * cw, cy: box.y + r * ch, rad: Math.min(cw, ch) * (LIT() ? .24 : .19), id: 'fl' + k + '_' + r, fl: 0, col: COLC[fam] }); } } }
   const cellAt = p => cells.find(q => p.x >= q.x && p.x < q.x + q.w && p.y >= q.y && p.y < q.y + q.h) || null;
   const loopAt = p => loops.find(q => Math.hypot(p.x - q.cx, p.y - q.cy) < q.rad * 1.25) || null;
   const inCircle = (q, p) => Math.hypot(p.x - q.cx, p.y - q.cy) < q.rad * 1.05;
   /* ---------- Play: crossing a circle switches its loop ---------- */
-  const toggle = q => { const on = MUS.riff(q.id, store.get('mus_groove', DEF), spec(q.fam, q.row)); q.fl = 1; st.rip.push({ x: q.cx, y: q.cy, t: 0, col: COLC[q.k] }); buzz(on ? 9 : 5); return on; };
+  /* ---------- Light Up: light the whole board, then clear it ----------
+     Level 1, the dots: cross a dot to switch its loop on (+10). Light every dot before the clock runs out for a bonus.
+     Level 2, the squares: crossing a square plays its note (+1); rest your finger on one a moment and it lights up and keeps
+     playing (+5). Light the whole board for a bigger bonus, or tap Clear when you have built enough.
+     Level 3, clear it: switch every dot and every lit square off before the clock runs out: the bonus is half of everything
+     you scored, plus time left. Running out of time just moves you on (or ends the game in level 3). */
+  const LVT = () => [[150, 150, 90], [100, 120, 60], [70, 90, 45]][KM() ? 0 : G.diff];
+  const sqId = q => 'fs' + q.id, sqOn = q => MUS.riffOn(sqId(q));
+  const dotsOn = () => loops.filter(q => MUS.riffOn(q.id)).length, sqsOn = () => cells.filter(sqOn).length;
+  const CLB = () => ({ x: G.W / 2 - 66, y: G.H - 60, w: 132, h: 44 });
+  function lvGo(n) { const L = LVT(); st.lv = n; st.lvT = L[n - 1]; st.ban = mkBanner(['', 'Light every dot', 'Light the squares', 'Clear it all!'][n], ['', '#3ef3ff', '#ffe14d', '#ff5d73'][n], { z: 30, d: 1.6 }); buzz([15, 40, 15]); }
+  function lvBonus(k, pts) { st.score += pts; st.bonus.push(k + ' +' + pts); st.pop.push({ x: G.W / 2, y: G.H * .45, t: 0, s: k + ' +' + pts }); SFX.chime && SFX.chime(); }
+  function lvEnd(won) { st.over = true; if (won) lvBonus('Cleared', Math.round(st.score * .5 + st.lvT * 10)); const sc = st.score;
+    setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: `${st.notes} notes · ${st.dotN} dots lit · ${st.sqN} squares lit · ${st.offN} switched off${st.bonus.length ? ' · ' + st.bonus.join(' · ') : ''}`, score: sc }), 600); }
+  function lvDot(q) { const on = toggle(q); if (st.lv === 3) { if (!on) { st.score += 10; st.offN++; } else st.score -= 10; return; } if (on) { st.score += 10; st.dotN++; } else st.score -= 10;
+    if (st.lv === 1 && dotsOn() === loops.length) { lvBonus('Every dot', 300 + Math.round(st.lvT * 5)); lvGo(2); } }
+  function lvSquare(q, on) { const D = store.get('mus_groove', DEF), s = pk(), d = q.n % 5; MUS.riff(sqId(q), D, { kind: 'n', v: s.a, pat: `${d}.${(d + 2) % 10}.${(d + 4) % 10}.${(d + 2) % 10}.`.repeat(2), oct: Math.min(1, Math.floor(q.n / 5) - 1), gain: .32 }); q.fl = 1;
+    if (on) { st.score += 5; st.sqN++; buzz([8, 30, 8]); if (sqsOn() === cells.length) { lvBonus('Whole board', 600 + Math.round(st.lvT * 5)); lvGo(3); } } else { st.score += 5; st.offN++; buzz(8); } }
+  const toggle = q => { const on = MUS.riff(q.id, store.get('mus_groove', DEF), spec(q.fam, q.row)); q.fl = 1; st.rip.push({ x: q.cx, y: q.cy, t: 0, col: q.col || COLC[q.fam || 0] }); buzz(on ? 9 : 5); return on; };
   /* a square: its note, in the picked sound, in time with the beat */
   function note(q, quiet) { const s = pk(); q.fl = 1; st.notes++; MUS.hit(4 + q.n % 5, store.get('mus_groove', DEF), s.v, Math.min(2, Math.floor(q.n / 5) - 1), q.id, quiet ? .8 : 1.1); }
   /* ---------- Chase and Beat Chase ---------- */
@@ -64,11 +82,12 @@ const field = (() => {
   const cellCol = q => `hsl(${Math.round(q.k / 7 * 330)},${92 - q.r * 3}%,${64 - q.r * 5}%)`;
   /* ---------- fingers ---------- */
   const reachAt = p => { const u = grid.embed.at(p); if (u != null && st.tgt && st.tgt.q.id === u) reach(st.tgt.q); };
-  function fdown(p, id) { if (!st || st.over) return; if (KBD()) { grid.embed.down(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } st.f[id] = { q: null, p, t: 0 }; fmove(p, id); }
+  function fdown(p, id) { if (!st || st.over) return; if (LIT() && st.lv < 3) { const b = CLB(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) return lvGo(3); }   /* Clear: on to level 3 */ if (KBD()) { grid.embed.down(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } st.f[id] = { q: null, p, t: 0 }; fmove(p, id); }
   function fmove(p, id) { if (st && KBD()) { if (st.over) return; grid.embed.move(p, id); if (id === 'p') st.fin = p; if (GAME()) reachAt(p); return; } const f = st && st.f[id]; if (!f) return; f.p = p; const q = cellAt(p), m = MODE();
     if (m === 3) { if (q && q !== f.q) { f.q = q; f.t = 0; sound(q); } return; }
     const lp = loopAt(p), key = lp || q; if (key === f.q) return; f.q = key; if (!key) return;
-    if (lp) { toggle(lp); return; }   /* a loop circle: on or off */
+    if (lp) { if (LIT()) return lvDot(lp); toggle(lp); return; }   /* a loop circle: on or off */
+    if (LIT()) { f.t = 0; if (st.lv === 3 && sqOn(q)) return lvSquare(q, false); note(q); st.score += 1; return; }
     if (m !== 0 && st.tgt && st.tgt.q.id === q.id) return reach(q); note(q, m !== 0 && m !== 4); }
   function fup(id) { if (st && KBD()) return grid.embed.up(null, id); if (st) delete st.f[id]; }
   const g = { music: 'always', id: 'field', n: 'Loop Field', hue: '#3ef3ff', ic: 'gfield', line: 'The Neon Keyboard\'s squares over the whole screen. Trace a finger to play.',
@@ -83,20 +102,24 @@ const field = (() => {
       { n: 'Colours', tag: 'Fields of colour: each column a note, each row an instrument. Move to play, rest to repeat with the beat.',
         how: { touch: 'Move a finger across the colours to play. Top rows are tunes, then arpeggio, chords, bass and low bass. Rest your finger and it repeats in time.', motion: 'Play with your fingers across the colours.' }, best: { fmt: b => 'Most notes in one go: ' + b, better: (a, b) => a > b } },
       { n: 'Loops', tag: 'Squares to play, with small loop circles where four squares meet: trace across the squares for notes, cross a circle to switch its loop on or off.',
-        how: { touch: 'Trace across the squares to play notes. Cross a small circle to switch its loop on; cross it again to switch it off.', motion: 'Trace across the squares; cross the small circles to switch loops.' }, best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } }] };
+        how: { touch: 'Trace across the squares to play notes. Cross a small circle to switch its loop on; cross it again to switch it off.', motion: 'Trace across the squares; cross the small circles to switch loops.' }, best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } },
+      { n: 'Light Up', tag: 'Light every dot, then the squares, then clear it all, each against the clock. Notes score 1, dots 10, lit squares 5; every level finished in time earns a bonus.',
+        how: { touch: 'Level 1: cross the dots to light them all. Level 2: rest a finger on squares to light them, or tap Clear. Level 3: switch everything off before time runs out.', motion: 'Play with your fingers: cross the dots, rest on squares to light them, then clear it all.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } }] };
   /* the sounds: the Neon Keyboard's own on its squares, the packs below on Colours */
   g.sounds = () => KBD() ? grid.embed.sounds() : PACKS.map(o => o.n); g.sound = () => KBD() ? grid.embed.sound() : sndI(); g.setSound = i => KBD() ? grid.embed.setSound(i) : store.set('field_snd', cl(i | 0, 0, PACKS.length - 1));
   g.preview = () => { if (KBD()) return grid.embed.preview(); const s = pk(); MUS.preview(store.get('mus_groove', DEF), s.v, s.c); };
   g.panelRows = () => KBD() ? grid.embed.panelRows() : [];
   g.lay = () => lay();
-  g.start = () => { st = { f: {}, rip: [], pop: [], tgt: null, score: 0, hits: 0, streak: 0, chain: [], left: 60, notes: 0, most: 0, over: false, fin: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui();
+  g.start = () => { st = { lv: 1, lvT: 0, dotN: 0, sqN: 0, offN: 0, bonus: [], ban: null, f: {}, rip: [], pop: [], tgt: null, score: 0, hits: 0, streak: 0, chain: [], left: 60, notes: 0, most: 0, over: false, fin: null }; lay(); if (!MUS.M.on) MUS.setOn(true); MUS.ui();
     const D = store.get('mus_groove', DEF); if ((MODE() === 2 || MODE() === 3) && !(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, D); MUS.layer(1, D); }   /* the beats to play in time with */
-    if (GAME()) pickTarget(); };
-  g.stop = () => { grid.embed.stop(); if (st && GAME()) MUS.quit(); };
+    if (GAME()) pickTarget(); if (LIT()) { MUS.quit(); lvGo(1); } };
+  g.stop = () => { grid.embed.stop(); if (st && (GAME() || LIT())) MUS.quit(); };
   g.down = p => fdown(p, 'p'); g.move = p => fmove(p, 'p'); g.up = () => fup('p');
   g.multi = true; g.down2 = (p, id) => fdown(p, id); g.move2 = (p, id) => fmove(p, id); g.up2 = (p, id) => fup(id);
   g.step = dt => { if (!st) return; if (KBD()) grid.embed.step(dt); cells.concat(loops).forEach(q => { q.fl = Math.max(0, q.fl - dt * 2.5); }); st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < .6); st.pop.forEach(r => { r.t += dt; }); st.pop = st.pop.filter(r => r.t < .9);
     if (MODE() === 0 || MODE() === 4) st.most = Math.max(st.most, MUS.running());
+    if (LIT() && !st.over) { for (const id in st.f) { const f = st.f[id]; if (!f.q || f.q.fam != null || st.lv !== 2 || sqOn(f.q)) continue; f.t += dt; if (f.t > .6) lvSquare(f.q, true); }   /* a finger resting on a square lights it */
+      stepBanner(st, dt); st.lvT -= dt; if (st.lv === 3 && dotsOn() + sqsOn() === 0) return lvEnd(true); if (st.lvT <= 0) { st.lvT = 0; if (st.lv < 3) lvGo(st.lv + 1); else lvEnd(false); } }
     if (MODE() === 3) { const rep = B.on ? 60 / B.bpm / 2 : .3; for (const id in st.f) { const f = st.f[id]; if (!f.q) continue; f.t += dt; if (f.t >= rep) { f.t -= rep; sound(f.q); } } }   /* a resting finger repeats in time */
     if (!GAME() || st.over) return; st.left -= dt; const t = st.tgt; if (t) { t.t += dt; if (MODE() === 2 && t.t >= t.life) { st.streak = 0; st.miss = (st.miss || 0) + 1; pickTarget(); } }
     if (st.left <= 0) { st.over = true; st.left = 0; const sc = st.score; setTimeout(() => G.end({ head: sc + ' points', sub: st.hits + ' reached' + (st.miss ? ' · ' + st.miss + ' missed' : ''), score: sc }), 400); } };
@@ -116,7 +139,7 @@ const field = (() => {
     if (m === 3) { cells.forEach(q => { c.save(); c.fillStyle = cellCol(q); c.globalAlpha = .62 + q.fl * .38 + bt * .05; rr(c, q.x + 2, q.y + 2, q.w - 4, q.h - 4, 14); c.fill();
         if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.shadowColor = cellCol(q); c.shadowBlur = 24; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } c.restore(); });
       for (const id in st.f) { const f = st.f[id]; c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, 70); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(f.p.x - 70, f.p.y - 70, 140, 140); c.restore(); } }
-    else if (m === 4) {cells.forEach(q => { const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
+    else if (m === 4 || m === 5) {cells.forEach(q => { if (m === 5 && sqOn(q)) q.fl = Math.max(q.fl, .55 + .15 * Math.sin(G.t * 5 + q.n));   /* Light Up: a lit square glows */ const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
         c.save(); c.globalCompositeOperation = 'lighter'; if (q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; } c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); rr(c, q.x + 4, q.y + 4, q.w - 8, q.h - 8, Math.min(q.w, q.h) * .18); c.fill(); c.shadowBlur = 0;
         c.globalAlpha = .55 + q.fl * .45; c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = 1.5; c.stroke();
         if (q.n % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.h * .3, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
@@ -132,6 +155,10 @@ const field = (() => {
         if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.cx - h - gr, q.cy - h - gr, (h + gr) * 2, (h + gr) * 2, 16 + gr * .3); c.stroke(); } c.restore(); } }   /* the lit square, and in Beat Chase the ring closing in */
     st.rip.forEach(r => { c.save(); c.globalAlpha = 1 - r.t / .6; c.strokeStyle = r.col; c.lineWidth = 2; c.beginPath(); c.arc(r.x, r.y, 20 + r.t * 90, 0, TAU); c.stroke(); c.restore(); });
     st.pop.forEach(r => txt(c, r.s, r.x, r.y - r.t * 40, { s: 18, w: 900, c: `rgba(255,225,77,${1 - r.t / .9})`, sh: 1 }));
+    if (LIT()) { scoreHud(c, ['SCORE', st.score, '#ffe14d'], ['TIME', Math.ceil(st.lvT), st.lvT < 10 ? '#ff6b6b' : '#fff']);
+      const top = box.y - 26, tx = st.lv === 1 ? `Dots ${dotsOn()} of ${loops.length}` : st.lv === 2 ? `Squares ${sqsOn()} of ${cells.length}` : `${dotsOn() + sqsOn()} still on`; txt(c, `Level ${st.lv} · ${tx}`, W / 2, top, { s: 14, w: 800, c: '#fff', sh: 1 });
+      if (st.lv < 3) { const b = CLB(); c.save(); c.fillStyle = '#ff5d73'; c.shadowColor = '#ff5d73'; c.shadowBlur = 12; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, 'Clear', b.x + b.w / 2, b.y + b.h / 2 + 1, { s: 16, w: 800, c: '#fff' }); }
+      banner(c, st.ban); }
     if (GAME()) scoreHud(c, ['SCORE', st.score, '#ffe14d'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']); };
   g.test = { get st() { return st; }, keys: () => grid.embed.keys(), tgt: () => st && st.tgt && { x: st.tgt.q.cx, y: st.tgt.q.cy } };
   return g;
