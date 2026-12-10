@@ -1,7 +1,9 @@
-/* ======================= Loop Field: a whole screen of loops, played by sliding a finger =======================
+/* ======================= Loop Field: the Neon Keyboard's squares over the whole screen, with loops between them =======================
    Four ways to play, picked on the start screen:
-     Play         every circle is a loop (drums, percussion, bass, chords, arpeggios, tunes, a column each). Slide a finger
-                  around and each circle you cross switches on or off, so moving your hand builds and changes the groove.
+     Play         the whole screen is the squares keyboard: trace a finger across it and every square plays its note, in time
+                  with the beat and in the sound you picked (each square the next note along its row, each row up two notes
+                  higher). In the gaps where four squares meet sit small loop circles, ready-made parts (drums, percussion,
+                  bass, chords, arpeggios, tunes) that help the music along: cross one to switch it on, cross it again to switch it off.
      Chase        one circle lights up. Keep your finger on the screen and get to it: the quicker, the more points. Reaching it
                   switches its loop on, so the song grows as you play (the oldest loops drop out to make room). 60 seconds.
      Beat Chase   like Chase, in time: a new circle lights up every two beats with a ring closing in on it. Reach it before the
@@ -32,15 +34,21 @@ const field = (() => {
     { n: 'Organ', v: 'organ', a: 'organ', c: 'organ' }, { n: 'Arcade', v: 'chipL', a: 'chipL', c: 'chipL' }, { n: 'Acid house', v: 'acid', a: 'acid', c: 'stab' }, { n: 'Oud', v: 'oud', a: 'oud', c: 'pad' }];
   const sndI = () => cl(store.get('field_snd', 0) | 0, 0, PACKS.length - 1), ok = v => v && KIT[v];
   const pk = () => { const o = PACKS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab' }; };
-  let st = null, box = { x: 0, y: 0, w: 0, h: 0 }, cells = [];
+  let st = null, box = { x: 0, y: 0, w: 0, h: 0 }, cells = [], loops = [];
+  const NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0'];
   const MODE = () => G.gm || 0, GAME = () => MODE() === 1 || MODE() === 2, COLS = () => MODE() === 3 ? 7 : 6;
   function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = (b ? Math.round(b.getBoundingClientRect().bottom) : 56) + (GAME() ? 52 : 8);
     box = { x: 6, y: top, w: G.W - 12, h: G.H - top - 14 }; const C = COLS(), cw = box.w / C, R = MODE() === 3 ? 6 : Math.max(5, Math.floor(box.h / cw)), ch = box.h / R; cells = [];
-    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) cells.push({ r, k, x: box.x + k * cw, y: box.y + r * ch, w: cw, h: ch, cx: box.x + (k + .5) * cw, cy: box.y + (r + .5) * ch, rad: Math.min(cw, ch) * .42, id: 'fl' + k + '_' + r, fl: 0 }); }
+    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const n = (R - 1 - r) * 2 + k; cells.push({ r, k, n, x: box.x + k * cw, y: box.y + r * ch, w: cw, h: ch, cx: box.x + (k + .5) * cw, cy: box.y + (r + .5) * ch, rad: Math.min(cw, ch) * .42, id: 'fq' + k + '_' + r, fl: 0, col: NOTEC[n % 5] }); }
+    loops = []; if (MODE() !== 3) { let i = 0; for (let r = 1; r < R; r++) for (let k = 1; k < C; k++) { const fam = (k - 1 + (r - 1) * 2) % 6, row = Math.floor(i / 6); i++;   /* where four squares meet: a loop circle */
+      loops.push({ fam, row, cx: box.x + k * cw, cy: box.y + r * ch, rad: Math.min(cw, ch) * .19, id: 'fl' + k + '_' + r, fl: 0, col: COLC[fam] }); } } }
   const cellAt = p => cells.find(q => p.x >= q.x && p.x < q.x + q.w && p.y >= q.y && p.y < q.y + q.h) || null;
+  const loopAt = p => loops.find(q => Math.hypot(p.x - q.cx, p.y - q.cy) < q.rad * 1.25) || null;
   const inCircle = (q, p) => Math.hypot(p.x - q.cx, p.y - q.cy) < q.rad * 1.05;
   /* ---------- Play: crossing a circle switches its loop ---------- */
-  const toggle = q => { const on = MUS.riff(q.id, store.get('mus_groove', DEF), spec(q.k, q.r)); q.fl = 1; st.rip.push({ x: q.cx, y: q.cy, t: 0, col: COLC[q.k] }); buzz(on ? 9 : 5); return on; };
+  const toggle = q => { const on = MUS.riff(q.id, store.get('mus_groove', DEF), spec(q.fam, q.row)); q.fl = 1; st.rip.push({ x: q.cx, y: q.cy, t: 0, col: COLC[q.k] }); buzz(on ? 9 : 5); return on; };
+  /* a square: its note, in the picked sound, in time with the beat */
+  function note(q, quiet) { const s = pk(); q.fl = 1; st.notes++; MUS.hit(4 + q.n % 5, store.get('mus_groove', DEF), s.v, Math.min(2, Math.floor(q.n / 5) - 1), q.id, quiet ? .8 : 1.1); }
   /* ---------- Chase and Beat Chase ---------- */
   const pickTarget = () => { const pool = cells.filter(q => !st.tgt || q.id !== st.tgt.q.id).filter(q => !st.fin || Math.hypot(q.cx - st.fin.x, q.cy - st.fin.y) > box.w * .35);
     const q = (pool.length ? pool : cells)[(Math.random() * (pool.length || cells.length)) | 0]; st.tgt = { q, t: 0, life: MODE() === 2 ? 2 * beat() : 99 }; };
@@ -48,8 +56,7 @@ const field = (() => {
   function reach(q) { const t = st.tgt; if (!t || t.q.id !== q.id) return; const D = store.get('mus_groove', DEF);
     let pts; if (MODE() === 1) pts = Math.max(10, Math.round(100 * (1 - t.t / 3))); else { const left = 1 - t.t / t.life; pts = 50 + Math.round(50 * (1 - left)); }   /* Beat Chase: the later (closer to the ring closing) the better */
     st.streak = t.t < (MODE() === 1 ? 1.6 : t.life) ? st.streak + 1 : 0; const mult = 1 + Math.floor(st.streak / 5); st.score += pts * mult; st.hits++;
-    if (!MUS.riffOn(q.id)) { MUS.riff(q.id, D, spec(q.k, q.r)); st.chain.push(q.id); if (st.chain.length > 8) { const old = st.chain.shift(), oq = cells.find(c => c.id === old); if (oq && MUS.riffOn(old)) MUS.riff(old, D, spec(oq.k, oq.r)); } }   /* the song grows; the oldest loop makes room */
-    st.pop.push({ x: q.cx, y: q.cy, t: 0, s: '+' + pts * mult }); q.fl = 1; buzz([10, 30, 10]); try { MUS.hit(4 + st.hits % 5, D, KIT.bell ? 'bell' : 'lead', 1, q.id, 1, true); } catch (e) {} pickTarget(); }
+    st.pop.push({ x: q.cx, y: q.cy, t: 0, s: '+' + pts * mult }); q.fl = 1; buzz([10, 30, 10]); try { const s = pk(); MUS.hit(4 + q.n % 5, D, s.v, Math.min(2, Math.floor(q.n / 5) - 1), q.id, 1.4, true); MUS.hit(4 + (q.n + 2) % 5, D, KIT.bell ? 'bell' : s.a, 1, q.id, .6, true); } catch (e) {} pickTarget(); }
   /* ---------- Colours: each field a note on an instrument ---------- */
   const ROWS = [['v', 2], ['v', 1], ['a', 0], ['c', 0], ['b', -1], ['s', -2]];
   function sound(q) { const D = store.get('mus_groove', DEF), s = pk(), [w, o] = ROWS[q.r] || ROWS[0]; q.fl = 1; st.notes++;
@@ -60,18 +67,19 @@ const field = (() => {
   function fdown(p, id) { if (!st || st.over) return; const q = cellAt(p); st.f[id] = { q: null, p, t: 0 }; if (id === 'p') st.fin = p; fmove(p, id); }
   function fmove(p, id) { const f = st && st.f[id]; if (!f) return; f.p = p; if (id === 'p') st.fin = p; const q = cellAt(p), m = MODE();
     if (m === 3) { if (q && q !== f.q) { f.q = q; f.t = 0; sound(q); } return; }
-    const inside = q && inCircle(q, p) ? q : null; if (inside === f.q) return; f.q = inside; if (!inside) return;
-    if (m === 0) toggle(inside); else { inside.fl = Math.max(inside.fl, .5); reach(inside); } }
+    const lp = loopAt(p), key = lp || q; if (key === f.q) return; f.q = key; if (!key) return;
+    if (lp) { toggle(lp); return; }   /* a loop circle: on or off */
+    if (m !== 0 && st.tgt && st.tgt.q.id === q.id) return reach(q); note(q, m !== 0); }
   function fup(id) { if (st) delete st.f[id]; }
-  const g = { music: 'always', id: 'field', n: 'Loop Field', hue: '#3ef3ff', ic: 'gfield', line: 'A screen full of loops. Slide a finger to build a groove, or chase the light.',
-    tag: 'A whole screen of loops: drums, percussion, bass, chords, arpeggios and tunes. Slide your finger around to switch them on and off, chase the circle that lights up, or paint with fields of colour.',
-    how: { touch: 'Slide a finger over the circles: each one you cross switches its loop on or off. The music button at the top changes the beat; the loop pedal records you.', motion: 'Play with your fingers: slide across the circles to switch loops on and off.' },
+  const g = { music: 'always', id: 'field', n: 'Loop Field', hue: '#3ef3ff', ic: 'gfield', line: 'The Neon Keyboard over the whole screen. Trace a finger to play; cross the loop circles to add parts.',
+    tag: 'The squares keyboard over the whole screen, with no controls in the way: trace your finger to play notes in time with the beat, and cross the little loop circles between the squares to bring in drums, percussion, bass, chords, arpeggios and tunes.',
+    how: { touch: 'Trace a finger across the squares to play. Cross a small circle to switch its loop on; cross it again to switch it off. The music button at the top picks the beat and the sound; the loop pedal records you.', motion: 'Play with your fingers: trace across the squares, and cross the small circles to switch loops on and off.' },
     best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b },
-    modes: [{ n: 'Play', tag: 'Slide across the circles to switch loops on and off and build your own groove.', best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } },
-      { n: 'Chase', tag: 'A circle lights up: keep your finger down and get there fast. Each one you reach joins the song. 60 seconds.',
-        how: { touch: 'Keep a finger on the screen and slide it to the circle that lights up. The faster, the more points; quick in a row multiplies them.', motion: 'Slide your finger to the circle that lights up.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
-      { n: 'Beat Chase', tag: 'A circle lights up on the beat with a ring closing in. Reach it before the ring closes; just as it closes scores most. 60 seconds.',
-        how: { touch: 'Slide to each lit circle before its ring closes. Arriving right as it closes scores most; streaks multiply.', motion: 'Slide your finger to each lit circle in time.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
+    modes: [{ n: 'Play', tag: 'Trace across the squares to play; cross the small circles between them to switch loops on and off.', best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } },
+      { n: 'Chase', tag: 'A square lights up: keep your finger down and get there fast. The faster, the more points. 60 seconds.',
+        how: { touch: 'Keep a finger on the screen and trace it to the square that lights up. The faster, the more points; quick in a row multiplies them.', motion: 'Trace your finger to the square that lights up.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
+      { n: 'Beat Chase', tag: 'A square lights up on the beat with a ring closing in. Reach it before the ring closes; just as it closes scores most. 60 seconds.',
+        how: { touch: 'Trace to each lit square before its ring closes. Arriving right as it closes scores most; streaks multiply.', motion: 'Trace your finger to each lit square in time.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
       { n: 'Colours', tag: 'Fields of colour: each column a note, each row an instrument. Move to play, rest to repeat with the beat.',
         how: { touch: 'Move a finger across the colours to play. Top rows are tunes, then arpeggio, chords, bass and low bass. Rest your finger and it repeats in time.', motion: 'Play with your fingers across the colours.' }, best: { fmt: b => 'Most notes in one go: ' + b, better: (a, b) => a > b } }] };
   g.sounds = () => PACKS.map(o => o.n); g.sound = () => sndI(); g.setSound = i => store.set('field_snd', cl(i | 0, 0, PACKS.length - 1));
@@ -83,7 +91,7 @@ const field = (() => {
   g.stop = () => { if (st && GAME()) MUS.quit(); };
   g.down = p => fdown(p, 'p'); g.move = p => fmove(p, 'p'); g.up = () => fup('p');
   g.multi = true; g.down2 = (p, id) => fdown(p, id); g.move2 = (p, id) => fmove(p, id); g.up2 = (p, id) => fup(id);
-  g.step = dt => { if (!st) return; cells.forEach(q => { q.fl = Math.max(0, q.fl - dt * 2.5); }); st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < .6); st.pop.forEach(r => { r.t += dt; }); st.pop = st.pop.filter(r => r.t < .9);
+  g.step = dt => { if (!st) return; cells.concat(loops).forEach(q => { q.fl = Math.max(0, q.fl - dt * 2.5); }); st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < .6); st.pop.forEach(r => { r.t += dt; }); st.pop = st.pop.filter(r => r.t < .9);
     if (MODE() === 0) st.most = Math.max(st.most, MUS.running());
     if (MODE() === 3) { const rep = B.on ? 60 / B.bpm / 2 : .3; for (const id in st.f) { const f = st.f[id]; if (!f.q) continue; f.t += dt; if (f.t >= rep) { f.t -= rep; sound(f.q); } } }   /* a resting finger repeats in time */
     if (!GAME() || st.over) return; st.left -= dt; const t = st.tgt; if (t) { t.t += dt; if (MODE() === 2 && t.t >= t.life) { st.streak = 0; st.miss = (st.miss || 0) + 1; pickTarget(); } }
@@ -104,15 +112,20 @@ const field = (() => {
     if (m === 3) { cells.forEach(q => { c.save(); c.fillStyle = cellCol(q); c.globalAlpha = .62 + q.fl * .38 + bt * .05; rr(c, q.x + 2, q.y + 2, q.w - 4, q.h - 4, 14); c.fill();
         if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.shadowColor = cellCol(q); c.shadowBlur = 24; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } c.restore(); });
       for (const id in st.f) { const f = st.f[id]; c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, 70); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(f.p.x - 70, f.p.y - 70, 140, 140); c.restore(); } }
-    else cells.forEach(q => { const on = MUS.riffOn(q.id), b = on ? MUS.riffBeat(q.id) : 0, col = COLC[q.k], r = q.rad * (1 + b * .08 + q.fl * .06), tg = st.tgt && st.tgt.q.id === q.id;
-      c.save(); c.shadowColor = col; c.shadowBlur = on ? 14 + b * 16 : q.fl * 16; c.fillStyle = on ? col : 'rgba(20,14,40,.85)'; c.globalAlpha = on ? .75 + b * .25 : 1; c.beginPath(); c.arc(q.cx, q.cy, r, 0, TAU); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1;
-      c.strokeStyle = col; c.lineWidth = on ? 3 : 2; c.stroke(); glyph(c, q.k, q.cx, q.cy, r * .38, on ? '#14101f' : col);
-      if (tg) { const t = st.tgt, pu = .5 + .5 * Math.sin(G.t * 10); c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(q.cx, q.cy, r + 3 + pu * 3, 0, TAU); c.stroke();
-        if (m === 2) { const k = 1 - t.t / t.life; c.lineWidth = 3; c.globalAlpha = .9; c.beginPath(); c.arc(q.cx, q.cy, r + 6 + k * Math.max(W, H) * .22, 0, TAU); c.stroke(); } }   /* the ring closing in */
-      c.restore(); });
+    else { cells.forEach(q => { const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
+        c.save(); c.globalCompositeOperation = 'lighter'; if (q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; } c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); rr(c, q.x + 4, q.y + 4, q.w - 8, q.h - 8, Math.min(q.w, q.h) * .18); c.fill(); c.shadowBlur = 0;
+        c.globalAlpha = .55 + q.fl * .45; c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = 1.5; c.stroke();
+        if (q.n % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.h * .3, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
+        if (tg) { const t = st.tgt, pu = .5 + .5 * Math.sin(G.t * 10); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, q.x + 2 - pu * 2, q.y + 2 - pu * 2, q.w - 4 + pu * 4, q.h - 4 + pu * 4, 12); c.stroke();
+          if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.x - gr, q.y - gr, q.w + gr * 2, q.h + gr * 2, 16 + gr * .3); c.stroke(); } }   /* the ring closing in */
+        c.restore(); });
+      loops.forEach(q => { const on = MUS.riffOn(q.id), b = on ? MUS.riffBeat(q.id) : 0, r = q.rad * (1 + b * .15 + q.fl * .1), s2 = r * .55;   /* the loop circles, with the Keyboard's loop mark */
+        c.save(); c.shadowColor = q.col; c.shadowBlur = on ? 12 + b * 14 : q.fl * 14; c.fillStyle = on ? q.col : 'rgba(12,6,30,.95)'; c.beginPath(); c.arc(q.cx, q.cy, r, 0, TAU); c.fill(); c.shadowBlur = 0; c.strokeStyle = q.col; c.lineWidth = 2; c.stroke();
+        const mc = on ? '#14101f' : q.col; c.strokeStyle = mc; c.fillStyle = mc; c.lineWidth = Math.max(1.6, r * .14); c.lineCap = 'round'; c.beginPath(); c.arc(q.cx, q.cy, s2 * .75, -Math.PI * .1, Math.PI * 1.6); c.stroke();
+        c.beginPath(); c.moveTo(q.cx + s2 * .75, q.cy - s2 * .45); c.lineTo(q.cx + s2 * .8, q.cy + s2 * .1); c.lineTo(q.cx + s2 * .3, q.cy - s2 * .05); c.stroke(); c.restore(); }); }
     st.rip.forEach(r => { c.save(); c.globalAlpha = 1 - r.t / .6; c.strokeStyle = r.col; c.lineWidth = 2; c.beginPath(); c.arc(r.x, r.y, 20 + r.t * 90, 0, TAU); c.stroke(); c.restore(); });
     st.pop.forEach(r => txt(c, r.s, r.x, r.y - r.t * 40, { s: 18, w: 900, c: `rgba(255,225,77,${1 - r.t / .9})`, sh: 1 }));
     if (GAME()) scoreHud(c, ['SCORE', st.score, '#ffe14d'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']); };
-  g.test = { get st() { return st; }, cells: () => cells.map(q => ({ x: q.cx, y: q.cy, id: q.id, on: MUS.riffOn(q.id) })), tgt: () => st && st.tgt && { x: st.tgt.q.cx, y: st.tgt.q.cy } };
+  g.test = { get st() { return st; }, cells: () => cells.map(q => ({ x: q.cx, y: q.cy, id: q.id })), loops: () => loops.map(q => ({ x: q.cx, y: q.cy, id: q.id, on: MUS.riffOn(q.id) })), tgt: () => st && st.tgt && { x: st.tgt.q.cx, y: st.tgt.q.cy } };
   return g;
 })();
