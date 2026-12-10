@@ -10,6 +10,12 @@ tappable sound effects (the founder likes them; keep them).
 
 4. **Fine-tune the hexagon keys beside the road** (they are small; their sounds sit well together, keep that).
 
+## Across all games
+
+- **One way of playing keys everywhere** (founder, 10 Dec): every note, chord and step key in every game can be held to keep
+  a two-note loop going (it and the next note up), and quick repeated presses climb a step each time. Done on the Car
+  Racing dashboard; bring the rest of the games in line.
+
 ## Next game
 
 - **Shooter** (Galaga-style) on the musical road: a ship at the bottom, tilt to move, pieces stream down in waves; every
