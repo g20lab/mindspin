@@ -34,7 +34,7 @@ const field = (() => {
   let st = null, box = { x: 0, y: 0, w: 0, h: 0 }, cells = [], loops = [];
   const NOTEC = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0'];
   const MODE = () => G.gm || 0, GAME = () => MODE() === 1 || MODE() === 2, COLS = () => MODE() === 3 ? 7 : 6;
-  const KBD = () => MODE() !== 3;   /* Play, Chase and Beat Chase use the Neon Keyboard's Crosses */
+  const KBD = () => MODE() < 3;   /* Play, Chase and Beat Chase use the Neon Keyboard's Crosses */
   function lay() { const b = G.el && G.el.querySelector('.gxbar'), top = (b ? Math.round(b.getBoundingClientRect().bottom) : 56) + (GAME() ? 52 : 8);
     box = { x: 6, y: top, w: G.W - 12, h: G.H - top - 14 }; if (KBD()) { cells = []; loops = []; grid.embed.start(Object.assign({}, box), { kb: 'cross', notesOnly: true, bg: true }); return; } const C = COLS(), cw = box.w / C, R = MODE() === 3 ? 6 : Math.max(5, Math.floor(box.h / cw)), ch = box.h / R; cells = [];
     for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const n = (R - 1 - r) * 2 + k; cells.push({ r, k, n, x: box.x + k * cw, y: box.y + r * ch, w: cw, h: ch, cx: box.x + (k + .5) * cw, cy: box.y + (r + .5) * ch, rad: Math.min(cw, ch) * .42, id: 'fq' + k + '_' + r, fl: 0, col: NOTEC[n % 5] }); }
@@ -69,7 +69,7 @@ const field = (() => {
     if (m === 3) { if (q && q !== f.q) { f.q = q; f.t = 0; sound(q); } return; }
     const lp = loopAt(p), key = lp || q; if (key === f.q) return; f.q = key; if (!key) return;
     if (lp) { toggle(lp); return; }   /* a loop circle: on or off */
-    if (m !== 0 && st.tgt && st.tgt.q.id === q.id) return reach(q); note(q, m !== 0); }
+    if (m !== 0 && st.tgt && st.tgt.q.id === q.id) return reach(q); note(q, m !== 0 && m !== 4); }
   function fup(id) { if (st && KBD()) return grid.embed.up(null, id); if (st) delete st.f[id]; }
   const g = { music: 'always', id: 'field', n: 'Loop Field', hue: '#3ef3ff', ic: 'gfield', line: 'The Neon Keyboard\'s squares over the whole screen. Trace a finger to play.',
     tag: 'The Crosses keyboard\'s grid of squares over the whole screen, with nothing else in the way: trace your finger to play along with the beat.',
@@ -81,7 +81,9 @@ const field = (() => {
       { n: 'Beat Chase', tag: 'A square lights up on the beat with a ring closing in. Reach it before the ring closes; just as it closes scores most. 60 seconds.',
         how: { touch: 'Trace to each lit square before its ring closes. Arriving right as it closes scores most; streaks multiply.', motion: 'Trace your finger to each lit square in time.' }, best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
       { n: 'Colours', tag: 'Fields of colour: each column a note, each row an instrument. Move to play, rest to repeat with the beat.',
-        how: { touch: 'Move a finger across the colours to play. Top rows are tunes, then arpeggio, chords, bass and low bass. Rest your finger and it repeats in time.', motion: 'Play with your fingers across the colours.' }, best: { fmt: b => 'Most notes in one go: ' + b, better: (a, b) => a > b } }] };
+        how: { touch: 'Move a finger across the colours to play. Top rows are tunes, then arpeggio, chords, bass and low bass. Rest your finger and it repeats in time.', motion: 'Play with your fingers across the colours.' }, best: { fmt: b => 'Most notes in one go: ' + b, better: (a, b) => a > b } },
+      { n: 'Loops', tag: 'Squares to play, with small loop circles where four squares meet: trace across the squares for notes, cross a circle to switch its loop on or off.',
+        how: { touch: 'Trace across the squares to play notes. Cross a small circle to switch its loop on; cross it again to switch it off.', motion: 'Trace across the squares; cross the small circles to switch loops.' }, best: { fmt: b => 'Most loops at once: ' + b, better: (a, b) => a > b } }] };
   /* the sounds: the Neon Keyboard's own on its squares, the packs below on Colours */
   g.sounds = () => KBD() ? grid.embed.sounds() : PACKS.map(o => o.n); g.sound = () => KBD() ? grid.embed.sound() : sndI(); g.setSound = i => KBD() ? grid.embed.setSound(i) : store.set('field_snd', cl(i | 0, 0, PACKS.length - 1));
   g.preview = () => { if (KBD()) return grid.embed.preview(); const s = pk(); MUS.preview(store.get('mus_groove', DEF), s.v, s.c); };
@@ -94,7 +96,7 @@ const field = (() => {
   g.down = p => fdown(p, 'p'); g.move = p => fmove(p, 'p'); g.up = () => fup('p');
   g.multi = true; g.down2 = (p, id) => fdown(p, id); g.move2 = (p, id) => fmove(p, id); g.up2 = (p, id) => fup(id);
   g.step = dt => { if (!st) return; if (KBD()) grid.embed.step(dt); cells.concat(loops).forEach(q => { q.fl = Math.max(0, q.fl - dt * 2.5); }); st.rip.forEach(r => { r.t += dt; }); st.rip = st.rip.filter(r => r.t < .6); st.pop.forEach(r => { r.t += dt; }); st.pop = st.pop.filter(r => r.t < .9);
-    if (MODE() === 0) st.most = Math.max(st.most, MUS.running());
+    if (MODE() === 0 || MODE() === 4) st.most = Math.max(st.most, MUS.running());
     if (MODE() === 3) { const rep = B.on ? 60 / B.bpm / 2 : .3; for (const id in st.f) { const f = st.f[id]; if (!f.q) continue; f.t += dt; if (f.t >= rep) { f.t -= rep; sound(f.q); } } }   /* a resting finger repeats in time */
     if (!GAME() || st.over) return; st.left -= dt; const t = st.tgt; if (t) { t.t += dt; if (MODE() === 2 && t.t >= t.life) { st.streak = 0; st.miss = (st.miss || 0) + 1; pickTarget(); } }
     if (st.left <= 0) { st.over = true; st.left = 0; const sc = st.score; setTimeout(() => G.end({ head: sc + ' points', sub: st.hits + ' reached' + (st.miss ? ' · ' + st.miss + ' missed' : ''), score: sc }), 400); } };
@@ -114,6 +116,17 @@ const field = (() => {
     if (m === 3) { cells.forEach(q => { c.save(); c.fillStyle = cellCol(q); c.globalAlpha = .62 + q.fl * .38 + bt * .05; rr(c, q.x + 2, q.y + 2, q.w - 4, q.h - 4, 14); c.fill();
         if (q.fl > .05) { c.globalAlpha = q.fl * .8; c.shadowColor = cellCol(q); c.shadowBlur = 24; c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } c.restore(); });
       for (const id in st.f) { const f = st.f[id]; c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(f.p.x, f.p.y, 0, f.p.x, f.p.y, 70); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(f.p.x - 70, f.p.y - 70, 140, 140); c.restore(); } }
+    else if (m === 4) {cells.forEach(q => { const tg = st.tgt && st.tgt.q.id === q.id, a = .1 + bt * .06 + q.fl * .7;   /* the squares, drawn as the Neon Keyboard draws them */
+        c.save(); c.globalCompositeOperation = 'lighter'; if (q.fl > .05) { c.shadowColor = q.col; c.shadowBlur = 14 + q.fl * 20; } c.fillStyle = q.col; c.globalAlpha = Math.min(.95, a); rr(c, q.x + 4, q.y + 4, q.w - 8, q.h - 8, Math.min(q.w, q.h) * .18); c.fill(); c.shadowBlur = 0;
+        c.globalAlpha = .55 + q.fl * .45; c.strokeStyle = q.fl > .3 ? '#fff' : q.col; c.lineWidth = 1.5; c.stroke();
+        if (q.n % 5 === 0) { c.globalAlpha = .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(q.cx, q.cy + q.h * .3, 2.5, 0, TAU); c.fill(); }   /* a dot on each home note */
+        if (tg) { const t = st.tgt, pu = .5 + .5 * Math.sin(G.t * 10); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, q.x + 2 - pu * 2, q.y + 2 - pu * 2, q.w - 4 + pu * 4, q.h - 4 + pu * 4, 12); c.stroke();
+          if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.x - gr, q.y - gr, q.w + gr * 2, q.h + gr * 2, 16 + gr * .3); c.stroke(); } }   /* the ring closing in */
+        c.restore(); });
+      loops.forEach(q => { const on = MUS.riffOn(q.id), b = on ? MUS.riffBeat(q.id) : 0, r = q.rad * (1 + b * .15 + q.fl * .1), s2 = r * .55;   /* the loop circles, with the Keyboard's loop mark */
+        c.save(); c.shadowColor = q.col; c.shadowBlur = on ? 12 + b * 14 : q.fl * 14; c.fillStyle = on ? q.col : 'rgba(12,6,30,.95)'; c.beginPath(); c.arc(q.cx, q.cy, r, 0, TAU); c.fill(); c.shadowBlur = 0; c.strokeStyle = q.col; c.lineWidth = 2; c.stroke();
+        const mc = on ? '#14101f' : q.col; c.strokeStyle = mc; c.fillStyle = mc; c.lineWidth = Math.max(1.6, r * .14); c.lineCap = 'round'; c.beginPath(); c.arc(q.cx, q.cy, s2 * .75, -Math.PI * .1, Math.PI * 1.6); c.stroke();
+        c.beginPath(); c.moveTo(q.cx + s2 * .75, q.cy - s2 * .45); c.lineTo(q.cx + s2 * .8, q.cy + s2 * .1); c.lineTo(q.cx + s2 * .3, q.cy - s2 * .05); c.stroke(); c.restore(); }); }
     else { grid.embed.draw(c); const t = st.tgt;   /* the Neon Keyboard's Crosses, as they are */
       if (t && GAME()) { const q = t.q, h = q.r * 1.25, pu = .5 + .5 * Math.sin(G.t * 10); c.save(); c.shadowColor = '#fff'; c.shadowBlur = 20; c.strokeStyle = '#fff'; c.lineWidth = 4; rr(c, q.cx - h - pu * 2, q.cy - h - pu * 2, (h + pu * 2) * 2, (h + pu * 2) * 2, 12); c.stroke();
         if (m === 2) { const k = 1 - t.t / t.life, gr = k * Math.max(W, H) * .22; c.lineWidth = 3; c.globalAlpha = .9; rr(c, q.cx - h - gr, q.cy - h - gr, (h + gr) * 2, (h + gr) * 2, 16 + gr * .3); c.stroke(); } c.restore(); } }   /* the lit square, and in Beat Chase the ring closing in */
