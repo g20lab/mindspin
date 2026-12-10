@@ -21,7 +21,7 @@ const hoops = (() => {
     const b = st.ready; if (!b || st.over || st.cd > 0) return; st.ready = null; st.readyIn = .32; st.shots++; st.shotSp = st.sp;
     const hx = st.hx, hz = st.hz, D = Math.hypot(hx - b.x, hz - b.z) + .05, h = HY - b.y, vOf = t => Math.sqrt(GRAV * D * D / (2 * Math.cos(t) ** 2 * (D * Math.tan(t) - h)));
     let th = 74 * R; for (let d = 50; d <= 74; d++) { const t = d * R; if (D * Math.tan(t) <= h) continue; const v0 = vOf(t), x = D - .05 - RR, tt = x / (v0 * Math.cos(t)); if (b.y + v0 * Math.sin(t) * tt - GRAV * tt * tt / 2 - HY > .2) { th = t; break; } }   /* the flattest arc that still clears the front of the rim */
-    const v = vOf(th), pf = 1 + (Math.sqrt(cl(r, .2, 3)) - 1) * DIF().pf * [.45, .6, 1][G.diff];   /* Easy and Normal forgive a too-soft or too-hard flick */
+    const v = vOf(th), pf = 1 + (Math.sqrt(cl(r, .2, 3)) - 1) * DIF().pf * [.4, .45, .9][G.diff];   /* Easy and Normal forgive a too-soft or too-hard flick */
     const ang = Math.atan2(hx - b.x, hz - b.z) + lat * (4.2 / Math.max(3.5, D)), vh = v * Math.cos(th) * pf;
     st.balls.push({ x: b.x, y: b.y, z: b.z, py: b.y, vx: vh * Math.sin(ang), vy: v * Math.sin(th) * pf, vz: vh * Math.cos(ang), t: 0, rim: false, board: false, scored: false, rot: 0, bounces: 0, sp: st.sp });
     SFX.whoosh(); buzz(8);
@@ -30,7 +30,8 @@ const hoops = (() => {
   g.up = (p, sw) => { if (!st.sw || !st.ready || G.mode !== 'touch') return; const [bx, by, bs] = P3(st.ready.x, st.ready.y, st.ready.z);
     if (Math.hypot(st.sw.x - bx, st.sw.y - by) > bs * RB * 3.2 + 30 || sw.dy > -30 || sw.vy > -200) return; st.sw = null;
     launch(calib('hoops_t', -sw.vy / G.H, 2.6), Math.atan2(sw.vx, -sw.vy) * .4); };
-  g.flick = pk => launch(calib('hoops_m', pk.m, 420), aimBefore(220) * .32 * [.3, .5, .85][G.diff]);   /* aim errors count less on Easy and Normal */
+  g.flickMin = 140;   /* a gentle flick of the wrist is enough to shoot (Dec 2026: it used to need a hard jerk) */
+  g.flick = pk => launch(calib('hoops_m2', Math.min(pk.m, 650), 210), aimBefore(220) * .32 * [.3, .5, .85][G.diff]);   /* power is measured against your own usual flick (learnt afresh), so a normal flick is a good shot from anywhere; aim errors count less on Easy and Normal */
   function score(b) { b.scored = true; st.made++; st.streak++; let pts = b.sp.p; const sw = !b.rim && !b.board; if (sw) pts++; const fire = st.streak >= 3; if (fire) pts *= 2;
     st.sc += pts; st.net = 1; SFX.swish(); if (sw || b.sp.p === 3) SFX.cheer(.5); buzz(20);
     st.ban = mkBanner((b.sp.p === 3 ? 'THREE! ' : sw ? 'SWISH! ' : '') + '+' + pts, fire ? '#ff6b3d' : '#ffd166', { d: 1, z: 36, y: G.H * .3, sub: fire ? 'ON FIRE ×2' : st.streak === 2 ? 'One more for fire' : '' }); }
