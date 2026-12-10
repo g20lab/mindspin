@@ -1,6 +1,7 @@
 core.js
 music.js
 jam.js
+stage.js
 hockey.js
 hoops.js
 derby.js
