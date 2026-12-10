@@ -38,7 +38,7 @@ const STAGE = (() => {
   const def = () => store.get('mus_groove', 'funk');
   const arpPat = d => { const a = d % 10, b = (d + 2) % 10, c2 = (d + 4) % 10; return `${a}.${b}.${c2}.${b}.${a}.${b}.${c2}.${(d + 5) % 10}.`; };
   let S = null;
-  const enabled = g => has(g) && !KM() && !!store.get('jam_' + g.id, false);
+  const enabled = g => has(g) && !KM() && (!!store.get('jam_' + g.id, false) || !!(g.jamAlways && g.jamAlways()));   /* a mode can bring the stage with it (Car Racing's Joyride) */
   const active = () => !!(S && G.on && G.cur && S.gid === G.cur.id);
   function start(g) { S = { gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
     if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
@@ -74,9 +74,12 @@ const STAGE = (() => {
      second row: solos, a drum fill, percussion that joins the groove, and the build-up */
   const FX = [{ f: 'bassl' }, { f: 'comp' }, { f: 'arp' },
     { f: 'solo' }, { f: 'flare' }, { f: 'fill' }, { f: 'congas' }, { f: 'shaker' }, { f: 'claps' }, { f: 'rise' }];
-  const FXC = { pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
+  const FXC = { melo: '#ff9ef0', bongo: '#ffd166', kick4: '#ff5d73', hats: '#ffe14d', ohat: '#3ef3ff', rim: '#ffb86b', snapx: '#c86bff', toms: '#7dff6a', clavex: '#5fd0ff', ride: '#ff9ec7', pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', solo: '#ffe14d', flare: '#ff6fb5', fill: '#ff5d5d', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', rise: '#7dff6a' };
   const GROOVE = { bassl: () => [{ kind: 'n', v: KIT.upright ? 'upright' : 'sbass', pat: '0..0..4.0...7.4.', oct: -1, gain: 1.05 }], comp: () => [{ kind: 'c', v: snd().c, pat: '..x...x...x...x.', gain: .42 }],
     arp: () => [{ kind: 'n', v: snd().a, pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .32 }], pad: () => [{ kind: 'c', v: KIT.pad ? 'pad' : snd().c, pat: 'x.......x.......', gain: .38 }],
+    melo: () => [{ kind: 'n', v: snd().v, pat: '4...5.4.2...0...', oct: 0, gain: .35 }], bongo: [{ kind: 'h', v: 'bongoH', pat: 'x.xx.x.xx.x.x.xx', gain: .5 }],
+    kick4: [{ kind: 'h', v: 'k808', pat: 'x...x...x...x...', gain: 1 }], hats: [{ kind: 'h', v: 'chh', pat: 'xxxxxxxxxxxxxxxx', gain: .25 }], ohat: [{ kind: 'h', v: 'open', pat: '..x...x...x...x.', gain: .4 }], rim: [{ kind: 'h', v: 'rim', pat: '..x..x..x..x.x..', gain: .5 }],
+    snapx: [{ kind: 'h', v: 'snap', pat: '....x.......x..x', gain: .6 }], toms: [{ kind: 'h', v: 'tom', pat: 'x.....x...x.x...', gain: .6 }], clavex: [{ kind: 'h', v: 'clave', pat: 'x..x..x...x.x...', gain: .5 }], ride: [{ kind: 'h', v: 'ride', pat: 'x.xxx.xxx.xxx.xx', gain: .3 }],
     bellm: () => [{ kind: 'n', v: KIT.bell ? 'bell' : snd().a, pat: '7..9..7.......4.', oct: 1, gain: .3 }], tamb: [{ kind: 'h', v: 'tamb', pat: '.x.x.x.x.x.x.x.x', gain: .4 }], cow: [{ kind: 'h', v: 'cow', pat: 'x..x..x...x..x..', gain: .4 }], congas: [{ kind: 'h', v: 'congaO', pat: 'x..x..x...x.x...', gain: .6 }, { kind: 'h', v: 'congaS', pat: '....x.......x..x', gain: .55 }], shaker: [{ kind: 'h', v: 'shaker', pat: 'x.xxx.xxx.xxx.xx', gain: .45 }], claps: [{ kind: 'h', v: 'clap', pat: '....x.......x...', gain: .7 }, { kind: 'h', v: 'clap', pat: '...........x....', gain: .35 }] };
   /* a game with its own keyboard can also have a keyboard along the top, like the Neon Keyboard's: the beat bar (the beat
      before, its name: tap to start or stop it, the beat after, slower, the speed, faster), then hexagons: the parts and the
@@ -113,64 +116,83 @@ const STAGE = (() => {
     [R1, R2, R3].forEach((row, r) => row.forEach((o, k) => { const cx = 6 + w / 2 + k * w + (r % 2 ? w / 2 : 0), cy = y0 + h / 2 + r * h / 2, g2 = 1.5;
       K.push(Object.assign({ t: 'dia', still: true, glow: true, j: k, id: 'ds' + r + '_' + k, pts: [[cx, cy - h / 2 + g2], [cx + w / 2 - g2, cy], [cx, cy + h / 2 - g2], [cx - w / 2 + g2, cy]] }, o)); }));
     S.keys = K; S.top = []; S.stripY = y0; S.bankB = y0 + h * 2; }
-  /* ---------- the dashboard (Car Racing's Jam): a car's dash across the top, every gauge and switch a control ----------
-     speedometer   the beat's speed: drag the needle (or tap either side) to go slower or faster
-     rev counter   the beat: its needle revs with the music; tap it for the next beat (its name shows on the dial)
-     four gauges   drums, bass, chords, tune: tap to switch on or off; the needle swings with the part while it plays
-     switches      ten flick switches, the loops: flick one up to bring its loop in, down to take it out
-     lamps         a small lamp under each switch: a crescendo, each its own shape of steps up through the notes
-     buttons       Solo and the quick run */
-  const DLOOP = ['bassl', 'comp', 'arp', 'pad', 'bellm', 'congas', 'shaker', 'claps', 'tamb', 'cow'];
-  const speedX = () => store.get('tempox', 0) || TEMPO[store.get('tempo', 0) || 0][1];
-  function layDash() { const W = G.W, y0 = (G.hudY || 64) - 10, R2 = Math.min(66, W * .17), K = [], sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-    const gy = y0 + R2 + 14, lx = 12 + R2, rx = W - 12 - R2;
-    K.push({ t: 'dash', kind: 'speedo', still: true, id: 'dsp', cx: lx, cy: gy, r: R2, pts: sq(lx - R2, gy - R2, R2 * 2, R2 * 2) });
-    K.push({ t: 'dash', kind: 'tacho', still: true, id: 'dta', cx: rx, cy: gy, r: R2, pts: sq(rx - R2, gy - R2, R2 * 2, R2 * 2) });
-    const mx = W / 2, sr = Math.min(25, (W - 4 * R2 - 40) / 4.6);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => { const cx = mx + a * (sr + 6), cy = gy - R2 * .38 + (b > 0 ? sr * 2 + 10 : 0); K.push({ t: 'dash', kind: 'gpart', i, still: true, id: 'dg' + i, cx, cy, r: sr, col: PADC[i], pts: sq(cx - sr, cy - sr, sr * 2, sr * 2) }); });
-    const by = gy + R2 * .38 + sr * 2 + 26; [['solo', -1], ['flare', 1]].forEach(([f, a]) => { const cx = mx + a * (sr + 6); K.push({ t: 'dash', kind: 'btn', fx: { f }, still: true, id: 'db' + f, cx, cy: by, r: 13, col: FXC[f], pts: sq(cx - 16, by - 16, 32, 32) }); });
-    const sy = gy + R2 + 46, sw = (W - 24) / 10;
-    DLOOP.forEach((f, k) => { const cx = 12 + sw * (k + .5); K.push({ t: 'dash', kind: 'switch', fx: { f }, still: true, id: 'ds' + f, cx, cy: sy + 30, w: Math.min(26, sw * .62), h: 40, col: FXC[f], pts: sq(cx - sw / 2, sy, sw, 62) });
-      K.push({ t: 'dash', kind: 'lamp', j: k, still: true, id: 'dl' + k, cx, cy: sy + 80, r: 8, col: ['#ff5d73', '#ffb86b', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff9ec7'][k], pts: sq(cx - sw / 2, sy + 66, sw, 28) }); });
-    S.keys = K; S.top = []; S.stripY = y0; S.bankB = sy + 100; S.dashTop = y0 - 4; }
+  /* ---------- the dashboard (Car Racing's Jam and Joyride): a car's dash across the top ----------
+     speedometer   the car's speed, with the distance in a little window, like a real car's
+     beat lights   a ring of lights that runs round in time with the music (the beat itself is picked in the music button)
+     four gauges   drums, bass, chords, tune: tap to switch on or off; the needle swings while the part plays
+     Solo, run     two chrome buttons
+     loops         a row of loop circles: tap to bring a loop in, again to take it out
+     steps         a row of crescendos, each its own shape of steps up through the notes
+     chords        a row of chords: held, then rolled
+     In Joyride, still pads down both sides as well: drum parts to add onto the beat on the left; chord progressions and
+     solos on the right. */
+  const DLOOP = ['bassl', 'comp', 'arp', 'pad', 'bellm', 'melo', 'congas', 'shaker', 'claps', 'tamb', 'cow', 'bongo'];
+  const DDRUM = ['kick4', 'hats', 'ohat', 'rim', 'snapx', 'toms', 'clavex', 'ride'];
+  const DPROG = [[[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], [[2, 'm'], [7, '7'], [0, 'M'], [0, 'M']], [[0, '7'], [5, '7'], [0, '7'], [7, '7']], [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']], [[0, 'M'], [5, 'M']]];
+  const RAINB = ['#ff5d73', '#ffb86b', '#ffe14d', '#7dff6a', '#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0', '#ff9ec7', '#a0f0ff', '#caffbf'];
+  function layDash() { const W = G.W, y0 = (G.hudY || 64) - 10, R2 = Math.min(58, W * .15), K = [], sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    const gy = y0 + R2 + 10, lx = 10 + R2, rx = W - 10 - R2;
+    K.push({ t: 'dash', kind: 'speedo', still: true, id: 'dsp', cx: lx, cy: gy, r: R2, pts: [] }, { t: 'dash', kind: 'beat', still: true, id: 'dbt', cx: rx, cy: gy, r: R2, pts: [] });
+    const mx = W / 2, sr = Math.min(22, (W - 4 * R2 - 40) / 4.6);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => { const cx = mx + a * (sr + 5), cy = gy - R2 * .45 + (b > 0 ? sr * 2 + 8 : 0); K.push({ t: 'dash', kind: 'gpart', i, still: true, id: 'dg' + i, cx, cy, r: sr, col: PADC[i], pts: sq(cx - sr, cy - sr, sr * 2, sr * 2) }); });
+    const by = gy + R2 * .45 + sr * 2 + 20; [['solo', -1], ['flare', 1]].forEach(([f, a]) => { const cx = mx + a * (sr + 5); K.push({ t: 'dash', kind: 'btn', fx: { f }, still: true, id: 'db' + f, cx, cy: by, r: 11, col: FXC[f], pts: sq(cx - 15, by - 15, 30, 30) }); });
+    const ly = Math.max(gy + R2 + 26, by + 34), lw = (W - 16) / DLOOP.length;   /* the loop row clears the Solo and run buttons */
+    DLOOP.forEach((f, k) => { const cx = 8 + lw * (k + .5); K.push({ t: 'dash', kind: 'loopc', fx: { f }, still: true, id: 'dlp' + f, cx, cy: ly, r: Math.min(13, lw * .42), col: FXC[f] || RAINB[k], pts: sq(cx - lw / 2, ly - 16, lw, 32) }); });
+    const kw = (W - 16) / 10, ks = Math.min(28, kw - 6);
+    for (let k = 0; k < 10; k++) { const cx = 8 + kw * (k + .5), sy = ly + 30, cy2 = sy + ks + 6;
+      K.push({ t: 'dash', kind: 'stairs', j: k, still: true, id: 'dst' + k, cx, cy: sy + ks / 2, s: ks, col: RAINB[k], pts: sq(cx - kw / 2, sy - 2, kw, ks + 4) });
+      K.push({ t: 'dash', kind: 'chordk', j: k, still: true, id: 'dch' + k, cx, cy: cy2 + ks / 2, s: ks, col: RAINB[(k + 5) % 12], pts: sq(cx - kw / 2, cy2 - 2, kw, ks + 4) }); }
+    S.bankB = ly + 30 + (ks + 6) * 2 + 4;
+    if (S.own.sides && S.own.sides()) { const top = S.bankB + 14, bot = G.H - 70, n = 8, ph = Math.min(46, (bot - top - 6 * (n - 1)) / n), pw = 42;
+      DDRUM.forEach((f, k) => { const y = top + k * (ph + 6); K.push({ t: 'dash', kind: 'side', fx: { f }, still: true, id: 'dsd' + f, cx: 6 + pw / 2, cy: y + ph / 2, w: pw, h: ph, col: RAINB[k], pts: sq(4, y, pw + 4, ph) }); });
+      DPROG.map((p2, i) => ({ kind: 'sprog', prog: p2, col: RAINB[(i * 2 + 1) % 12] })).concat([{ kind: 'side', fx: { f: 'solo' }, col: FXC.solo }, { kind: 'side', fx: { f: 'flare' }, col: FXC.flare }]).forEach((o, k) => { const y = top + k * (ph + 6);
+        K.push(Object.assign({ t: 'dash', still: true, id: 'dsr' + k, cx: W - 6 - pw / 2, cy: y + ph / 2, w: pw, h: ph, pts: sq(W - pw - 8, y, pw + 4, ph) }, o)); }); }
+    S.keys = K; S.top = []; S.stripY = y0; S.dashTop = y0 - 4; }
   function dashPress(k, p) { const D = def(), cs = snd(); MUS.M.flash[k.id] = 1;
-    if (k.kind === 'speedo') return dashDrag(k, p);
-    if (k.kind === 'tacho') { const i = Math.max(0, STYLES.findIndex(q => q.id === D)), nx = STYLES[(i + 1) % STYLES.length]; MUS.setGroove(nx.id); toast(nx.n, 1200); return; }
     if (k.kind === 'gpart') { toggled(MUS.layer(k.i, D)); MUS.M.flash['jl' + k.i] = 1; buzz(8); return; }
-    if (k.kind === 'switch') { const was = fxOn(k.fx); fxPlay(k.fx); toggled(fxOn(k.fx), was); buzz(12); return; }
-    if (k.kind === 'lamp') { const sh = RISE[k.j % RISE.length]; MUS.rise(k.j % 5, k.j >= 5 ? 1 : 0, cs.v, sh, D, k.id); buzz(6); return; }
-    if (k.kind === 'btn') { fxPlay(k.fx); buzz(8); } }
-  function dashDrag(k, p) { const a = Math.atan2(p.y - k.cy, p.x - k.cx), A0 = Math.PI * .75, span = Math.PI * 1.5; let t = a - A0; while (t < 0) t += TAU; t = Math.min(1, Math.max(0, t / span));   /* the needle follows the finger */
-    MUS.setSpeed(.5 + t * 1.0); }
+    if (k.kind === 'loopc' || (k.kind === 'side' && GROOVE[k.fx.f])) { const was = fxOn(k.fx); fxPlay(k.fx); toggled(fxOn(k.fx), was); buzz(10); return; }
+    if (k.kind === 'stairs') { const sh = RISE[k.j % RISE.length]; MUS.rise(k.j % 5, k.j >= 5 ? 1 : 0, cs.v, sh, D, k.id); buzz(6); return; }
+    if (k.kind === 'chordk') { MUS.chord(k.j % 6, D, k.j >= 6 ? cs.a : cs.c, k.id, k.j >= 6); buzz(6); return; }
+    if (k.kind === 'sprog') { const was = BMOD.prog; BMOD.prog = BMOD.prog === k.prog ? null : k.prog; if (!MUS.live()) MUS.layer(2, D); toggled(!!BMOD.prog, !!was); MUS.ui(); buzz(10); return; }
+    if (k.kind === 'btn' || k.kind === 'side') { fxPlay(k.fx); buzz(8); } }
+  function dashDrag() {}
   function gauge(c, k, val, ticks, red) { const { cx, cy, r } = k, A0 = Math.PI * .75, span = Math.PI * 1.5;
     c.save(); const ring = c.createLinearGradient(cx, cy - r, cx, cy + r); ring.addColorStop(0, '#e9edf2'); ring.addColorStop(.5, '#6b717c'); ring.addColorStop(1, '#c9ced6'); c.fillStyle = ring; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();   /* chrome bezel */
     const face = c.createRadialGradient(cx, cy - r * .3, r * .1, cx, cy, r * .92); face.addColorStop(0, '#24262e'); face.addColorStop(1, '#0b0c10'); c.fillStyle = face; c.beginPath(); c.arc(cx, cy, r * .9, 0, TAU); c.fill();
     if (red) { c.strokeStyle = 'rgba(255,59,78,.85)'; c.lineWidth = r * .08; c.beginPath(); c.arc(cx, cy, r * .76, A0 + span * .8, A0 + span); c.stroke(); }
     for (let i = 0; i <= ticks; i++) { const a = A0 + span * i / ticks, big = i % 2 === 0; c.strokeStyle = big ? '#fff' : 'rgba(255,255,255,.55)'; c.lineWidth = big ? 2 : 1; c.beginPath(); c.moveTo(cx + Math.cos(a) * r * (big ? .66 : .72), cy + Math.sin(a) * r * (big ? .66 : .72)); c.lineTo(cx + Math.cos(a) * r * .82, cy + Math.sin(a) * r * .82); c.stroke(); }
-    const na = A0 + span * Math.max(0, Math.min(1, val)); c.shadowColor = '#ff3b4e'; c.shadowBlur = 8; c.strokeStyle = '#ff3b4e'; c.lineWidth = Math.max(2, r * .05); c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - Math.cos(na) * r * .12, cy - Math.sin(na) * r * .12); c.lineTo(cx + Math.cos(na) * r * .78, cy + Math.sin(na) * r * .78); c.stroke(); c.shadowBlur = 0;
-    c.fillStyle = '#c9ced6'; c.beginPath(); c.arc(cx, cy, r * .09, 0, TAU); c.fill(); c.restore(); }
-  function drawDash(c) { const W = G.W, top = S.dashTop, bot = S.bankB, ks = S.keys, sp = ks[0], ta = ks[1];
+    if (val != null) { const na = A0 + span * Math.max(0, Math.min(1, val)); c.shadowColor = '#ff3b4e'; c.shadowBlur = 8; c.strokeStyle = '#ff3b4e'; c.lineWidth = Math.max(2, r * .05); c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - Math.cos(na) * r * .12, cy - Math.sin(na) * r * .12); c.lineTo(cx + Math.cos(na) * r * .78, cy + Math.sin(na) * r * .78); c.stroke(); c.shadowBlur = 0;
+      c.fillStyle = '#c9ced6'; c.beginPath(); c.arc(cx, cy, r * .09, 0, TAU); c.fill(); } c.restore(); }
+  const loopMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.6, s * .2); c.lineCap = 'round'; c.beginPath(); c.arc(x, y, s * .75, -Math.PI * .1, Math.PI * 1.6); c.stroke(); c.beginPath(); c.moveTo(x + s * .75, y - s * .45); c.lineTo(x + s * .8, y + s * .1); c.lineTo(x + s * .3, y - s * .05); c.stroke(); c.restore(); };   /* the loop sign, as on the Keyboard */
+  const stairMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.5, s * .1); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - s * .4, y + s * .25); c.lineTo(x - s * .13, y + s * .25); c.lineTo(x - s * .13, y); c.lineTo(x + s * .13, y); c.lineTo(x + s * .13, y - s * .25); c.lineTo(x + s * .4, y - s * .25); c.stroke(); c.restore(); };
+  const chordMark = (c, x, y, s, col) => { c.save(); c.strokeStyle = col; c.lineWidth = Math.max(1.5, s * .09); c.lineCap = 'round'; c.beginPath(); [-1, 0, 1].forEach(d => { c.moveTo(x - s * .32, y + d * s * .17); c.lineTo(x + s * .32, y + d * s * .17); }); c.stroke(); c.restore(); };
+  function drawDash(c) { const W = G.W, top = S.dashTop, bot = S.bankB, ks = S.keys, sp = ks[0], bt = ks[1];
     /* the dash itself: a wide moulded panel with a hood over each big dial */
     c.save(); const pg = c.createLinearGradient(0, top, 0, bot); pg.addColorStop(0, '#2a2d36'); pg.addColorStop(.25, '#17191f'); pg.addColorStop(1, '#0b0c10'); c.fillStyle = pg;
     c.beginPath(); c.moveTo(0, bot + 10); c.lineTo(0, sp.cy - 4); c.quadraticCurveTo(sp.cx - sp.r * 1.1, top - 6, sp.cx, top - 6); c.quadraticCurveTo(sp.cx + sp.r * 1.2, top - 6, sp.cx + sp.r * 1.35, sp.cy - sp.r * .55);
-    c.quadraticCurveTo(W / 2, sp.cy - sp.r * .85, ta.cx - ta.r * 1.35, ta.cy - ta.r * .55); c.quadraticCurveTo(ta.cx - ta.r * 1.2, top - 6, ta.cx, top - 6); c.quadraticCurveTo(ta.cx + ta.r * 1.1, top - 6, W, ta.cy - 4); c.lineTo(W, bot + 10); c.quadraticCurveTo(W / 2, bot + 26, 0, bot + 10); c.closePath(); c.fill();
+    c.quadraticCurveTo(W / 2, sp.cy - sp.r * .85, bt.cx - bt.r * 1.35, bt.cy - bt.r * .55); c.quadraticCurveTo(bt.cx - bt.r * 1.2, top - 6, bt.cx, top - 6); c.quadraticCurveTo(bt.cx + bt.r * 1.1, top - 6, W, bt.cy - 4); c.lineTo(W, bot + 10); c.quadraticCurveTo(W / 2, bot + 26, 0, bot + 10); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1.5; c.stroke(); c.restore();
-    const bpm = B.on ? B.bpm : 100 * speedX(), ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 0;
-    gauge(c, sp, (bpm - 40) / 160, 10, true); txt(c, String(Math.round(bpm)), sp.cx, sp.cy + sp.r * .42, { s: Math.round(sp.r * .26), w: 800, c: '#fff' }); txt(c, 'BPM', sp.cx, sp.cy + sp.r * .66, { s: 9, w: 700, c: 'rgba(255,255,255,.6)' });
-    gauge(c, ta, MUS.live() ? .25 + .55 * (1 - ph) * (1 - ph) : .05, 8, true); const nm = (STYLES.find(q => q.id === def()) || STYLES[0]).n; txt(c, nm.length > 12 ? nm.slice(0, 11) + '…' : nm, ta.cx, ta.cy + ta.r * .5, { s: 10, w: 800, c: '#fff' });
+    /* the speedometer: the car's speed and the distance driven */
+    const car = S.own.speed ? S.own.speed() : { kmh: 0, m: 0 }; gauge(c, sp, car.kmh / 240, 12, true);
+    txt(c, String(Math.round(car.kmh)), sp.cx, sp.cy + sp.r * .36, { s: Math.round(sp.r * .28), w: 800, c: '#fff' }); txt(c, 'km/h', sp.cx, sp.cy + sp.r * .58, { s: 8, w: 700, c: 'rgba(255,255,255,.6)' });
+    c.save(); c.fillStyle = '#0a0b0e'; rr(c, sp.cx - sp.r * .42, sp.cy + sp.r * .68, sp.r * .84, sp.r * .24, 3); c.fill(); c.restore(); txt(c, (car.m / 1000).toFixed(2) + ' km', sp.cx, sp.cy + sp.r * .8, { s: 9, w: 800, c: '#7dffb0' });
+    /* the beat lights: a ring of sixteen that runs round with the music */
+    gauge(c, bt, null, 0, false); const n16 = B.on && AC ? Math.floor(((AC.currentTime - B.start) / (60 / B.bpm / 4)) % 16 + 16) % 16 : -1, live = MUS.live();
+    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i / 16 * TAU, x = bt.cx + Math.cos(a) * bt.r * .68, y = bt.cy + Math.sin(a) * bt.r * .68, on = live && n16 >= 0 && ((n16 - i + 16) % 16) < 3, head = live && i === n16;
+      c.save(); c.fillStyle = on ? RAINB[i % 12] : 'rgba(255,255,255,.12)'; if (on) { c.shadowColor = RAINB[i % 12]; c.shadowBlur = head ? 14 : 6; } c.globalAlpha = head ? 1 : on ? .6 : 1; c.beginPath(); c.arc(x, y, bt.r * (i % 4 === 0 ? .085 : .06), 0, TAU); c.fill(); c.restore(); }
+    const pulse = live && n16 >= 0 ? (n16 % 4 === 0 ? 1 : .3) : 0; c.save(); c.globalAlpha = .25 + pulse * .6; c.fillStyle = '#ff3df0'; c.shadowColor = '#ff3df0'; c.shadowBlur = 16 * pulse; c.beginPath(); c.arc(bt.cx, bt.cy, bt.r * .2, 0, TAU); c.fill(); c.restore();
+    txt(c, live ? String(Math.round(B.bpm)) : '', bt.cx, bt.cy + bt.r * .45, { s: 10, w: 800, c: 'rgba(255,255,255,.7)' });
+    const ph = B.on && AC ? (((AC.currentTime - B.start) / (60 / B.bpm)) % 1 + 1) % 1 : 0;
     ks.forEach(k => { const fl = MUS.flash(k.id);
       if (k.kind === 'gpart') { const on = MUS.live() && MUS.layerOn(k.i); gauge(c, k, on ? .35 + .4 * Math.abs(Math.sin(G.t * 3 + k.i)) * (1 - ph * .5) : .02, 6, false);
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = on ? .55 : .15 + fl * .5; c.fillStyle = k.col; c.beginPath(); c.arc(k.cx, k.cy, k.r * .88, 0, TAU); c.fill(); c.restore(); txt(c, ['Drums', 'Bass', 'Chords', 'Tune'][k.i], k.cx, k.cy + k.r * .5, { s: 8, w: 800, c: on ? '#fff' : 'rgba(255,255,255,.7)' }); }
       else if (k.kind === 'btn') { c.save(); const g2 = c.createRadialGradient(k.cx - 3, k.cy - 4, 1, k.cx, k.cy, k.r + 3); g2.addColorStop(0, '#e9edf2'); g2.addColorStop(1, '#5c626d'); c.fillStyle = g2; c.beginPath(); c.arc(k.cx, k.cy, k.r + 3, 0, TAU); c.fill();
         c.fillStyle = '#16181e'; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.restore(); fxIcon(c, k.fx.f, k.cx, k.cy, k.r * .55, fl > .05 ? '#fff' : k.col); }
-      else if (k.kind === 'switch') { const on = fxOn(k.fx), x = k.cx - k.w / 2, y = k.cy - k.h / 2; c.save();   /* a flick switch on a plate, its loop's mark above, a light in it when on */
-        fxIcon(c, k.fx.f, k.cx, y - 12, 6.5, on ? k.col : 'rgba(255,255,255,.55)');
-        c.fillStyle = '#0a0b0e'; rr(c, x, y, k.w, k.h, 6); c.fill(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke();
-        const lev = c.createLinearGradient(x, 0, x + k.w, 0); lev.addColorStop(0, '#7b818c'); lev.addColorStop(.5, '#eef1f5'); lev.addColorStop(1, '#7b818c'); c.fillStyle = lev;
-        if (on) { rr(c, x + 4, y + 3, k.w - 8, k.h * .55, 4); c.fill(); c.shadowColor = k.col; c.shadowBlur = 12; c.fillStyle = k.col; c.beginPath(); c.arc(k.cx, y + k.h - 7, 3.5, 0, TAU); c.fill(); }
-        else { rr(c, x + 4, y + k.h * .42, k.w - 8, k.h * .55, 4); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(k.cx, y + 7, 3, 0, TAU); c.fill(); }
-        c.restore(); }
-      else if (k.kind === 'lamp') { c.save(); c.fillStyle = '#2a2d36'; c.beginPath(); c.arc(k.cx, k.cy, k.r + 2.5, 0, TAU); c.fill(); c.shadowColor = k.col; c.shadowBlur = 6 + fl * 18; c.globalAlpha = .35 + fl * .65; c.fillStyle = k.col; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.restore(); } }); }
+      else if (k.kind === 'loopc') { const on = fxOn(k.fx); c.save(); c.shadowColor = k.col; c.shadowBlur = on ? 12 : fl * 12; c.fillStyle = on ? k.col : '#101218'; c.beginPath(); c.arc(k.cx, k.cy, k.r, 0, TAU); c.fill(); c.shadowBlur = 0; c.strokeStyle = k.col; c.lineWidth = 1.8; c.stroke(); c.restore(); loopMark(c, k.cx, k.cy, k.r * .62, on ? '#14101f' : k.col); }
+      else if (k.kind === 'stairs' || k.kind === 'chordk') { c.save(); c.fillStyle = fl > .05 ? k.col : '#101218'; c.globalAlpha = fl > .05 ? .45 + fl * .5 : 1; rr(c, k.cx - k.s / 2, k.cy - k.s / 2, k.s, k.s, 6); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 1.5; c.stroke(); c.restore();
+        (k.kind === 'stairs' ? stairMark : chordMark)(c, k.cx, k.cy, k.s, fl > .3 ? '#fff' : k.col); }
+      else if (k.kind === 'side' || k.kind === 'sprog') { const on = k.kind === 'sprog' ? BMOD.prog === k.prog : !!GROOVE[k.fx.f] && fxOn(k.fx); c.save(); c.fillStyle = on ? k.col : 'rgba(16,18,24,.85)'; c.shadowColor = k.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, k.cx - k.w / 2, k.cy - k.h / 2, k.w, k.h, 10); c.fill(); c.shadowBlur = 0; c.strokeStyle = k.col; c.lineWidth = 1.8; c.stroke(); c.restore();
+        const ic = on ? '#14101f' : k.col; if (k.kind === 'sprog') chordMark(c, k.cx, k.cy, k.h * .8, ic); else if (GROOVE[k.fx.f]) loopMark(c, k.cx, k.cy, Math.min(k.w, k.h) * .34, ic); else fxIcon(c, k.fx.f, k.cx, k.cy, k.h * .22, ic); } }); }
   function layOwn() { if (S.own.dash) return layDash(); if (S.own.strip) return layStrip(); if (S.own.bare) { S.keys = []; S.top = []; S.stripY = 0; S.bankB = 0; return; }   /* the game's own keys are the whole keyboard */
     if (S.emb) { const y = (G.hudY || 64) - 8; S.keys = []; S.top = []; S.stripY = y; S.bankB = G.H * (S.own.kbBottom || .475); S.emb.start({ x: 10, y, w: G.W - 20, h: S.bankB - y }, S.own.embedOpt); return; }   /* the real Hexagons keyboard across the top */
     if (S.own.kb) return layKb(); const d = 38, gp = 6, y0 = (G.hudY || 64) - 15, row2 = y0 + d + 8, n2 = FX.length - 3, x2 = (G.W - (n2 * d + (n2 - 1) * gp)) / 2; S.keys = [];
@@ -264,7 +286,7 @@ const STAGE = (() => {
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
     if (S.emb && S.emb.hit(p)) { S.emb.down(p, id); S.ptr[id] = { emb: true }; return true; }
-    if (S.own && S.own.dash) { const dk = S.keys.find(k => inPoly(p.x, p.y, k.pts)); if (dk) { dashPress(dk, p); S.ptr[id] = dk.kind === 'speedo' ? { drag: dk } : { none: true }; return true; } }
+    if (S.own && S.own.dash) { const dk = S.keys.find(k => k.pts.length && inPoly(p.x, p.y, k.pts)); if (dk) { dashPress(dk, p); S.ptr[id] = { none: true }; return true; } }
     const tp = topHit(p); if (tp && tp.fx) { fxPlay(tp.fx); S.ptr[id] = { none: true }; buzz(9); return true; } if (tp && tp.i === 0 && S.own) { drumMenu(!(G.el.querySelector('#gxdp') || {}).classList?.contains('on')); S.ptr[id] = { none: true }; buzz(8); return true; } if (tp) { MUS.layer(tp.i, def()); MUS.M.flash['jl' + tp.i] = 1; JAM.press('jl' + tp.i); S.ptr[id] = { none: true }; buzz(8); return true; }
     const k = hit(p); if (!k) return false;
     if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held key: tapping it lets it go */
