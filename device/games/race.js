@@ -16,6 +16,7 @@ const race = (() => {
   const TH = { sky: ['#4a9fe8', '#cfe9ff'], hills: '#5f8f4e', grass: ['#4f9a3c', '#458a34'], road: ['#5c5f66', '#56595f'], rumble: ['#e8e8e8', '#d23b3b'], lane: '#f0f0f0', lanes: [-.33, .33] };
   const TH2 = { sky: ['#1a1440', '#ff7e5f'], hills: '#2e2a4f', grass: ['#2d3a2a', '#283526'], road: ['#3c3e46', '#383a41'], rumble: ['#ddd', '#555'], lane: '#ffd23a', lanes: [-.5, 0, .5] };
   const TH3 = Object.assign({}, TH2, { hz: .45 });   /* Jam: the horizon raised high, so the ground (and the keyboard on it) fills the screen */
+  const CARW = 560;   /* Jam: every car's width, in road units (a lane is about 660) */
   g.lay = () => {};
   /* ---------- Jam: the keyboard is the ground. Keys lie on both sides of the road, bend with every curve, climb every hill and
      slide past as you drive, so the keyboard never stops changing. Every few hundred metres the keys change shape and colour.
@@ -87,7 +88,7 @@ const race = (() => {
     if (edge) { const e = 'rg' + side + '_' + (gi % 15); if (e !== st.lastE) { st.lastE = e; MUS.M.flash[e] = 1; buzz(3); } }
     if (k && (k.kind === 'part' || (k.kind === 'fx' && !k.egg))) k = null;
     if (k && k.id !== st.lastK) { st.lastK = k.id; STAGE.play(k); buzz(7); } else if (!k) st.lastK = null; }
-  g.jam = { noScore: true, get moving() { return !st || st.sp > 60; }, embed: () => grid.embed, embedOpt: { kb: 'kag' }, kbBottom: .44, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
+  g.jam = { noScore: true, get moving() { return !st || st.sp > 60; }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
     keys: () => (st && st.keys) || [] };
   g.start = () => {
     const jm = STAGE.enabled(g), hw = G.gm >= 1 || jm;
@@ -123,7 +124,7 @@ const race = (() => {
     for (const c of st.cars) { const cs = RD.seg(c.z); c.z += c.sp * dt * (!st.hw ? (1 - Math.abs(cs.c) * .04) : 1); if (c.z >= RD.len) { c.z -= RD.len; if (c.lap) c.lap++; }
       if (!st.hw) c.x = lerp(c.x, cl(-cs.c * .12 + (c.x > 0 ? .4 : -.4), -.7, .7), dt * .5);
       let d = c.z - st.pos; if (d < -RD.len / 2) d += RD.len; if (d > RD.len / 2) d -= RD.len;
-      if (Math.abs(d) < RD.L * .5 && Math.abs(c.x - st.px) < .42 && st.sp > c.sp * .9) { st.sp = c.sp * .6; st.px += st.px > c.x ? .15 : -.15; SFX.thud(1); buzz(50); st.crash++; c.seen = true; }
+      if (Math.abs(d) < RD.L * .5 && Math.abs(c.x - st.px) < (st.jam ? CARW / 1000 * .92 : .42) && st.sp > c.sp * .9) { st.sp = c.sp * .6; st.px += st.px > c.x ? .15 : -.15; SFX.thud(1); buzz(50); st.crash++; c.seen = true; }
       if (st.hw) { if (d < -RD.L * .6 && !c.seen) { c.seen = true; st.passed++; SFX.tick(.5); } if (d > RD.L * 30) c.seen = false; } }
     if (st.hw && !st.jam && !st.cruise) { st.left -= dt; if (st.left <= 0) { st.left = 0; return finish(); } }
     if (off && Math.random() < dt * 8) buzz(6); };
@@ -133,9 +134,9 @@ const race = (() => {
   g.draw = c => { if (!st) return; const W = G.W, H = G.H; RD.render(c, W, H, st.pos, st.px, st.jam ? TH3 : st.hw ? TH2 : TH);
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }
-    const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
+    const vis = st.cars.map(k => ({ k, sp: RD.spot(st.pos, k.z, k.x, st.jam ? CARW : 340, W, H) })).filter(o => o.sp).sort((a, b) => b.sp.d - a.sp.d);
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
-    const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? Math.max(44, ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 * .85) : Math.min(W * .34, 150);   /* Jam: as wide as a lane of the road, like the other cars */
+    const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * CARW * W / 2 : Math.min(W * .34, 150);   /* Jam: your car and the others the same size, a lane wide, so you squeeze between them */
     carSprite(c, W / 2, H * .92 + bounce, cw, '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
     if (st.jam || st.cruise) { const b = FINB(); c.save(); c.fillStyle = 'rgba(12,10,24,.7)'; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.stroke(); c.restore();   /* Finish, and the distance */

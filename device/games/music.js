@@ -213,5 +213,5 @@ const MUS = (() => {
   const PARTS = ['drums', 'bass', 'chords', 'melody'];
   function running() { let n = Object.keys(RF.on).filter(k => RF.on[k]).length; if (B.on && M.mine) n += PARTS.filter(k => !BMUTE[k]).length; n += (BMOD.prog ? 1 : 0) + (BMOD.key ? 1 : 0) + (BMOD.harm ? 1 : 0) + (BMOD.call ? 1 : 0); return n; }
   function runningIn(sn) { if (!sn) return 0; let n = Object.keys(sn.riffs || {}).length; if (sn.beat) n += PARTS.filter(k => !(sn.mute || {})[k]).length; const m = sn.mod || {}; return n + (m.prog ? 1 : 0) + (m.key ? 1 : 0) + (m.harm ? 1 : 0) + (m.call ? 1 : 0); }
-  return { lpTray, lpUndo, running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { setSpeed, lpTray, lpUndo, running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();
