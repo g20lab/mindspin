@@ -4,12 +4,13 @@
    When the sheet is all popped, it slides away and a fresh one rolls in.
      Large, Medium, Small   one size of bubble, the way packing wrap comes        Mix   all three sizes together
      Pop Rush               thirty seconds: pop as many as you can
-   Three buttons at the bottom: Pop | Play (in Play the bubbles are the keys of an instrument: they don't pop, they play a
-   note in key, low at the bottom to high at the top, big bubbles deeper), the sound (pop sounds, or the instrument), and
+   Every pop plays the next note of a tune in the instrument picked (the same sound packs as every game), stepping through the
+   scale so it sounds like music, landing on the beat when the beat is on.
+   Three buttons at the bottom: Pop | Play (in Play the bubbles are the keys of an instrument: they don't pop; left to right
+   climbs the scale, the top third an octave up, the bottom third down), the instrument, and
    the colour behind the plastic. There is no other keyboard: the bubbles are the keyboard. */
 const bubble = (() => {
   let st = null, bg = null;
-  const SND = ['Classic', 'Soft', 'Squeaky', 'Deep', 'Musical'], sndI = () => cl(store.get('bub_snd', 0) | 0, 0, SND.length - 1);
   const PENT = [0, 2, 4, 7, 9], hz = n => 130.81 * Math.pow(2, n / 12);
   const BGS = [['#2a3f66', '#14223f'], ['#4a2a66', '#1e1030'], ['#1f5a52', '#0c2925'], ['#6a2a4a', '#2c0f20'], ['#2a2a2e', '#08080a'], ['#dfe7f2', '#b9c7da']], bgI = () => cl(store.get('bub_bg', 0) | 0, 0, BGS.length - 1);
   const playing = () => !!store.get('bub_play', false), packs = () => grid.packs(), instI = () => cl(store.get('bub_inst', 0) | 0, 0, packs().length - 1), inst = () => { const p = packs()[instI()]; return KIT[p.v] ? p.v : 'lead'; };
@@ -38,7 +39,7 @@ const bubble = (() => {
       { n: 'Mix', tag: 'Large, medium and small bubbles together.' },
       { n: 'Pop Rush', tag: 'Thirty seconds. Pop as many bubbles as you can.', best: { fmt: b => 'Best: ' + b + ' pops', better: (a, b) => a > b } }],
     best: { fmt: b => 'Best: ' + b + ' pops', better: (a, b) => a > b } };
-  g.sounds = () => SND.slice(); g.sound = sndI; g.setSound = i => store.set('bub_snd', cl(i | 0, 0, SND.length - 1)); g.preview = () => pop({ r: 20, x: G.W / 2, n: 4 }, 1);
+  g.sounds = () => packs().map(p => p.n); g.sound = () => instI(); g.setSound = i => store.set('bub_inst', cl(i | 0, 0, packs().length - 1)); g.preview = () => { const p = packs()[instI()]; MUS.preview(def(), p.v, p.c); };   /* the same sound packs as every game */
   /* ---------- the sheet ---------- */
   const top = () => (G.hudY || 64) + 34, bot = () => G.H;   /* the bubbles fill everything under the beat buttons, right to the edges */
   const SZ = [27, 17, 10];   /* large, medium, small */
@@ -56,17 +57,18 @@ const bubble = (() => {
     const yM = Math.max(...B.map(b => b.y)), cw = 26;
     B.forEach((b, i) => { b.popped = false; b.t = 0; b.i = i; b.ph = Math.random() * TAU; b.fl = 0;
       const col = Math.floor((b.x - 6) / (m === 3 ? 40 : b.r * 2 + 4)), row = Math.round((yM - b.y) / ((b.r * 2 + 4) * .866 || cw)); b.k = m === 3 ? Math.floor((b.x / G.W) * 7) + Math.floor((yM - b.y) / 120) * 2 : col + row * 2;
-      b.ob = b.z === 0 ? -1 : b.z === 2 ? 1 : 0; b.n = PENT[((b.k % 5) + 5) % 5] + 12 * (b.ob + 1 + Math.floor(b.k / 5)); });
+      /* Play: like a keyboard laid across the screen: left to right climbs the scale (ten notes, two octaves), the top third an octave higher, the bottom third lower */
+      b.k = cl(Math.floor(b.x / G.W * 10), 0, 9); b.ob = b.y < y0 + (y1 - y0) / 3 ? 1 : b.y > y0 + (y1 - y0) * 2 / 3 ? -1 : 0; b.n = PENT[b.k % 5] + 12 * (b.ob + 1 + Math.floor(b.k / 5)); });
     return B; }
   function fresh() { st.B = sheet(); st.left = st.B.filter(b => !b.ctrl).length; st.slide = 1; }
   /* ---------- the pop ---------- */
-  function pop(b, vel) { const k = sndI(), r = b.r, v = Math.min(1, vel || 1), big = cl((r - 8) / 26, 0, 1);
-    gsnd(() => {
-      if (k === 0) { hiss('highpass', 2600 - big * 1400, null, .05, .9 * v, 0, .8); tone('triangle', 900 - big * 500, 300 - big * 150, .05, .35 * v); tone('sine', 220 - big * 110, 70, .07, .35 * v); }   /* a crisp snap */
-      else if (k === 1) { hiss('lowpass', 1400 - big * 600, 300, .07, .7 * v, 0, .7); tone('sine', 300 - big * 140, 120, .08, .3 * v); }   /* soft */
-      else if (k === 2) { tone('square', 1800 - big * 800, 2600 - big * 900, .05, .06 * v); hiss('highpass', 4000, null, .03, .5 * v, 0, 1); }   /* squeaky */
-      else if (k === 3) { tone('sine', 180 - big * 90, 50, .18, .6 * v); hiss('lowpass', 700, 150, .09, .45 * v, 0, .6); }   /* deep bloop */
-      else { const f = hz(b.n || 0); tone('triangle', f, f, .35, .28 * v); tone('sine', f * 2, f * 2, .2, .08 * v); hiss('highpass', 3000, null, .02, .25 * v, 0, 1); } });   /* musical: a note in key */
+  /* a pop: the snap of the plastic, and the next note of a tune in the instrument picked. The notes walk the scale a step or
+     two at a time (never a random jump), big bubbles an octave down and small ones up, and with the beat on they land on it */
+  const WALK = [1, 1, -1, 1, 2, -1, -1, 1, -2, 1, 1, -1];
+  function pop(b, vel) { const r = b.r, v = Math.min(1, vel || 1), big = cl((r - 8) / 26, 0, 1);
+    gsnd(() => { hiss('highpass', 2600 - big * 1200, null, .04, .55 * v, 0, .8); tone('sine', 200 - big * 90, 70, .06, .25 * v); });
+    if (!MUS.M.on) MUS.setOn(true); st.wi = (st.wi + 1) % WALK.length; let w = st.walk + WALK[st.wi]; if (w < 0 || w > 9) w = st.walk - WALK[st.wi]; st.walk = w;
+    MUS.hit(4 + w % 5, def(), inst(), (b.z === 0 ? -1 : b.z === 2 ? 1 : 0) + Math.floor(w / 5), 'bubn', .95 * v, !(B.on && MUS.live()));
     buzz(r > 22 ? 9 : 5); }
   /* Play: the bubble under the finger plays its note (once per touch of it); it lights up and gives a little */
   function keyAt(x, y, id) { if (!st || st.slide > .2) return; const b = st.B.find(q => !q.ctrl && Math.hypot(q.x - x, q.y - y) < q.r + 2); if (!b) { st.lastK[id] = -1; return; } if (st.lastK[id] === b.i) return; st.lastK[id] = b.i;
@@ -80,7 +82,7 @@ const bubble = (() => {
   const btnAt = p => btns().find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y - 4 && p.y <= b.y + b.h + 4);
   function tapBtn(b) { st.btnF = 1;
     if (b.k === 'mode') { store.set('bub_play', !playing()); st.lastK = {}; toast(playing() ? 'Play: the bubbles are keys' : 'Pop', 900); }
-    else if (b.k === 'snd') { if (playing()) { store.set('bub_inst', (instI() + 1) % packs().length); const p = packs()[instI()]; if (!MUS.M.on) MUS.setOn(true); MUS.hit(6, store.get('mus_groove', 'funk'), inst(), 0, 'bubp', 1.1, true); void p; } else { g.setSound((sndI() + 1) % SND.length); g.preview(); } }
+    else if (b.k === 'snd') { store.set('bub_inst', (instI() + 1) % packs().length); if (!MUS.M.on) MUS.setOn(true); MUS.hit(6, def(), inst(), 0, 'bubp', 1.1, true); }
     else { store.set('bub_bg', (bgI() + 1) % BGS.length); bg = null; } buzz(6); }
   function press(p, id) { const b = btnAt(p); if (b) return tapBtn(b);
     const pt = parts().find(q => Math.hypot(p.x - q.x - q.w / 2, p.y - q.y - q.h / 2) < q.w / 2 + 4); if (pt) { if (!MUS.M.on) MUS.setOn(true); MUS.layer(pt.i, def()); buzz(8); return; }   /* a beat part on or off */
@@ -88,7 +90,7 @@ const bubble = (() => {
   g.down = p => press(p, 'a'); g.move = p => { if (st.fing.a) { along(st.fing.a, p, 'a'); st.fing.a = p; } }; g.up = () => { delete st.fing.a; };
   g.down2 = (p, id) => press(p, id); g.move2 = (p, id) => { if (st.fing[id]) { along(st.fing[id], p, id); st.fing[id] = p; } }; g.up2 = (p, id) => { delete st.fing[id]; };
   g.lay = () => { bg = null; if (st) fresh(); };
-  g.start = () => { st = { lastK: {}, notes: 0, B: [], pops: 0, sheets: 0, left: 0, slide: 0, puffs: [], fing: {}, ball: { x: G.W / 2, y: (top() + bot()) / 2, vx: 0, vy: 0 }, time: RT, over: false, ban: null, btnF: 0 };
+  g.start = () => { st = { walk: 4, wi: 0, lastK: {}, notes: 0, B: [], pops: 0, sheets: 0, left: 0, slide: 0, puffs: [], fing: {}, ball: { x: G.W / 2, y: (top() + bot()) / 2, vx: 0, vy: 0 }, time: RT, over: false, ban: null, btnF: 0 };
     fresh(); st.slide = 0; if (G.mode === 'motion') recenter(); };
   g.step = dt => { if (!st) return; stepBanner(st, dt); st.btnF = Math.max(0, st.btnF - dt * 3);
     if (st.slide > 0) st.slide = Math.max(0, st.slide - dt * 2.2);
@@ -140,7 +142,7 @@ const bubble = (() => {
     btns().forEach(b => { c.save(); c.fillStyle = `rgba(14,20,38,${.8 + st.btnF * .15})`; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(200,230,255,.5)'; c.lineWidth = 1.2; c.stroke(); const cy = b.y + b.h / 2 + 1;
       if (b.k === 'mode') { const on = playing(), hw = b.w / 2; c.fillStyle = '#7fd8ff'; rr(c, b.x + (on ? hw : 0) + 3, b.y + 3, hw - 6, b.h - 6, (b.h - 6) / 2); c.fill();
         txt(c, 'Pop', b.x + hw / 2, cy, { s: 13, w: 800, c: on ? '#e8f4ff' : '#0e1426' }); txt(c, 'Play', b.x + hw * 1.5, cy, { s: 13, w: 800, c: on ? '#0e1426' : '#e8f4ff' }); }
-      else if (b.k === 'snd') txt(c, (playing() ? '♪ ' + packs()[instI()].n : 'Pop: ' + SND[sndI()]) + '  ›', b.x + b.w / 2, cy, { s: 13, w: 800, c: '#e8f4ff' });
+      else if (b.k === 'snd') txt(c, '♪ ' + packs()[instI()].n + '  ›', b.x + b.w / 2, cy, { s: 13, w: 800, c: '#e8f4ff' });
       else { const cc = BGS[bgI()]; c.fillStyle = cc[0]; c.beginPath(); c.arc(b.x + b.w / 2, b.y + b.h / 2, 11, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
       c.restore(); });
     banner(c, st.ban); };
