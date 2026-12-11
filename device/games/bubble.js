@@ -17,7 +17,7 @@ const bubble = (() => {
   const RUSH = 4, RT = 30;
   /* the music buttons among the bubbles: loops (green, keep playing till tapped again), effects (pink), stairs (blue: a run up
      the scale) and chords (gold). All tuneful, in key with the beat. */
-  const CK = ['rise', 'chord', 'rise', 'chord', 'rise', 'chord', 'rise', 'chord', 'loop', 'loop', 'fx']   /* mostly stairs and chords: those make the music; a few loops and effects */, CC = { loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
+  const CK = ['rise', 'chord', 'loop', 'fx'], CC = { loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
   const LOOPS = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'arp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
     { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
     { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'bell', pat: '0.1.2.3.4.5.6.7.', oct: 1, gain: .3 }, { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4 },
@@ -44,15 +44,19 @@ const bubble = (() => {
   const top = () => (G.hudY || 64) + 34, bot = () => G.H;   /* the bubbles fill everything under the beat buttons, right to the edges */
   const SZ = [27, 17, 10];   /* large, medium, small */
   function sheet() { const W = G.W, y0 = top(), y1 = bot(), B = [], m = G.gm === RUSH ? 1 : G.gm;
-    let nc = 0; const ctl = b => Object.assign(b, { ctrl: CK[(Math.random() * CK.length) | 0], cj: nc++ });   /* scattered: you find them as you go */
-    if (m === 3) {   /* mix: the music buttons spread out first, then large bubbles, then medium, then small ones in the gaps, like real mixed wrap */
-      for (let gy = y0 + 34, rw = 0; gy < y1 - 80; gy += 80, rw++) for (let gx = 40 + (rw % 2) * 40; gx < W - 24; gx += 80) B.push(ctl({ x: gx + rnd(-14, 14), y: gy + rnd(-14, 14), r: 14, z: 2 }));
-      [[0, 900], [1, 2500], [2, 6000]].forEach(([z, tries]) => { const r = SZ[z]; for (let i = 0; i < tries; i++) { const x = rnd(-r * .4, W + r * .4), y = rnd(y0 + r, y1 + r * .4);
-        if (B.every(b => Math.hypot(b.x - x, b.y - y) > b.r + r + 3)) B.push({ x, y, r, z }); } });
- }
-    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.ceil(W / dx) + 2, x0 = W / 2 - Math.floor(cols / 2) * dx, every = [4, 5, 7][m];   /* edge to edge: the outer bubbles run off the screen like the wrap continues */
-      for (let row = 0, y = y0 + r; y - r <= y1; row++, y += dy) for (let c = 0; c < cols; c++) { const x = x0 + c * dx + (row % 2 ? dx / 2 : 0), b = { x, y, r, z: m };
-        if (x > r && x < W - r && y < y1 - 70 && Math.random() < 1 / every) ctl(b); B.push(b); } }   /* every few bubbles, a music button in the pattern */
+    /* the music buttons stand in two columns down each side, like the side panels of every game, the bubbles' own size
+       (at most medium); the middle of the screen is all bubbles. Each side: an outer column of stairs and chords taking turns,
+       an inner one of chords and stairs with a loop or an effect every other row */
+    const cr = Math.min(SZ[m === 3 ? 1 : m], 17), cs = cr * 2 + 4, yTop = y0 + cr + 2, yEnd = y1 - 56 - cr; let nc = 0;
+    for (let sd = 0; sd < 2; sd++) for (let col = 0; col < 2; col++) for (let i = 0, y = yTop + (col ? cs / 2 : 0); y <= yEnd; i++, y += cs) {
+      const x = sd ? W - 4 - cr - col * (cs - 2) : 4 + cr + col * (cs - 2), kind = col === 0 ? (i % 2 ? 'chord' : 'rise') : (i % 4 === 1 ? (i % 8 === 1 ? 'loop' : 'fx') : i % 2 ? 'rise' : 'chord');
+      B.push({ x, y, r: cr, z: 2, ctrl: kind, cj: nc++ }); }
+    const xL = 8 + cr * 2 + (cs - 2) + 2, xR = W - xL;   /* the bubbles fill between the two side panels */
+    if (m === 3) {   /* mix: large bubbles first, then medium, then small ones in the gaps, like real mixed wrap */
+      [[0, 900], [1, 2500], [2, 6000]].forEach(([z, tries]) => { const r = SZ[z]; for (let i = 0; i < tries; i++) { const x = rnd(xL + r, xR - r), y = rnd(y0 + r, y1 + r * .4);
+        if (B.every(b => Math.hypot(b.x - x, b.y - y) > b.r + r + 3)) B.push({ x, y, r, z }); } }); }
+    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.max(1, Math.floor((xR - xL - dx / 2 - 2 * r) / dx) + 1), x0 = (xL + xR) / 2 - ((cols - 1) * dx + dx / 2) / 2;
+      for (let row = 0, y = y0 + r; y - r <= y1; row++, y += dy) for (let c = 0; c < cols - (row % 2 ? 1 : 0) + (row % 2 ? 1 : 0); c++) { const x = x0 + c * dx + (row % 2 ? dx / 2 : 0); if (x + r > xR + 2) continue; B.push({ x, y, r, z: m }); } }
     /* each bubble's note when played: up the scale left to right, two steps higher each row up; big bubbles an octave lower, small ones higher */
     const yM = Math.max(...B.map(b => b.y)), cw = 26;
     B.forEach((b, i) => { b.popped = false; b.t = 0; b.i = i; b.ph = Math.random() * TAU; b.fl = 0;
