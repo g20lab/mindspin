@@ -122,9 +122,14 @@ const race = (() => {
   const PADC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], FXL = ['solo', 'rise', 'flare'], FXR = ['bassl', 'comp', 'arp', 'congas', 'shaker', 'claps', 'pad', 'bellm', 'tamb', 'cow'], EGG = ['congas', 'bellm', 'rise', 'shaker', 'pad', 'solo', 'arp'];
   const FXCOL = { solo: '#ffe14d', flare: '#ff6fb5', rise: '#7dff6a', bassl: '#3ef3ff', comp: '#ffb86b', arp: '#c86bff', congas: '#f4a261', shaker: '#e9c46a', claps: '#4cc9f0', pad: '#a0c4ff', bellm: '#bde0fe', tamb: '#ffd6a5', cow: '#caffbf' };
   const mid = (a, b, t = .5) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const roundQ = (A, B, C, D) => [mid(A, B, .14), mid(A, B, .86), mid(B, C, .14), mid(B, C, .86), mid(C, D, .14), mid(C, D, .86), mid(D, A, .14), mid(D, A, .86)];   /* a square with its corners rounded off */
   const hexQ = (A, B, C, D) => [mid(A, B, .22), mid(A, B, .78), mid(B, C), mid(D, C, .78), mid(D, C, .22), mid(A, D)];
   /* what a key is, from its side, lane and place along the road */
-  function laneKey(side, l, gi) { const pal = PAL[Math.floor(gi / 16) % 4], g10 = gi % 10, id = 'rk' + side + l + '_' + g10;   /* every ten rows the keys repeat */
+  /* Jam's two rows beside the road: loops (the loop circle) nearest the road, then harmonic effects (swells, sparkles, steps, runs) the car can set off as it drives over them */
+  const INL = ['bassl', 'comp', 'arp', 'pad', 'bellm', 'melo', 'congas', 'shaker', 'tamb', 'bongo'], INH = ['swell', 'sparkle', 'rise', 'spare', 'strike', 'flare', 'solo'];
+  function laneKey(side, l, gi, inner) { const pal = PAL[Math.floor(gi / 16) % 4], g10 = gi % 10, id = 'rk' + side + l + '_' + g10;   /* every ten rows the keys repeat */
+    if (inner && l === 0) { const f = INL[(g10 + side * 5) % INL.length]; return { t: 'floor', kind: 'fx', fx: { f }, loopMark: true, col: FXCOL[f] || pal[g10 % 8], id, j: g10 }; }
+    if (inner && l === 1) { const f = INH[(g10 * 3 + side) % INH.length]; return { t: 'floor', kind: 'fx', fx: { f }, egg: true, col: FXCOL[f] || pal[(g10 + 3) % 8], id, j: g10 }; }
     /* first lane: the controls (left: drums, bass, chords, tune, solo, steps, quick run; right: ten loops); then rolled chords; then notes, with a surprise loop or crescendo hidden here and there */
     if (l === 0) return { t: 'floor', side, row: l, kind: side ? 'hi' : 'low', j: g10, col: pal[(g10 + side * 3) % 8], id };   /* the car's rows: a run of notes, */
     if (l === 1) return { t: 'floor', side, row: l, kind: 'roll', j: g10 + side * 3, col: pal[(g10 + side * 3 + 4) % 8], id };   /* then rolled chords */
@@ -148,8 +153,8 @@ const race = (() => {
         if (fa > 0) { A = mid(A, D, fa); B = mid(B, C, fa); } return [mid(A, D, gap), mid(B, C, gap), mid(C, B, gap), mid(D, A, gap)]; };
       const vis = q => Math.max(...q.map(p => p[0])) > -4 && Math.min(...q.map(p => p[0])) < W + 4;
       [-1, 1].forEach((sd, side) => { const q = quad(sd, EDGE[0], EDGE[1], .07); if (vis(q)) K.push(edgeKey(side, gi, q, n));   /* the white edge line, cut into segments */
-        for (let l = 0; l < NL; l++) { const o = laneX(l), q2 = quad(sd, o, o + LW, .07); if (!vis(q2)) { if (Math.min(...q2.map(p => p[0] * sd)) > W * 2) break; continue; } if (Math.abs(q2[1][0] - q2[0][0]) < 5) continue;
-          K.push(Object.assign(laneKey(side, l, gi), { pts: hexQ(...q2), glow: true, z: n })); } }); }
+        for (let l = 0; l < NL; l++) { const o = laneX(l) - .02, q2 = quad(sd, o, o + LW + .04, .035); if (!vis(q2)) { if (Math.min(...q2.map(p => p[0] * sd)) > W * 2) break; continue; } if (Math.abs(q2[1][0] - q2[0][0]) < 5) continue;
+          K.push(Object.assign(laneKey(side, l, gi, true), { pts: roundQ(...q2), glow: true, z: n }));   /* rounded square tiles, no gaps to miss */ } }); }
     return K.sort((p, q) => q.z - p.z); }
   const EDGE = [.97, 1.13];
   const edgeKey = (side, gi, pts, z) => ({ t: 'gut', side, j: gi % 15, id: 'rg' + side + '_' + (gi % 15), pts, z, lw: 1.3, glow: true, col: side ? '#ffffff' : '#fff3c4' });
@@ -173,7 +178,7 @@ const race = (() => {
     setTimeout(() => G.end({ head: sc.toLocaleString('en-US') + ' points' + (nb ? ' · new best!' : ''), sub: `${kmTxt(m)} in ${clock(st.drive)} of driving · ${st.on} switched on, ${st.off} off · ${st.cleared} screen${st.cleared === 1 ? '' : 's'} cleared${nb ? '' : ' · best ' + best.toLocaleString('en-US')}`, score: null }), 400); }
   /* the car plays what it drives over: the edge segments, then the keys beside the road */
   function carPlays() { const ax = Math.abs(st.px), side = st.px < 0 ? 0 : 1, gi = Math.floor(RD.seg(st.pos + RD.L * 3).i / 3); let k = null;
-    for (let l = 1; l >= 0; l--) if (ax >= laneX(l) - .05 && ax < laneX(l) + LW + .05) { k = laneKey(side, l, gi); break; }   /* the car plays the two rows beside the road */
+    for (let l = 1; l >= 0; l--) if (ax >= laneX(l) - .05 && ax < laneX(l) + LW + .05) { k = laneKey(side, l, gi, true); break; }   /* the car plays the two rows beside the road */
     const edge = ax + .2 >= EDGE[0] && ax < laneX(0), D = store.get('mus_groove', 'funk');   /* skimming the white line: a harmonic loop plays while you ride it */
     if (edge !== MUS.riffOn('redge')) MUS.riff('redge', D, { kind: 'n', v: KIT.bell ? 'bell' : 'arp', pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .4 });
     if (edge) { const e = 'rg' + side + '_' + (gi % 15); if (e !== st.lastE) { st.lastE = e; MUS.M.flash[e] = 1; buzz(3); } }
