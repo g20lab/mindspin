@@ -17,11 +17,11 @@ const bubble = (() => {
   const RUSH = 4, RT = 30;
   /* the music buttons among the bubbles: loops (green, keep playing till tapped again), effects (pink), stairs (blue: a run up
      the scale) and chords (gold). All tuneful, in key with the beat. */
-  const CK = ['loop', 'fx', 'loop', 'rise', 'loop', 'chord'], CC = { loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
+  const CK = ['rise', 'chord', 'rise', 'chord', 'rise', 'chord', 'rise', 'chord', 'loop', 'loop', 'fx']   /* mostly stairs and chords: those make the music; a few loops and effects */, CC = { loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
   const LOOPS = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'arp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
     { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
     { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'bell', pat: '0.1.2.3.4.5.6.7.', oct: 1, gain: .3 }, { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4 },
-    { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 }, { kind: 'n', v: 'lead', pat: '4...5.4.2...0...', gain: .4 }];
+    { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 }];   /* the loud synth lead left out */
   const FXS = ['lyric', 'flare', 'swell', 'sparkle'], RISES = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 4, 7]];
   const def = () => store.get('mus_groove', 'funk');
   function ctrlPress(b) { if (!MUS.M.on) MUS.setOn(true); const D = def(), v = inst(), j = b.cj; b.fl = 1; buzz(8);
@@ -44,15 +44,15 @@ const bubble = (() => {
   const top = () => (G.hudY || 64) + 34, bot = () => G.H;   /* the bubbles fill everything under the beat buttons, right to the edges */
   const SZ = [27, 17, 10];   /* large, medium, small */
   function sheet() { const W = G.W, y0 = top(), y1 = bot(), B = [], m = G.gm === RUSH ? 1 : G.gm;
-    let nc = 0; const ctl = b => Object.assign(b, { ctrl: CK[nc++ % CK.length], cj: nc - 1 });
+    let nc = 0; const ctl = b => Object.assign(b, { ctrl: CK[(Math.random() * CK.length) | 0], cj: nc++ });   /* scattered: you find them as you go */
     if (m === 3) {   /* mix: the music buttons spread out first, then large bubbles, then medium, then small ones in the gaps, like real mixed wrap */
-      for (let gy = y0 + 40, rw = 0; gy < y1 - 80; gy += 110, rw++) for (let gx = 50 + (rw % 2) * 55; gx < W - 30; gx += 110) B.push(ctl({ x: gx + rnd(-12, 12), y: gy + rnd(-12, 12), r: 13, z: 2 }));
+      for (let gy = y0 + 34, rw = 0; gy < y1 - 80; gy += 80, rw++) for (let gx = 40 + (rw % 2) * 40; gx < W - 24; gx += 80) B.push(ctl({ x: gx + rnd(-14, 14), y: gy + rnd(-14, 14), r: 14, z: 2 }));
       [[0, 900], [1, 2500], [2, 6000]].forEach(([z, tries]) => { const r = SZ[z]; for (let i = 0; i < tries; i++) { const x = rnd(-r * .4, W + r * .4), y = rnd(y0 + r, y1 + r * .4);
         if (B.every(b => Math.hypot(b.x - x, b.y - y) > b.r + r + 3)) B.push({ x, y, r, z }); } });
  }
-    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.ceil(W / dx) + 2, x0 = W / 2 - Math.floor(cols / 2) * dx, every = [5, 7, 11][m];   /* edge to edge: the outer bubbles run off the screen like the wrap continues */
+    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.ceil(W / dx) + 2, x0 = W / 2 - Math.floor(cols / 2) * dx, every = [4, 5, 7][m];   /* edge to edge: the outer bubbles run off the screen like the wrap continues */
       for (let row = 0, y = y0 + r; y - r <= y1; row++, y += dy) for (let c = 0; c < cols; c++) { const x = x0 + c * dx + (row % 2 ? dx / 2 : 0), b = { x, y, r, z: m };
-        if (x > r && x < W - r && y < y1 - 70 && (row * 3 + c) % every === 2) ctl(b); B.push(b); } }   /* every few bubbles, a music button in the pattern */
+        if (x > r && x < W - r && y < y1 - 70 && Math.random() < 1 / every) ctl(b); B.push(b); } }   /* every few bubbles, a music button in the pattern */
     /* each bubble's note when played: up the scale left to right, two steps higher each row up; big bubbles an octave lower, small ones higher */
     const yM = Math.max(...B.map(b => b.y)), cw = 26;
     B.forEach((b, i) => { b.popped = false; b.t = 0; b.i = i; b.ph = Math.random() * TAU; b.fl = 0;
