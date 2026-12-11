@@ -36,6 +36,8 @@ tappable sound effects (the founder likes them; keep them).
 - Build a labelled library of every loop, effect, layer and sound pack (what it is, how it sounds, low/mid/high, acoustic or
   synth), so each game picks from it on purpose. Fewer synths overall; more acoustic, deeper, harmonic layers. Grand piano
   as Bubble Wrap's default sound (asked, not yet decided). Loops and effects must be melodic, never drum clicks.
+  Founder (11 Dec): the instruments themselves sound too synthetic: strings don't sound like strings. Needs a real rework
+  of the instrument voices (beats.js), across every game, not a per-game patch.
 
 ## New game ideas (founder, 11 Dec), with first thoughts
 
