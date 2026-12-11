@@ -332,6 +332,7 @@ const STAGE = (() => {
     return spec; }
   const inPoly = (x, y, pts) => { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
   const hit = p => { const K = S.own ? (S.own.dash ? S.own.keys() : S.own.keys().concat(S.keys)) : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i];
+    if (S.frame) { let best = null, bd = 14; for (const k of K) { const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - Math.max(Math.min(...xs), Math.min(p.x, Math.max(...xs))), p.y - Math.max(Math.min(...ys), Math.min(p.y, Math.max(...ys)))); if (d < bd) { bd = d; best = k; } } return best; }   /* the frame: a near miss still plays the key */
     if (!(S.own && S.own.moving !== undefined)) return null; let best = null, bd = 22; for (const k of K) { if (k.still) continue; const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - (Math.min(...xs) + Math.max(...xs)) / 2, p.y - (Math.min(...ys) + Math.max(...ys)) / 2); if (d < bd) { bd = d; best = k; } } return best; };   /* small moving keys: the nearest one within reach */
   const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
@@ -392,11 +393,19 @@ const STAGE = (() => {
     if (k.knob) return frKnob(c, k, lit, fl);
     c.save(); poly(c, k.pts); if (lit) { c.shadowColor = k.col; c.shadowBlur = 12; }
     c.fillStyle = k.col; c.globalAlpha = lit ? .72 + .18 * Math.sin(G.t * 6 + k.j) : fl > .03 ? .15 + fl * .75 : .06; c.fill(); c.shadowBlur = 0;
-    c.globalAlpha = lit || fl > .2 ? 1 : .75; c.strokeStyle = lit || fl > .4 ? '#fff' : k.col; c.lineWidth = k.small ? 1.4 : 1.8; c.lineJoin = 'round'; c.stroke(); c.restore(); }
+    c.globalAlpha = lit || fl > .2 ? 1 : .75; c.strokeStyle = lit || fl > .4 ? '#fff' : k.col; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
+    if (k.kind !== 'note') { let mx = 0, my = 0; k.pts.forEach(q => { mx += q[0]; my += q[1]; }); mx /= k.pts.length; my /= k.pts.length; frIcon(c, k, mx, my, Math.min(k.w, k.h) * .3, lit || fl > .3); }
+    c.restore(); }
+  /* every kind of key wears the same picture in every skin, so it is known at a glance */
+  function frIcon(c, k, x, y, r, on) { const col = on ? '#14101f' : k.col; c.globalAlpha = 1; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = Math.max(1.5, r * .22); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    if (k.kind === 'fx') { c.arc(x, y, r * 1.05, 0, TAU); c.stroke(); fxIcon(c, k.fx.f, x, y, r * .55, col); }   /* an effect: a circle with its picture */
+    else if (k.kind === 'rise') { c.moveTo(x - r, y + r * .6); c.lineTo(x - r * .33, y + r * .6); c.lineTo(x - r * .33, y); c.lineTo(x + r * .33, y); c.lineTo(x + r * .33, y - r * .6); c.lineTo(x + r, y - r * .6); c.stroke(); }   /* stairs */
+    else if (k.kind === 'chord') { [-1, 0, 1].forEach(d => { c.moveTo(x - r, y + d * r * .5); c.lineTo(x + r, y + d * r * .5); }); c.stroke(); }   /* a chord: three lines */
+    else if (k.kind === 'loop') { c.arc(x, y, r * .8, -.4, TAU - 1.2); c.stroke(); } }   /* a loop: the loop circle */
   function frKnob(c, k, lit, fl) { const r = k.w / 2, cx = k.x + r, cy = k.y + r * 1.08, live = B.on && AC && MUS.live(), stp = live ? Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)) % 8 : -1;
     c.save(); for (let i = 0; i < 8; i++) { const a = Math.PI + i * Math.PI / 7; c.globalAlpha = i <= stp ? .95 : .35; c.fillStyle = i <= stp || fl > .2 ? k.col : '#6a6390'; c.beginPath(); c.arc(cx + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86, Math.max(1.6, r * .09), 0, TAU); c.fill(); }   /* the beat lights */
     c.globalAlpha = .85; c.fillStyle = lit || fl > .1 ? k.col : 'rgba(38,33,74,.75)'; c.beginPath(); c.arc(cx, cy, r * .56, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 2; c.stroke();
-    const a = lit ? G.t * 3 : -Math.PI * .75 + fl * 1.5; c.strokeStyle = lit || fl > .1 ? '#14101f' : '#fff'; c.lineWidth = Math.max(2, r * .1); c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r * .46, cy + Math.sin(a) * r * .46); c.stroke(); c.restore(); }
+    fxIcon(c, k.fx.f, cx, cy, r * .26, lit || fl > .1 ? '#14101f' : '#fff'); c.restore(); }   /* the effect's picture in the middle of the knob */
   function drawParts(c) { const W = G.W;   /* along the top, over the game's score line: the beat parts, then the Jam strip */
     c.save(); c.fillStyle = 'rgba(12,10,24,.88)'; c.fillRect(0, S.stripY - 4, W, 42); c.restore();
     S.top.forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), fl = MUS.flash('jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
