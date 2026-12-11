@@ -20,25 +20,35 @@ const bubble = (() => {
      the scale) and chords (gold). All tuneful, in key with the beat. */
   /* the nooks: every space too small for a whole bubble holds a shaped button. Each is its own layer of music, all different:
      a tap plays a phrase of it; held, it keeps going as a loop over the beat (a harmony, a swell of chords, an instrument) */
-  const NOOK = [{ v: 'harp', pat: '0.2.4.7.9.7.4.2.', oct: 0, tap: 'rise' }, { v: 'strings', kind: 'c', pat: 'x.......x.......', oct: -1, tap: 'chord' }, { v: 'flute', pat: '4...5.7...5.4...', oct: 1, tap: 'solo' },
+  const NOOK = [{ v: 'harp', pat: '0.2.4.7.9.7.4.2.', oct: 0, tap: 'rise' }, { v: 'piano', kind: 'c', pat: 'x.......x.......', oct: -1, tap: 'chord' }, { v: 'flute', pat: '4...5.7...5.4...', oct: 1, tap: 'solo' },
     { v: 'choir', kind: 'c', pat: 'x...............', oct: 0, tap: 'chord' }, { v: 'nylon', pat: '0.4.2.4.1.4.2.4.', oct: 0, tap: 'rise' }, { v: 'brass', kind: 'c', pat: 'x..x....x..x....', oct: -1, tap: 'chord' },
-    { v: 'bell', pat: '7.5.4.2.4.5.7.9.', oct: 1, tap: 'rise' }, { v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', oct: 0, tap: 'rise' }, { v: 'pad', kind: 'c', pat: 'x...x...x...x...', oct: 0, tap: 'chord' },
-    { v: 'marim', pat: '0.1.2.3.4.5.6.7.', oct: 0, tap: 'rise' }, { v: 'strings', pat: '9.7.5.4.5.7.9.7.', oct: 0, tap: 'solo' }, { v: 'flute', pat: '0...2...4...7...', oct: 1, tap: 'rise' }];
+    { v: 'marim', pat: '7.5.4.2.4.5.7.9.', oct: 1, tap: 'rise' }, { v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', oct: 0, tap: 'rise' }, { v: 'choir', kind: 'c', pat: 'x...x...x...x...', oct: 0, tap: 'chord' },
+    { v: 'marim', pat: '0.1.2.3.4.5.6.7.', oct: 0, tap: 'rise' }, { v: 'piano', pat: '9.7.5.4.5.7.9.7.', oct: 0, tap: 'solo' }, { v: 'flute', pat: '0...2...4...7...', oct: 1, tap: 'rise' }];
   const nook = b => NOOK[b.cj % NOOK.length], nookV = q => KIT[q.v] ? q.v : inst();
   const CK = ['rise', 'chord', 'loop', 'fx'], CC = { nook: '#ff9ef0', nookc: '#ffb86b', loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
+  /* the green buttons: what the Jam's green buttons always did: melodic loops (piano, nylon guitar, harp, marimba, flute, Rhodes,
+     upright bass), rhythm changes, chord changes, and little solos; no synths */
+  const GREEN = [{ kind: 'n', v: 'piano', pat: '0.2.4.7.4.2.0.2.', oct: 0, gain: .45 }, { beat: 1 }, { solo: 'lyric', v: 'piano' }, { kind: 'n', v: 'nylon', pat: '0.4.2.4.1.4.2.4.', gain: .45 },
+    { mod: 'gospel', n: 'Gospel chords' }, { solo: 'flare', v: 'flute' }, { kind: 'n', v: 'harp', pat: '0.2.4.7.9.7.4.2.', oct: 1, gain: .4 }, { mod: 'minor', n: 'Minor' },
+    { solo: 'strike', v: 'nylon' }, { kind: 'n', v: 'marim', pat: '0.1.2.3.4.5.6.7.', gain: .4 }, { mod: 'harm', n: 'Harmony' }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
+    { solo: 'spare', v: 'harp' }, { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { beat: 1 }, { kind: 'n', v: 'flute', pat: '4...5.7...5.4...', oct: 1, gain: .4 }];
   const LOOPS = [{ kind: 'c', v: 'choir', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'harp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
     { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
     { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'flute', pat: '0.1.2.3.4.5.6.7.', oct: 1, gain: .35 }, { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4 },
     { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 }];   /* the loud synth lead left out */
-  const FXS = ['lyric', 'flare', 'swell', 'sparkle'], RISES = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 4, 7]];
+  const FXS = ['lyric', 'flare', 'strike', 'spare'], RISES = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 4, 7]];
   const def = () => store.get('mus_groove', 'funk');
   function ctrlPress(b) { if (!MUS.M.on) MUS.setOn(true); const D = def(), v = inst(), j = b.cj; b.fl = 1; buzz(8);
     if (b.ctrl === 'nook') { const q = nook(b), nv = nookV(q); if (q.tap === 'chord') MUS.chordHere(nv, { roll: true, gain: 1.1, oct: q.oct, fk: 'bubk' }); else if (q.tap === 'solo') MUS.solo('lyric', 0, D, nv); else MUS.rise(j % 5, q.oct, nv, [0, 2, 4, 7, 9], D, 'bubk'); return; }
-    if (b.ctrl === 'loop') { const sp = Object.assign({}, LOOPS[j % LOOPS.length]); if (!KIT[sp.v]) sp.v = v; MUS.riff('bubl' + j, D, sp); }
-    else if (b.ctrl === 'fx') { const f = FXS[j % FXS.length]; if (f === 'swell') MUS.chordHere(KIT.pad ? 'pad' : 'stab', { roll: true, gain: 1.1, fk: 'bubf' }); else if (f === 'sparkle') MUS.rise((Math.random() * 5) | 0, 1, KIT.bell ? 'bell' : v, [0, 2, 4, 7, 9, 7], D, 'bubf'); else MUS.solo(f, 0, D, v); }
+    if (b.ctrl === 'loop') { const q = GREEN[j % GREEN.length];
+      if (q.mod) { MUS.modToggle(q.mod); toast(q.n, 900); }   /* the chords change: minor, gospel, a harmony on top */
+      else if (q.beat) { const ids = STYLES.map(x => x.id), nx = ids[(ids.indexOf(D) + 1) % ids.length]; MUS.setGroove(nx); toast((STYLES.find(x => x.id === nx) || {}).n || 'New beat', 900); }   /* a new rhythm */
+      else if (q.solo) MUS.solo(q.solo, 0, D, KIT[q.v] ? q.v : v);   /* a little solo */
+      else { const sp = Object.assign({}, q); delete sp.n; if (!KIT[sp.v]) sp.v = v; MUS.riff('bubl' + j, D, sp); } }
+    else if (b.ctrl === 'fx') { const f = FXS[j % FXS.length]; if (f === 'swell') MUS.chordHere(KIT.pad ? 'pad' : 'stab', { roll: true, gain: 1.1, fk: 'bubf' }); else MUS.solo(f, 0, D, ['piano', 'nylon', 'flute', 'harp'].find((x, i) => KIT[x] && i === j % 4) || v); }   /* little solos in real instruments */
     else if (b.ctrl === 'rise') MUS.rise(j % 5, -1, v, RISES[j % RISES.length], D, 'bubr');
     else MUS.chordHere(chordV(), { roll: j % 2 === 1, gain: 1.1, fk: 'bubc', oct: -1 }); }   /* stairs and chords sit low, under the tune */
-  const ctrlOn = b => (b.ctrl === 'loop' && MUS.riffOn('bubl' + b.cj)) || !!(st && st.latch[b.i]);
+  const ctrlOn = b => { if (st && st.latch[b.i]) return true; if (b.ctrl !== 'loop') return false; const q = GREEN[b.cj % GREEN.length]; return q.mod ? MUS.modOn(q.mod) : !q.beat && !q.solo && MUS.riffOn('bubl' + b.cj); };
   /* hold any button or key for a moment and it stays lit and keeps going: stairs keep climbing, a chord keeps ringing on the
      beat, a key keeps two notes going, a step apart; tap it again to let go */
   function holdSpec(b) { const v = inst(), d = ((b.cj != null ? b.cj : b.k) % 5 + 5) % 5;
@@ -85,7 +95,7 @@ const bubble = (() => {
       const dx = (xR - xL - 2 * r) / (cols - .5), dy = dx * .866, x0 = xL + r;
       for (let row = 0, y = y0 + r; y - r <= y1; row++, y += dy) { for (let c = 0; c < cols; c++) B.push({ x: x0 + c * dx + (row % 2 ? dx / 2 : 0), y, r, z: m });
         if (y < y1 - 56) { const w = dx / 2 - 2, left = row % 2 === 1, fx = left ? xL : xR;   /* the half-bubble space at the end of every row: a half-moon button */
-          B.push({ x: fx + (left ? w * .45 : -w * .45), y, r: w * .75, z: 2, ctrl: 'nook', cj: nc++, moon: { fx, w, h: r, left } }); } } }
+          B.push({ x: fx + (left ? w * .45 : -w * .45), y, r: w * .75, z: 2, ctrl: left ? 'loop' : 'rise', cj: nc++, moon: { fx, w, h: r, left } });   /* the half-moons: green ones down the left, stairs (a crescendo up the scale) down the right */ } } }
     /* each bubble's note when played: up the scale left to right, two steps higher each row up; big bubbles an octave lower, small ones higher */
     const yM = Math.max(...B.map(b => b.y)), cw = 26;
     B.forEach((b, i) => { b.popped = false; b.t = 0; b.i = i; b.ph = Math.random() * TAU; b.fl = 0;
@@ -154,7 +164,7 @@ const bubble = (() => {
   function back() { return off(c => { const W = G.W, H = G.H, gr = c.createLinearGradient(0, 0, W, H), cc = BGS[bgI()]; gr.addColorStop(0, cc[0]); gr.addColorStop(1, cc[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     c.fillStyle = 'rgba(200,230,255,.10)'; c.fillRect(0, top() - 4, W, H); }); }
   function drawCtrl(c, b, x, y) { if (b.ctrl === 'nook') return drawNook(c, b, x, y); const col = CC[b.ctrl], on = ctrlOn(b), r = b.r * (b.z === 2 ? 1 : .78), f = Math.max(b.fl, on ? .55 + .25 * Math.sin(G.t * 5 + b.cj) : 0);
-    c.save(); c.shadowColor = col; c.shadowBlur = 8 + f * 14; c.fillStyle = f > .05 ? col : 'rgba(14,20,38,.82)'; c.globalAlpha = f > .05 ? .55 + f * .4 : 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; c.shadowBlur = 0;
+    c.save(); c.shadowColor = col; c.shadowBlur = 8 + f * 14; c.fillStyle = f > .05 ? col : 'rgba(14,20,38,.82)'; c.globalAlpha = f > .05 ? .55 + f * .4 : 1; c.beginPath(); if (b.moon) { const m2 = b.moon; c.ellipse(m2.fx, y, m2.w, m2.h, 0, m2.left ? -Math.PI / 2 : Math.PI / 2, m2.left ? Math.PI / 2 : Math.PI * 1.5); c.closePath(); } else c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; c.shadowBlur = 0;
     c.strokeStyle = col; c.lineWidth = 2; c.stroke(); const ic = f > .3 ? '#0e1426' : col, q = r * .45; c.strokeStyle = ic; c.fillStyle = ic; c.lineWidth = Math.max(1.6, r * .14); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
     if (b.ctrl === 'loop') { c.arc(x, y, q, -.4, TAU - 1.2); c.stroke(); c.beginPath(); c.moveTo(x + q * .95, y - q * .55); c.lineTo(x + q * 1.05, y + q * .05); c.lineTo(x + q * .45, y - q * .1); c.stroke(); }   /* the loop circle */
     else if (b.ctrl === 'rise') { c.moveTo(x - q, y + q * .6); c.lineTo(x - q * .33, y + q * .6); c.lineTo(x - q * .33, y); c.lineTo(x + q * .33, y); c.lineTo(x + q * .33, y - q * .6); c.lineTo(x + q, y - q * .6); c.stroke(); }   /* stairs */
