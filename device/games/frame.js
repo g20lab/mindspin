@@ -1,6 +1,6 @@
 /* ======================= The Jam frame: one keyboard around the edges of any game =======================
    The game keeps the middle of the screen. The keyboard sits round the edges in four zones:
-     top     two rows of loop circles, with an effect knob in each corner
+     top     two rows of loop circles (melodic loops, stepped harmonies, chords), with an effect knob in each corner
      left    the left thumb's column, from under the top all the way down, loop circles and the skin switch at its foot
      right   the right thumb's, the same, with loop circles at its foot
      (floor  square keys in perspective under each thumb, like Neon Bowling's floor: kept for trying, not used for now)
@@ -78,10 +78,10 @@ const FRAME = (() => {
     return L; }
   /* ---------- the whole frame for a screen ---------- */
   function layout(si, W, H, hudY) { const sk = SKINS[((si % SKINS.length) + SKINS.length) % SKINS.length], s = Math.min(W / 390, H / 844, 1.3), K = [];
-    const top = (hudY || 64) + 32, colY = top + 116 * s, colB = H - 70 * s, box = { x: 2 * s, y: colY, w: (sk.side === 'swipe' || sk.side === 'brick' ? 90 : 80) * s, h: Math.max(60, colB - colY) };
-    /* the top: three rows of loop circles between the two knobs, as many as fit */
+    const top = (hudY || 64) + 32, colY = top + 86 * s, colB = H - 70 * s, box = { x: 2 * s, y: colY, w: (sk.side === 'swipe' || sk.side === 'brick' ? 90 : 80) * s, h: Math.max(60, colB - colY) };
+    /* the top: two rows of loop circles between the two knobs, as many as fit */
     const d = 28 * s, gp = 6 * s, room = W - 2 * (50 * s), n = Math.max(5, Math.floor((room + gp) / (d + gp))), x0 = W / 2 - (n * d + (n - 1) * gp) / 2;
-    for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) K.push(Object.assign(mk('circ', x0 + i * (d + gp), top + 2 * s + r * (d + gp), d, d, 'loop', LP), { zone: 'top', i: i + r * n }));
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) K.push(Object.assign(mk('circ', x0 + i * (d + gp), top + 2 * s + r * (d + gp), d, d, 'loop', LP), { zone: 'top', i: i + r * n }));
     const side = FILL[sk.side](box, s);
     [0, 1].forEach(sd => { side.forEach((k, i) => K.push(Object.assign({}, k, { x: sd ? W - k.x - k.w : k.x, s: sd && MIR[k.s] ? MIR[k.s] : k.s, zone: sd ? 'right' : 'left', sd, i }))); const cd = 30 * s, cy = colB + 6 * s;   /* the foot of each side: loop circles, and on the left the skin switch under them */
       for (let r = 0; r < (sd ? 2 : 1); r++) [0, 1].forEach(c2 => { const x = box.x + box.w / 2 + (c2 ? 4 * s : -4 * s - cd); K.push(Object.assign(mk('circ', sd ? W - x - cd : x, cy + r * (cd + 4 * s), cd, cd, 'loop', LP), { zone: sd ? 'right' : 'left', sd, i: 900 + r * 2 + c2 })); }); });

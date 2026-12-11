@@ -71,6 +71,15 @@ const STAGE = (() => {
     const d = 34, y0 = (G.hudY || 64) - 15;   /* over the game's score line, so the line under it (wind, hole, round) stays in view */ S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
   /* ---------- the Jam frame (frame.js): the game keeps the middle, the keyboard runs round the edges in the skin picked ---------- */
   const FRFX = ['solo', 'flare', 'sparkle', 'swell', 'strike', 'spare', 'arp', 'comp', 'bassl'];   /* tuneful ones only: no drum parts in the frame */
+  /* the frame's loop circles: only tuneful parts, no drum clicks: melodies, arpeggios, chords, and stepped harmonies that
+     climb or fall through the scale on the beat; two turn the song's chords (harmony, gospel) */
+  const FRLOOP = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'arp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4, g: 'step' }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
+    { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
+    { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'lead', pat: '4...5.4.2...0...', gain: .4 }, { kind: 'n', v: 'bell', pat: '0.1.2.3.4.5.6.7.', oct: 1, gain: .3, g: 'step' },
+    { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4, g: 'step' }, { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4, g: 'step' }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 },
+    { mod: 'harm' }, { mod: 'gospel' }, { kind: 'n', v: 'rhodes', pat: '9.7...5.4...2...', gain: .4 }, { kind: 'n', v: 'arp', pat: '0.4.7.4.2.5.9.5.', gain: .4, g: 'step' },
+    { kind: 'c', v: 'pad', pat: 'x...x...........', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '0...4...7...4...', oct: 2, gain: .3 }, { kind: 'n', v: 'strings', pat: '0.......4.......', gain: .4 }, { kind: 'n', v: 'marim', pat: '0.2.4.5.7.5.4.2.', oct: 1, gain: .35, g: 'step' }];
+  const frLoop = k => { const q = FRLOOP[(k.zone === 'top' ? k.j : 16 + (k.j + (k.sd || 0) * 2) % 4) % FRLOOP.length]; if (q.mod) return q; const sp = Object.assign({}, q); delete sp.g; if (!KIT[sp.v]) sp.v = snd().v; return { sp, g: q.g || (q.kind === 'c' ? 'chord' : 'note') }; };
   const skinKey = () => 'jam_skin_' + S.gid;
   function layFrame() { S.frame = true; S.keys = FRAME.layout(store.get(skinKey(), 0) | 0, G.W, G.H, G.hudY); S.keys.forEach(k => { if (k.kind === 'fx' && !k.fx) k.fx = { f: FRFX[k.j % FRFX.length] }; });
     const d = 34, y0 = (G.hudY || 64) - 15; S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
@@ -313,6 +322,7 @@ const STAGE = (() => {
     if (k.kind === 'part') { if (!slid) { toggled(MUS.layer(k.i, D)); MUS.M.flash['jl' + k.i] = 1; } return null; }
     if (k.kind === 'prog') { if (slid) return null; const was = BMOD.prog; BMOD.prog = BMOD.prog === k.prog ? null : k.prog; if (!MUS.live()) MUS.layer(2, D); toggled(!!BMOD.prog, !!was); MUS.ui(); toast(BMOD.prog ? k.pn + ' chords' : 'Back to the beat\'s chords', 1100); return null; }
     if (k.kind === 'fx') { if (!slid) { const was = fxOn(k.fx); fxPlay(k.fx); if (GROOVE[k.fx.f]) toggled(fxOn(k.fx), was); } return null; }
+    if (isLoop(k) && k.t === 'fr') { if (slid) return null; const f = frLoop(k); if (f.mod) MUS.modToggle(f.mod); else MUS.riff('jrl' + k.id, D, f.sp); return null; }
     if (isLoop(k)) { if (slid) return null; const sl = loopSlot(k); if (sl.mod) { MUS.modToggle(sl.mod); return null; } const sp = Object.assign({}, LOOPS[sl.li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('jrl' + k.id, D, sp); return null; }
     if (k.kind === 'rise') { if (slid) return null; const sh = RISE[j % RISE.length], d = j % 5; MUS.rise(d, j % 10 >= 5 ? 1 : 0, cs.v, sh, D, k.id); return { kind: 'n', v: cs.v, pat: (sh.map(q => String(Math.min(9, d + q))).join('.') + '................').slice(0, 16), gain: .5 }; }
     if (k.kind === 'solo') { if (!slid) MUS.solo('lyric', 0, D, cs.v); return null; }
@@ -388,7 +398,7 @@ const STAGE = (() => {
   /* the frame: see-through outlines that fill with their colour when played or held; knobs with a ring of beat lights */
   function frKey(c, k) { if (k.kind === 'skin') { c.save(); c.globalAlpha = .9; c.fillStyle = 'rgba(20,16,40,.85)'; poly(c, k.pts); c.fill(); c.strokeStyle = 'rgba(216,213,245,.5)'; c.lineWidth = 1; c.stroke();
       c.fillStyle = '#e9e6ff'; const tx = '‹ ' + k.label + ' ›'; c.font = `800 ${Math.round(Math.min(k.h * .5, k.w / (tx.length * .56)))}px ${G.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, k.x + k.w / 2, k.y + k.h / 2 + 1); c.restore(); return; }
-    const sl = isLoop(k) ? loopSlot(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : k.kind === 'fx' ? fxOn(k.fx) : false, lit = !!S.latch[k.id] || on,
+    const sl = isLoop(k) ? frLoop(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : k.kind === 'fx' ? fxOn(k.fx) : false, lit = !!S.latch[k.id] || on,
       fl = Math.max(MUS.flash(k.id), k.kind === 'fx' ? MUS.flash('jfx' + k.fx.f) : 0);
     if (k.knob) return frKnob(c, k, lit, fl);
     c.save(); poly(c, k.pts); if (lit) { c.shadowColor = k.col; c.shadowBlur = 12; }
@@ -401,7 +411,10 @@ const STAGE = (() => {
     if (k.kind === 'fx') { c.arc(x, y, r * 1.05, 0, TAU); c.stroke(); fxIcon(c, k.fx.f, x, y, r * .55, col); }   /* an effect: a circle with its picture */
     else if (k.kind === 'rise') { c.moveTo(x - r, y + r * .6); c.lineTo(x - r * .33, y + r * .6); c.lineTo(x - r * .33, y); c.lineTo(x + r * .33, y); c.lineTo(x + r * .33, y - r * .6); c.lineTo(x + r, y - r * .6); c.stroke(); }   /* stairs */
     else if (k.kind === 'chord') { [-1, 0, 1].forEach(d => { c.moveTo(x - r, y + d * r * .5); c.lineTo(x + r, y + d * r * .5); }); c.stroke(); }   /* a chord: three lines */
-    else if (k.kind === 'loop') { c.arc(x, y, r * .8, -.4, TAU - 1.2); c.stroke(); } }   /* a loop: the loop circle */
+    else if (k.kind === 'loop') { c.arc(x, y, r * .95, -.4, TAU - 1.2); c.stroke(); const f = frLoop(k), g = f.mod ? 'chord' : f.g, q = r * .42; c.beginPath();   /* a loop: the loop circle, with what it plays inside */
+      if (g === 'step') { c.moveTo(x - q, y + q * .6); c.lineTo(x - q * .33, y + q * .6); c.lineTo(x - q * .33, y); c.lineTo(x + q * .33, y); c.lineTo(x + q * .33, y - q * .6); c.lineTo(x + q, y - q * .6); c.stroke(); }
+      else if (g === 'chord') { [-1, 0, 1].forEach(d => { c.moveTo(x - q, y + d * q * .55); c.lineTo(x + q, y + d * q * .55); }); c.stroke(); }
+      else { c.arc(x, y, q * .45, 0, TAU); c.fill(); } } }
   function frKnob(c, k, lit, fl) { const r = k.w / 2, cx = k.x + r, cy = k.y + r * 1.08, live = B.on && AC && MUS.live(), stp = live ? Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)) % 8 : -1;
     c.save(); for (let i = 0; i < 8; i++) { const a = Math.PI + i * Math.PI / 7; c.globalAlpha = i <= stp ? .95 : .35; c.fillStyle = i <= stp || fl > .2 ? k.col : '#6a6390'; c.beginPath(); c.arc(cx + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86, Math.max(1.6, r * .09), 0, TAU); c.fill(); }   /* the beat lights */
     c.globalAlpha = .85; c.fillStyle = lit || fl > .1 ? k.col : 'rgba(38,33,74,.75)'; c.beginPath(); c.arc(cx, cy, r * .56, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 2; c.stroke();

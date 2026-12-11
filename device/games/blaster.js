@@ -1,6 +1,6 @@
 /* ======================= Star Blaster: a space shooter that plays music =======================
    A Galaga-style shooter. Waves of glowing coloured pieces swoop in from the top of the screen, settle into a formation and
-   take turns diving at your ship. Your ship fires on the beat by itself (tap for an extra shot). Every piece you break plays
+   take turns diving at your ship. Tap to fire; keep a finger down and it fires on the beat. Every piece you break plays
    its note, in key with the beat, so clearing a wave plays a melody: each column is a note of the scale, each row higher.
    Special pieces: a loop (the loop circle) brings a part into the song, a chord (three lines) rings out a chord, a star gives
    you triple shots for a while. A diving piece that hits your ship costs a life.
@@ -24,8 +24,8 @@ const blaster = (() => {
   const packs = () => grid.packs(), sndI = () => cl(store.get('blast_snd', 3) | 0, 0, packs().length - 1), voice = () => { const p = packs()[sndI()]; return KIT[p.v] ? p.v : 'lead'; };
   const grv = () => store.get('mus_groove', 'funk');
   const g = { music: 'always', recentre: true, id: 'blaster', n: 'Star Blaster', hue: '#3ef3ff', ic: 'gblast', line: 'Break the glowing pieces swooping down: every hit plays a note.',
-    tag: 'Waves of glowing pieces swoop in and dive at your ship. Your ship fires on the beat; every piece you break plays its note, so clearing a wave plays a melody. Loops, chords and triple shots hide among them.',
-    how: { touch: 'Drag a finger to fly: left, right, forward and back. Your ship fires on the beat by itself; tap for an extra shot.', motion: 'Tilt the phone left and right to steer, away from you to fly forward and back to come down. Your ship fires on the beat by itself; tap for an extra shot.' },
+    tag: 'Waves of glowing pieces swoop in and dive at your ship. Tap to fire, or hold a finger down to fire on the beat; every piece you break plays its note, so clearing a wave plays a melody. Loops, chords and triple shots hide among them.',
+    how: { touch: 'Drag a finger to fly: left, right, forward and back. Tap to fire; keep a finger down and it fires on the beat.', motion: 'Tilt the phone left and right to steer, away from you to fly forward and back to come down. Tap to fire; keep a finger down and it fires on the beat.' },
     best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b },
     modes: [{ n: 'Arcade', tag: 'Three lives and endless waves, each one faster. How far can you go?', best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } },
       { n: 'Blitz', tag: 'Two minutes and no lives to lose: a hit only costs points. Score as much as you can.', best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } }] };
@@ -87,7 +87,7 @@ const blaster = (() => {
   g.start = () => { st = { y: G.H - 50, fy: null, stg: -1, rocks: [], rockT: 2, flash: 0, bolt: 0, boltT: 4, nextT: 0, boss: null, x: G.W / 2, tx: G.W / 2, fx: null, bullets: [], foes: [], parts: [], pieces: [], pops: [], sc: 0, lives: 3, left: 120, wave: 0, combo: 0, comboT: 0, triple: 0, inv: 0, fireT: 0, step8: -1, over: false, ban: null, stars: mkStars(), loopN: 0, hits: 0 };
     wave(1); if (G.mode === 'motion') recenter(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (!(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, grv()); MUS.layer(1, grv()); } };   /* a beat to shoot to */
   g.stop = () => { if (st) MUS.quit(); };
-  g.down = p => { st.fx = p.x; st.fy = p.y; fire(true); }; g.move = p => { st.fx = p.x; st.fy = p.y; }; g.up = () => { st.fx = null; st.fy = null; };
+  g.down = p => { st.fx = p.x; st.fy = p.y; st.held = true; fire(true); }; g.move = p => { st.fx = p.x; st.fy = p.y; }; g.up = () => { st.fx = null; st.fy = null; st.held = false; };
   function fire(tap) { if (!st || st.over) return; if (tap && st.tapT > 0) return; if (tap) st.tapT = .12; const y = st.y - 12, sh = st.triple > 0 ? [-.22, 0, .22] : [0];
     sh.forEach(a => st.bullets.push({ x: st.x, y, vx: Math.sin(a) * 700, vy: -Math.cos(a) * 900 })); }
   function boom(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 220; st.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: .5 + Math.random() * .5, col, s: 2 + Math.random() * 4, rot: Math.random() * 6 }); } }
@@ -111,7 +111,8 @@ const blaster = (() => {
     st.inv = Math.max(0, st.inv - dt); st.triple = Math.max(0, st.triple - dt); st.tapT = Math.max(0, (st.tapT || 0) - dt); st.comboT -= dt; if (st.comboT <= 0) st.combo = 0;
     if (G.gm === 1 && !st.over) { st.left -= dt; if (st.left <= 0) { st.left = 0; end(); } }
     /* firing on the beat: every eighth note (or four times a second without a beat) */
-    if (B.on && AC) { const s8 = Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)); if (s8 !== st.step8) { st.step8 = s8; fire(false); } } else { st.fireT -= dt; if (st.fireT <= 0) { st.fireT = .25; fire(false); } }
+    /* firing: a tap fires once; a finger kept down fires on the beat (every eighth note, or four times a second without a beat). No finger, no shots */
+    if (!st.held) st.fireT = .25; else if (B.on && AC) { const s8 = Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)); if (s8 !== st.step8) { st.step8 = s8; fire(false); } } else { st.fireT -= dt; if (st.fireT <= 0) { st.fireT = .25; fire(false); } }
     st.bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; if (!b.dead && st.boss && bossHit(b, b.x, b.y)) b.dead = true;
       if (!b.dead) for (const r of st.rocks) if (Math.hypot(b.x - r.x, b.y - r.y) < r.r) { b.dead = true; for (let k = 0; k < 5; k++) st.parts.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 260, vy: 60 + Math.random() * 160, t: 0, life: .35, col: '#ffe9b0', s: 2, rot: 0 }); break; } });   /* shots bounce off rocks */
     /* Asteroid Belt: rocks drift down; shots can't break them, and they hurt if they hit you */
