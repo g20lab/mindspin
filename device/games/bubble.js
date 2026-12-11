@@ -109,12 +109,12 @@ const bubble = (() => {
   /* the three buttons along the bottom: Pop | Play, the sound, the colour */
   const btns = () => { const y = G.H - 46, h = 34, W = G.W; return [{ k: 'mode', x: 10, y, w: 104, h }, { k: 'snd', x: 122, y, w: W - 122 - 102, h }, { k: 'ball', x: W - 92, y, w: 38, h }, { k: 'bg', x: W - 48, y, w: 38, h }]; };
   const btnAt = p => btns().find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y - 4 && p.y <= b.y + b.h + 4);
-  function tapBtn(b) { st.btnF = 1;
+  function tapBtn(b, p) { st.btnF = 1;
     if (b.k === 'mode') { store.set('bub_play', !playing()); st.lastK = {}; toast(playing() ? 'Play: the bubbles are keys' : 'Pop', 900); }
-    else if (b.k === 'snd') { store.set('bub_inst', (instI() + 1) % packs().length); if (!MUS.M.on) MUS.setOn(true); MUS.hit(6, def(), inst(), 0, 'bubp', 1.1, true); }
+    else if (b.k === 'snd') { const n = packs().length, back = p && p.x < b.x + b.w * .4; store.set('bub_inst', (instI() + (back ? n - 1 : 1)) % n);   /* the left end goes back, the rest goes forward */ if (!MUS.M.on) MUS.setOn(true); MUS.hit(6, def(), inst(), 0, 'bubp', 1.1, true); }
     else if (b.k === 'ball') store.set('bub_ball', (ballI() + 1) % BALLS.length);
     else { store.set('bub_bg', (bgI() + 1) % BGS.length); bg = null; } buzz(6); }
-  function press(p, id) { const b = btnAt(p); if (b) return tapBtn(b);
+  function press(p, id) { const b = btnAt(p); if (b) return tapBtn(b, p);
     const pt = parts().find(q => Math.hypot(p.x - q.x - q.w / 2, p.y - q.y - q.h / 2) < q.w / 2 + 4); if (pt) { if (!MUS.M.on) MUS.setOn(true); MUS.layer(pt.i, def()); buzz(8); return; }   /* a beat part on or off */
     if (G.mode === 'motion' && Math.hypot(p.x - st.ball.x, p.y - st.ball.y) < 30) { if (!MUS.M.on) MUS.setOn(true); const BV = ['strings', 'flute', 'harp', 'choir', 'nylon', 'brass'].filter(v => KIT[v]), bv = BV.length ? BV[(st.bs = (st.bs || 0) + 1) % BV.length] : inst(); MUS.solo('lyric', 0, def(), bv); MUS.chordHere(KIT.pad ? 'pad' : bv, { roll: true, oct: -1, gain: .7, fk: 'bubb' }); st.ballFl = 3; buzz(12); return; }   /* the ball: its own solo, a different instrument each time, over a soft chord; it glows while it plays */
     const cb = st.B.find(q => q.ctrl && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 4); if (cb) { if (letGo(cb)) return; ctrlPress(cb); if (holdSpec(cb)) st.hold[id] = { b: cb, t0: performance.now() }; return; }
@@ -187,7 +187,7 @@ const bubble = (() => {
     btns().forEach(b => { c.save(); c.fillStyle = `rgba(14,20,38,${.8 + st.btnF * .15})`; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(200,230,255,.5)'; c.lineWidth = 1.2; c.stroke(); const cy = b.y + b.h / 2 + 1;
       if (b.k === 'mode') { const on = playing(), hw = b.w / 2; c.fillStyle = '#7fd8ff'; rr(c, b.x + (on ? hw : 0) + 3, b.y + 3, hw - 6, b.h - 6, (b.h - 6) / 2); c.fill();
         txt(c, 'Pop', b.x + hw / 2, cy, { s: 13, w: 800, c: on ? '#e8f4ff' : '#0e1426' }); txt(c, 'Play', b.x + hw * 1.5, cy, { s: 13, w: 800, c: on ? '#0e1426' : '#e8f4ff' }); }
-      else if (b.k === 'snd') txt(c, '♪ ' + packs()[instI()].n + '  ›', b.x + b.w / 2, cy, { s: 13, w: 800, c: '#e8f4ff' });
+      else if (b.k === 'snd') { txt(c, '‹', b.x + 14, cy, { s: 18, w: 800, c: '#e8f4ff' }); txt(c, '♪ ' + packs()[instI()].n, b.x + b.w / 2, cy, { s: 13, w: 800, c: '#e8f4ff' }); txt(c, '›', b.x + b.w - 14, cy, { s: 18, w: 800, c: '#e8f4ff' }); }
       else if (b.k === 'ball') { const bc = BALLS[ballI()], gr = c.createRadialGradient(b.x + b.w / 2 - 4, b.y + b.h / 2 - 4, 1, b.x + b.w / 2, b.y + b.h / 2, 11); gr.addColorStop(0, bc[0]); gr.addColorStop(.4, bc[1]); gr.addColorStop(1, bc[2]); c.fillStyle = gr; c.beginPath(); c.arc(b.x + b.w / 2, b.y + b.h / 2, 11, 0, TAU); c.fill(); }
       else { const cc = BGS[bgI()]; c.fillStyle = cc[0]; c.beginPath(); c.arc(b.x + b.w / 2, b.y + b.h / 2, 11, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
       c.restore(); });
