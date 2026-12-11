@@ -31,6 +31,12 @@ tappable sound effects (the founder likes them; keep them).
 - Housekeeping: the GitHub repo is public. The founder wants it private until beta; the site is served by GitHub Pages
   from it, so that needs GitHub Pro first (founder to decide).
 
+## Sound and effects library (founder, 11 Dec)
+
+- Build a labelled library of every loop, effect, layer and sound pack (what it is, how it sounds, low/mid/high, acoustic or
+  synth), so each game picks from it on purpose. Fewer synths overall; more acoustic, deeper, harmonic layers. Grand piano
+  as Bubble Wrap's default sound (asked, not yet decided). Loops and effects must be melodic, never drum clicks.
+
 ## New game ideas (founder, 11 Dec), with first thoughts
 
 1. **Frog hop** (Frogger): a frog hops across a river on lily pads and logs drifting in a current. Flick forward to hop,
