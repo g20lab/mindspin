@@ -14,7 +14,24 @@ const bubble = (() => {
   const BGS = [['#2a3f66', '#14223f'], ['#4a2a66', '#1e1030'], ['#1f5a52', '#0c2925'], ['#6a2a4a', '#2c0f20'], ['#2a2a2e', '#08080a'], ['#dfe7f2', '#b9c7da']], bgI = () => cl(store.get('bub_bg', 0) | 0, 0, BGS.length - 1);
   const playing = () => !!store.get('bub_play', false), packs = () => grid.packs(), instI = () => cl(store.get('bub_inst', 0) | 0, 0, packs().length - 1), inst = () => { const p = packs()[instI()]; return KIT[p.v] ? p.v : 'lead'; };
   const RUSH = 4, RT = 30;
-  const g = { id: 'bubble', n: 'Bubble Wrap', hue: '#7fd8ff', ic: 'gbubble', multi: true, line: 'A whole screen of bubble wrap. Pop away.',
+  /* the music buttons among the bubbles: loops (green, keep playing till tapped again), effects (pink), stairs (blue: a run up
+     the scale) and chords (gold). All tuneful, in key with the beat. */
+  const CK = ['loop', 'fx', 'loop', 'rise', 'loop', 'chord'], CC = { loop: '#7dff6a', fx: '#ff3df0', rise: '#3ef3ff', chord: '#ffe14d' };
+  const LOOPS = [{ kind: 'c', v: 'pad', pat: 'x...............', gain: .5 }, { kind: 'n', v: 'arp', pat: '0.2.4.7.4.2.0.2.', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '7..9..7.......4.', oct: 1, gain: .35 },
+    { kind: 'c', v: 'rhodes', pat: '..x...x...x..x..', gain: .5 }, { kind: 'n', v: 'marim', pat: '0.4.2.4.0.4.2.4.', oct: 1, gain: .4 }, { kind: 'n', v: 'upright', pat: '0..0.4..2..0.4..', oct: -1, gain: 1 },
+    { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: .45 }, { kind: 'n', v: 'bell', pat: '0.1.2.3.4.5.6.7.', oct: 1, gain: .3 }, { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4 },
+    { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4 }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 }, { kind: 'n', v: 'lead', pat: '4...5.4.2...0...', gain: .4 }];
+  const FXS = ['lyric', 'flare', 'swell', 'sparkle'], RISES = [[0, 1, 2, 3], [0, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 2, 4, 7]];
+  const def = () => store.get('mus_groove', 'funk');
+  function ctrlPress(b) { if (!MUS.M.on) MUS.setOn(true); const D = def(), v = inst(), j = b.cj; b.fl = 1; buzz(8);
+    if (b.ctrl === 'loop') { const sp = Object.assign({}, LOOPS[j % LOOPS.length]); if (!KIT[sp.v]) sp.v = v; MUS.riff('bubl' + j, D, sp); }
+    else if (b.ctrl === 'fx') { const f = FXS[j % FXS.length]; if (f === 'swell') MUS.chordHere(KIT.pad ? 'pad' : 'stab', { roll: true, gain: 1.1, fk: 'bubf' }); else if (f === 'sparkle') MUS.rise((Math.random() * 5) | 0, 1, KIT.bell ? 'bell' : v, [0, 2, 4, 7, 9, 7], D, 'bubf'); else MUS.solo(f, 0, D, v); }
+    else if (b.ctrl === 'rise') MUS.rise(j % 5, 0, v, RISES[j % RISES.length], D, 'bubr');
+    else MUS.chordHere(KIT.stab ? 'stab' : v, { roll: j % 2 === 1, gain: 1.1, fk: 'bubc' }); }
+  const ctrlOn = b => b.ctrl === 'loop' && MUS.riffOn('bubl' + b.cj);
+  /* the beat along the top, the same four parts as every game: drums, bass, chords, tune */
+  const PARTC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], parts = () => PARTC.map((col, i) => ({ i, col, x: 10 + i * 42, y: (G.hudY || 64) - 12, w: 36, h: 36 }));
+  const g = { music: 'always', id: 'bubble', n: 'Bubble Wrap', hue: '#7fd8ff', ic: 'gbubble', multi: true, line: 'A whole screen of bubble wrap. Pop away.',
     tag: 'A sheet of bubble wrap that never runs out. Press to pop, slide to pop a row, use every finger. Tilt the phone and a steel ball rolls over the bubbles too. Pick the pop sound you like best.',
     how: { touch: 'Press a bubble to pop it, or slide a finger across to pop a whole row. Use as many fingers as you like.', motion: 'Tilt the phone to roll the steel ball over the bubbles. Your fingers pop them too: press, or slide across.' },
     modes: [{ n: 'Large', tag: 'Big fat bubbles with deep pops.' }, { n: 'Medium', tag: 'The usual bubbles.' }, { n: 'Small', tag: 'Little bubbles that crackle.' },
@@ -23,21 +40,25 @@ const bubble = (() => {
     best: { fmt: b => 'Best: ' + b + ' pops', better: (a, b) => a > b } };
   g.sounds = () => SND.slice(); g.sound = sndI; g.setSound = i => store.set('bub_snd', cl(i | 0, 0, SND.length - 1)); g.preview = () => pop({ r: 20, x: G.W / 2, n: 4 }, 1);
   /* ---------- the sheet ---------- */
-  const top = () => (G.hudY || 64) + 36, bot = () => G.H - 58;
+  const top = () => (G.hudY || 64) + 34, bot = () => G.H;   /* the bubbles fill everything under the beat buttons, right to the edges */
   const SZ = [27, 17, 10];   /* large, medium, small */
   function sheet() { const W = G.W, y0 = top(), y1 = bot(), B = [], m = G.gm === RUSH ? 1 : G.gm;
-    if (m === 3) {   /* mix: large bubbles first, then medium, then small ones in the gaps, like real mixed wrap */
-      [[0, 900], [1, 2500], [2, 6000]].forEach(([z, tries]) => { const r = SZ[z]; for (let i = 0; i < tries; i++) { const x = rnd(r + 6, W - r - 6), y = rnd(y0 + r, y1 - r);
-        if (B.every(b => Math.hypot(b.x - x, b.y - y) > b.r + r + 3)) B.push({ x, y, r, z }); } }); }
-    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.floor((W - 8 - 2 * r - dx / 2) / dx) + 1, span = (cols - 1) * dx + dx / 2, x0 = (W - span) / 2;
-      for (let row = 0, y = y0 + r; y + r <= y1; row++, y += dy) for (let c = 0; c < cols - (row % 2 ? 1 : 0); c++) B.push({ x: x0 + c * dx + (row % 2 ? dx / 2 : 0), y, r, z: m }); }
+    let nc = 0; const ctl = b => Object.assign(b, { ctrl: CK[nc++ % CK.length], cj: nc - 1 });
+    if (m === 3) {   /* mix: the music buttons spread out first, then large bubbles, then medium, then small ones in the gaps, like real mixed wrap */
+      for (let gy = y0 + 40, rw = 0; gy < y1 - 80; gy += 110, rw++) for (let gx = 50 + (rw % 2) * 55; gx < W - 30; gx += 110) B.push(ctl({ x: gx + rnd(-12, 12), y: gy + rnd(-12, 12), r: 13, z: 2 }));
+      [[0, 900], [1, 2500], [2, 6000]].forEach(([z, tries]) => { const r = SZ[z]; for (let i = 0; i < tries; i++) { const x = rnd(-r * .4, W + r * .4), y = rnd(y0 + r, y1 + r * .4);
+        if (B.every(b => Math.hypot(b.x - x, b.y - y) > b.r + r + 3)) B.push({ x, y, r, z }); } });
+ }
+    else { const r = SZ[m], dx = r * 2 + 4, dy = dx * .866, cols = Math.ceil(W / dx) + 2, x0 = W / 2 - Math.floor(cols / 2) * dx, every = [5, 7, 11][m];   /* edge to edge: the outer bubbles run off the screen like the wrap continues */
+      for (let row = 0, y = y0 + r; y - r <= y1; row++, y += dy) for (let c = 0; c < cols; c++) { const x = x0 + c * dx + (row % 2 ? dx / 2 : 0), b = { x, y, r, z: m };
+        if (x > r && x < W - r && y < y1 - 70 && (row * 3 + c) % every === 2) ctl(b); B.push(b); } }   /* every few bubbles, a music button in the pattern */
     /* each bubble's note when played: up the scale left to right, two steps higher each row up; big bubbles an octave lower, small ones higher */
     const yM = Math.max(...B.map(b => b.y)), cw = 26;
     B.forEach((b, i) => { b.popped = false; b.t = 0; b.i = i; b.ph = Math.random() * TAU; b.fl = 0;
       const col = Math.floor((b.x - 6) / (m === 3 ? 40 : b.r * 2 + 4)), row = Math.round((yM - b.y) / ((b.r * 2 + 4) * .866 || cw)); b.k = m === 3 ? Math.floor((b.x / G.W) * 7) + Math.floor((yM - b.y) / 120) * 2 : col + row * 2;
       b.ob = b.z === 0 ? -1 : b.z === 2 ? 1 : 0; b.n = PENT[((b.k % 5) + 5) % 5] + 12 * (b.ob + 1 + Math.floor(b.k / 5)); });
     return B; }
-  function fresh() { st.B = sheet(); st.left = st.B.length; st.slide = 1; }
+  function fresh() { st.B = sheet(); st.left = st.B.filter(b => !b.ctrl).length; st.slide = 1; }
   /* ---------- the pop ---------- */
   function pop(b, vel) { const k = sndI(), r = b.r, v = Math.min(1, vel || 1), big = cl((r - 8) / 26, 0, 1);
     gsnd(() => {
@@ -48,9 +69,9 @@ const bubble = (() => {
       else { const f = hz(b.n || 0); tone('triangle', f, f, .35, .28 * v); tone('sine', f * 2, f * 2, .2, .08 * v); hiss('highpass', 3000, null, .02, .25 * v, 0, 1); } });   /* musical: a note in key */
     buzz(r > 22 ? 9 : 5); }
   /* Play: the bubble under the finger plays its note (once per touch of it); it lights up and gives a little */
-  function keyAt(x, y, id) { if (!st || st.slide > .2) return; const b = st.B.find(q => Math.hypot(q.x - x, q.y - y) < q.r + 2); if (!b) { st.lastK[id] = -1; return; } if (st.lastK[id] === b.i) return; st.lastK[id] = b.i;
+  function keyAt(x, y, id) { if (!st || st.slide > .2) return; const b = st.B.find(q => !q.ctrl && Math.hypot(q.x - x, q.y - y) < q.r + 2); if (!b) { st.lastK[id] = -1; return; } if (st.lastK[id] === b.i) return; st.lastK[id] = b.i;
     if (!MUS.M.on) MUS.setOn(true); const d = ((b.k % 5) + 5) % 5, o = cl(b.ob + Math.floor(b.k / 5), -1, 2); MUS.hit(4 + d, store.get('mus_groove', 'funk'), inst(), o, 'bub' + b.i, 1.15, true); b.fl = 1; st.notes++; buzz(4); }
-  function popAt(x, y, vel, id) { if (playing()) return keyAt(x, y, id || 'a'); if (!st || st.slide > .2) return; for (const b of st.B) if (!b.popped && Math.hypot(b.x - x, b.y - y) < b.r + 2) { b.popped = true; b.t = 0; st.left--; st.pops++; pop(b, vel);
+  function popAt(x, y, vel, id) { if (playing()) return keyAt(x, y, id || 'a'); if (!st || st.slide > .2) return; for (const b of st.B) if (!b.ctrl && !b.popped && Math.hypot(b.x - x, b.y - y) < b.r + 2) { b.popped = true; b.t = 0; st.left--; st.pops++; pop(b, vel);
       for (let i = 0; i < 5; i++) { const a = Math.random() * TAU; st.puffs.push({ x: b.x, y: b.y, vx: Math.cos(a) * rnd(30, 90), vy: Math.sin(a) * rnd(30, 90), t: 0 }); } } }
   /* the finger's path: everything along it pops, not just where the finger was sampled */
   function along(a, b, id) { if (!a) return popAt(b.x, b.y, 1, id); const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 6)); for (let i = 1; i <= n; i++) popAt(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n, .8, id); }
@@ -61,7 +82,9 @@ const bubble = (() => {
     if (b.k === 'mode') { store.set('bub_play', !playing()); st.lastK = {}; toast(playing() ? 'Play: the bubbles are keys' : 'Pop', 900); }
     else if (b.k === 'snd') { if (playing()) { store.set('bub_inst', (instI() + 1) % packs().length); const p = packs()[instI()]; if (!MUS.M.on) MUS.setOn(true); MUS.hit(6, store.get('mus_groove', 'funk'), inst(), 0, 'bubp', 1.1, true); void p; } else { g.setSound((sndI() + 1) % SND.length); g.preview(); } }
     else { store.set('bub_bg', (bgI() + 1) % BGS.length); bg = null; } buzz(6); }
-  function press(p, id) { const b = btnAt(p); if (b) return tapBtn(b); st.fing[id] = p; st.lastK[id] = -1; popAt(p.x, p.y, 1, id); }
+  function press(p, id) { const b = btnAt(p); if (b) return tapBtn(b);
+    const pt = parts().find(q => Math.hypot(p.x - q.x - q.w / 2, p.y - q.y - q.h / 2) < q.w / 2 + 4); if (pt) { if (!MUS.M.on) MUS.setOn(true); MUS.layer(pt.i, def()); buzz(8); return; }   /* a beat part on or off */
+    const cb = st.B.find(q => q.ctrl && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 6); if (cb) return ctrlPress(cb); st.fing[id] = p; st.lastK[id] = -1; popAt(p.x, p.y, 1, id); }
   g.down = p => press(p, 'a'); g.move = p => { if (st.fing.a) { along(st.fing.a, p, 'a'); st.fing.a = p; } }; g.up = () => { delete st.fing.a; };
   g.down2 = (p, id) => press(p, id); g.move2 = (p, id) => { if (st.fing[id]) { along(st.fing[id], p, id); st.fing[id] = p; } }; g.up2 = (p, id) => { delete st.fing[id]; };
   g.lay = () => { bg = null; if (st) fresh(); };
@@ -81,8 +104,16 @@ const bubble = (() => {
     if (!playing() && st.left <= 0 && st.slide === 0 && !st.over) { st.sheets++; st.ban = mkBanner('Sheet ' + (st.sheets + 1), '#7fd8ff', { z: 32, d: 1 }); SFX.swish && SFX.swish(); fresh(); } };
   /* ---------- drawing: clear plastic over a soft backdrop ---------- */
   function back() { return off(c => { const W = G.W, H = G.H, gr = c.createLinearGradient(0, 0, W, H), cc = BGS[bgI()]; gr.addColorStop(0, cc[0]); gr.addColorStop(1, cc[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-    const y0 = top() - 12, y1 = bot() + 6; c.fillStyle = 'rgba(200,230,255,.10)'; rr(c, 4, y0, W - 8, y1 - y0, 14); c.fill(); c.strokeStyle = 'rgba(220,240,255,.25)'; c.lineWidth = 1.5; c.stroke(); }); }
-  function drawBubble(c, b, dy) { const x = b.x, y = b.y + dy, r = b.r;
+    c.fillStyle = 'rgba(200,230,255,.10)'; c.fillRect(0, top() - 4, W, H); }); }
+  function drawCtrl(c, b, x, y) { const col = CC[b.ctrl], on = ctrlOn(b), r = b.r * (b.z === 2 ? 1 : .78), f = Math.max(b.fl, on ? .55 + .25 * Math.sin(G.t * 5 + b.cj) : 0);
+    c.save(); c.shadowColor = col; c.shadowBlur = 8 + f * 14; c.fillStyle = f > .05 ? col : 'rgba(14,20,38,.82)'; c.globalAlpha = f > .05 ? .55 + f * .4 : 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; c.shadowBlur = 0;
+    c.strokeStyle = col; c.lineWidth = 2; c.stroke(); const ic = f > .3 ? '#0e1426' : col, q = r * .45; c.strokeStyle = ic; c.fillStyle = ic; c.lineWidth = Math.max(1.6, r * .14); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    if (b.ctrl === 'loop') { c.arc(x, y, q, -.4, TAU - 1.2); c.stroke(); c.beginPath(); c.moveTo(x + q * .95, y - q * .55); c.lineTo(x + q * 1.05, y + q * .05); c.lineTo(x + q * .45, y - q * .1); c.stroke(); }   /* the loop circle */
+    else if (b.ctrl === 'rise') { c.moveTo(x - q, y + q * .6); c.lineTo(x - q * .33, y + q * .6); c.lineTo(x - q * .33, y); c.lineTo(x + q * .33, y); c.lineTo(x + q * .33, y - q * .6); c.lineTo(x + q, y - q * .6); c.stroke(); }   /* stairs */
+    else if (b.ctrl === 'chord') { [-1, 0, 1].forEach(d => { c.moveTo(x - q, y + d * q * .55); c.lineTo(x + q, y + d * q * .55); }); c.stroke(); }   /* a chord */
+    else { for (let a = 0; a < 8; a++) { const t = a * Math.PI / 4 - Math.PI / 2, L = a % 2 ? q * .5 : q * 1.05; c.lineTo(x + Math.cos(t) * L, y + Math.sin(t) * L); } c.closePath(); c.fill(); }   /* an effect: a four-point star */
+    c.restore(); }
+  function drawBubble(c, b, dy) { const x = b.x, y = b.y + dy, r = b.r; if (b.ctrl) return drawCtrl(c, b, x, y);
     if (b.fl > 0) { const hue = ['#3ef3ff', '#5fd0ff', '#8c6bff', '#c86bff', '#ff3df0'][((b.k % 5) + 5) % 5]; c.save(); c.globalAlpha = b.fl * .8; c.fillStyle = hue; c.shadowColor = hue; c.shadowBlur = 18; c.beginPath(); c.arc(x, y, r * (1 - b.fl * .08), 0, TAU); c.fill(); c.restore(); }   /* played: it lights up in its note's colour */
     if (!b.popped) { const sh = 1 + Math.sin(G.t * 1.3 + b.ph) * .012 - b.fl * .06;   /* a gentle shimmer; pressed in a little when played */
       c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x + r * .12, y + r * .2, r * .95, r * .9, 0, 0, TAU); c.fill();
@@ -94,11 +125,18 @@ const bubble = (() => {
     c.strokeStyle = 'rgba(235,245,255,.35)'; c.lineWidth = 1; c.beginPath(); const a0 = b.ph; for (let i = 0; i < 3; i++) { const a = a0 + i * 2.1; c.moveTo(x + Math.cos(a) * r * .15, y + Math.sin(a) * r * .15); c.lineTo(x + Math.cos(a + .4) * r * .75, y + Math.sin(a + .4) * r * .7); } c.stroke();
     if (b.t < .12) { c.strokeStyle = `rgba(255,255,255,${.7 * (1 - k)})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * (1 + k * .5), 0, TAU); c.stroke(); } }
   g.draw = c => { if (!st) return; const W = G.W, H = G.H; if (!bg || !bg.width) bg = back(); c.drawImage(bg, 0, 0, W, H);
-    const dy = st.slide > 0 ? st.slide * (H * .9) : 0; c.save(); c.beginPath(); c.rect(0, top() - 14, W, bot() - top() + 22); c.clip();
+    const dy = st.slide > 0 ? st.slide * (H * .9) : 0; c.save(); c.beginPath(); c.rect(0, top() - 4, W, H); c.clip();
     st.B.forEach(b => drawBubble(c, b, dy)); c.fillStyle = 'rgba(255,255,255,.6)'; st.puffs.forEach(q => { c.globalAlpha = 1 - q.t / .35; c.beginPath(); c.arc(q.x, q.y + dy, 1.8, 0, TAU); c.fill(); }); c.globalAlpha = 1; c.restore();
     if (G.mode === 'motion') { const b = st.ball, R = 20, gr = c.createRadialGradient(b.x - R * .4, b.y - R * .4, 2, b.x, b.y, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.3, '#c9d2dc'); gr.addColorStop(1, '#5d6875');
       c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(b.x + 5, b.y + 7, R, R * .8, 0, 0, TAU); c.fill(); c.fillStyle = gr; c.beginPath(); c.arc(b.x, b.y, R, 0, TAU); c.fill(); }
-    if (playing()) scoreHud(c, ['NOTES', st.notes.toLocaleString('en-US'), '#ffffff'], null); else scoreHud(c, ['POPPED', st.pops.toLocaleString('en-US'), '#ffffff'], G.gm === RUSH ? ['TIME', Math.ceil(st.time), st.time < 6 ? '#ff6b6b' : '#fff'] : ['SHEET', st.sheets + 1, '#7fd8ff']);
+    /* no score: the beat's four parts along the top instead (and the loop pedal and mixer in the bar above); Pop Rush shows its clock */
+    parts().forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), cx = t.x + t.w / 2, cy = t.y + t.h / 2; c.save(); c.fillStyle = on ? t.col : 'rgba(14,20,38,.85)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : 0; c.beginPath(); c.arc(cx, cy, t.w / 2, 0, TAU); c.fill(); c.shadowBlur = 0;
+      c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = 1.6; c.stroke(); const ic = on ? '#0e1426' : t.col, q = 8; c.strokeStyle = ic; c.fillStyle = ic; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath();
+      if (t.i === 0) { c.ellipse(cx, cy - q * .45, q, q * .35, 0, 0, TAU); c.moveTo(cx - q, cy - q * .45); c.lineTo(cx - q, cy + q * .45); c.ellipse(cx, cy + q * .45, q, q * .35, 0, Math.PI, 0, true); c.lineTo(cx + q, cy - q * .45); c.stroke(); }
+      else if (t.i === 1) { c.arc(cx, cy, q, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, q * .45, 0, TAU); c.fill(); }
+      else if (t.i === 2) { [-1, 0, 1].forEach(k => { c.moveTo(cx - q, cy + k * q * .55); c.lineTo(cx + q, cy + k * q * .55); }); c.stroke(); }
+      else { c.arc(cx - q * .35, cy + q * .55, q * .42, 0, TAU); c.fill(); c.beginPath(); c.moveTo(cx + q * .05, cy + q * .5); c.lineTo(cx + q * .05, cy - q); c.quadraticCurveTo(cx + q * .4, cy - q * .5, cx + q * .8, cy - q * .55); c.stroke(); } c.restore(); });
+    if (G.gm === RUSH) txt(c, Math.ceil(st.time) + 's · ' + st.pops + ' pops', W - 14, (G.hudY || 64) + 6, { s: 16, w: 900, a: 'right', c: st.time < 6 ? '#ff6b6b' : '#fff', sh: 1 });
     btns().forEach(b => { c.save(); c.fillStyle = `rgba(14,20,38,${.8 + st.btnF * .15})`; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.strokeStyle = 'rgba(200,230,255,.5)'; c.lineWidth = 1.2; c.stroke(); const cy = b.y + b.h / 2 + 1;
       if (b.k === 'mode') { const on = playing(), hw = b.w / 2; c.fillStyle = '#7fd8ff'; rr(c, b.x + (on ? hw : 0) + 3, b.y + 3, hw - 6, b.h - 6, (b.h - 6) / 2); c.fill();
         txt(c, 'Pop', b.x + hw / 2, cy, { s: 13, w: 800, c: on ? '#e8f4ff' : '#0e1426' }); txt(c, 'Play', b.x + hw * 1.5, cy, { s: 13, w: 800, c: on ? '#0e1426' : '#e8f4ff' }); }
