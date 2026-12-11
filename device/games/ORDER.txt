@@ -24,6 +24,7 @@ archery.js
 brick.js
 pong.js
 rocket.js
+blaster.js
 road.js
 race.js
 tour.js

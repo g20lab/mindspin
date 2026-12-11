@@ -184,7 +184,7 @@ window.__band = BAND;   /* for the test scripts */
    with one switch in Settings, but are off the wheel by default. Shuffle opens a random game. ===== */
 const ENT = (() => {
   const classic = () => !!store.get('classic', false);
-  const CATS = [['arcade', 'Arcade', 'gbrick', '#7c8cff', 'Arcade classics, steered by tilting the phone.', ['brick', 'pong', 'rocket', 'maze']],
+  const CATS = [['arcade', 'Arcade', 'gbrick', '#7c8cff', 'Arcade classics, steered by tilting the phone.', ['brick', 'pong', 'rocket', 'blaster', 'maze']],
     ['carnival', 'Carnival', 'gballoon', '#ff7ac8', 'The fairground booths: aim, throw, win.', ['gallery', 'balloons', 'cans', 'ringtoss', 'skee', 'toss']],
     ['sports', 'Sports', 'ghoop', '#ff8a3d', 'Shoot, swing, bowl and putt.', ['hoops', 'derby', 'pens', 'bowl', 'golf', 'hockey', 'archery', 'darts']],
     ['ride', 'Ride', 'gcar', '#ff4d4d', 'Race and ride. The phone is your wheel or your handlebars.', ['race', 'tour']],   /* Skating and Surfing are off the wheel for now (Dec 2026); their code stays, to come back if wanted */
