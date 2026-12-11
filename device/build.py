@@ -73,12 +73,17 @@ js += 'window.DIR_PREVIEW=' + ('true' if '--preview' in sys.argv else 'false') +
 def games_js():   # the games: one file each in device/games, joined in the order ORDER.txt gives (core first, the wheel and menus last)
     order = [l.strip() for l in (here / 'games' / 'ORDER.txt').read_text().splitlines() if l.strip()]
     return ''.join((here / 'games' / f).read_text() for f in order)
+def samples_js():   # real instruments: the sampler, with the list of notes that ship in docs/preview/samples/<instrument>/<midi>.mp3
+    import json as _j
+    d = here.parent / 'docs' / 'preview' / 'samples'
+    man = {p.name: sorted(int(f.stem) for f in p.glob('*.mp3')) for p in sorted(d.iterdir()) if p.is_dir()} if d.exists() else {}
+    return (here / 'samples.js').read_text().replace('/*MANIFEST*/{}', _j.dumps(man, separators=(',', ':')))
 eng = (here / 'engine.js').read_text()
 k = eng.index('\n{\n') + 3   # the engine is one block; the groove library goes inside it so it shares the engine's synth helpers
 eng = eng[:k] + (here / 'beats.js').read_text() + '\n' + eng[k:]
 if '--preview' in sys.argv:   # DogSpin (preview): its module goes in just before the wheel is built; its skeleton is baked in, its fact sheets ship beside the page
     mark = 'buildWheel(); setScr(S.scr, true);'; j = eng.index(mark)
-    eng = eng[:j] + (here / 'dogspin.js').read_text() + '\n' + games_js() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'stories.js').read_text() + '\n' + (here / 'band.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
+    eng = eng[:j] + samples_js() + '\n' + (here / 'dogspin.js').read_text() + '\n' + games_js() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'stories.js').read_text() + '\n' + (here / 'band.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
     dsk = here.parent / 'dogspin' / 'build'
     js = 'window.DOG_SKEL=' + (dsk / 'skeleton.json').read_text() + ';\n' + js
     (out / 'dogs').mkdir(parents=True, exist_ok=True); (out / 'dogs' / 'breeds.json').write_text((dsk / 'breeds.json').read_text())

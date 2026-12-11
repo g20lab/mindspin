@@ -31,6 +31,15 @@ tappable sound effects (the founder likes them; keep them).
 - Housekeeping: the GitHub repo is public. The founder wants it private until beta; the site is served by GitHub Pages
   from it, so that needs GitHub Pro first (founder to decide).
 
+## Real instruments (branch `real-instruments`, 11 Dec)
+
+- Recorded samples (Fluid R3 GM, CC BY 3.0: credit in docs/preview/samples/CREDITS.txt, must also show in the app's
+  credits before launch) replace the synthesised piano, Rhodes, strings, harp, flute, brass, choir, nylon guitar, upright
+  bass, marimba, vibraphone, organ, kalimba and steel drums. New packs: Cello, Violin, Acoustic guitar, Saxophone,
+  Trumpet, Clarinet, Koto. Samples live in docs/preview/samples (copy to docs/samples when going live).
+- Next: a Settings switch for real/old sounds (SAMPLES.set exists), an attribution line in the app, more instruments
+  (upright piano, nylon/jazz guitar, cello pizzicato, accordion, celesta, sitar), and the labelled sound library.
+
 ## Sound and effects library (founder, 11 Dec)
 
 - Build a labelled library of every loop, effect, layer and sound pack (what it is, how it sounds, low/mid/high, acoustic or

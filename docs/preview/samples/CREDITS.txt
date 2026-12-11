@@ -1,0 +1,9 @@
+Real instrument samples used by MindSpin
+
+Fluid (R3) General MIDI SoundFont, by Frank Wen.
+Rendered to per-note MP3 files by Benjamin Gleitzman (midi-js-soundfonts, https://github.com/gleitz/midi-js-soundfonts).
+Licensed under the Creative Commons Attribution 3.0 licence: https://creativecommons.org/licenses/by/3.0/us/
+
+Instruments: acoustic grand piano, electric piano, string ensemble, orchestral harp, flute, brass section, choir,
+nylon-string guitar, acoustic bass, marimba, vibraphone, drawbar organ, cello, violin, steel-string guitar,
+alto saxophone, trumpet, clarinet, koto, kalimba, steel drums. Three notes an octave were kept (C, E, G#).

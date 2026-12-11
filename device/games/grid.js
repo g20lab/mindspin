@@ -68,7 +68,15 @@ const grid = (() => {
     { n: 'Soul horns', v: 'brass', a: 'rhodes', c: 'brass', d: ['akick', 'asnare', 'tamb', 'clap', 'open', 'conga'] },
     { n: 'Choir', v: 'choir', a: 'bell', c: 'choir', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] },
     { n: 'Nylon guitar', v: 'nylon', a: 'nylon', c: 'nylon', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
-    { n: 'Vibes', v: 'bell', a: 'bell', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] } ];
+    { n: 'Vibes', v: 'bell', a: 'bell', c: 'pad', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] },
+    /* real instruments (recorded samples, samples.js) */
+    { n: 'Cello', v: 'cello', a: 'harp', c: 'strings', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Violin', v: 'violin', a: 'harp', c: 'strings', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Acoustic guitar', v: 'guitar', a: 'guitar', c: 'guitar', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Saxophone', v: 'sax', a: 'rhodes', c: 'rhodes', d: ['tk', 'bigs', 'ride', 'shaker', 'open', 'conga'] },
+    { n: 'Trumpet', v: 'trumpet', a: 'brass', c: 'brass', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Clarinet', v: 'clarinet', a: 'marim', c: 'strings', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] },
+    { n: 'Koto', v: 'koto', a: 'koto', c: 'koto', d: ['akick', 'asnare', 'shaker', 'snap', 'ride', 'conga'] } ];
   const ok = v => v && KIT[v];
 
   /* ---- the four keyboards, each with its own saved music ---- */
