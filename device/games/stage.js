@@ -12,7 +12,7 @@
    can tune where its room sits (ROOM below) and later get its own shapes and skins.
    The game itself needs no changes: wheel.js routes touches on the panels here and draws the room over the game. */
 const STAGE = (() => {
-  const NO = new Set(['bowl', 'grid', 'pad', 'field']);   /* bowling has its own room; the Keyboard and the Drum Pad are instruments already */
+  const NO = new Set(['bowl', 'grid', 'pad', 'field', 'bubble']);   /* bowling has its own room; the Keyboard and the Drum Pad are instruments already */
   const has = g => !!g && !NO.has(g.id);
   const ON = { has: id => !NO.has(id) };
   /* where the room sits, as parts of the screen: top of the ceiling, ceiling to back wall, back wall's foot (the floor's far
@@ -48,7 +48,7 @@ const STAGE = (() => {
   const Q = (q, u, v) => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v);   /* a point inside a quad: q = [u0v0, u1v0, u1v1, u0v1] */
   const cell = (q, u0, u1, v0, v1, gu, gv) => [Q(q, u0 + gu, v0 + gv), Q(q, u1 - gu, v0 + gv), Q(q, u1 - gu, v1 - gv), Q(q, u0 + gu, v1 - gv)];
   const steps = (n, r) => { const w = []; let s = 0; for (let i = 0; i < n; i++) { w.push(s); s += Math.pow(r, i); } w.push(s); return w.map(x => x / s); };   /* cuts that grow toward the viewer */
-  function lay() { if (!S) return; if (S.own) return layOwn(); if (FRAME.use.has(S.gid)) return layFrame(); const W = G.W, H = G.H, R = S.R, cx = W / 2, top = Math.max(H * R.top, (G.hudY || 64) + 40), yC = Math.max(top + 24, H * R.back), yF = Math.max(yC + 34, H * R.floor), yO = Math.max(yF + 40, H * R.outer), ib = W * R.cb, it = W * R.ct, K = [];
+  function lay() { if (!S) return; if (S.own) return layOwn(); return layFrame();   /* every game wears the side-panel frame now (founder, 11 Dec); the old room below is no longer used */ const W = G.W, H = G.H, R = S.R, cx = W / 2, top = Math.max(H * R.top, (G.hudY || 64) + 40), yC = Math.max(top + 24, H * R.back), yF = Math.max(yC + 34, H * R.floor), yO = Math.max(yF + 40, H * R.outer), ib = W * R.cb, it = W * R.ct, K = [];
     S.geo = { top, yC, yF, yO, cx, ib, it };
     const ceil = [[0, top], [W, top], [cx + it, yC], [cx - it, yC]];
     for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const v0 = r ? .52 : 0, v1 = r ? 1 : .52;

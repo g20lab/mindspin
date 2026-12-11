@@ -93,5 +93,5 @@ const FRAME = (() => {
     const knobs = [[4 * s, top + 6 * s, kn, 'solo'], [W - 4 * s - kn, top + 6 * s, kn, 'flare']].map(([x, y, z, f], i) => ({ t: 'fr', kind: 'fx', knob: true, fx: { f }, col: FXP, id: 'frk' + i, j: i, x, y, w: z, h: z, pts: shape('circ', x, y, z, z) }));
     const pw = box.w, ph = 24 * s, sw = { t: 'fr', kind: 'skin', id: 'frskin', j: 0, col: '#d8d5f5', x: box.x, y: H - ph - 4 * s, w: pw, h: ph, still: true, label: sk.n }; sw.pts = shape('pill', sw.x, sw.y, pw, ph);
     return K.concat(knobs, [sw]); }
-  return { SKINS, layout, use: new Set(['blaster']) };   /* the games that wear the frame in Jam mode (more as each is tried) */
+  return { SKINS, layout };
 })();
