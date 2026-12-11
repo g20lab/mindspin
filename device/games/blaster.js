@@ -84,7 +84,7 @@ const blaster = (() => {
   const mkStars = () => [0, 1, 2].map(l => Array.from({ length: [60, 35, 18][l] }, () => ({ x: Math.random() * G.W, y: Math.random() * G.H, tw: Math.random() * 6 })));
   /* ---------- play ---------- */
   g.lay = () => { bg = null; };
-  g.start = () => { st = { y: G.H - 92, fy: null, stg: -1, rocks: [], rockT: 2, flash: 0, bolt: 0, boltT: 4, nextT: 0, boss: null, x: G.W / 2, tx: G.W / 2, fx: null, bullets: [], foes: [], parts: [], pieces: [], pops: [], sc: 0, lives: 3, left: 120, wave: 0, combo: 0, comboT: 0, triple: 0, inv: 0, fireT: 0, step8: -1, over: false, ban: null, stars: mkStars(), loopN: 0, hits: 0 };
+  g.start = () => { st = { y: G.H - 50, fy: null, stg: -1, rocks: [], rockT: 2, flash: 0, bolt: 0, boltT: 4, nextT: 0, boss: null, x: G.W / 2, tx: G.W / 2, fx: null, bullets: [], foes: [], parts: [], pieces: [], pops: [], sc: 0, lives: 3, left: 120, wave: 0, combo: 0, comboT: 0, triple: 0, inv: 0, fireT: 0, step8: -1, over: false, ban: null, stars: mkStars(), loopN: 0, hits: 0 };
     wave(1); if (G.mode === 'motion') recenter(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (!(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, grv()); MUS.layer(1, grv()); } };   /* a beat to shoot to */
   g.stop = () => { if (st) MUS.quit(); };
   g.down = p => { st.fx = p.x; st.fy = p.y; fire(true); }; g.move = p => { st.fx = p.x; st.fy = p.y; }; g.up = () => { st.fx = null; st.fy = null; };
@@ -107,7 +107,7 @@ const blaster = (() => {
     /* the ship */
     st.tx = G.mode === 'motion' ? W / 2 + cl(MO.tx * 1.6, -1, 1) * W * .45 : st.fx != null ? st.fx : st.tx; st.x += (cl(st.tx, 24, W - 24) - st.x) * Math.min(1, dt * 10);
     /* forward and back: tilt the phone away to fly up the screen, back towards you to come down (or drag a finger, the ship just above it) */
-    const yB = H - 92, yT = Math.max(H * .5, yB - 360), ty = G.mode === 'motion' ? yB + cl(MO.ty * 1.6, -1, 0) * (yB - yT) : st.fy != null ? cl(st.fy - 70, yT, yB) : st.y; st.y += (ty - st.y) * Math.min(1, dt * 8);
+    const yB = H - 50, yT = Math.max(H * .5, yB - 400), ty = G.mode === 'motion' ? yB + cl(MO.ty * 1.6, -1, 0) * (yB - yT) : st.fy != null ? cl(st.fy - 70, yT, yB) : st.y; st.y += (ty - st.y) * Math.min(1, dt * 8);
     st.inv = Math.max(0, st.inv - dt); st.triple = Math.max(0, st.triple - dt); st.tapT = Math.max(0, (st.tapT || 0) - dt); st.comboT -= dt; if (st.comboT <= 0) st.combo = 0;
     if (G.gm === 1 && !st.over) { st.left -= dt; if (st.left <= 0) { st.left = 0; end(); } }
     /* firing on the beat: every eighth note (or four times a second without a beat) */
