@@ -48,7 +48,7 @@ const STAGE = (() => {
   const Q = (q, u, v) => lerp(lerp(q[0], q[1], u), lerp(q[3], q[2], u), v);   /* a point inside a quad: q = [u0v0, u1v0, u1v1, u0v1] */
   const cell = (q, u0, u1, v0, v1, gu, gv) => [Q(q, u0 + gu, v0 + gv), Q(q, u1 - gu, v0 + gv), Q(q, u1 - gu, v1 - gv), Q(q, u0 + gu, v1 - gv)];
   const steps = (n, r) => { const w = []; let s = 0; for (let i = 0; i < n; i++) { w.push(s); s += Math.pow(r, i); } w.push(s); return w.map(x => x / s); };   /* cuts that grow toward the viewer */
-  function lay() { if (!S) return; if (S.own) return layOwn(); const W = G.W, H = G.H, R = S.R, cx = W / 2, top = Math.max(H * R.top, (G.hudY || 64) + 40), yC = Math.max(top + 24, H * R.back), yF = Math.max(yC + 34, H * R.floor), yO = Math.max(yF + 40, H * R.outer), ib = W * R.cb, it = W * R.ct, K = [];
+  function lay() { if (!S) return; if (S.own) return layOwn(); if (FRAME.use.has(S.gid)) return layFrame(); const W = G.W, H = G.H, R = S.R, cx = W / 2, top = Math.max(H * R.top, (G.hudY || 64) + 40), yC = Math.max(top + 24, H * R.back), yF = Math.max(yC + 34, H * R.floor), yO = Math.max(yF + 40, H * R.outer), ib = W * R.cb, it = W * R.ct, K = [];
     S.geo = { top, yC, yF, yO, cx, ib, it };
     const ceil = [[0, top], [W, top], [cx + it, yC], [cx - it, yC]];
     for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const v0 = r ? .52 : 0, v1 = r ? 1 : .52;
@@ -69,6 +69,12 @@ const STAGE = (() => {
       K.push({ t: 'back', lv, k, j: k, id: 'jb' + lv + k, pts: [[x0 + 1.5, y0 + 2], [x0 + it / 4 - 1.5, y0 + 2], [x0 + it / 4 - 1.5, y0 + (yF - yC) * .5 - 2], [x0 + 1.5, y0 + (yF - yC) * .5 - 2]], col: PROC[(k * 3 + lv) % 8], kind: lv ? (k === 3 || k === 4 ? 'solo' : 'chord') : 'rise', z: 4 }); }
     S.keys = K;
     const d = 34, y0 = (G.hudY || 64) - 15;   /* over the game's score line, so the line under it (wind, hole, round) stays in view */ S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
+  /* ---------- the Jam frame (frame.js): the game keeps the middle, the keyboard runs round the edges in the skin picked ---------- */
+  const FRFX = ['solo', 'flare', 'sparkle', 'swell', 'strike', 'spare', 'drop', 'congas', 'shaker', 'bongo', 'arp', 'comp'];
+  const skinKey = () => 'jam_skin_' + S.gid;
+  function layFrame() { S.frame = true; S.keys = FRAME.layout(store.get(skinKey(), 0) | 0, G.W, G.H, G.hudY); S.keys.forEach(k => { if (k.kind === 'fx' && !k.fx) k.fx = { f: FRFX[k.j % FRFX.length] }; });
+    const d = 34, y0 = (G.hudY || 64) - 15; S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
+  function frSkin() { for (const id in S.latch) MUS.riff('jlt' + id, def(), S.latch[id]); S.latch = {}; const n = FRAME.SKINS.length, i = ((store.get(skinKey(), 0) | 0) + 1) % n; store.set(skinKey(), i); layFrame(); toast(FRAME.SKINS[i].n, 900); }
   /* a game with its own keyboard (g.jam): no room; along the top, the beat parts and then the effects bank, two rows of round buttons */
   /* first row, right: three loops that join the band and follow the chords (a bass line, offbeat chords, an arpeggio);
      second row: solos, a drum fill, percussion that joins the groove, and the build-up */
@@ -297,7 +303,7 @@ const STAGE = (() => {
   /* the game hears about each thing switched on or off (Car Racing counts them) */
   const toggled = (on, was) => { if (!S || !S.own || !S.own.onToggle) return; if (was && on) { S.own.onToggle(false); S.own.onToggle(true); } else S.own.onToggle(!!on); };
   const isLoop = k => k.kind === 'loop' || k.kind === 'loop2';
-  const slides = k => !isLoop(k) && !['rise', 'solo', 'tp', 'part', 'fx', 'prog'].includes(k.kind);
+  const slides = k => !isLoop(k) && !['rise', 'solo', 'tp', 'part', 'fx', 'prog', 'skin', 'harm'].includes(k.kind);
   const center = k => [(k.pts[0][0] + k.pts[2][0]) / 2, (k.pts[0][1] + k.pts[2][1]) / 2];
   function play(k, slid) { const cs = snd(), D = def(), j = k.j; MUS.M.flash[k.id] = 1; JAM.press(k.id); let spec = null;
     const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }];
@@ -310,6 +316,11 @@ const STAGE = (() => {
     if (isLoop(k)) { if (slid) return null; const sl = loopSlot(k); if (sl.mod) { MUS.modToggle(sl.mod); return null; } const sp = Object.assign({}, LOOPS[sl.li]); if (!KIT[sp.v]) sp.v = sp.kind === 'h' ? 'shaker' : cs.v; MUS.riff('jrl' + k.id, D, sp); return null; }
     if (k.kind === 'rise') { if (slid) return null; const sh = RISE[j % RISE.length], d = j % 5; MUS.rise(d, j % 10 >= 5 ? 1 : 0, cs.v, sh, D, k.id); return { kind: 'n', v: cs.v, pat: (sh.map(q => String(Math.min(9, d + q))).join('.') + '................').slice(0, 16), gain: .5 }; }
     if (k.kind === 'solo') { if (!slid) MUS.solo('lyric', 0, D, cs.v); return null; }
+    if (k.t === 'fr') {   /* the Jam frame: notes climb each column; a held note keeps two notes going, one step apart */
+      if (k.kind === 'skin') { if (!slid) frSkin(); return null; }
+      if (k.kind === 'harm') { const d = k.j % 5; MUS.hit(4 + d, D, cs.v, 1, k.id, 1); MUS.hit(4 + (d + 2) % 5, D, cs.v, 1 + (d + 2 >= 5 ? 1 : 0), k.id, .9); return { kind: 'n', v: cs.v, pat: `${d}.${d + 2}.`.repeat(4), oct: 1, gain: .45 }; }
+      if (k.kind === 'chord') { chord(SP[k.j % 6], k.zone === 'fan' ? cs.a : cs.c); return spec; }
+      note(k.j % 10, k.zone === 'right' ? cs.a : cs.v, k.zone === 'right' ? 1 : 0, 1.15); const a = k.j % 10; spec.pat = `${a}.${(a + 1) % 10}.`.repeat(4); return spec; }
     if (k.t === 'floor') { if (k.kind === 'bass') note(j % 10, KIT.upright ? 'upright' : cs.v, -1, 1.3); else if (k.kind === 'hi') note(j % 10, cs.v, 1); else if (k.kind === 'arp') note(j % 10, cs.a, 0);
       else if (k.kind === 'chord') chord(SP[j % 6], cs.c); else if (k.kind === 'roll') chord(Object.assign({}, SP[j % 6], { roll: true }), cs.a);
       else if (k.kind === 'low') note(j % 10, cs.v, 0, 1.15); else if (k.kind === 'pad') chord(SP[j % 6], KIT.pad ? 'pad' : cs.c); else if (k.kind === 'bell') note(j % 10, KIT.bell ? 'bell' : cs.a, 1, 1); }
@@ -373,16 +384,30 @@ const STAGE = (() => {
     S.top.forEach(t => { const on = t.fx ? fxOn(t.fx) : (t.i === 0 && drumI >= 0) || (MUS.live() && MUS.layerOn(t.i)), fl = MUS.flash(t.fx ? 'jfx' + t.fx.f : 'jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 14; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); if (fl > .02) { c.globalAlpha = fl * .5; c.fillStyle = t.col; c.fill(); c.globalAlpha = 1; }
       if (t.fx) fxIcon(c, t.fx.f, t.x + t.w / 2, t.y + t.h / 2, 8.5, on ? '#14101f' : t.col); else topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); }); }
-  function draw(c) { if (!active()) return; if (S.own) return drawTop(c); const W = G.W, g = S.geo;
-    c.save(); c.fillStyle = 'rgba(16,12,30,.42)'; poly(c, [[0, g.top], [W, g.top], [g.cx + g.it, g.yC], [g.cx - g.it, g.yC]]); c.fill();   /* the ceiling */
-    c.fillStyle = 'rgba(16,12,30,.3)'; poly(c, [[0, g.top], [g.cx - g.it, g.yC], [g.cx - g.it, g.yF], [0, g.yO]]); c.fill(); poly(c, [[W, g.top], [g.cx + g.it, g.yC], [g.cx + g.it, g.yF], [W, g.yO]]); c.fill();   /* the side walls */
-    c.fillStyle = 'rgba(16,12,30,.5)'; c.fillRect(g.cx - g.it, g.yC, g.it * 2, g.yF - g.yC); c.restore();   /* the back wall */
-    S.keys.slice().sort((a, b) => b.z - a.z).forEach(k => panel(c, k));
-    /* along the top, over the game's score line: the beat parts, then the Jam strip */
+  /* the frame: see-through outlines that fill with their colour when played or held; knobs with a ring of beat lights */
+  function frKey(c, k) { if (k.kind === 'skin') { c.save(); c.globalAlpha = .9; c.fillStyle = 'rgba(20,16,40,.85)'; poly(c, k.pts); c.fill(); c.strokeStyle = 'rgba(216,213,245,.5)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = '#e9e6ff'; c.font = `800 ${Math.round(k.h * .5)}px ${G.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('‹  ' + k.label + '  ›', k.x + k.w / 2, k.y + k.h / 2 + 1); c.restore(); return; }
+    const sl = isLoop(k) ? loopSlot(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : k.kind === 'fx' ? fxOn(k.fx) : false, lit = !!S.latch[k.id] || on,
+      fl = Math.max(MUS.flash(k.id), k.kind === 'fx' ? MUS.flash('jfx' + k.fx.f) : 0);
+    if (k.knob) return frKnob(c, k, lit, fl);
+    c.save(); poly(c, k.pts); if (lit) { c.shadowColor = k.col; c.shadowBlur = 12; }
+    c.fillStyle = k.col; c.globalAlpha = lit ? .72 + .18 * Math.sin(G.t * 6 + k.j) : fl > .03 ? .15 + fl * .75 : .06; c.fill(); c.shadowBlur = 0;
+    c.globalAlpha = lit || fl > .2 ? 1 : .75; c.strokeStyle = lit || fl > .4 ? '#fff' : k.col; c.lineWidth = k.small ? 1.4 : 1.8; c.lineJoin = 'round'; c.stroke(); c.restore(); }
+  function frKnob(c, k, lit, fl) { const r = k.w / 2, cx = k.x + r, cy = k.y + r * 1.08, live = B.on && AC && MUS.live(), stp = live ? Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)) % 8 : -1;
+    c.save(); for (let i = 0; i < 8; i++) { const a = Math.PI + i * Math.PI / 7; c.globalAlpha = i <= stp ? .95 : .35; c.fillStyle = i <= stp || fl > .2 ? k.col : '#6a6390'; c.beginPath(); c.arc(cx + Math.cos(a) * r * .86, cy + Math.sin(a) * r * .86, Math.max(1.6, r * .09), 0, TAU); c.fill(); }   /* the beat lights */
+    c.globalAlpha = .85; c.fillStyle = lit || fl > .1 ? k.col : 'rgba(38,33,74,.75)'; c.beginPath(); c.arc(cx, cy, r * .56, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 2; c.stroke();
+    const a = lit ? G.t * 3 : -Math.PI * .75 + fl * 1.5; c.strokeStyle = lit || fl > .1 ? '#14101f' : '#fff'; c.lineWidth = Math.max(2, r * .1); c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r * .46, cy + Math.sin(a) * r * .46); c.stroke(); c.restore(); }
+  function drawParts(c) { const W = G.W;   /* along the top, over the game's score line: the beat parts, then the Jam strip */
     c.save(); c.fillStyle = 'rgba(12,10,24,.88)'; c.fillRect(0, S.stripY - 4, W, 42); c.restore();
     S.top.forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), fl = MUS.flash('jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); });
     JAM.draw(c, S.stripY - 2, { x0: S.stripX, w: W - S.stripX - 8 }); }
+  function draw(c) { if (!active()) return; if (S.own) return drawTop(c); if (S.frame) { S.keys.forEach(k => frKey(c, k)); return drawParts(c); } const W = G.W, g = S.geo;
+    c.save(); c.fillStyle = 'rgba(16,12,30,.42)'; poly(c, [[0, g.top], [W, g.top], [g.cx + g.it, g.yC], [g.cx - g.it, g.yC]]); c.fill();   /* the ceiling */
+    c.fillStyle = 'rgba(16,12,30,.3)'; poly(c, [[0, g.top], [g.cx - g.it, g.yC], [g.cx - g.it, g.yF], [0, g.yO]]); c.fill(); poly(c, [[W, g.top], [g.cx + g.it, g.yC], [g.cx + g.it, g.yF], [W, g.yO]]); c.fill();   /* the side walls */
+    c.fillStyle = 'rgba(16,12,30,.5)'; c.fillRect(g.cx - g.it, g.yC, g.it * 2, g.yF - g.yC); c.restore();   /* the back wall */
+    S.keys.slice().sort((a, b) => b.z - a.z).forEach(k => panel(c, k));
+    drawParts(c); }
   /* when the game's own round ends during a jam, a new round starts instead (the jam ends only after Wrap up) */
   function endRound(r) { if (!active() || JAM.wrapping) return false; S.round++; toast(`${r && r.head ? r.head + ' · ' : ''}new round, the jam goes on`, 2200); setTimeout(() => { if (active()) { G.cur.start(G); G.cur.lay && G.cur.lay(); } }, 900); return true; }
   /* what is switched on, and switching it off (Car Racing's clear-up) */
