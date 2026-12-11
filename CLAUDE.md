@@ -93,4 +93,7 @@ big and readable at arm's length · smooth on an older iPhone · fun to watch ov
   the preview updates in a minute or two.
 - **Bigger changes** (a game's visual overhaul, a new engine piece, restructuring): work on a branch (`git checkout -b <topic>`),
   run the smoke tests, show the founder, merge to `main` only after a yes, or when the founder already asked for exactly that.
+- **Trials and the archive.** A trial build goes to `docs/preview/next/` (themindspin.com/preview/next/). After publishing one,
+  on `main` run `python3 device/archive_trials.py` and commit `docs/preview/archive/`: every trial keeps its own playable copy
+  at themindspin.com/preview/archive/<n>/, listed at themindspin.com/preview/archive/. Never delete archived trials.
 - Commit messages say what changed in plain words. End them with the attribution lines the session provides.
