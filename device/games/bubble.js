@@ -14,7 +14,7 @@ const bubble = (() => {
   const PENT = [0, 2, 4, 7, 9], hz = n => 130.81 * Math.pow(2, n / 12);
   const BALLS = [['#ffffff', '#c9d2dc', '#5d6875'], ['#fff6c8', '#ffd23f', '#a26a00'], ['#ffd6f5', '#ff3df0', '#7a0a6a'], ['#d6fbff', '#3ef3ff', '#0a6a7a'], ['#e6ffd6', '#7dff6a', '#1f7a0a'], ['#eadcff', '#8c6bff', '#3a1f8a']], ballI = () => cl(store.get('bub_ball', 0) | 0, 0, BALLS.length - 1);
   const BGS = [['#2a3f66', '#14223f'], ['#4a2a66', '#1e1030'], ['#1f5a52', '#0c2925'], ['#6a2a4a', '#2c0f20'], ['#2a2a2e', '#08080a'], ['#dfe7f2', '#b9c7da']], bgI = () => cl(store.get('bub_bg', 0) | 0, 0, BGS.length - 1);
-  const playing = () => !!store.get('bub_play', false), packs = () => grid.packs(), instI = () => cl(store.get('bub_inst', 0) | 0, 0, packs().length - 1), inst = () => { const p = packs()[instI()]; return KIT[p.v] ? p.v : 'lead'; };
+  const playing = () => !!store.get('bub_play', false), packs = () => grid.packs(), instI = () => cl(store.get('bub_inst', 0) | 0, 0, packs().length - 1), inst = () => { const p = packs()[instI()]; return KIT[p.v] ? p.v : 'lead'; }, chordV = () => { const p = packs()[instI()]; return KIT[p.c] ? p.c : KIT.stab ? 'stab' : inst(); };   /* the pack's own chord sound for chords */
   const RUSH = 4, RT = 30;
   /* the music buttons among the bubbles: loops (green, keep playing till tapped again), effects (pink), stairs (blue: a run up
      the scale) and chords (gold). All tuneful, in key with the beat. */
@@ -28,15 +28,15 @@ const bubble = (() => {
   function ctrlPress(b) { if (!MUS.M.on) MUS.setOn(true); const D = def(), v = inst(), j = b.cj; b.fl = 1; buzz(8);
     if (b.ctrl === 'loop') { const sp = Object.assign({}, LOOPS[j % LOOPS.length]); if (!KIT[sp.v]) sp.v = v; MUS.riff('bubl' + j, D, sp); }
     else if (b.ctrl === 'fx') { const f = FXS[j % FXS.length]; if (f === 'swell') MUS.chordHere(KIT.pad ? 'pad' : 'stab', { roll: true, gain: 1.1, fk: 'bubf' }); else if (f === 'sparkle') MUS.rise((Math.random() * 5) | 0, 1, KIT.bell ? 'bell' : v, [0, 2, 4, 7, 9, 7], D, 'bubf'); else MUS.solo(f, 0, D, v); }
-    else if (b.ctrl === 'rise') MUS.rise(j % 5, 0, v, RISES[j % RISES.length], D, 'bubr');
-    else MUS.chordHere(KIT.stab ? 'stab' : v, { roll: j % 2 === 1, gain: 1.1, fk: 'bubc' }); }
+    else if (b.ctrl === 'rise') MUS.rise(j % 5, -1, v, RISES[j % RISES.length], D, 'bubr');
+    else MUS.chordHere(chordV(), { roll: j % 2 === 1, gain: 1.1, fk: 'bubc', oct: -1 }); }   /* stairs and chords sit low, under the tune */
   const ctrlOn = b => (b.ctrl === 'loop' && MUS.riffOn('bubl' + b.cj)) || !!(st && st.latch[b.i]);
   /* hold any button or key for a moment and it stays lit and keeps going: stairs keep climbing, a chord keeps ringing on the
      beat, a key keeps two notes going, a step apart; tap it again to let go */
   function holdSpec(b) { const v = inst(), d = ((b.cj != null ? b.cj : b.k) % 5 + 5) % 5;
-    if (b.ctrl === 'rise') return { kind: 'n', v, pat: `${d}.${d + 1}.${d + 2}.${d + 3}.`.repeat(2), gain: .45 };
-    if (b.ctrl === 'chord') return { kind: 'c', v: KIT.stab ? 'stab' : v, pat: b.cj % 2 ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .5 };
-    if (b.ctrl) return null; const a = ((b.k % 5) + 5) % 5, o = cl(b.ob + Math.floor(b.k / 5), -1, 2); return { kind: 'n', v, pat: `${a}.${a + 1}.`.repeat(4), oct: o, gain: .45 }; }
+    if (b.ctrl === 'rise') return { kind: 'n', v, pat: `${d}.${d + 1}.${d + 2}.${d + 3}.`.repeat(2), oct: -1, gain: .5 };
+    if (b.ctrl === 'chord') return { kind: 'c', v: chordV(), oct: -1, pat: b.cj % 2 ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 };
+    if (b.ctrl) return null; const a = ((b.k % 5) + 5) % 5, o = cl(b.ob - 1 + Math.floor(b.k / 5), -2, 1); return { kind: 'n', v, pat: `${a}.${a + 1}.`.repeat(4), oct: o, gain: .45 }; }
   function letGo(b) { if (!st.latch[b.i]) return false; MUS.riff('bubh' + b.i, def(), st.latch[b.i]); delete st.latch[b.i]; buzz(8); return true; }
   /* the beat along the top, the same four parts as every game: drums, bass, chords, tune */
   const PARTC = ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], parts = () => PARTC.map((col, i) => ({ i, col, x: 10 + i * 42, y: (G.hudY || 64) - 12, w: 36, h: 36 }));
@@ -83,11 +83,11 @@ const bubble = (() => {
   function pop(b, vel) { const r = b.r, v = Math.min(1, vel || 1), big = cl((r - 8) / 26, 0, 1);
     gsnd(() => { hiss('highpass', 2600 - big * 1200, null, .04, .55 * v, 0, .8); tone('sine', 200 - big * 90, 70, .06, .25 * v); });
     if (!MUS.M.on) MUS.setOn(true); st.wi = (st.wi + 1) % WALK.length; let w = st.walk + WALK[st.wi]; if (w < 0 || w > 9) w = st.walk - WALK[st.wi]; st.walk = w;
-    MUS.hit(4 + w % 5, def(), inst(), (b.z === 0 ? -1 : b.z === 2 ? 1 : 0) + Math.floor(w / 5), 'bubn', .95 * v, !(B.on && MUS.live()));
+    MUS.hit(4 + w % 5, def(), inst(), (b.z === 0 ? -2 : b.z === 2 ? 0 : -1) + Math.floor(w / 5), 'bubn', .95 * v, !(B.on && MUS.live()));
     buzz(r > 22 ? 9 : 5); }
   /* Play: the bubble under the finger plays its note (once per touch of it); it lights up and gives a little */
   function keyAt(x, y, id) { if (!st || st.slide > .2) return; const b = st.B.find(q => !q.ctrl && Math.hypot(q.x - x, q.y - y) < q.r + 2); if (!b) { st.lastK[id] = -1; return; } if (st.lastK[id] === b.i) return; st.lastK[id] = b.i;
-    if (!MUS.M.on) MUS.setOn(true); const d = ((b.k % 5) + 5) % 5, o = cl(b.ob + Math.floor(b.k / 5), -1, 2); MUS.hit(4 + d, store.get('mus_groove', 'funk'), inst(), o, 'bub' + b.i, 1.15, true); b.fl = 1; st.notes++; buzz(4); }
+    if (!MUS.M.on) MUS.setOn(true); const d = ((b.k % 5) + 5) % 5, o = cl(b.ob - 1 + Math.floor(b.k / 5), -2, 1); MUS.hit(4 + d, store.get('mus_groove', 'funk'), inst(), o, 'bub' + b.i, 1.15, true); b.fl = 1; st.notes++; buzz(4); }
   function popAt(x, y, vel, id) { if (playing()) return keyAt(x, y, id || 'a'); if (!st || st.slide > .2) return; for (const b of st.B) if (!b.ctrl && !b.popped && Math.hypot(b.x - x, b.y - y) < b.r + 2) { b.popped = true; b.t = 0; st.left--; st.pops++; pop(b, vel);
       for (let i = 0; i < 5; i++) { const a = Math.random() * TAU; st.puffs.push({ x: b.x, y: b.y, vx: Math.cos(a) * rnd(30, 90), vy: Math.sin(a) * rnd(30, 90), t: 0 }); } } }
   /* the finger's path: everything along it pops, not just where the finger was sampled */
