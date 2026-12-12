@@ -619,3 +619,14 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxdp{position:absolute;top:calc(env(safe-area-inset-top,0px) + 100px);left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 20px));background:rgba(16,12,32,.95);border:1.5px solid #ff3df0;border-radius:18px;padding:10px 12px 12px;color:#fff;z-index:30;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #gx #gxdp.on{display:block}#gx #gxdp .h{display:flex;align-items:center;gap:8px;margin-bottom:8px}#gx #gxdp .h b{font-size:15px}#gx #gxdp .h span{flex:1;font-size:12px;opacity:.7}#gx #gxdp .h button{background:none;border:0;color:#fff;font-size:16px}
 #gx #gxdp .dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gx #gxdp .dl button{height:40px;border:0;border-radius:20px;background:rgba(255,255,255,.12);color:#fff;font:700 13px system-ui}#gx #gxdp .dl button.on{background:#ff3df0;color:#14101f}
+
+/* home screen: a game shows its own pictures (shots/<id>-1.jpg, -2.jpg) behind its name */
+.gshot{position:absolute;inset:0;overflow:hidden;background:#0b0c0e}
+.gshot img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:center var(--fy,38%);animation:gpan 9s ease-in-out infinite alternate}
+.gshot img+img{opacity:0;animation:gpan 9s ease-in-out infinite alternate-reverse,gfade 9s ease-in-out infinite}
+.gshot::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 22%,transparent 48%,rgba(0,0,0,.88) 100%)}
+@keyframes gpan{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.5%,-2%)}}
+@keyframes gfade{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.gcard h2,.gcard .s,.gcard .src{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.gcard .s{color:#f1f1f4}
+@media (prefers-reduced-motion:reduce){.gshot img{animation:none}.gshot img+img{display:none}}
