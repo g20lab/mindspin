@@ -633,6 +633,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 
 /* the top screen shows pictures of what the wheel is on (picsFor in engine.js), one fading into the next */
 .gshow{position:absolute;inset:0;overflow:hidden;background:#0b0c0e}
-.gshow img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 38%;opacity:0;transition:opacity .9s ease;animation:gpan 9s ease-in-out infinite alternate}
-.gshow img.on{opacity:1}
-@media (prefers-reduced-motion:reduce){.gshow img{animation:none}}
+.gshow .pic{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.gshow .pic.on{opacity:1}
+.gshow .bg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}
+.gshow .fg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;border-radius:10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}

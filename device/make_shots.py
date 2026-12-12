@@ -28,8 +28,7 @@ with sync_playwright() as pw:
                 pg.wait_for_timeout(600)
             p = f'/tmp/shot_{gid}_{k}.png'
             pg.screenshot(path=p)
-            low = gid in ('race', 'tour', 'skate', 'surf')   # games played on a road or wave: the action (and the car) is low on the screen
-            im = Image.open(p).convert('RGB').crop((0, 300, 390, 820) if low else (0, 64, 390, 64 + 520))   # below the game's top bar
+            im = Image.open(p).convert('RGB').crop((0, 56, 390, 844))   # the whole game screen below its top bar, so the home screen shows all of it
             im.save(f'{OUT}/{gid}-{k}.jpg', quality=74, optimize=False)
         J("__gx.close()")
         pg.wait_for_timeout(400)

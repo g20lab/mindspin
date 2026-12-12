@@ -1227,9 +1227,9 @@ function picsFor(t) { const two = id => [`shots/${id}-1.jpg`, `shots/${id}-2.jpg
   if (t.kind === 'bandi') return [`shots/band-${({ drums: 1, shaker: 2, melody: 3 })[t.inst] || 1}.jpg`];
   if (t.kind === 'shelf' && t.c && t.c.length) return t.c.flatMap(c => c.kind === 'game' && c.game ? [`shots/${c.game}-1.jpg`] : c.kind === 'band' ? ['shots/band-1.jpg'] : []);
   return null; }
-function picHTML(list) { const low = u => /\/(race|tour)-/.test(u);   /* road games: the road and the car are low in the picture */
-  return `<div class="gshow">${list.map((u, i) => `<img src="${u}" alt=""${i ? '' : ' class="on"'}${low(u) ? ' style="object-position:center 70%"' : ''} onerror="this.remove()">`).join('')}</div>`; }
-setInterval(() => document.querySelectorAll('.gshow').forEach(g => { const im = [...g.querySelectorAll('img')]; if (im.length < 2) return;   /* one picture after another */
+/* each picture is shrunk to fit the screen whole (the full game, not a close-up), over a soft blurred copy of itself */
+function picHTML(list) { return `<div class="gshow">${list.map((u, i) => `<div class="pic${i ? '' : ' on'}"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt="" onerror="this.parentNode.remove()"></div>`).join('')}</div>`; }
+setInterval(() => document.querySelectorAll('.gshow').forEach(g => { const im = [...g.querySelectorAll('.pic')]; if (im.length < 2) return;   /* one picture after another */
   const i = Math.max(0, im.findIndex(x => x.classList.contains('on'))); im[i].classList.remove('on'); im[(i + 1) % im.length].classList.add('on'); }), 2600);
 function screenHTML(it) {
   const t = tgt(it);
