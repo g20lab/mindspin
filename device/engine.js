@@ -1216,12 +1216,28 @@ function step(d) { const i = S.focus, r = RG[i]; if (!r.list.length) return; set
 let paneCur = 'paneA';
 const lvlName = t => ({ home: 'Home', portal: 'Portal', sec: 'Section', pick: 'Pick', root: 'Collection', era: 'Collection area', move: 'Movement', artist: 'Artist', work: 'Artwork', facet: 'Facet', chan: 'Tunnel' }[t.kind] || '');
 function imgNote(w) { const mt = (window.ART_META || {})[w.id] || {}; return IMG[w.id] ? '<span class="pill">' + esc(mt.mus || 'The Met') + (mt.src === 'Wikimedia Commons' ? ' · public domain' : ' · CC0') + '</span>' : '<span class="pill warn">Colour study · image pending</span>'; }
+/* Pictures instead of cards (preview, Dec 2026): what the wheel lands on shows itself in the top screen. A game: two pictures
+   of it being played; a shelf: one picture of each of its games, one after another; Motion Band: its three instruments;
+   FidgetSpin: the spinner. The pictures are made by device/make_shots.py (docs/preview/shots). No words: the name is in
+   the bar under the screen. */
+function picsFor(t) { const two = id => [`shots/${id}-1.jpg`, `shots/${id}-2.jpg`];
+  if (t.kind === 'game' && t.game) return two(t.game);
+  if (t.id === 'fidget') return two('fidget');
+  if (t.kind === 'band') return ['shots/band-1.jpg', 'shots/band-2.jpg', 'shots/band-3.jpg'];
+  if (t.kind === 'bandi') return [`shots/band-${({ drums: 1, shaker: 2, melody: 3 })[t.inst] || 1}.jpg`];
+  if (t.kind === 'shelf' && t.c && t.c.length) return t.c.flatMap(c => c.kind === 'game' && c.game ? [`shots/${c.game}-1.jpg`] : c.kind === 'band' ? ['shots/band-1.jpg'] : []);
+  return null; }
+function picHTML(list) { const low = u => /\/(race|tour)-/.test(u);   /* road games: the road and the car are low in the picture */
+  return `<div class="gshow">${list.map((u, i) => `<img src="${u}" alt=""${i ? '' : ' class="on"'}${low(u) ? ' style="object-position:center 70%"' : ''} onerror="this.remove()">`).join('')}</div>`; }
+setInterval(() => document.querySelectorAll('.gshow').forEach(g => { const im = [...g.querySelectorAll('img')]; if (im.length < 2) return;   /* one picture after another */
+  const i = Math.max(0, im.findIndex(x => x.classList.contains('on'))); im[i].classList.remove('on'); im[(i + 1) % im.length].classList.add('on'); }), 2600);
 function screenHTML(it) {
   const t = tgt(it);
   if (!t) return '<div class="txt"><h3>Nothing here yet</h3></div>';
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
   if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.card(t);
+  { const pics = picsFor(t); if (pics && pics.length) return picHTML(pics); }   /* the games, shelves, instruments and FidgetSpin show themselves: pictures, no words */
   if (typeof BAND !== 'undefined' && BAND.has(t)) return BAND.card(t);
   if (t.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.card(t);
   if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.actCard(t);

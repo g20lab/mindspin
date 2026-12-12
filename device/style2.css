@@ -630,3 +630,9 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 .gcard h2,.gcard .s,.gcard .src{text-shadow:0 1px 6px rgba(0,0,0,.9)}
 .gcard .s{color:#f1f1f4}
 @media (prefers-reduced-motion:reduce){.gshot img{animation:none}.gshot img+img{display:none}}
+
+/* the top screen shows pictures of what the wheel is on (picsFor in engine.js), one fading into the next */
+.gshow{position:absolute;inset:0;overflow:hidden;background:#0b0c0e}
+.gshow img{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;object-position:center 38%;opacity:0;transition:opacity .9s ease;animation:gpan 9s ease-in-out infinite alternate}
+.gshow img.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.gshow img{animation:none}}
