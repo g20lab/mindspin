@@ -1043,7 +1043,16 @@ function renderRing(i, force) {
 }
 const selAt = (i, p) => { const r = RG[i]; return r.list.length ? r.list[mod(Math.round(p == null ? r.pos : p), r.list.length)] : null; };
 const sel = i => selAt(i);
+/* Navigation uses two rings (founder, Dec 2026): the inner ring is put away and the middle ring widens into its place, with
+   bigger buttons (the outer ones a touch bigger still). FidgetSpin, an instrument, keeps all three rings. */
+const RG0 = RG.map(r => ({ r0: r.r0, r1: r.r1, rc: r.rc, ir: r.ir })), ZB0 = ZB.slice(); let TWO = null;
+function setTwo(two) { if (two === TWO) return; TWO = two;
+  RG.forEach((r, i) => Object.assign(r, RG0[i])); ZB.splice(0, 3, ...ZB0);
+  if (two) { Object.assign(RG[1], { r0: 60, rc: 100, ir: 17.5 }); RG[0].ir = 18.5; ZB[1] = ZB[0]; }   /* the middle ring reaches the centre button; nothing is left for the inner one */
+  RG.forEach(r => { r.els = []; r.drawn = null; }); buildWheel(); RG[2].g.style.display = two ? 'none' : '';
+  if (typeof measure === 'function') measure(); }
 function fillRings(from, positions) {
+  if (DIRMODE) { const ch = TWO !== !inFidget(); setTwo(!inFidget()); if (ch) from = 0; }   /* the dial was rebuilt: fill every ring again */
   for (let i = from; i <= 2; i++) {
     const r = RG[i], par = i === 0 ? NODES[S.frame] : DIRMODE ? tgt(sel(i - 1)) : sel(i - 1);
     r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null; ringM(r);
@@ -1220,15 +1229,21 @@ function imgNote(w) { const mt = (window.ART_META || {})[w.id] || {}; return IMG
    of it being played; a shelf: one picture of each of its games, one after another; Motion Band: its three instruments;
    FidgetSpin: the spinner. The pictures are made by device/make_shots.py (docs/preview/shots). No words: the name is in
    the bar under the screen. */
-function picsFor(t) { const two = id => [`shots/${id}-1.jpg`, `shots/${id}-2.jpg`];
+function picsFor(t) { const two = id => ({ list: [`shots/${id}-1.jpg`, `shots/${id}-2.jpg`] });
+  if (t.kind === 'game' && t.game === 'grid') return { tri: true, list: [0, 1, 2, 3, 4, 5, 6].map(i => `shots/grid-kb${i}.jpg`) };   /* every keyboard, three at a time */
+  if (t.kind === 'game' && t.game === 'race') return { tri: true, list: ['gp', 'hw', 'joy'].map(m => `shots/race-${m}.jpg`) };   /* Grand Prix, Highway, Joyride side by side */
   if (t.kind === 'game' && t.game) return two(t.game);
-  if (t.id === 'fidget') return two('fidget');
-  if (t.kind === 'band') return ['shots/band-1.jpg', 'shots/band-2.jpg', 'shots/band-3.jpg'];
-  if (t.kind === 'bandi') return [`shots/band-${({ drums: 1, shaker: 2, melody: 3 })[t.inst] || 1}.jpg`];
-  if (t.kind === 'shelf' && t.c && t.c.length) return t.c.flatMap(c => c.kind === 'game' && c.game ? [`shots/${c.game}-1.jpg`] : c.kind === 'band' ? ['shots/band-1.jpg'] : []);
+  if (t.id === 'fidget') return { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] };
+  if (t.kind === 'band') return { tri: true, list: ['shots/band-1.jpg', 'shots/band-2.jpg', 'shots/band-3.jpg'] };
+  if (t.kind === 'bandi') return { list: [`shots/band-${({ drums: 1, shaker: 2, melody: 3 })[t.inst] || 1}.jpg`] };
+  if (t.kind === 'shelf' && t.c && t.c.length) { const L = t.c.flatMap(c => c.kind === 'game' && c.game ? [`shots/${c.game}-1.jpg`] : c.kind === 'band' ? ['shots/band-1.jpg'] : []); return { tri: L.length > 1, list: L }; }   /* a shelf: its games side by side */
   return null; }
-/* each picture is shrunk to fit the screen whole (the full game, not a close-up), over a soft blurred copy of itself */
-function picHTML(list) { return `<div class="gshow">${list.map((u, i) => `<div class="pic${i ? '' : ' on'}"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt="" onerror="this.parentNode.remove()"></div>`).join('')}</div>`; }
+/* each picture is shrunk to fit the screen whole (the full game, not a close-up), over a soft blurred copy of itself; a set
+   shows three side by side, then the next three */
+function picHTML(P) { const L = P.list || P; if (!P.tri) return `<div class="gshow">${L.map((u, i) => `<div class="pic${i ? '' : ' on'}"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt="" onerror="this.parentNode.remove()"></div>`).join('')}</div>`;
+  const n = L.length > 3 ? Math.ceil(L.length / 3) : 1, groups = [];
+  for (let g = 0; g < n; g++) groups.push([0, 1, 2].map(j => L[(g * 3 + j) % L.length]).slice(0, Math.min(3, L.length)));
+  return `<div class="gshow">${groups.map((G3, i) => `<div class="pic tri${i ? '' : ' on'}"><img class="bg" src="${G3[0]}" alt=""><div class="row">${G3.map(u => `<img src="${u}" alt="" onerror="this.remove()">`).join('')}</div></div>`).join('')}</div>`; }
 setInterval(() => document.querySelectorAll('.gshow').forEach(g => { const im = [...g.querySelectorAll('.pic')]; if (im.length < 2) return;   /* one picture after another */
   const i = Math.max(0, im.findIndex(x => x.classList.contains('on'))); im[i].classList.remove('on'); im[(i + 1) % im.length].classList.add('on'); }), 2600);
 function screenHTML(it) {
@@ -1237,7 +1252,7 @@ function screenHTML(it) {
   if (inFidget() || t.kind === 'bead') return fidgetHTML();
   if (t.kind === 'wiki' || (t.kind === 'pick' && LIVE)) return wikiScreen(t);
   if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.card(t);
-  { const pics = picsFor(t); if (pics && pics.length) return picHTML(pics); }   /* the games, shelves, instruments and FidgetSpin show themselves: pictures, no words */
+  { const pics = picsFor(t); if (pics && pics.list && pics.list.length) return picHTML(pics); }   /* the games, shelves, instruments and FidgetSpin show themselves: pictures, no words */
   if (typeof BAND !== 'undefined' && BAND.has(t)) return BAND.card(t);
   if (t.kind === 'game' && typeof GAMES !== 'undefined') return GAMES.card(t);
   if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.actCard(t);

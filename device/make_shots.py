@@ -20,26 +20,31 @@ BEST = {
     'field': [{'gmode_field': '3'}, {'gmode_field': '4'}],   # Colours, Loops
     'bubble': [{'gmode_bubble': '3', 'bub_play': 'false'}, {'gmode_bubble': '1', 'bub_play': 'true'}],   # Mix, Medium in Play
 }
+# games whose home screen shows a set of pictures side by side: extra pictures, named <id>-<name>.jpg
+SETS = {
+    'grid': [(f'kb{i}', {'grid_kb': str(i)}) for i in range(7)],   # every keyboard: Squares, Triangles, Hexagons, Honeycomb, Crosses, Cubes, Floor
+    'race': [('gp', {'gmode_race': '0', 'jam_race': 'false'}), ('hw', {'gmode_race': '1', 'jam_race': 'false'}), ('joy', {'gmode_race': '3'})],   # Grand Prix, Highway, Joyride
+}
 serve()
 with sync_playwright() as pw:
     b, pg, errs = page(pw)
     J = pg.evaluate
     ids = [i for i in J("__gx.list.map(g => g.id)") if not only or i in only]
     for gid in ids:
-        for k in (1, 2):
-            sets = BEST.get(gid, [{f'jam_{gid}': 'true'}] * 2)[k - 1]
+        plan = [(k, BEST.get(gid, [{f'jam_{gid}': 'true'}] * 2)[k - 1]) for k in (1, 2)] + SETS.get(gid, [])
+        for k, sets in plan:
             J("(s => { for (const [a, v] of Object.entries(s)) localStorage.setItem('ms_' + a, v); })(" + json.dumps(sets) + ")")
             J(f"__gx.open('{gid}', {{ direct: true }})")
             pg.wait_for_timeout(4800)   # past any 3-2-1 countdown
             # hold a few keys so they glow (a held key stays lit), tap a few more
-            keys = J("(() => { const S = __gx.STAGE; if (!S || !S.keys) return []; return S.keys().filter(k => k.pts && !k.knob && k.kind !== 'skin').map(k => { const xs = k.pts.map(p => p[0]), ys = k.pts.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, k.kind]; }); })()")
+            keys = J("(() => { const S = __gx.STAGE; if (!S || !S.keys) return []; return S.keys().filter(k => k.pts && !k.knob && k.kind !== 'skin').map(k => { const xs = k.pts.map(p => p[0]), ys = k.pts.map(p => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, k.kind]; }).filter(q => isFinite(q[0]) && isFinite(q[1])); })()")
             random.shuffle(keys)
             for x, y, kind in [q for q in keys if q[2] in ('note', 'chord')][:3]:
                 pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up()
             for x, y, kind in keys[:6]:
                 pg.mouse.click(x, y); pg.wait_for_timeout(120)
             # and play a little: tilt about and tap in the middle, so the picture shows the game in motion
-            for _ in range(5 if k == 2 else 2):
+            for _ in range(2 if k == 1 else 5):
                 J(f"window.__tg = {random.choice([-14, -6, 6, 14])}; window.__tb = {random.choice([-8, 0, 8])}")
                 pg.mouse.click(random.randint(150, 240), random.randint(380, 600))
                 pg.wait_for_timeout(400)
