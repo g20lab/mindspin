@@ -51,7 +51,7 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/games/` | **One file per game.** `core.js` (motion, sounds, drawing helpers, opens the `GAMES` block), then each game, `road.js` (the shared arcade 3D road), and `wheel.js` (the game list, icons, menus, scores; closes the block). `ORDER.txt` is the join order |
 | `device/band.js` | Motion Band (Sound shelf) and `ENT`, the entertainment home wheel and Shuffle |
 | `device/kids.js` | Kids Mode (lock, its own wheel, Easy-only games) |
-| `device/samples.js` | Real recorded instruments (`SAMPLES`): orchestra from VSCO 2 CE, Salamander grand, the rest Fluid R3; hall reverb. Files in `docs/preview/samples/<inst>/<midi>.mp3`, credits beside them |
+| `device/samples.js` | Real recorded instruments (`SAMPLES`): orchestra from VSCO 2 CE, Salamander grand, the rest Fluid R3; hall reverb. Files in `docs/preview/samples2/<inst>/<midi>.mp3` (`samples/` is the old set, kept for older trials), credits beside them |
 | `device/orchestra.js` | FidgetSpin's orchestral sound packs (appended to `PACKS`, never inserted, so saved indices hold) |
 | `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
 | `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |

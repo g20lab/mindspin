@@ -75,7 +75,7 @@ def games_js():   # the games: one file each in device/games, joined in the orde
     return ''.join((here / 'games' / f).read_text() for f in order)
 def samples_js():   # real instruments: the sampler, with the list of notes that ship in docs/preview/samples/<instrument>/<midi>.mp3
     import json as _j
-    d = here.parent / 'docs' / 'preview' / 'samples'
+    d = here.parent / 'docs' / 'preview' / 'samples2'
     man = {p.name: sorted(int(f.stem) for f in p.glob('*.mp3')) for p in sorted(d.iterdir()) if p.is_dir()} if d.exists() else {}
     return (here / 'samples.js').read_text().replace('/*MANIFEST*/{}', _j.dumps(man, separators=(',', ':')))
 eng = (here / 'engine.js').read_text()

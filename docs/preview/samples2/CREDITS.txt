@@ -1,0 +1,16 @@
+Real instrument samples used by MindSpin
+
+1. Versilian Studios Chamber Orchestra 2, Community Edition (VSCO 2 CE), by Versilian Studios / Sam Gossner.
+   https://github.com/sgossner/VSCO-2-CE · Released into the public domain under CC0 1.0 Universal.
+   Recordings of real players: violin section (strings), solo violin, viola section, cello section, solo double bass
+   (pizzicato = upright, bowed = cbass), harp, flute, oboe, clarinet, bassoon, French horn (brass), trumpet, tenor trombone,
+   tuba, marimba. One recording kept about every three or four notes, trimmed, faded, converted to MP3.
+
+2. Salamander Grand Piano (Yamaha C5), by Alexander Holm. https://archive.org/details/SalamanderGrandPianoV3
+   Licensed under Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/
+   Notes as rendered for Tone.js (https://github.com/Tonejs/audio): every third note, trimmed to six seconds.
+
+3. Fluid (R3) General MIDI SoundFont, by Frank Wen, rendered by Benjamin Gleitzman (midi-js-soundfonts,
+   https://github.com/gleitz/midi-js-soundfonts). Creative Commons Attribution 3.0.
+   Still used for: electric piano (rhodes), choir, nylon and steel-string guitar, alto saxophone, vibraphone (bell),
+   drawbar organ, koto, kalimba, steel drums.

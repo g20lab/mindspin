@@ -65,6 +65,6 @@ Exact next action: (1) home wheel once Back's place is decided; else Studio phas
 ## Checkpoint 4 (session 2, 14 Dec, later)
 Founder: leave the home wheel alone for now; do Studio + Master Spinner; sounds must be realistic, not MIDI. Done: batches 15-17.
 Placement: Studio and Master Spinner sit on the Sound shelf (no home wheel change); founder may want the spinner next to FidgetSpin.
-Sample pipeline: VSCO octave names are one higher than scientific except solo violin and harp; pitch was measured on every file. Sources and licences in docs/preview/samples/CREDITS.txt.
+Sample pipeline: VSCO octave names are one higher than scientific except solo violin and harp; pitch was measured on every file. Files and licences in docs/preview/samples2/ (the old set stays in samples/ so older previews and trials keep their sounds).
 Known gaps: Studio speed changes pitch (like a record); exported project files don't carry the song; still Fluid R3: rhodes, choir, guitars, sax, vibes, organ, koto, kalimba, steel; synth drums unchanged.
 Exact next action: founder's phone feedback on sound, Studio and spinner; then Studio phase 2 or more spinner layouts.

@@ -7,7 +7,7 @@
    voice sends a little into one shared concert hall, which is most of what makes an orchestra sound like it's in a room.
    Rhodes, choir, guitars, sax, vibes, drawbar organ, koto, kalimba and steel drums still use the Fluid R3 recordings.
    Each instrument loads the first time it plays (about 300-600 KB); until its notes arrive it plays the old synthesised
-   voice, so nothing is ever silent. See samples/CREDITS.txt. */
+   voice, so nothing is ever silent. See samples2/CREDITS.txt (the old set stays in samples/ for older builds). */
 const SAMPLES = (() => {
   const LIST = /*MANIFEST*/{};
   /* how each instrument breathes. a: attack, d: how long it may ring before it lets go, r: release, l: level next to the others,
@@ -32,7 +32,7 @@ const SAMPLES = (() => {
   const S = {}, TARGET = .11;
   const on = () => store.get('real_inst', true) !== false;   /* a switch, in case anyone prefers the old sounds */
   function load(name) { if (S[name] || !AC || !LIST[name]) return; const s = S[name] = { buf: {}, keys: [], norm: 1, pend: LIST[name].length, waits: [] };
-    LIST[name].forEach(m => fetch(`samples/${name}/${m}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => AC.decodeAudioData(a)).then(b => {
+    LIST[name].forEach(m => fetch(`samples2/${name}/${m}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => AC.decodeAudioData(a)).then(b => {
       if (!s.keys.length) { const d = b.getChannelData(0), n = Math.min(d.length, Math.floor(b.sampleRate * .6)); let q = 0; for (let i = 0; i < n; i++) q += d[i] * d[i]; s.norm = TARGET / Math.max(.005, Math.sqrt(q / n)); }   /* even loudness across instruments */
       s.buf[m] = b; s.keys.push(m); s.keys.sort((x, y) => x - y); }).catch(() => {}).finally(() => { if (--s.pend <= 0) { s.waits.forEach(f => f()); s.waits = []; } })); }
   /* resolves when every note of an instrument has arrived (the Studio waits for this before it renders a mix) */
