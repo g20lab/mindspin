@@ -22,10 +22,14 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 | 7 | Horseshoes (new, Outdoors shelf): sand pit + stake, 10 shoes, ringer 3 / close 1, skid on landing, clang, harp chord on ringers; same aim+flick/swipe as Ring Toss | 5.9 | Tested (smoke + scripted throws + screenshot); needs phone test |
 | 8 | Pinball (new, Arcade shelf): one table engine (walls, flippers with real swing, 3 pop bumpers, slingshots, 4 rollover lanes -> bonus x, 3 targets -> extra ball, launch lane + one-way gate, ball save, tilt). Modes Classic / Musical (bumpers chords, slings bass, targets scale, lanes run, flippers soft notes) / Zen (gate, never drains) | 5.8, Add.4 | Tested (smoke + bot play + screenshot); needs phone test for feel. Not yet: ramps, multiball, more tables |
 | 9 | Bumper Karts (new mode in Car Racing): Grand Prix track, karts (new `kartSprite` in road.js), bumps nudge sideways and barely slow you, ram from behind shoves the rival ahead; uses room-to-move | 5.3 | Tested (smoke + screenshot); needs phone test |
-| 5 | Session timer system (configurable, off by default) | Add.1 | Pending |
-| 6 | Local library (IndexedDB) for recordings/projects | Add.15 | Pending |
-| 7+ | New games: Melody Roll, Reflex Grid, River Hop, Pinball, Horseshoes, Chutes & Grooves, CoasterSpin, Luge, karts, Baja, golf range, spinner system, Studio | many | Pending |
-| — | Accounts, referrals, payments, marketplace, SDK, AI stems, COPPA | Add.13,14 | Blocked (needs founder: money/credentials/legal) |
+| 10 | Free-play session timer: one shared timer in wheel.js (`SESS`), counts only during play, 10 s warning, closes to the wheel; `sess_len` (0 = off, default), per-game `SESS_OVR`, `paid` = unlimited; test with `__gx.session(90)` | Add.1 | Tested (script). Not built: settings switch, payment check, measurement (founder decisions) |
+| 11 | Melody Roll v1: Car Racing mode on Joyride's musical road with a rolling steel ball (`ballSprite`) | Add.6, 5.2 | Tested (smoke + screenshot); needs phone test. Not yet: ramps, jumps, tunnels, branches, own modes, own wheel entry |
+| 12 | Meteor Storm Jam: keys fire (left aim, right backwards, chord fan, stair ring 8, effect ring 16) via the shared onKey hook | 5.6 | Smoke-tested; needs phone test |
+| — | Home wheel: remove the cross, Home bottom-left, Screen bottom-right, bigger wheel | 4 | Deferred: the cross holds Back/Fwd/Open/List/Shuffle (and FidgetSpin's drums). Needs founder choice of where Back goes before removing |
+| — | Local library (IndexedDB), universal project format, Studio import/export | Add.7, Add.15 | Pending (large; next session) |
+| — | Kids Mode -> one all-ages app; Expert difficulty | Add.5 | Deferred: 3 open questions in QUEUE.md (archive Kids Mode? keep kids worlds? Expert everywhere) |
+| — | Chutes & Grooves, CoasterSpin, Luge/Bobsled, Baja + vehicle select, two-wheel racing family, Golf range, Master spinner, Tag/Keep-Away | many | Pending |
+| — | Accounts, referrals, payments, marketplace, SDK, AI stems, COPPA | Add.13, 14 | Blocked (needs founder: money/credentials/legal) |
 
 ## Log
 - B1 rocket.js rewritten around one descent engine; Barge steering/fall unchanged. Music on landings deferred (MUS API needs a look).
