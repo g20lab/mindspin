@@ -13,7 +13,7 @@ const river = (() => {
     tag: 'Logs and lily pads drift across the river. Hop from one to the next and land the frog on each of the five flowers on the far bank. Every hop plays a note.',
     how: { touch: 'Tap to hop forward. Swipe left, right or back to hop that way. You ride whatever you land on.', motion: 'Flick the phone forward (or tap) to hop. Tilt left and right to walk along a log. Swipe to hop sideways or back.' },
     best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } };
-  const top = () => Math.max(G.hudY || 64, 64) + 46, RH = () => (G.H - top() - 30) / ROWS, rowY = r => G.H - 30 - (r + .5) * RH(), FR = () => RH() * .34;
+  const top = () => { const tk = STAGE.active() ? STAGE.keys().filter(k => k.zone === 'top') : []; return tk.length ? Math.max(...tk.flatMap(k => k.pts.map(q => q[1]))) + 8 : Math.max(G.hudY || 64, 64) + 46; }, RH = () => (G.H - top() - 30) / ROWS, rowY = r => G.H - 30 - (r + .5) * RH(), FR = () => RH() * .34;
   function lanes(level) { const d = D(), L = []; for (let r = 1; r < ROWS - 1; r++) { if (r === REST) { L[r] = null; continue; }
       const dir = r % 2 ? 1 : -1, sp = (28 + ((r * 37) % 5) * 9) * d.sp * (1 + level * .12) * dir, log = r % 3 !== 0, W = G.W, it = [];
       if (log) { const len = RH() * rnd(2.6, 3.6) * d.pad, gap = RH() * rnd(1.6, 2.4) / d.pad; for (let x = rnd(-len, 0); x < W + len; x += len + gap) it.push({ x, w: len, kind: 'log' }); }
