@@ -158,7 +158,17 @@ if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2
 function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${jamRow(g0)}${modeRow(g0)}${worldRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${canMotion() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
-function begin() { hidePanel(); audioInit(); G.t = 0; size(); G.cur.start(G); G.cur.lay && G.cur.lay(); if (STAGE.enabled(G.cur)) STAGE.start(G.cur); else STAGE.stop(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
+/* ---------- free-play sessions (a proposal being tested; off unless a length is set) ----------
+   One timer for every game, not one per game. It counts only while a game is actually being played (not the intro, menus,
+   the end screen or the motion question). When it runs out the game closes back to the wheel; Play is there again at once.
+   Lengths to try: 60, 90, 120, 180 s (store 'sess_len'; 0 = off, the default). A game or category can have its own length
+   in SESS_OVR. A paid copy ('paid') has no limit. Nothing is sent anywhere. */
+const SESS_OVR = {};   /* e.g. { bubble: 180 } */
+const SESS = { t: 0, warned: false, len() { if (store.get('paid', false) || !G.cur) return 0; const o = SESS_OVR[G.cur.id]; return o != null ? o : +store.get('sess_len', 0) || 0; },
+  reset() { this.t = 0; this.warned = false; },
+  tick(dt) { const L = this.len(); if (!L) return; this.t += dt; if (!this.warned && L - this.t <= 10) { this.warned = true; toast('10 seconds left in this free play', 2200); }
+    if (this.t >= L) { this.reset(); const n = store.get('sess_n', 0) + 1; store.set('sess_n', n); close(); toast('Free play is ' + L + ' seconds a go. Play again any time.', 3000); } } };
+function begin() { hidePanel(); audioInit(); G.t = 0; SESS.reset(); size(); G.cur.start(G); G.cur.lay && G.cur.lay(); if (STAGE.enabled(G.cur)) STAGE.start(G.cur); else STAGE.stop(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
 function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
 function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
   ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
@@ -171,7 +181,7 @@ function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.class
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
   MO.px = cl((MO.tx + (MO.yaw || 0) / 28) * 1.65, -1, 1); MO.py = cl(MO.ty * 1.65, -1, 1);   /* the pointer reaches the edges with a small turn or tilt (about 15 degrees), not a big one */   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
   MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
-  MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); STAGE.step(dt); } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); STAGE.draw(c); } catch (e) {} } }
+  MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); STAGE.step(dt); SESS.tick(dt); } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); STAGE.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); MUS.ui(); worldBar(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (!(opt && opt.direct)) return intro();
   if (canMotion()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) G.motionHelp(); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
@@ -185,7 +195,7 @@ function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="gshot" style="--h:${g.hue};--fy:${({ race: 70, tour: 70, skate: 60, surf: 55 })[g.id] || 38}%"><img src="shots/${g.id}-1.jpg" alt="" onerror="this.remove()"><img src="shots/${g.id}-2.jpg" alt="" onerror="this.remove()"></div><div class="card gcard"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div><div class="src">${esc(bestTxt(g))}</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS, STAGE };
+return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };
 })();
 window.__gx = GAMES;   /* for the test scripts */
 /* a link can open one game straight away, e.g. …/preview/?play=grid (it opens on the game's start screen, whose tap lets the phone's motion in) */
