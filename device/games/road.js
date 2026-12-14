@@ -43,6 +43,13 @@ function carSprite(c, x, y, w, col, lean) {   // a car from behind
   c.fillStyle = col; rr(c, -w * .5, -h * .85, w, h * .62, w * .08); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, -w * .5, -h * .45, w, h * .22, w * .05); c.fill();
   c.fillStyle = col; rr(c, -w * .34, -h * 1.12, w * .68, h * .36, w * .1); c.fill(); c.fillStyle = '#9fd0ff'; rr(c, -w * .28, -h * 1.06, w * .56, h * .24, w * .06); c.fill();
   c.fillStyle = '#ff3b3b'; c.fillRect(-w * .46, -h * .72, w * .16, h * .1); c.fillRect(w * .3, -h * .72, w * .16, h * .1); c.restore(); }
+function ballSprite(c, x, y, w, col, lean) {   // Melody Roll's steel ball: a shine, a shadow, and bands that roll with it
+  const r = w * .4, sp = (G.cur && G.cur.test && G.cur.test.st && G.cur.test.st.spin) || 0; c.save(); c.translate(x, y - r);
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, r * .95, r * 1.1, r * .25, 0, 0, TAU); c.fill();
+  const gl = c.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); gl.addColorStop(0, '#ffffff'); gl.addColorStop(.35, '#cfd6df'); gl.addColorStop(.8, '#6c7684'); gl.addColorStop(1, '#3a414c');
+  c.fillStyle = gl; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
+  c.strokeStyle = 'rgba(62,243,255,.55)'; c.lineWidth = r * .12; for (let k = 0; k < 3; k++) { const yy = ((sp * r * 2 + k * r * .9) % (r * 2.7)) - r * 1.35; c.beginPath(); c.ellipse(0, yy, r, r * .22, 0, 0, TAU); c.stroke(); } c.restore();
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(-r * .38, -r * .45, r * .2, r * .12, -.6, 0, TAU); c.fill(); c.restore(); }
 function kartSprite(c, x, y, w, col, lean) {   // a go-kart from behind: low, fat tyres, a driver in a helmet
   const h = w * .5; c.save(); c.translate(x, y); c.rotate((lean || 0) * .05);
   c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, 0, w * .6, h * .12, 0, 0, TAU); c.fill();
