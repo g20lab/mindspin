@@ -25,10 +25,11 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 | 10 | Free-play session timer: one shared timer in wheel.js (`SESS`), counts only during play, 10 s warning, closes to the wheel; `sess_len` (0 = off, default), per-game `SESS_OVR`, `paid` = unlimited; test with `__gx.session(90)` | Add.1 | Tested (script). Not built: settings switch, payment check, measurement (founder decisions) |
 | 11 | Melody Roll v1: Car Racing mode on Joyride's musical road with a rolling steel ball (`ballSprite`) | Add.6, 5.2 | Tested (smoke + screenshot); needs phone test. Not yet: ramps, jumps, tunnels, branches, own modes, own wheel entry |
 | 12 | Meteor Storm Jam: keys fire (left aim, right backwards, chord fan, stair ring 8, effect ring 16) via the shared onKey hook | 5.6 | Smoke-tested; needs phone test |
+| 13 | Luge v1: Car Racing mode, an all-downhill ice run (new ice theme, `sledSprite`), gravity sets the speed, walls cost time, timed one-run score. Not yet: bobsled, musical version, banking camera | 5.4 | Tested (smoke + screenshot); needs phone test |
 | — | Home wheel: remove the cross, Home bottom-left, Screen bottom-right, bigger wheel | 4 | Deferred: the cross holds Back/Fwd/Open/List/Shuffle (and FidgetSpin's drums). Needs founder choice of where Back goes before removing |
 | — | Local library (IndexedDB), universal project format, Studio import/export | Add.7, Add.15 | Pending (large; next session) |
 | — | Kids Mode -> one all-ages app; Expert difficulty | Add.5 | Deferred: 3 open questions in QUEUE.md (archive Kids Mode? keep kids worlds? Expert everywhere) |
-| — | Chutes & Grooves, CoasterSpin, Luge/Bobsled, Baja + vehicle select, two-wheel racing family, Golf range, Master spinner, Tag/Keep-Away | many | Pending |
+| — | Chutes & Grooves, CoasterSpin, Bobsled, Baja + vehicle select, two-wheel racing family, Golf range, Master spinner, Tag/Keep-Away | many | Pending |
 | — | Accounts, referrals, payments, marketplace, SDK, AI stems, COPPA | Add.13, 14 | Blocked (needs founder: money/credentials/legal) |
 
 ## Log

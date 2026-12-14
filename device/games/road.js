@@ -43,6 +43,13 @@ function carSprite(c, x, y, w, col, lean) {   // a car from behind
   c.fillStyle = col; rr(c, -w * .5, -h * .85, w, h * .62, w * .08); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, -w * .5, -h * .45, w, h * .22, w * .05); c.fill();
   c.fillStyle = col; rr(c, -w * .34, -h * 1.12, w * .68, h * .36, w * .1); c.fill(); c.fillStyle = '#9fd0ff'; rr(c, -w * .28, -h * 1.06, w * .56, h * .24, w * .06); c.fill();
   c.fillStyle = '#ff3b3b'; c.fillRect(-w * .46, -h * .72, w * .16, h * .1); c.fillRect(w * .3, -h * .72, w * .16, h * .1); c.restore(); }
+function sledSprite(c, x, y, w, col, lean) {   // a luge sled from behind: runners, a rider lying back, feet first
+  const h = w * .45; c.save(); c.translate(x, y); c.rotate((lean || 0) * .05);
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, w * .4, h * .1, 0, 0, TAU); c.fill();
+  c.strokeStyle = '#c9d3df'; c.lineWidth = Math.max(2, w * .03); [-1, 1].forEach(k => { c.beginPath(); c.moveTo(k * w * .26, -h * .05); c.lineTo(k * w * .26, -h * .35); c.stroke(); });
+  c.fillStyle = '#2b5fd9'; rr(c, -w * .3, -h * .45, w * .6, h * .25, w * .05); c.fill();
+  c.fillStyle = '#ff3b3b'; rr(c, -w * .2, -h * .95, w * .4, h * .55, w * .1); c.fill();
+  c.fillStyle = '#f5f5f5'; c.beginPath(); c.arc(0, -h * 1.05, w * .14, 0, TAU); c.fill(); c.fillStyle = 'rgba(40,60,90,.8)'; c.fillRect(-w * .11, -h * 1.08, w * .22, h * .1); c.restore(); }
 function ballSprite(c, x, y, w, col, lean) {   // Melody Roll's steel ball: a shine, a shadow, and bands that roll with it
   const r = w * .4, sp = (G.cur && G.cur.test && G.cur.test.st && G.cur.test.st.spin) || 0; c.save(); c.translate(x, y - r);
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, r * .95, r * 1.1, r * .25, 0, 0, TAU); c.fill();

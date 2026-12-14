@@ -22,10 +22,14 @@ const race = (() => {
         best: { fmt: b => 'Best finish: ' + ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][b], better: (a, b) => a < b } },
       { n: 'Melody Roll', tag: 'A steel ball rolling down a winding road of notes. Wherever it rolls is what you play; follow the bright path to score, or just roll and listen.',
         how: { touch: 'Press where you want the ball to roll; it plays the notes under it. Tap the side pads to add loops, chords and solos.', motion: 'Tilt to roll the ball across the road; tip forward to roll faster, back to slow down. It plays the notes under it.' },
-        best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } }] };
+        best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } },
+      { n: 'Luge', tag: 'An ice run, all downhill. Gravity does the speed; you steer through the banked bends. Touch the walls and you lose time.',
+        how: { touch: 'Press on the left or right of the screen to steer the sled.', motion: 'Tilt the phone to steer the sled through the bends. Keep off the walls.' },
+        best: { fmt: b => 'Best: ' + (b / 100).toFixed(2) + ' s', better: (a, b) => a < b } }] };
   const D = () => [{ top: 11000, ai: .9, traffic: 18 }, { top: 12000, ai: .97, traffic: 26 }, { top: 13000, ai: 1.02, traffic: 34 }][G.diff];   /* the Grand Prix rivals drive fast */
   const COLS = ['#3a8dff', '#ffd23a', '#36c26b', '#b45cff', '#ff8a2a', '#e8e8e8'];
   const TH = { sky: ['#4a9fe8', '#cfe9ff'], hills: '#5f8f4e', grass: ['#4f9a3c', '#458a34'], road: ['#5c5f66', '#56595f'], rumble: ['#e8e8e8', '#d23b3b'], lane: '#f0f0f0', lanes: [-.33, .33] };
+  const TH5 = { sky: ['#8fb8e8', '#eef6ff'], hills: '#dfe9f5', grass: ['#f4f8fc', '#e6eef7'], road: ['#bfe3f7', '#b0daf2'], rumble: ['#ffffff', '#3a7bd5'], lane: 'rgba(255,255,255,.6)', lanes: [0] };   /* Luge: ice and snow */
   const TH2 = { sky: ['#1a1440', '#ff7e5f'], hills: '#2e2a4f', grass: ['#2d3a2a', '#283526'], road: ['#3c3e46', '#383a41'], rumble: ['#ddd', '#555'], lane: '#ffd23a', lanes: [-.5, 0, .5] };
   const TH3 = Object.assign({}, TH2, { hz: .45 });   /* Jam: the horizon raised high, so the ground (and the keyboard on it) fills the screen */
   /* ---------- Joyride: the road is the keyboard, the sides stand still ----------
@@ -194,15 +198,16 @@ const race = (() => {
   g.jam = { score: () => st && st.joy ? { score: st.jsc, streak: st.streak, mult: Math.min(3, 1 + Math.floor(st.streak / 16)), left: st.timed ? st.jleft : null } : null, sides: () => false, speed: () => st ? { kmh: st.sp / D().top * 240, m: st.dist } : { kmh: 0, m: 0 }, noScore: true, get moving() { return !st || (st.jam && st.sp > 60); }, dash: true, modal: () => !!(st && st.clr), mine: p => { const b = FINB(), d = DRV(), tb = TGB(); return (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) || (st && st.joy && p.x > tb.x && p.x < tb.x + tb.w && p.y > tb.y && p.y < tb.y + tb.h) || (st && st.park && G.mode !== 'motion' && p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h); },   /* its own buttons come first */   /* the Neon Keyboard's Honeycomb across the sky */   /* stopped, the keys can be held like any keyboard's */
     keys: () => st ? (st.joy ? (st.keys || []).concat(st.tiles || [], st.tgts || []) : st.jam ? st.keys || [] : []) : [], onTap: k => k.kind === 'tgt' ? thumbHit(k) : false };   /* Joyride: the road's unlit tiles (sound effects) and the thumb targets can be tapped */
   g.start = () => {
-    const roll = G.gm === 6, joy = G.gm === 3 || G.gm === 4 || roll, kart = G.gm === 5, jm = !!store.get('jam_race', false) && !KM() && !joy && !kart, hw = (G.gm >= 1 && !kart) || jm;   /* Joyride is its own thing, Jam switch or not */
+    const luge = G.gm === 7, roll = G.gm === 6, joy = G.gm === 3 || G.gm === 4 || roll, kart = G.gm === 5 || luge, jm = !!store.get('jam_race', false) && !KM() && !joy && !kart, hw = (G.gm >= 1 && !kart) || jm;   /* Joyride is its own thing, Jam switch or not */
     RD.camH = jm ? 2500 : joy ? 1600 : 1000; RD.rw = joy ? 1400 : 1000; SK = null;   /* Joyride: a wider road, seen from a little higher */   /* Jam: the camera up high, looking down the road, so the ground beside it fills the screen */
     RD.build(jm ? [[60, 0, 0], [110, 1.2, 0], [70, 0, 1200], [130, -1.6, 0], [90, 0, -1200], [110, 1.8, 0], [70, 0, 0], [130, -1.2, 800], [90, 0, -800], [100, .8, 0]]   /* Jam: a long cruise with gentle bends */
       : joy ? [[90, 0, 0], [120, 1.2, 0], [70, 0, 0], [140, -1.5, 0], [90, 0, 0], [120, 1.7, 0], [80, 0, 0], [130, -1.2, 0], [100, .8, 0]]   /* Joyride: bends but no hills, so the keyboard beside it stays level */
       : hw ? [[60, 0, 0], [80, 1.5, 0], [60, 0, 1500], [100, -2, 0], [80, 0, -1500], [100, 2.5, 0], [60, 0, 0], [100, -1.5, 1000], [80, 0, -1000]]
+      : luge ? [[60, 0, -800], [90, 3, -1500], [60, -2, -1200], [110, -4, -2500], [70, 2, -1000], [100, 5, -2600], [60, 0, -800], [120, -5, -3000], [80, 3, -1500], [100, -3, -2000], [80, 0, -900]]   /* Luge: an ice run, always downhill, banked bends */
       : [[100, 0, 0], [120, 2, 0], [80, 0, 2000], [140, -3, 0], [100, 0, -2000], [80, 4, 0], [120, 0, 0], [140, -2, 1500], [80, 0, -1500], [120, 3, 0], [100, -1, 0]]);
-    st = { tgts: [], thit: new Set(), tcombo: 0, tbest: 0, tn: 0, tlast: 0, pops: [], jam: jm, joy, timed: G.gm === 4, kart, roll, spin: 0, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
+    st = { tgts: [], thit: new Set(), tcombo: 0, tbest: 0, tn: 0, tlast: 0, pops: [], jam: jm, joy, timed: G.gm === 4, kart: G.gm === 5, luge, roll, spin: 0, jsc: 0, streak: 0, bestStreak: 0, jleft: 120, band: [], tiles: [], notes: 0, lastT: null, cs: .6, park: jm, go: false, on: 0, off: 0, dist: 0, drive: 0, pts: 0, cleared: 0, clr: null, lastE: null, cruise: G.gm === 2 || joy, lastK: null, hw, keys: [], pos: 0, sp: 0, px: 0, t: 0, lap: 1, laps: luge ? 1 : 3, steer: 0, fx: null, cars: [], passed: 0, left: 90, crash: 0, ban: jm ? null : mkBanner(joy ? (G.gm === 4 ? 'Two minutes!' : 'Joyride') : G.gm === 2 ? 'Cruise' : hw ? 'Highway' : 'Lap 1 of 3', '#ff8a8a', { z: 32, d: 1.2 }), cd: hw ? 0 : 3 };
     if (st.cruise) {} else if (hw) for (let i = 0; i < D().traffic; i++) st.cars.push({ z: (i + 1) * RD.len / (D().traffic + 1), x: [-.66, 0, .66][i % 3] + rnd(-.1, .1), sp: rnd(.35, .6) * D().top, col: COLS[i % 6], seen: false });
-    else for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03) * (kart ? .8 : 1), col: COLS[i], lap: 1 });
+    else if (!luge) for (let i = 0; i < 5; i++) st.cars.push({ z: (i + 1) * RD.L * 4, x: [-.5, .5][i % 2], sp: D().top * D().ai * (1 - i * .03) * (kart ? .8 : 1), col: COLS[i], lap: 1 });
     if (G.mode === 'motion') recenter(); };
   const DRV = () => ({ x: G.W / 2 - 70, y: G.H * .62, w: 140, h: 52 });   /* the Drive button (touch play, while parked) */
   g.down = p => { if (st.jam && st.clr) return clearTap(p);
@@ -215,7 +220,7 @@ const race = (() => {
   const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
   g.step = dt => { if (!st) return; stepBanner(st, dt); if (st.over) return;
     if (st.cd > 0) { const k = Math.ceil(st.cd); st.cd -= dt; if (Math.ceil(st.cd) !== k) { if (st.cd > 0) { SFX.beep(440); st.ban = mkBanner(String(Math.ceil(st.cd)), '#fff', { z: 60, d: .8 }); } else { SFX.beep(880); st.ban = mkBanner('GO!', '#7dffb0', { z: 60, d: .8 }); } } return; }
-    st.t += dt; const top = D().top * (st.kart ? .8 : 1), s = RD.seg(st.pos); if (st.roll) st.spin += dt * st.sp / 900;
+    st.t += dt; const top = D().top * (st.kart ? .8 : 1), s = RD.seg(st.pos); if (st.roll) st.spin += dt * st.sp / 900; if (st.luge) { const gr = -RD.grade(st.pos); st.sp = Math.min(top * 1.15, st.sp + (gr * top * .9 + top * .06) * dt); if (Math.abs(st.px) > .9) { st.px = Math.sign(st.px) * .9; st.sp *= .985; if (!st.wallT || st.wallT < st.t - .4) { st.wallT = st.t; st.walls = (st.walls || 0) + 1; SFX.thud(.5); buzz(20); } } }   /* Luge: gravity does the speed; the ice walls slow you */
     const roam = !st.jam && !st.joy; st.lead = roam ? RD.lead(st.lead || 0, dt, st.fy) : 0; const pz = st.pos + st.lead * RD.LEADZ * RD.L;   /* room to move up and down the screen */
     const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1));
     const brake = G.mode === 'motion' && MO.ty > .35; st.steer = lerp(st.steer, steer, Math.min(1, dt * 8));
@@ -224,7 +229,7 @@ const race = (() => {
       if (!st.park && brake && st.sp < top * .06) { st.park = true; if (STAGE.active()) clearOpen(); } if (st.clr) st.clr.t += dt; }
     if (st.cruise) { if (G.mode === 'motion') st.cs = cl(st.cs + (MO.ty < -.25 ? dt * .35 : MO.ty > .25 ? -dt * .5 : 0), 0, 1); else st.cs = .65; }   /* Cruise and Joyride: tip forward to speed up, back to slow down; the car holds the speed you set */
     const off = Math.abs(st.px) > 1.05, target = st.cruise ? top * st.cs * (off ? (st.joy ? .7 : .4) : 1) : st.jam && (st.park || brake) ? 0 : brake ? top * .35 : off ? top * .35 : top;
-    st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
+    if (!st.luge) st.sp += (target - st.sp) * Math.min(1, dt * (st.sp < target ? .45 : 1.6)); if (st.jam && st.park && st.sp < 30) st.sp = 0;
     const sr = st.sp / top; st.px += st.steer * dt * 2.1 * Math.max(st.jam ? 0 : .25, sr) - s.c * sr * dt * .95; st.px = cl(st.px, st.jam ? -2.5 : st.joy ? -.92 : -1.6, st.jam ? 2.5 : st.joy ? .92 : 1.6); if (st.joy && st.sp > 200) joyPlay(); if (st.joy) { thumbMiss(); st.pops.forEach(q => { q.t += dt; }); st.pops = st.pops.filter(q => q.t < .7); } if (st.timed && !st.over) { st.jleft -= dt; if (st.jleft <= 0) { st.jleft = 0; return joyEnd(); } }   /* Jam: room to drive over both rows beside the road */ if (st.jam && STAGE.active()) { if (st.sp > 300) carPlays(); else if (MUS.riffOn('redge')) MUS.riff('redge', store.get('mus_groove', 'funk'), {}); }   /* stopped: the edge loop rests */
     if (st.jam) { const n = MUS.running() - (MUS.riffOn('redge') ? 1 : 0), d = n - (st.run || 0); if (d > 0) st.on += d; else if (d < 0) st.off -= d; st.run = n; }   /* everything switched on or off, wherever */
     if (st.jam || st.cruise) { st.dist += dt * st.sp / D().top * 50; if (st.sp > 60) st.drive += dt; }   /* metres: top speed is about 180 km/h */
@@ -237,10 +242,10 @@ const race = (() => {
       if (st.hw) { if (d < -RD.L * .6 && !c.seen) { c.seen = true; st.passed++; SFX.tick(.5); } if (d > RD.L * 30) c.seen = false; } }
     if (st.hw && !st.jam && !st.cruise) { st.left -= dt; if (st.left <= 0) { st.left = 0; return finish(); } }
     if (off && Math.random() < dt * 8) buzz(6); };
-  function finish() { st.over = true; const hw = G.gm === 1, p = place(); if (!hw && p === 1) SFX.cheer();
+  function finish() { st.over = true; if (st.luge) { SFX.cheer(.8); const tt = st.t; return setTimeout(() => G.end({ head: tt.toFixed(2) + ' s', sub: st.walls ? st.walls + ' wall knock' + (st.walls === 1 ? '' : 's') + '.' : 'A clean run!', score: Math.round(tt * 100) }), 700); } const hw = G.gm === 1, p = place(); if (!hw && p === 1) SFX.cheer();
     setTimeout(() => G.end(hw ? { head: st.passed + ' cars passed', sub: st.crash ? st.crash + ' bump' + (st.crash === 1 ? '' : 's') + ' along the way.' : 'Not a scratch.', score: st.passed }
       : { head: ['', 'You won!', '2nd place', '3rd place', '4th place', '5th place', '6th place'][p], sub: 'Race time ' + st.t.toFixed(1) + ' s.', score: p }), 700); }
-  g.draw = c => { if (!st) return; const W = G.W, H = G.H; TH3.hz = TH4.hz = STAGE.active() && STAGE.folded() ? .115 : .45; if (st.joy) RD.camH = 1600 * (1 - TH4.hz) / .55; else if (st.jam) RD.camH = 2500 * (1 - TH3.hz) / .55;   /* the camera rises with it, so the road keeps its size */   /* the dashboard folded away: the horizon rises and the road and keys fill the screen */ RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
+  g.draw = c => { if (!st) return; const W = G.W, H = G.H; TH3.hz = TH4.hz = STAGE.active() && STAGE.folded() ? .115 : .45; if (st.joy) RD.camH = 1600 * (1 - TH4.hz) / .55; else if (st.jam) RD.camH = 2500 * (1 - TH3.hz) / .55;   /* the camera rises with it, so the road keeps its size */   /* the dashboard folded away: the horizon rises and the road and keys fill the screen */ RD.render(c, W, H, st.pos, st.joy ? 0 : st.px, st.joy ? TH4 : st.jam ? TH3 : st.luge ? TH5 : st.hw ? TH2 : TH);   /* Joyride: the camera holds still; the car moves across the road */
     if (st.joy) { st.tiles = joyTiles(); joyDraw(c); if (STAGE.active()) { st.keys = hugRoad(sideBoard()); drawKeys(c); } st.tgts = thumbTargets(); thumbDraw(c); }   /* the keys beside the road hug it, bending with every curve */
     if (st.jam && STAGE.active()) { st.keys = roadKeys(); drawKeys(c);
       }
@@ -249,8 +254,8 @@ const race = (() => {
     const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * CARW * W / 2 : Math.min(W * .34, 150);   /* Jam: your car and the others the same size, a lane wide, so you squeeze between them */
     const carX = st.joy ? W / 2 + roadMid(H * .92) + st.px * ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 : W / 2;
     const sp0 = st.lead > .02 ? RD.spot(st.pos, st.pos + RD.L * 4.5 + st.lead * RD.LEADZ * RD.L, st.px, 340, W, H) : null;
-    if (sp0) { const k = Math.min(1, st.lead * 6); (st.kart ? kartSprite : carSprite)(c, lerp(carX, sp0.x, k), lerp(H * .92, sp0.y, k) + bounce, lerp(cw, sp0.w * lerp(2.4, 1.9, st.lead), k), '#ff3b3b', st.steer * 3); } else
-    (st.roll ? ballSprite : st.kart ? kartSprite : carSprite)(c, carX, H * .92 + bounce, st.joy ? ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * 520 * W / 2 : cw, '#ff3b3b', st.steer * 3);
+    if (sp0) { const k = Math.min(1, st.lead * 6); (st.roll ? ballSprite : st.luge ? sledSprite : st.kart ? kartSprite : carSprite)(c, lerp(carX, sp0.x, k), lerp(H * .92, sp0.y, k) + bounce, lerp(cw, sp0.w * lerp(2.4, 1.9, st.lead), k), '#ff3b3b', st.steer * 3); } else
+    (st.roll ? ballSprite : st.luge ? sledSprite : st.kart ? kartSprite : carSprite)(c, carX, H * .92 + bounce, st.joy ? ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * 520 * W / 2 : cw, '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
     if (st.joy) { const tb = TGB(), on = tgOn(); c.save(); c.fillStyle = on ? 'rgba(62,243,255,.25)' : 'rgba(12,10,24,.7)'; rr(c, tb.x, tb.y, tb.w, tb.h, tb.h / 2); c.fill(); c.strokeStyle = on ? '#3ef3ff' : 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; c.stroke();   /* the thumb-targets switch: a target, crossed out when off */
       const cx = tb.x + tb.w / 2, cy = tb.y + tb.h / 2; c.strokeStyle = on ? '#3ef3ff' : 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 9, 0, TAU); c.stroke(); c.beginPath(); c.arc(cx, cy, 3.5, 0, TAU); c.fillStyle = c.strokeStyle; c.fill(); if (!on) { c.beginPath(); c.moveTo(cx - 12, cy + 12); c.lineTo(cx + 12, cy - 12); c.stroke(); } c.restore(); }
@@ -266,7 +271,7 @@ const race = (() => {
         if (G.mode === 'motion') txt(c, 'Tilt forward to drive', W / 2, H * .62 + 26, { s: 18, w: 800, c: `rgba(255,255,255,${.7 + .3 * Math.sin(G.t * 3)})`, sh: 1 });
         else { c.save(); c.fillStyle = '#22c55e'; c.shadowColor = '#22c55e'; c.shadowBlur = 16; rr(c, b.x, b.y, b.w, b.h, b.h / 2); c.fill(); c.restore(); txt(c, 'Drive', W / 2, b.y + b.h / 2 + 1, { s: 19, w: 800, c: '#06210f' }); } }
       return banner(c, st.ban); }   /* Jam: nothing to count, just drive */
-    if (G.gm === 0 || st.kart) scoreHud(c, ['PLACE', place() + ' / 6', '#ff8a8a'], ['LAP', Math.min(st.lap, 3) + ' / 3']); else scoreHud(c, ['PASSED', st.passed, '#ffd23a'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']);
+    if (st.luge) scoreHud(c, ['TIME', st.t.toFixed(1), '#1f5fa8'], ['SPEED', Math.round(st.sp / 50) + ' km/h', '#1f3a5f']); else if (G.gm === 0 || st.kart) scoreHud(c, ['PLACE', place() + ' / 6', '#ff8a8a'], ['LAP', Math.min(st.lap, 3) + ' / 3']); else scoreHud(c, ['PASSED', st.passed, '#ffd23a'], ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff']);
     txt(c, kmh + ' km/h', W / 2, 118, { s: 15, w: 800, c: 'rgba(255,255,255,.85)', sh: 1 }); banner(c, st.ban); };
   g.test = { get st() { return st; } };
   return g;
