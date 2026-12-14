@@ -1,4 +1,4 @@
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes];   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes, pinball];   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
   gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
   gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
@@ -25,6 +25,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
   ggoal: '<path d="M2.5 18.5V6.5h19v12"/><path d="M2.5 6.5l3 3h13l3-3M5.5 9.5v9M18.5 9.5v9M9 9.5v9M12 9.5v9M15 9.5v9M5.5 13h13M5.5 16h13"/>',
   gfield: '<circle cx="6" cy="6" r="2.6"/><circle cx="12" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="12" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/>',
   gbubble: '<circle cx="7" cy="7" r="3.2"/><circle cx="16" cy="7" r="3.2"/><circle cx="11.5" cy="15" r="3.2"/><circle cx="20" cy="15" r="2"/><circle cx="4" cy="15" r="2"/><path d="M6 6 l1 -1"/>',
+  gpin: '<path d="M4 20l5-3M20 20l-5-3"/><circle cx="12" cy="9" r="2.6"/><circle cx="7" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="15" r="1.4"/>',
   gshoe: '<path d="M7 20V11a5 5 0 0 1 10 0v9"/><path d="M5 20h4M15 20h4"/><path d="M12 4v3"/>',
   griver: '<path d="M3 8c3-2 5 2 9 0s6-2 9 0"/><path d="M3 18c3-2 5 2 9 0s6-2 9 0"/><ellipse cx="12" cy="12.5" rx="3.2" ry="2.6"/><circle cx="10.6" cy="10" r="1"/><circle cx="13.4" cy="10" r="1"/>',
   gmeteor: '<path d="M5 8 L9 4 L15 5 L18 10 L15 15 L9 16 L5 13 Z"/><path d="M18 20 l2 -4 l-4 1 z"/><circle cx="4" cy="20" r="1"/><circle cx="21" cy="4" r="1"/>',
