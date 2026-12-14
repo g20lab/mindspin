@@ -718,3 +718,4 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #msp .mspr{display:flex;gap:6px}#msp .mspr button{flex:1;white-space:nowrap}#msp .msps{overflow-x:auto;scrollbar-width:none}#msp .msps button{flex:none}
 #msp .msprec{flex:2!important;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800}#msp .msprec i{width:11px;height:11px;border-radius:50%;background:#ff5a5a;flex:none}
 #msp .msprec[data-st=rec],#msp .msprec[data-st=dub]{background:#ff5a5a;border-color:#ff5a5a}#msp .msprec[data-st=armed]{border-color:#ffd166}#msp .msprec[data-st=play]{border-color:#5fd08a}
+.packs .pk.fMspin{display:flex;align-items:center;gap:6px;color:#1a1406;background:linear-gradient(180deg,#f2d39a,#e8c07d);border-color:#e8c07d;font-weight:800}.packs .pk.fMspin svg{width:18px;height:18px;flex:none}

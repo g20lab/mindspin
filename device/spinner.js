@@ -155,12 +155,12 @@ function ui() { if (!Z.el) return; const q = s => Z.el.querySelector(s), L = Z.L
   q('.msprec span').textContent = R; q('.msprec').dataset.st = L.st; q('[data-a=undo]').disabled = L.layer < 2; q('[data-a=stop]').disabled = L.st === 'empty'; }
 function open() { dom(); Z.el.classList.add('on'); Z.on = true; audioInit(); build(); lay(); setDrawer(true); Z.pin = false; Object.values(SETS[Z.set]).forEach(n => typeof n === 'string' && SAMPLES.load(n)); ui();
   Z.last = 0; cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame); }
-function close() { Z.on = false; cancelAnimationFrame(Z.raf); clearInterval(Z.L.timer); Z.L.timer = 0; Object.assign(Z.L, { st: 'empty', ev: [], len: 0, layer: 0 }); if (Z.el) Z.el.classList.remove('on'); try { fillRings(0, RG.map(r => Math.round(r.pos))); } catch (e) {} }
+function close() { Z.on = false; cancelAnimationFrame(Z.raf); clearInterval(Z.L.timer); Z.L.timer = 0; Object.assign(Z.L, { st: 'empty', ev: [], len: 0, layer: 0 }); if (Z.el) Z.el.classList.remove('on'); }   /* back to FidgetSpin, just as it was */
 
-/* ---------- on the Sound shelf, after the Studio ---------- */
+/* ---------- it opens from FidgetSpin (the Master chip at the top of FidgetSpin); founder, 14 Dec 2026 ---------- */
 Object.assign(P, { gmspin: '<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.5" r="3"/><circle cx="6.4" cy="15.3" r="3"/><circle cx="17.6" cy="15.3" r="3"/><path d="M12 8.5v1.3M8.9 13.8l1.2-.7M15.1 13.8l-1.2-.7"/>' });
 const NODE = { id: 'snd-mspin', kind: 'mspin', n: 'Master Spinner', ic: 'i:gmspin', hue: '#e8c07d', line: 'A spinner of spinners: every wheel spins on its own and plays its own instrument, all in harmony. Flick, stop, layer a loop.' };
-{ const sh = NODES['sh-sound']; if (sh) { NODE.parent = sh.id; NODES[NODE.id] = NODE; const i = sh.c.findIndex(x => x.id === 'snd-studio'); sh.c.splice(i < 0 ? 1 : i + 1, 0, NODE); } }
+NODE.parent = 'fidget'; NODES[NODE.id] = NODE;   /* not on any shelf: FidgetSpin is its home */
 const oh = BAND.has, oa = BAND.act, oc = BAND.card;
 BAND.has = t => oh(t) || !!(t && t.kind === 'mspin'); BAND.act = t => t && t.kind === 'mspin' ? (open(), true) : oa(t);
 BAND.card = t => t && t.kind === 'mspin' ? `<div class="stub" style="--h:${NODE.hue}"><div class="glyph">${svgI('gmspin')}</div></div><div class="card"><div class="k">Sound · spinner</div><h2>${esc(NODE.n)}</h2><div class="s">${esc(NODE.line)}</div>${hintL('Press Select to spin.')}<div class="src">Tri, Orbit, Hex and Twin · orchestra, string quartet, woodwinds, piano and harp</div></div>` : oc(t);

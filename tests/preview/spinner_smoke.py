@@ -13,8 +13,11 @@ DRAG = """([id, pid, turns]) => { const S = __mspin, p = S.Z.byId[id], w = S.wor
   return { start: () => ev('pointerdown', 0), at: a => ev('pointermove', a), end: a => ev('pointerup', a) }; }"""
 with sync_playwright() as pw:
     b, pg, errs = page(pw); J = pg.evaluate
-    J("__as.jumpTo('snd-mspin',true)"); pg.wait_for_timeout(500); J("__as.doSelect()"); pg.wait_for_timeout(900)
-    check(J("__mspin.Z.on"), 'Master Spinner opens from the Sound shelf')
+    check(not J("NODES_SND = __as.NODES['sh-sound'].c.map(x=>x.id)").count('snd-mspin') if False else 'snd-mspin' not in J("__as.NODES['sh-sound'].c.map(x=>x.id)"), 'not on the Sound shelf any more')
+    J("__as.S.mem.home=0; __as.goHome(); __as.jumpTo('fidget',true)"); pg.wait_for_timeout(500); J("__as.doSelect()"); pg.wait_for_timeout(900)
+    pg.screenshot(path='/tmp/fid_chip.png')
+    J("document.querySelector('.pane.on .fMspin').click()"); pg.wait_for_timeout(700)
+    check(J("__mspin.Z.on"), 'Master Spinner opens from the Master chip in FidgetSpin')
     for lay in ['tri', 'orbit', 'hex', 'twin']:
         J(f"document.querySelector('#msp [data-lay={lay}]').click()"); pg.wait_for_timeout(200)
         ids = J("__mspin.Z.parts.filter(p=>p.parent==='m').map(p=>p.id)"); a, c = ids[0], ids[-2] if len(ids) > 2 else ids[-1]
@@ -46,6 +49,7 @@ with sync_playwright() as pw:
     pg.screenshot(path='/tmp/msp_tri.png')
     for lay in ['orbit', 'hex', 'twin']:
         J(f"document.querySelector('#msp [data-lay={lay}]').click(); __mspin.Z.parts.forEach((p,i)=>p.v=(i%2?-1:1)*(2+i))"); pg.wait_for_timeout(500); pg.screenshot(path=f'/tmp/msp_{lay}.png')
-    J("document.querySelector('#msp [data-a=close]').click()"); pg.wait_for_timeout(200)
+    J("document.querySelector('#msp [data-a=close]').click()"); pg.wait_for_timeout(300)
+    check(J("__as.S.frame") == 'fidget' and J("!!document.querySelector('.pane.on .fMspin')"), 'closing it goes back to FidgetSpin')
     errs and fails.append('page errors: ' + '; '.join(errs[:2])); b.close()
 print('PASS' if not fails else 'FAIL: ' + ' | '.join(fails)); sys.exit(1 if fails else 0)

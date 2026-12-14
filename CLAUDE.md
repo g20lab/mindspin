@@ -55,7 +55,7 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/orchestra.js` | FidgetSpin's orchestral sound packs (appended to `PACKS`, never inserted, so saved indices hold) |
 | `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
 | `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
-| `device/spinner.js` | Master Spinner (`SPIN`, Sound shelf): modular multi-part spinner engine and its layouts |
+| `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
 
