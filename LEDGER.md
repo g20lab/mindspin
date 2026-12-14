@@ -1,0 +1,26 @@
+# MindSpin development ledger (Monday queue, authorized 14 Dec 2026 12:34)
+
+Full requests: QUEUE.md (authoritative). Branch: `monday-queue` (from `home-pictures`, trial 112 = baseline).
+Statuses: Pending · In progress · Implemented · Tested (smoke) · Needs phone test · Blocked · Deferred.
+Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
+
+## Decisions taken on my own (reversible; founder can overrule)
+- Percussion: the standing rule (no drum clicks in loops/effects/held buttons) still holds. Drum sounds only where the founder asked for them explicitly in a game (Reflex Grid pads).
+- Kids Mode: not deleted. Hidden/archived later like the Learning wheels, never removed (rule 7).
+- Pricing (one-time vs $9.99/yr) and session length: not decided by me; only configurable settings built.
+- Paid services, accounts, servers, payments, repo privacy: blocked on founder (money/credentials).
+
+## Batches
+| # | Batch | Queue refs | Status |
+|---|---|---|---|
+| 0 | Baseline branch, queue + ledger committed | 10, 11 | Implemented |
+| 1 | Rocket Landing: 3 modes (Barge with painted target bands + soft-touch bonus; Tower Catch; Parachute over 5 drop zones), new booster/smoke/splash art, one shared descent engine | Add.3 | Tested (smoke + scripted catch/jump); needs phone test |
+| 2 | Racing: car moves up/down screen with tilt (shared option) | 3.1 | Pending |
+| 3 | Star Blaster: side keys fire weapons, shoot loop buttons, musical prizes | Add.2 | Pending |
+| 5 | Session timer system (configurable, off by default) | Add.1 | Pending |
+| 6 | Local library (IndexedDB) for recordings/projects | Add.15 | Pending |
+| 7+ | New games: Melody Roll, Reflex Grid, River Hop, Pinball, Horseshoes, Chutes & Grooves, CoasterSpin, Luge, karts, Baja, golf range, spinner system, Studio | many | Pending |
+| — | Accounts, referrals, payments, marketplace, SDK, AI stems, COPPA | Add.13,14 | Blocked (needs founder: money/credentials/legal) |
+
+## Log
+- B1 rocket.js rewritten around one descent engine; Barge steering/fall unchanged. Music on landings deferred (MUS API needs a look).
