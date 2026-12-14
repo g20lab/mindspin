@@ -43,6 +43,15 @@ function carSprite(c, x, y, w, col, lean) {   // a car from behind
   c.fillStyle = col; rr(c, -w * .5, -h * .85, w, h * .62, w * .08); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, -w * .5, -h * .45, w, h * .22, w * .05); c.fill();
   c.fillStyle = col; rr(c, -w * .34, -h * 1.12, w * .68, h * .36, w * .1); c.fill(); c.fillStyle = '#9fd0ff'; rr(c, -w * .28, -h * 1.06, w * .56, h * .24, w * .06); c.fill();
   c.fillStyle = '#ff3b3b'; c.fillRect(-w * .46, -h * .72, w * .16, h * .1); c.fillRect(w * .3, -h * .72, w * .16, h * .1); c.restore(); }
+function kartSprite(c, x, y, w, col, lean) {   // a go-kart from behind: low, fat tyres, a driver in a helmet
+  const h = w * .5; c.save(); c.translate(x, y); c.rotate((lean || 0) * .05);
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, 0, w * .6, h * .12, 0, 0, TAU); c.fill();
+  c.fillStyle = '#161616'; rr(c, -w * .56, -h * .42, w * .26, h * .42, w * .05); c.fill(); rr(c, w * .3, -h * .42, w * .26, h * .42, w * .05); c.fill();
+  c.fillStyle = '#333'; c.fillRect(-w * .3, -h * .28, w * .6, h * .1);
+  c.fillStyle = col; rr(c, -w * .34, -h * .5, w * .68, h * .3, w * .06); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-w * .34, -h * .5, w * .68, h * .06);
+  c.fillStyle = '#222'; rr(c, -w * .2, -h * .2, w * .4, h * .12, w * .03); c.fill();   /* the bumper */
+  c.fillStyle = '#2b3a55'; rr(c, -w * .15, -h * .95, w * .3, h * .5, w * .08); c.fill();
+  c.fillStyle = col; c.beginPath(); c.arc(0, -h * 1.05, w * .15, 0, TAU); c.fill(); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(-w * .12, -h * 1.08, w * .24, h * .08); c.restore(); }
 function riderSprite(c, x, y, w, col, pedal, lean) {   // a cyclist from behind
   c.save(); c.translate(x, y); c.rotate((lean || 0) * .12); const k = w / 40;
   c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(0, 0, 14 * k, 3 * k, 0, 0, TAU); c.fill();
