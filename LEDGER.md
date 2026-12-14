@@ -42,3 +42,12 @@ Branch `monday-queue` holds all work; `main` has only the trial copy. Build: `py
 Trial publish: see CLAUDE.md on main + summary (copy build to docs/preview/next with `<base href="../">`, archive_trials.py, push main).
 New hooks: `G.cur.onKey(k, slid)` (stage.js play), `STAGE.held()`, `RD.lead()/RD.LEADZ` (road.js), grid.js `REFLEX()` mode 2.
 Next action: pick the next Pending batch below.
+- Trial 114 published and live (batches 9-13). Full smoke 31/31, Kids 31/31, band PASS.
+
+## Checkpoint 2 (end of session 1, 14 Dec)
+Done: batches 0-13 above (branch `monday-queue`, pushed). Not merged to main (bigger changes: founder looks first).
+Remaining, in suggested order: (1) home wheel once Back's place is decided; (2) local library + project format (IndexedDB) and Studio phase 1;
+(3) Master spinner system; (4) Chutes & Grooves; (5) CoasterSpin; (6) Golf driving range; (7) Baja + vehicle select + two-wheel family;
+(8) Tag/Keep-Away; (9) Rocket landing music; (10) kids -> all-ages once questions answered. Blocked: accounts, payments, referrals, marketplace, SDK.
+Known gaps: race draw order when pushed ahead; Reflex HUD overlaps top row; new games lack the six worlds and Kids versions.
+Exact next action: read QUEUE.md Add.15 + engine.js loop pedal storage (`L.ev`), design the IndexedDB library.
