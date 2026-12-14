@@ -44,6 +44,7 @@ Trial publish: see CLAUDE.md on main + summary (copy build to docs/preview/next 
 New hooks: `G.cur.onKey(k, slid)` (stage.js play), `STAGE.held()`, `RD.lead()/RD.LEADZ` (road.js), grid.js `REFLEX()` mode 2.
 Next action: pick the next Pending batch below.
 - Trial 114 published and live (batches 9-13). Full smoke 31/31, Kids 31/31, band PASS.
+- Trial 115 published and live (batch 14, My Library). Full smoke 31/31, Kids 31/31, band PASS, library PASS.
 
 ## Checkpoint 2 (end of session 1, 14 Dec)
 Done: batches 0-13 above (branch `monday-queue`, pushed). Not merged to main (bigger changes: founder looks first).
