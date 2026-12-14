@@ -315,6 +315,7 @@ const STAGE = (() => {
   const slides = k => !isLoop(k) && !['rise', 'solo', 'tp', 'part', 'fx', 'prog', 'skin', 'harm'].includes(k.kind);
   const center = k => [(k.pts[0][0] + k.pts[2][0]) / 2, (k.pts[0][1] + k.pts[2][1]) / 2];
   function play(k, slid) { const cs = snd(), D = def(), j = k.j; MUS.M.flash[k.id] = 1; JAM.press(k.id); let spec = null;
+    if (G.cur && G.cur.onKey) G.cur.onKey(k, slid);   /* the game hears every key played (Star Blaster turns them into weapons) */
     const SP = [{}, { roll: true }, { bass: true }, { oct: 1 }, { oct: 1, roll: true }, { oct: -1, bass: true }];
     const note = (n, v, base, gain) => { const d = n % 5, o = Math.min(2, base + Math.floor(n / 5)); MUS.hit(4 + d, D, v, o, k.id, gain || 1.2); spec = { kind: 'n', v, pat: arpPat(d), oct: o, gain: .5 }; };
     const chord = (sp, v) => { MUS.chordHere(v, Object.assign({ gain: 1.1, fk: k.id }, sp)); spec = { kind: 'c', v, oct: sp.oct || 0, pat: sp.roll ? 'x..x..x...x.x...' : 'x...x...x...x...', gain: .55 }; };
@@ -435,5 +436,5 @@ const STAGE = (() => {
   /* what is switched on, and switching it off (Car Racing's clear-up) */
   const isOnK = k => !!S && (!!S.latch[k.id] || (k.kind === 'part' && MUS.live() && MUS.layerOn(k.i)) || (k.kind === 'fx' && !!GROOVE[k.fx.f] && fxOn(k.fx)));
   function offK(k) { if (!S || !isOnK(k)) return; if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); return; } play(k, false); }
-  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
+  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
 })();

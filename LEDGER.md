@@ -16,7 +16,7 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 | 0 | Baseline branch, queue + ledger committed | 10, 11 | Implemented |
 | 1 | Rocket Landing: 3 modes (Barge with painted target bands + soft-touch bonus; Tower Catch; Parachute over 5 drop zones), new booster/smoke/splash art, one shared descent engine | Add.3 | Tested (smoke + scripted catch/jump); needs phone test |
 | 2 | Racing: car moves up/down the road with tilt (shared `RD.lead` in road.js; Grand Prix, Highway, Cruise; not Jam/Joyride) | 3.1 | Tested (smoke + screenshot); needs phone test |
-| 3 | Star Blaster: side keys fire weapons, shoot loop buttons, musical prizes | Add.2 | Pending |
+| 3 | Star Blaster Jam: every key fires (left aim, right twin, chord fan, stair = laser, effect = pulse ring); held keys fire on the beat; shoot top loop circles to toggle; falling musical prizes (solo, run, strings swell, triple); hidden Nova (both thumbs) and climbing-notes triple. Hook `G.cur.onKey` + `STAGE.held()` in stage.js for reuse by other shooters | Add.2 | Tested (scripted + screenshot); needs phone test |
 | 5 | Session timer system (configurable, off by default) | Add.1 | Pending |
 | 6 | Local library (IndexedDB) for recordings/projects | Add.15 | Pending |
 | 7+ | New games: Melody Roll, Reflex Grid, River Hop, Pinball, Horseshoes, Chutes & Grooves, CoasterSpin, Luge, karts, Baja, golf range, spinner system, Studio | many | Pending |

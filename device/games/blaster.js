@@ -84,7 +84,7 @@ const blaster = (() => {
   const mkStars = () => [0, 1, 2].map(l => Array.from({ length: [60, 35, 18][l] }, () => ({ x: Math.random() * G.W, y: Math.random() * G.H, tw: Math.random() * 6 })));
   /* ---------- play ---------- */
   g.lay = () => { bg = null; };
-  g.start = () => { st = { y: G.H - 50, fy: null, stg: -1, rocks: [], rockT: 2, flash: 0, bolt: 0, boltT: 4, nextT: 0, boss: null, x: G.W / 2, tx: G.W / 2, fx: null, bullets: [], foes: [], parts: [], pieces: [], pops: [], sc: 0, lives: 3, left: 120, wave: 0, combo: 0, comboT: 0, triple: 0, inv: 0, fireT: 0, step8: -1, over: false, ban: null, stars: mkStars(), loopN: 0, hits: 0 };
+  g.start = () => { st = { y: G.H - 50, fy: null, stg: -1, rocks: [], rockT: 2, flash: 0, bolt: 0, boltT: 4, nextT: 0, boss: null, x: G.W / 2, tx: G.W / 2, fx: null, bullets: [], foes: [], parts: [], pieces: [], pops: [], sc: 0, lives: 3, left: 120, wave: 0, combo: 0, comboT: 0, triple: 0, inv: 0, fireT: 0, step8: -1, over: false, ban: null, stars: mkStars(), loopN: 0, hits: 0, kh: [], beam: 0, pulses: [], prizes: [], prizeT: 9, lcd: {}, found: {}, keyFireT: 0 };
     wave(1); if (G.mode === 'motion') recenter(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (!(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, grv()); MUS.layer(1, grv()); } };   /* a beat to shoot to */
   g.stop = () => { if (st) MUS.quit(); };
   g.down = p => { st.fx = p.x; st.fy = p.y; st.held = true; fire(true); }; g.move = p => { st.fx = p.x; st.fy = p.y; }; g.up = () => { st.fx = null; st.fy = null; st.held = false; };
@@ -115,6 +115,7 @@ const blaster = (() => {
     if (!st.held) st.fireT = .25; else if (B.on && AC) { const s8 = Math.floor((AC.currentTime - B.start) / (60 / B.bpm / 2)); if (s8 !== st.step8) { st.step8 = s8; fire(false); } } else { st.fireT -= dt; if (st.fireT <= 0) { st.fireT = .25; fire(false); } }
     st.bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; if (!b.dead && st.boss && bossHit(b, b.x, b.y)) b.dead = true;
       if (!b.dead) for (const r of st.rocks) if (Math.hypot(b.x - r.x, b.y - r.y) < r.r) { b.dead = true; for (let k = 0; k < 5; k++) st.parts.push({ x: b.x, y: b.y, vx: (Math.random() - .5) * 260, vy: 60 + Math.random() * 160, t: 0, life: .35, col: '#ffe9b0', s: 2, rot: 0 }); break; } });   /* shots bounce off rocks */
+    arsenal(dt);
     /* Asteroid Belt: rocks drift down; shots can't break them, and they hurt if they hit you */
     if (sI === 1 && !st.over) { st.rockT -= dt; if (st.rockT <= 0) { st.rockT = [2.4, 1.6, 1.15][DI()] * (st.boss ? 1.7 : 1) * (.7 + Math.random() * .6); const r = 14 + Math.random() * 18;
       st.rocks.push({ x: 20 + Math.random() * (W - 40), y: -40, vy: 50 + Math.random() * 70, vx: (Math.random() - .5) * 40, r, a: 0, va: (Math.random() - .5) * 2, pts: Array.from({ length: 9 }, () => .75 + Math.random() * .25) }); } }
@@ -180,6 +181,7 @@ const blaster = (() => {
     st.pops.forEach(q => txt(c, q.s, q.x, q.y - q.t * 40, { s: 15, w: 900, c: q.col, sh: 1 }));
     if (st.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + st.flash * .5 + ')'; c.fillRect(0, 0, W, H); }
     txt(c, (st.boss ? 'MOTHERSHIP' : 'WAVE ' + ((st.wave - 1) % STAGE_LEN + 1) + '/' + (STAGE_LEN - 1)) + ' · ' + STAGES[sI].n.toUpperCase(), W / 2, 74, { s: 10, w: 800, c: STAGES[sI].c });
+    arsenalDraw(c);
     scoreHud(c, ['SCORE', st.sc.toLocaleString('en-US'), '#ffe14d'], G.gm === 1 ? ['TIME', Math.ceil(st.left), st.left < 10 ? '#ff6b6b' : '#fff'] : ['LIVES', '♥'.repeat(Math.max(0, st.lives)), '#ff5d73']);
     if (st.combo >= 6) txt(c, '×' + (1 + Math.floor(st.combo / 6)), W / 2, 92, { s: 16, w: 900, c: '#ffe14d', sh: 1 }); banner(c, st.ban); };
   function drawBoss(c, pulse) { const B0 = st.boss, w = B0.Wb; if (B0.dead) return; c.save(); c.translate(B0.x, B0.y); c.save(); c.scale(1, B0.ky);
@@ -191,6 +193,50 @@ const blaster = (() => {
     B0.ch.forEach(q => { if (q.dead) return; const p = { x: q.x, y: q.y, shape: q.shape, kind: 'note' }, r = q.r * (1 + pulse * .05); c.save(); c.shadowColor = q.col; c.shadowBlur = 12; shape(c, p, r);
       const gg = c.createRadialGradient(q.x - r * .3, q.y - r * .3, 1, q.x, q.y, r); gg.addColorStop(0, '#fff'); gg.addColorStop(.35, q.col); gg.addColorStop(1, q.col); c.fillStyle = gg; c.fill(); c.shadowBlur = 0; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.stroke(); c.restore(); });
     c.restore(); if (B0.open) { const bw = Math.min(200, w * .6), x0 = B0.x - bw / 2, y0 = B0.y + 42 * B0.ky + 8; c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, x0, y0, bw, 6, 3); c.fill(); c.fillStyle = '#ff5d73'; rr(c, x0, y0, bw * B0.hp / B0.hp0, 6, 3); c.fill(); } }
+  /* ---------- the keyboard is the weapon system (Jam) ----------
+     Every key you play fires as well as sounds: left notes aim a shot (lower keys lean left, higher lean right), right notes fire twin
+     shots, chords fan out five, a stair key sweeps a laser up the screen, an effect sends out a pulse ring. A held key keeps firing on
+     the beat. The green loop circles at the top can be shot: one hit brings the loop in, another takes it out. Hidden: both sides
+     together, four notes climbing, and the falling musical prizes. */
+  const inP = (x, y, pts) => { let o = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
+  const shoot = (a, dx, sp) => st.bullets.push({ x: st.x + (dx || 0), y: st.y - 12, vx: Math.sin(a) * 700 * (sp || 1), vy: -Math.cos(a) * 900 * (sp || 1), k: 1 });
+  function discover(id, name, col) { if (st.found[id]) return; st.found[id] = true; st.ban = mkBanner(name, col, { z: 30, d: 1.4 }); buzz([10, 20, 10]); }
+  g.onKey = (k, slid) => { if (!st || st.over || k.t !== 'fr' || k.kind === 'loop' || k.kind === 'skin') return; const now = performance.now();
+    if (k.kind === 'note' && k.zone === 'left') shoot(((k.j % 5) - 2) * .09);
+    else if (k.kind === 'note') { shoot(0, -9); shoot(0, 9); }
+    else if (k.kind === 'chord') [-.36, -.18, 0, .18, .36].forEach(a => shoot(a));
+    else if (k.kind === 'rise') st.beam = Math.max(st.beam, .55);
+    else if (k.kind === 'fx') st.pulses.push({ x: st.x, y: st.y, r: 10, hitIds: new Set() });
+    if (slid) return; st.kh.push({ t: now, z: k.zone, j: k.j, kind: k.kind }); st.kh = st.kh.filter(e => now - e.t < 1400);
+    const recent = st.kh.filter(e => now - e.t < 150);
+    if (recent.some(e => e.z === 'left') && recent.some(e => e.z === 'right')) { for (let i = 0; i < 16; i++) shoot(i / 16 * TAU, 0, .8); st.kh = []; discover('nova', 'Nova!', '#ffe14d'); MUS.rise(0, 1, voice(), [0, 4, 7, 12], grv(), 'blnova'); return; }   /* both thumbs at once: a ring of shots */
+    const notes = st.kh.filter(e => e.kind === 'note' && e.z === k.zone).slice(-4);
+    if (notes.length === 4 && notes.every((e, i) => !i || e.j > notes[i - 1].j)) { st.triple = Math.max(st.triple, 8); st.kh = []; discover('climb', 'Triple shot!', '#7dffb0'); } };   /* four notes climbing: triple shot */
+  function prizeWin(q) { const V = voice(), D2 = grv(); st.sc += 50; boom(q.x, q.y, q.col, 22); buzz([10, 30]);
+    if (q.k === 0) { MUS.solo('lyric', 0, D2, V); st.pops.push({ x: q.x, y: q.y, t: 0, s: 'Solo!', col: q.col }); }
+    else if (q.k === 1) { MUS.rise(0, 1, V, [0, 2, 4, 5, 7, 9, 11, 12, 14], D2, 'blpz'); st.pops.push({ x: q.x, y: q.y, t: 0, s: 'Run!', col: q.col }); }
+    else if (q.k === 2) { MUS.chordHere(KIT.strings ? 'strings' : V, { gain: 1.1, fk: 'blpz', roll: true, oct: -1 }); st.pops.push({ x: q.x, y: q.y, t: 0, s: 'Swell!', col: q.col }); }
+    else { st.triple = Math.max(st.triple, 8); MUS.rise(0, 0, V, [0, 4, 7, 12], D2, 'blpz'); st.pops.push({ x: q.x, y: q.y, t: 0, s: 'Triple shot!', col: q.col }); } }
+  function arsenal(dt) { const W = G.W, H = G.H, jam = STAGE.active();
+    /* a held key (or one held long enough to stay on) keeps firing on the beat */
+    if (jam) { const held = STAGE.held().filter(id => id.startsWith('fr') && !id.startsWith('frt') && !id.startsWith('frk')); if (held.length && !st.held) { st.keyFireT -= dt; if (st.keyFireT <= 0) { st.keyFireT = B.on ? 60 / B.bpm / 2 : .25; shoot(0); } } }
+    /* the laser */
+    if (st.beam > 0) { st.beam -= dt; st.pieces.forEach(p => { if (!p.dead && (p.state !== 'enter' || p.t > 0) && Math.abs(p.x - st.x) < p.r + 7 && p.y < st.y) hit(p); }); if (st.boss && !st.boss.dead && Math.abs(st.boss.x - st.x) < 30) bossHit(null, st.x, st.boss.y + 2); st.foes.forEach(f => { if (Math.abs(f.x - st.x) < 10 && f.y < st.y) f.dead = true; }); }
+    /* pulse rings */
+    st.pulses.forEach(q => { q.r += dt * 420; st.pieces.forEach(p => { if (p.dead || q.hitIds.has(p)) return; const d = Math.hypot(p.x - q.x, p.y - q.y); if (Math.abs(d - q.r) < p.r + 10) { q.hitIds.add(p); hit(p); } }); st.foes.forEach(f => { if (Math.abs(Math.hypot(f.x - q.x, f.y - q.y) - q.r) < 12) f.dead = true; }); }); st.pulses = st.pulses.filter(q => q.r < 240);
+    /* shots can switch the loop circles at the top */
+    if (jam) { const now = performance.now(), L = STAGE.keys().filter(k => k.t === 'fr' && k.kind === 'loop' && k.zone === 'top');
+      st.bullets.forEach(b => { if (b.dead || b.y > H * .3) return; for (const k of L) if (inP(b.x, b.y, k.pts) && !(st.lcd[k.id] > now)) { b.dead = true; st.lcd[k.id] = now + 600; STAGE.play(k); boom(b.x, b.y, '#7dffb0', 10); buzz(12); if (!st.found.loop) discover('loop', 'Loop shot!', '#7dffb0'); break; } }); }
+    /* musical prizes float down: shoot one for a solo, a run, a swell of strings or a triple shot */
+    st.prizeT -= dt; if (st.prizeT <= 0 && !st.over) { st.prizeT = [10, 13, 16][DI()] + Math.random() * 6; const k = (Math.random() * 4) | 0; st.prizes.push({ x: W * (.15 + Math.random() * .7), y: H * .18, vy: 55 + Math.random() * 25, k, col: ['#ffe14d', '#3ef3ff', '#ff8ad8', '#7dffb0'][k], t: 0 }); }
+    st.prizes.forEach(q => { q.t += dt; q.y += q.vy * dt; q.x += Math.sin(q.t * 2) * 30 * dt; for (const b of st.bullets) if (!b.dead && Math.hypot(b.x - q.x, b.y - q.y) < 22) { b.dead = true; q.dead = true; prizeWin(q); break; }
+      if (!q.dead && Math.hypot(q.x - st.x, q.y - st.y) < 26) { q.dead = true; prizeWin(q); } }); st.prizes = st.prizes.filter(q => !q.dead && q.y < H + 30); }
+  function arsenalDraw(c) { const H = G.H;
+    if (st.beam > 0) { const a = Math.min(1, st.beam * 4); c.save(); c.globalCompositeOperation = 'lighter'; const gl = c.createLinearGradient(st.x - 10, 0, st.x + 10, 0); gl.addColorStop(0, 'rgba(62,243,255,0)'); gl.addColorStop(.5, 'rgba(220,255,255,' + a + ')'); gl.addColorStop(1, 'rgba(62,243,255,0)');
+      c.fillStyle = gl; c.fillRect(st.x - 10, 0, 20, st.y - 14); c.fillStyle = 'rgba(255,255,255,' + a + ')'; c.fillRect(st.x - 1.5, 0, 3, st.y - 14); c.restore(); }
+    st.pulses.forEach(q => { c.save(); c.globalAlpha = 1 - q.r / 240; c.strokeStyle = '#d58bff'; c.lineWidth = 4; c.shadowColor = '#d58bff'; c.shadowBlur = 14; c.beginPath(); c.arc(q.x, q.y, q.r, 0, TAU); c.stroke(); c.restore(); });
+    st.prizes.forEach(q => { const p = 1 + Math.sin(q.t * 5) * .12; c.save(); c.translate(q.x, q.y); c.scale(p, p); c.shadowColor = q.col; c.shadowBlur = 18; c.fillStyle = 'rgba(10,8,30,.6)'; c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill(); c.strokeStyle = q.col; c.lineWidth = 2.5; c.stroke();
+      c.fillStyle = q.col; c.beginPath(); c.ellipse(-3, 6, 5, 4, -.4, 0, TAU); c.fill(); c.fillRect(1, -9, 2.5, 15); c.beginPath(); c.moveTo(3.5, -9); c.quadraticCurveTo(10, -6, 8, 0); c.quadraticCurveTo(8, -4, 3.5, -5); c.fill(); c.restore(); }); }
   g.test = { get st() { return st; }, jump: n => { st.pieces = []; st.rocks = []; st.foes = []; wave(n); }, bossHit: (x, y) => bossHit(null, x, y) };
   return g;
 })();
