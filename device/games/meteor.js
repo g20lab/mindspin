@@ -31,6 +31,12 @@ const meteor = (() => {
     wave(1); if (G.mode === 'motion') recenter(); if (!MUS.M.on) MUS.setOn(true); MUS.ui(); if (!(MUS.live() && MUS.layerOn(0))) { MUS.layer(0, grv()); MUS.layer(1, grv()); } };
   g.stop = () => { if (st) MUS.quit(); };
   function aim(p) { st.aimA = Math.atan2(p.y - st.y, p.x - st.x); }
+  /* the Jam keyboard fires too (the same idea as Star Blaster): left notes shoot where you aim, right notes shoot the opposite
+     way, chords fan out five, stair keys spin a ring of eight, effects a ring of sixteen */
+  const shot = (a, sp) => st.shots.push({ x: st.x + Math.cos(a) * 16, y: st.y + Math.sin(a) * 16, vx: Math.cos(a) * 620 * (sp || 1) + st.vx * .5, vy: Math.sin(a) * 620 * (sp || 1) + st.vy * .5, t: 0 });
+  g.onKey = (k, slid) => { if (!st || st.over || k.t !== 'fr' || k.kind === 'loop' || k.kind === 'skin') return; const a = st.aimA != null ? st.aimA : -Math.PI / 2;
+    if (k.kind === 'note') shot(k.zone === 'left' ? a : a + Math.PI); else if (k.kind === 'chord') [-.4, -.2, 0, .2, .4].forEach(o => shot(a + o));
+    else if (k.kind === 'rise') { if (!slid) for (let i = 0; i < 8; i++) shot(i / 8 * TAU); } else if (k.kind === 'fx') { if (!slid) for (let i = 0; i < 16; i++) shot(i / 16 * TAU, .8); } };
   function fire() { if (!st || st.over) return; const a = st.aimA, sp = st.triple > 0 ? [-.2, 0, .2] : [0]; st.ang = a;
     sp.forEach(o => st.shots.push({ x: st.x + Math.cos(a) * 16, y: st.y + Math.sin(a) * 16, vx: Math.cos(a + o) * 620 + st.vx * .5, vy: Math.sin(a + o) * 620 + st.vy * .5, t: 0 }));
     gsnd(() => tone('triangle', 1400, 700, .06, .08)); }
