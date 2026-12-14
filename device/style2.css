@@ -705,3 +705,16 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #sts .stbig{background:#ffd166!important;color:#1a1406!important;border:0!important;font-weight:800}
 #sts .stgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sts .stclose{width:100%;margin-top:12px}
 #sts .stpads button:nth-child(-n+7){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08))}
+/* Master Spinner */
+#msp{position:fixed;inset:0;z-index:62;display:none;background:#0b0b0d;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#msp.on{display:block}#msp canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#msp button{font:inherit;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);border-radius:11px;min-height:38px;padding:0 10px;font-size:14px}
+#msp button.on{background:#e8c07d;color:#1a1406;border-color:#e8c07d;font-weight:700}#msp button:disabled{opacity:.35}
+#msp .mspx{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:38px;padding:0;border-radius:50%;opacity:.7}
+#msp .msph{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:5px;align-items:center;justify-content:center;width:64px;min-height:26px;border-radius:13px;opacity:.55;z-index:2}
+#msp .msph i{width:5px;height:5px;border-radius:50%;background:#fff}
+#msp .mspd{position:absolute;left:10px;right:10px;bottom:calc(40px + env(safe-area-inset-bottom));display:grid;gap:7px;padding:10px;border-radius:18px;background:rgba(20,21,24,.86);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .5s,transform .5s}
+#msp.hid .mspd{opacity:0;transform:translateY(16px);pointer-events:none}#msp.hid .mspx{opacity:.25}
+#msp .mspr{display:flex;gap:6px}#msp .mspr button{flex:1;white-space:nowrap}#msp .msps{overflow-x:auto;scrollbar-width:none}#msp .msps button{flex:none}
+#msp .msprec{flex:2!important;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800}#msp .msprec i{width:11px;height:11px;border-radius:50%;background:#ff5a5a;flex:none}
+#msp .msprec[data-st=rec],#msp .msprec[data-st=dub]{background:#ff5a5a;border-color:#ff5a5a}#msp .msprec[data-st=armed]{border-color:#ffd166}#msp .msprec[data-st=play]{border-color:#5fd08a}

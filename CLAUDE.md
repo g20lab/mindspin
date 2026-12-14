@@ -40,7 +40,7 @@ cd docs && python3 -m http.server 8766        # then http://localhost:8766/previ
 
 The app is one self-contained page. `device/build.py` inlines, in order: the content files, the engine (`device/engine.js`,
 with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `sound2.js`, `spins.js`, `buildadog.js`,
-`watch.js`, `stories.js`, `band.js`, `kids.js`. They all share the engine's scope (`AC`, `tone`, `hiss`, `KIT`, `NODES`,
+`watch.js`, `stories.js`, `band.js`, `kids.js`, `orchestra.js`, `library.js`, `studio.js`, `spinner.js`. They all share the engine's scope (`AC`, `tone`, `hiss`, `KIT`, `NODES`,
 `store`, `toast`, `fillRings`…).
 
 ## Where things are
@@ -51,6 +51,11 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/games/` | **One file per game.** `core.js` (motion, sounds, drawing helpers, opens the `GAMES` block), then each game, `road.js` (the shared arcade 3D road), and `wheel.js` (the game list, icons, menus, scores; closes the block). `ORDER.txt` is the join order |
 | `device/band.js` | Motion Band (Sound shelf) and `ENT`, the entertainment home wheel and Shuffle |
 | `device/kids.js` | Kids Mode (lock, its own wheel, Easy-only games) |
+| `device/samples.js` | Real recorded instruments (`SAMPLES`): orchestra from VSCO 2 CE, Salamander grand, the rest Fluid R3; hall reverb. Files in `docs/preview/samples/<inst>/<midi>.mp3`, credits beside them |
+| `device/orchestra.js` | FidgetSpin's orchestral sound packs (appended to `PACKS`, never inserted, so saved indices hold) |
+| `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
+| `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
+| `device/spinner.js` | Master Spinner (`SPIN`, Sound shelf): modular multi-part spinner engine and its layouts |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
 
@@ -72,6 +77,9 @@ python3 -m playwright install webkit          # once per machine
 python3 tests/preview/games_smoke.py          # every game: on the wheel, opens, plays by motion and touch, no errors (~2 min)
 python3 tests/preview/games_smoke.py --kids   # the same in Kids Mode
 python3 tests/preview/band_smoke.py           # home wheel, Motion Band recording and snapping, FidgetSpin mixer
+python3 tests/preview/library_smoke.py        # My Library: migration, save/load everywhere, tracks, versions, import checks
+python3 tests/preview/studio_smoke.py         # instruments in tune, Studio import/loop/record/save/WAV export
+python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, multi-touch, loop, save
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets
