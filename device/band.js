@@ -188,7 +188,7 @@ const ENT = (() => {
     ['carnival', 'Carnival', 'gballoon', '#ff7ac8', 'The fairground booths: aim, throw, win.', ['gallery', 'balloons', 'cans', 'ringtoss', 'skee', 'toss']],
     ['sports', 'Sports', 'ghoop', '#ff8a3d', 'Shoot, swing, bowl and putt.', ['hoops', 'derby', 'pens', 'bowl', 'golf', 'hockey', 'archery', 'darts']],
     ['ride', 'Ride', 'gcar', '#ff4d4d', 'Race and ride. The phone is your wheel or your handlebars.', ['race', 'tour']],   /* Skating and Surfing are off the wheel for now (Dec 2026); their code stays, to come back if wanted */
-    ['outdoors', 'Outdoors', 'gfish', '#4fb3a9', 'Fishing and the rodeo.', ['fish', 'rodeo']]];
+    ['outdoors', 'Outdoors', 'gfish', '#4fb3a9', 'Fishing, the rodeo and horseshoes.', ['fish', 'rodeo', 'shoes']]];
   const OLD = ROOT.c.slice(), play = NODES['sh-play'], fid = NODES.fidget;
   const cats = CATS.map(([id, n, ic, hue, line, ids]) => { const sh = { id: 'sh-g-' + id, kind: 'shelf', n, ic: 'i:' + ic, hue, line, parent: 'home', c: [] }; NODES[sh.id] = sh;
     ids.forEach(gid => { const gn = NODES['gm-' + gid]; if (gn) { gn.parent = sh.id; sh.c.push(gn); } }); return sh; });

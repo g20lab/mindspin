@@ -29,6 +29,7 @@ blaster.js
 bubble.js
 meteor.js
 river.js
+shoes.js
 road.js
 race.js
 tour.js
