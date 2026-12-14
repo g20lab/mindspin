@@ -205,11 +205,12 @@ const race = (() => {
       if (st.joy) return joyEnd();
       if (st.cruise) { st.over = true; return setTimeout(() => G.end({ head: kmTxt(meters()), sub: clock(st.drive) + ' of driving' + (st.joy ? ' · ' + st.notes + ' notes played' : ''), score: meters() }), 300); }
       return finish2(); } }
-    if (st.jam && st.park && G.mode !== 'motion') { const b = DRV(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.go = true; return; } } st.fx = p.x; }; g.move = p => { st.fx = p.x; }; g.up = () => { st.fx = null; };
+    if (st.jam && st.park && G.mode !== 'motion') { const b = DRV(); if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { st.go = true; return; } } st.fx = p.x; st.fy = p.y; }; g.move = p => { st.fx = p.x; st.fy = p.y; }; g.up = () => { st.fx = null; st.fy = null; };
   const place = () => 1 + st.cars.filter(c => (c.lap - 1) * RD.len + c.z > (st.lap - 1) * RD.len + st.pos).length;
   g.step = dt => { if (!st) return; stepBanner(st, dt); if (st.over) return;
     if (st.cd > 0) { const k = Math.ceil(st.cd); st.cd -= dt; if (Math.ceil(st.cd) !== k) { if (st.cd > 0) { SFX.beep(440); st.ban = mkBanner(String(Math.ceil(st.cd)), '#fff', { z: 60, d: .8 }); } else { SFX.beep(880); st.ban = mkBanner('GO!', '#7dffb0', { z: 60, d: .8 }); } } return; }
     st.t += dt; const top = D().top, s = RD.seg(st.pos);
+    const roam = !st.jam && !st.joy; st.lead = roam ? RD.lead(st.lead || 0, dt, st.fy) : 0; const pz = st.pos + st.lead * RD.LEADZ * RD.L;   /* room to move up and down the screen */
     const steer = G.mode === 'motion' ? cl(MO.tx * 1.7, -1, 1) : (st.fx == null ? 0 : cl((st.fx - G.W / 2) / (G.W * .3), -1, 1));
     const brake = G.mode === 'motion' && MO.ty > .35; st.steer = lerp(st.steer, steer, Math.min(1, dt * 8));
     /* Jam: the car waits, so you can build your soundtrack first. Tilt the phone forward (or press Drive) to set off; tip it back to slow to a stop and wait again */
@@ -224,7 +225,7 @@ const race = (() => {
     st.pos += st.sp * dt; if (st.pos >= RD.len) { st.pos -= RD.len; if (!st.hw) { st.lap++; if (st.lap > st.laps) return finish(); st.ban = mkBanner(st.lap === st.laps ? 'Final lap' : 'Lap ' + st.lap + ' of 3', '#ff8a8a', { z: 32, d: 1.2 }); SFX.chime(); } }
     for (const c of st.cars) { const cs = RD.seg(c.z); c.z += c.sp * dt * (!st.hw ? (1 - Math.abs(cs.c) * .04) : 1); if (c.z >= RD.len) { c.z -= RD.len; if (c.lap) c.lap++; }
       if (!st.hw) c.x = lerp(c.x, cl(-cs.c * .12 + (c.x > 0 ? .4 : -.4), -.7, .7), dt * .5);
-      let d = c.z - st.pos; if (d < -RD.len / 2) d += RD.len; if (d > RD.len / 2) d -= RD.len;
+      let d = c.z - pz; if (d < -RD.len / 2) d += RD.len; if (d > RD.len / 2) d -= RD.len;
       if (Math.abs(d) < RD.L * .5 && Math.abs(c.x - st.px) < (st.jam ? CARW / 1000 * .92 : .42) && st.sp > c.sp * .9) { st.sp = c.sp * .6; st.px += st.px > c.x ? .15 : -.15; SFX.thud(1); buzz(50); st.crash++; c.seen = true; }
       if (st.hw) { if (d < -RD.L * .6 && !c.seen) { c.seen = true; st.passed++; SFX.tick(.5); } if (d > RD.L * 30) c.seen = false; } }
     if (st.hw && !st.jam && !st.cruise) { st.left -= dt; if (st.left <= 0) { st.left = 0; return finish(); } }
@@ -240,6 +241,8 @@ const race = (() => {
     for (const { k, sp } of vis) { c.save(); c.beginPath(); c.rect(0, 0, W, sp.clip); c.clip(); carSprite(c, sp.x, sp.y, sp.w, k.col); c.restore(); }
     const bounce = Math.abs(st.px) > 1.05 ? Math.sin(G.t * 40) * 2 : 0; const cw = st.jam ? ((H * .92 - H * TH3.hz) / (RD.camH * H / 2)) * CARW * W / 2 : Math.min(W * .34, 150);   /* Jam: your car and the others the same size, a lane wide, so you squeeze between them */
     const carX = st.joy ? W / 2 + roadMid(H * .92) + st.px * ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * RD.rw * W / 2 : W / 2;
+    const sp0 = st.lead > .02 ? RD.spot(st.pos, st.pos + RD.L * 4.5 + st.lead * RD.LEADZ * RD.L, st.px, 340, W, H) : null;
+    if (sp0) { const k = Math.min(1, st.lead * 6); carSprite(c, lerp(carX, sp0.x, k), lerp(H * .92, sp0.y, k) + bounce, lerp(cw, sp0.w * lerp(2.4, 1.9, st.lead), k), '#ff3b3b', st.steer * 3); } else
     carSprite(c, carX, H * .92 + bounce, st.joy ? ((H * .92 - H * TH4.hz) / (RD.camH * H / 2)) * 520 * W / 2 : cw, '#ff3b3b', st.steer * 3);
     const kmh = Math.round(st.sp / D().top * (G.gm === 1 ? 180 : 240));
     if (st.joy) { const tb = TGB(), on = tgOn(); c.save(); c.fillStyle = on ? 'rgba(62,243,255,.25)' : 'rgba(12,10,24,.7)'; rr(c, tb.x, tb.y, tb.w, tb.h, tb.h / 2); c.fill(); c.strokeStyle = on ? '#3ef3ff' : 'rgba(255,255,255,.35)'; c.lineWidth = 1.5; c.stroke();   /* the thumb-targets switch: a target, crossed out when off */

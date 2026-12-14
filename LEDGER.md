@@ -15,7 +15,7 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 |---|---|---|---|
 | 0 | Baseline branch, queue + ledger committed | 10, 11 | Implemented |
 | 1 | Rocket Landing: 3 modes (Barge with painted target bands + soft-touch bonus; Tower Catch; Parachute over 5 drop zones), new booster/smoke/splash art, one shared descent engine | Add.3 | Tested (smoke + scripted catch/jump); needs phone test |
-| 2 | Racing: car moves up/down screen with tilt (shared option) | 3.1 | Pending |
+| 2 | Racing: car moves up/down the road with tilt (shared `RD.lead` in road.js; Grand Prix, Highway, Cruise; not Jam/Joyride) | 3.1 | Tested (smoke + screenshot); needs phone test |
 | 3 | Star Blaster: side keys fire weapons, shoot loop buttons, musical prizes | Add.2 | Pending |
 | 5 | Session timer system (configurable, off by default) | Add.1 | Pending |
 | 6 | Local library (IndexedDB) for recordings/projects | Add.15 | Pending |
@@ -24,3 +24,4 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 
 ## Log
 - B1 rocket.js rewritten around one descent engine; Barge steering/fall unchanged. Music on landings deferred (MUS API needs a look).
+- B2 known gap: cars between camera and a pushed-ahead player draw under it (draw order). Cycling (tour.js) can use RD.lead when it is rebuilt.

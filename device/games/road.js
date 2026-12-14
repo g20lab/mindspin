@@ -29,6 +29,11 @@ function mkRoad() {
   /* a thing standing on the road at distance z and side x (-1..1 is the road), of world width w: its screen box, or null if out of view */
   R.spot = (pos, z, xo, w, W, H) => { let d = z - pos; if (d < 0) d += R.len; if (d < R.L * .5 || d > R.L * (R.draw - 2)) return null; const s = R.seg(z), p = s.p; if (!p || p.hid && p.n > 2) return null;
     const sw = p.s * w * W / 2; return { x: p.X1 + p.s * xo * R.rw * W / 2, y: p.Y1, w: sw, clip: p.clip, d }; };
+  /* Room to move: how far up the screen the player has pushed (0 = home at the bottom, 1 = far up the road). Tilt forward to push
+     ahead, back to drop back; in touch, hold your finger higher up the screen. Shared by every game on this road. */
+  R.lead = (cur, dt, fy) => { const want = G.mode === 'motion' ? cl((-MO.ty - .08) * 2.2, 0, 1) : (fy == null ? cur : cl((G.H * .78 - fy) / (G.H * .38), 0, 1));
+    return cur + (want - cur) * Math.min(1, dt * 2.2); };
+  R.LEADZ = 4;   /* at full lead the player is this many segments ahead of the camera */
   return R;
 }
 function carSprite(c, x, y, w, col, lean) {   // a car from behind
