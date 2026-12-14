@@ -29,3 +29,10 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 ## Log
 - B1 rocket.js rewritten around one descent engine; Barge steering/fall unchanged. Music on landings deferred (MUS API needs a look).
 - B2 known gap: cars between camera and a pushed-ahead player draw under it (draw order). Cycling (tour.js) can use RD.lead when it is rebuilt.
+- Trial 113 published (themindspin.com/preview/next/, archived) with batches 1-8; home pictures added for river, shoes, pinball. Full smoke 31/31 + band PASS before publishing.
+
+## Checkpoint (for a fresh session)
+Branch `monday-queue` holds all work; `main` has only the trial copy. Build: `python3 device/build.py --web --preview && git checkout docs/index.html`.
+Trial publish: see CLAUDE.md on main + summary (copy build to docs/preview/next with `<base href="../">`, archive_trials.py, push main).
+New hooks: `G.cur.onKey(k, slid)` (stage.js play), `STAGE.held()`, `RD.lead()/RD.LEADZ` (road.js), grid.js `REFLEX()` mode 2.
+Next action: pick the next Pending batch below.
