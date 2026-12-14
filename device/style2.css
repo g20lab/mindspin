@@ -640,3 +640,36 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 
 .gshow .pic.tri .row{position:absolute;inset:6px;display:flex;gap:6px}
 .gshow .pic.tri .row img{flex:1;min-width:0;height:100%;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
+/* My Library (Addendum 15): one panel over everything, the same in FidgetSpin, games and Motion Band */
+#mb .mblib{width:38px;height:38px;border-radius:50%;background:rgba(255,209,102,.18);color:#ffd166;font-size:17px;font-weight:700}
+#msl{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);font-family:Inter,system-ui,sans-serif;color:#fff}
+#msl.on{display:flex}
+#msl .mslp{width:100%;max-width:520px;max-height:88%;overflow:auto;background:linear-gradient(180deg,#2e3135,#1f2124);border-top:1px solid rgba(255,255,255,.12);border-radius:22px 22px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));touch-action:pan-y}
+#msl button{font:inherit;color:#fff;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);border-radius:10px;min-height:38px;padding:0 10px;font-size:14px}
+#msl button:disabled{opacity:.35}
+#msl .mslh{display:flex;align-items:center;gap:8px;margin-bottom:6px}#msl .mslh h3{flex:1;margin:0;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msl .mslh button{min-width:38px;border-radius:50%;padding:0}
+#msl .msli{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(255,209,102,.6);background:rgba(0,0,0,.3);color:#fff;font:700 16px Inter,system-ui,sans-serif;padding:0 10px}
+#msl .mslsave{width:100%;height:46px;border:0;background:#ffd166;color:#1a1406;font-weight:800;font-size:15px;margin:2px 0 10px}
+#msl .msltabs{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto}#msl .msltabs button{flex:1;white-space:nowrap}#msl .msltabs button.on{background:#ffd166;color:#1a1406;border-color:#ffd166;font-weight:800}
+#msl .msll{display:grid;gap:6px}
+#msl .mslr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px}#msl .mslr.pl{background:rgba(255,209,102,.12)}
+#msl .mslpl{min-width:42px;height:42px;background:#ffd166;color:#1a1406;border:0;font-size:15px}
+#msl .mslm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:flex-start}
+#msl .mslm b{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msl .mslm small{opacity:.65;font-size:12px}
+#msl .mslu{background:rgba(95,208,138,.2);border-color:rgba(95,208,138,.5)}
+#msl .msle{opacity:.7;font-size:14px;line-height:1.4;padding:10px 4px}
+#msl .mslf{display:flex;gap:8px;margin-top:12px}#msl .mslf button{flex:1}
+#msl .msln{font-size:12px;opacity:.6;line-height:1.4;margin:10px 2px 0}
+#msl .mslmeta{font-size:13px;opacity:.65;margin:0 2px 10px}
+#msl .mslact{display:flex;gap:8px}#msl .mslbig{flex:1;height:48px;font-weight:800;font-size:15px;background:#ffd166;color:#1a1406;border:0}#msl .mslbig.use{background:#5fd08a;color:#0d2316}
+#msl h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin:14px 2px 6px}
+#msl .msltr{display:grid;gap:6px}
+#msl .msltk{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 8px}#msl .msltk.off{opacity:.45}
+#msl .msltk b{font-size:14px}#msl .msltk small{flex:1;opacity:.6;font-size:12px}
+#msl .msltk button{min-width:34px;min-height:34px;padding:0;border-radius:9px}#msl .msltk button.on{background:#ffd166;color:#1a1406;border-color:#ffd166}
+#msl .msltk i{font-style:normal;font-size:12px;min-width:36px;text-align:center;opacity:.8}
+#msl .mslrow{display:flex;flex-wrap:wrap;gap:6px}#msl .mslrow button{flex:1 1 auto}
+#msl button.sure{background:#c0392b;border-color:#c0392b}
+#msltoast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:95;max-width:calc(100% - 40px);padding:10px 14px;border-radius:14px;background:rgba(18,20,22,.96);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#msltoast.on{opacity:1;transform:translate(-50%,0)}

@@ -27,7 +27,8 @@ Smoke tests prove nothing crashes; feel is only proven on the founder's iPhone.
 | 12 | Meteor Storm Jam: keys fire (left aim, right backwards, chord fan, stair ring 8, effect ring 16) via the shared onKey hook | 5.6 | Smoke-tested; needs phone test |
 | 13 | Luge v1: Car Racing mode, an all-downhill ice run (new ice theme, `sledSprite`), gravity sets the speed, walls cost time, timed one-run score. Not yet: bobsled, musical version, banking camera | 5.4 | Tested (smoke + screenshot); needs phone test |
 | — | Home wheel: remove the cross, Home bottom-left, Screen bottom-right, bigger wheel | 4 | Deferred: the cross holds Back/Fwd/Open/List/Shuffle (and FidgetSpin's drums). Needs founder choice of where Back goes before removing |
-| — | Local library (IndexedDB), universal project format, Studio import/export | Add.7, Add.15 | Pending (large; next session) |
+| 14 | My Library, phase 1 (Add.15): one versioned project format (`mindspin-project` v1, `device/library.js`), kept on the phone in IndexedDB (localStorage fallback), asks the browser to keep it. Loops (FidgetSpin), Soundtracks (any game's music layer) and Band takes (Motion Band), each with tracks (mute, solo, volume, remove), Undo/Redo, Restore original, Keep as original, Remix, Duplicate, Save as, Export file, Back up all, Add from a file (checked: unknown sounds dropped, names shown as text). Plays on its own from anywhere; Use loads into FidgetSpin, a game's music or Motion Band; FidgetSpin loops play inside games and game loops inside FidgetSpin. Old My Sounds copied in once, left untouched. Entry: FidgetSpin ♥ Save / My Sounds, game Music panel, Motion Band ♥, Settings | Add.15 | Tested (library_smoke 18 checks, full smoke 31/31, Kids 31/31, band PASS); needs phone test |
+| — | Studio phase 1 (import MP3/WAV, waveforms, WAV export), recorded audio/voice tracks, Keyboards/Instruments/Presets categories, sharing + referral link | Add.7, Add.15 | Pending (builds on batch 14) |
 | — | Kids Mode -> one all-ages app; Expert difficulty | Add.5 | Deferred: 3 open questions in QUEUE.md (archive Kids Mode? keep kids worlds? Expert everywhere) |
 | — | Chutes & Grooves, CoasterSpin, Bobsled, Baja + vehicle select, two-wheel racing family, Golf range, Master spinner, Tag/Keep-Away | many | Pending |
 | — | Accounts, referrals, payments, marketplace, SDK, AI stems, COPPA | Add.13, 14 | Blocked (needs founder: money/credentials/legal) |
@@ -51,3 +52,8 @@ Remaining, in suggested order: (1) home wheel once Back's place is decided; (2) 
 (8) Tag/Keep-Away; (9) Rocket landing music; (10) kids -> all-ages once questions answered. Blocked: accounts, payments, referrals, marketplace, SDK.
 Known gaps: race draw order when pushed ahead; Reflex HUD overlaps top row; new games lack the six worlds and Kids versions.
 Exact next action: read QUEUE.md Add.15 + engine.js loop pedal storage (`L.ev`), design the IndexedDB library.
+
+## Checkpoint 3 (session 2, 14 Dec)
+Done: batch 14 (My Library phase 1). Format notes: a project keeps the engine's own recording untouched in `data.fidget` / `data.mus` (MUS.snapshot, loop events now keep their layer `l`) / `data.band`; `tracks` are the layers; `master` = the original; `hist`/`redo` = 15 steps (not exported). Test hook `window.__lib`. music.js loop player also plays FidgetSpin ring sounds (`e.p`).
+Known gaps: band takes only load into Motion Band (its voices aren't the shared kit); a game soundtrack's beat/riffs only come back in games (FidgetSpin gets its loop); Save as uses the phone's name prompt.
+Exact next action: (1) home wheel once Back's place is decided; else Studio phase 1 (Add.7) on top of My Library, or the Master spinner system (Add.11, P1).

@@ -11,14 +11,14 @@ const MUS = (() => {
   /* ---- saving and bringing back a whole piece of music: the beat and which of its parts play, the riffs and held keys,
      the loop, and the mix. A keyboard in Neon Grid keeps one of these, so its music is there when you come back. ---- */
   function snapshot() { return { mod: Object.assign({}, BMOD), groove: store.get('mus_groove', 'synthwave'), tempo: S.tempo || 0, tempox: S.tfx || 0, beat: !!(B.on && M.mine), mute: Object.assign({}, BMUTE),
-    riffs: Object.fromEntries(Object.entries(RF.on).map(([k, r]) => [k, Object.assign({}, r, { hitAt: 0 })])), loop: LP.len ? { ev: LP.ev.map(e => ({ v: e.v, m: e.m, g: e.g, t: e.t })), len: LP.len } : null, vol: Object.assign({}, VOL) }; }
+    riffs: Object.fromEntries(Object.entries(RF.on).map(([k, r]) => [k, Object.assign({}, r, { hitAt: 0 })])), loop: LP.len ? { ev: LP.ev.map(e => e.p ? ({ p: e.p, r: e.r, d: e.d, a: e.a, dir: e.dir, t: e.t, l: e.l || 1 }) : ({ v: e.v, m: e.m, g: e.g, t: e.t, l: e.l || 1 })), len: LP.len } : null, vol: Object.assign({}, VOL) }; }
   function restore(sn, def) { stop(); lpClear(); rfStop(); modClear(); if (!sn) { beatVol(); ui(); return; } audioInit(); if (sn.mod) Object.assign(BMOD, sn.mod);
     Object.keys(sn.vol || {}).forEach(k => setVol(k, sn.vol[k]));
     if (sn.groove) store.set('mus_groove', sn.groove); if (sn.tempo != null) { S.tempo = sn.tempo; store.set('tempo', sn.tempo); S.tfx = sn.tempox || 0; store.set('tempox', S.tfx); }
     const needClock = sn.beat || Object.keys(sn.riffs || {}).length || (sn.loop && sn.loop.len);
     if (needClock && AC) { begin(sn.groove || def); LAY.forEach(k => { BMUTE[k] = sn.beat ? !!(sn.mute || {})[k] : true; }); }
     if (sn.riffs && AC) { RF.on = Object.fromEntries(Object.entries(sn.riffs).map(([k, r]) => [k, Object.assign({}, r)])); RF.from = AC.currentTime + .05; if (Object.keys(RF.on).length && !RF.timer) RF.timer = setInterval(rfTick, 25); }
-    if (sn.loop && sn.loop.len && AC) { LP.ev = sn.loop.ev.map(e => Object.assign({}, e)); LP.len = sn.loop.len; LP.st = 'play'; const bl = bar(); lpRun(B.on ? B.start + Math.ceil((AC.currentTime + .05 - B.start) / bl) * bl : AC.currentTime + .1); }
+    if (sn.loop && sn.loop.len && AC) { LP.ev = sn.loop.ev.map(e => Object.assign({}, e)); LP.len = sn.loop.len; LP.layer = Math.max(1, ...LP.ev.map(e => e.l || 1)); LP.st = 'play'; const bl = bar(); lpRun(B.on ? B.start + Math.ceil((AC.currentTime + .05 - B.start) / bl) * bl : AC.currentTime + .1); }
     ui(); }
   /* the chord the beat is on right now, in any voice: held, rolled, an octave up or down, with or without its bass note */
   function chordHere(voice, o = {}) { discover(); if (!M.on) return; audioInit(); if (!AC) return; const w = wait(), c = chordAt(AC.currentTime + w), sc = /^m/.test(c.q) ? PEN.minor : PEN.major, v = voice && KIT[voice] ? voice : 'stab', base = c.root + 12 + 12 * (o.oct || 0), d16 = 60 / (B.on ? B.bpm : 110) / 4;
@@ -94,7 +94,7 @@ const MUS = (() => {
     if (LP.st === 'rec') LP.ev.push({ ...e, t: at - LP.t0, l: LP.layer });
     else if (LP.st === 'dub') LP.ev.push({ ...e, t: ((at - LP.start) % LP.len + LP.len) % LP.len, l: LP.layer }); }
   function lpTick() { if (!AC || !LP.len || !M.on) return; const end = AC.currentTime + .12;
-    for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { if (LP.mute[e.l]) continue; const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); GM = e.g * .9; DEST = bus('loop'); KIT[e.v](e.m); } catch (er) {} finally { AT0 = 0; GM = 1; DEST = null; } }
+    for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { if (LP.mute[e.l]) continue; const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); DEST = bus('loop'); if (e.p) { if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1); } else { GM = e.g * .9; KIT[e.v](e.m); } }   /* e.p: a FidgetSpin ring sound, from a loop brought in from My Library */ catch (er) {} finally { AT0 = 0; GM = 1; DEST = null; } }
     LP.from = end; }
   function lpRun(at) { clearInterval(LP.timer); LP.start = at; LP.from = Math.max(AC.currentTime, at); LP.timer = setInterval(lpTick, 25); lpTick(); }
   function lpClear() { clearInterval(LP.timer); Object.assign(LP, { st: 'empty', ev: [], len: 0, timer: 0, layer: 0, mute: {} }); ui(); }
@@ -196,6 +196,7 @@ const MUS = (() => {
         const r = e.target.closest('[data-mix]'); if (!r) return; setVol(r.dataset.mix, r.value); const b = r.parentNode.querySelector('b'); if (b) b.textContent = r.value; });
       sh.addEventListener('click', e => { const s = e.target.closest('[data-gs]'), t = e.target.closest('[data-gt]'), x = e.target.closest('[data-gx]'), sd = e.target.closest('[data-gsd]');
         if (sd) { const so = G.jamStage || G.cur; so.setSound(+sd.dataset.gsd); if (so.preview) so.preview(); return sheet(); }   /* picking a sound plays a taste of it straight away, right here in the panel */
+        const gl = e.target.closest('[data-glib]'); if (gl) { M.sheet = false; sh.classList.remove('on'); if (gl.dataset.glib === 'save') MSLIB.saveFrom('game'); else MSLIB.open('soundtrack'); return; }   /* My Library: save what's playing here, or bring in something saved */
         const gx2 = e.target.closest('[data-gex]'); if (gx2) { const [ri, i] = gx2.dataset.gex.split(':').map(Number); ((G.jamStage && G.jamStage.panelRows) ? G.jamStage : G.cur).panelRows()[ri].set(i); return sheet(); }
         if (e.target.closest('[data-mixr]')) { MIXK.forEach(([k]) => setVol(k, 5)); return sheet(); }
         if (s) { setGroove(s.dataset.gs); if (!B.on || !M.mine) begin(s.dataset.gs); BMUTE.drums = false; BMUTE.bass = false; beatVol(); }   /* picking a beat always brings in its drums and bass, so it is a beat, even if they were switched off */
@@ -204,7 +205,7 @@ const MUS = (() => {
     const pro = (G.jamStage && G.jamStage.panelRows) ? G.jamStage : G.cur, extra = pro && pro.panelRows ? pro.panelRows().map((r, ri) => `<h4 class="gxmss">${esc(r.title)}</h4><div class="gxmst">${r.items.map((n, i) => `<button data-gex="${ri}:${i}" class="${i === r.sel ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`).join('') : '';
     const so = G.jamStage || G.cur, snd = so && so.sounds ? `<h4 class="gxmss">Sound</h4><div class="gxmst">${so.sounds().map((n, i) => `<button data-gsd="${i}" class="${i === so.sound() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
     const mix = `<h4 class="gxmss">Mix <button class="gxmixr" data-mixr="1">Reset</button></h4><div class="gxmix">${MIXK.map(([k, n]) => `<label class="${k === 'all' ? 'all' : ''}"><span>${n}</span><input type="range" min="0" max="10" step="1" value="${VOL[k]}" data-mix="${k}" aria-label="${n} volume"><b>${VOL[k]}</b></label>`).join('')}</div>`;
-    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${mix}${snd}${extra}<h4 class="gxmss">Beat</h4>
+    sh.innerHTML = `<div class="gxmsc"><div class="gxmsh"><b>Music</b><button data-gx="1" aria-label="Close">✕</button></div>${typeof MSLIB !== 'undefined' ? '<h4 class="gxmss">My Library</h4><div class="gxmst"><button data-glib="save">♥ Save this music</button><button data-glib="open">Open My Library</button></div>' : ''}${mix}${snd}${extra}<h4 class="gxmss">Beat</h4>
       <div class="gxmst">${TEMPO.map((t, i) => `<button data-gt="${i}" class="${!S.tfx && (S.tempo || 0) === i ? 'on' : ''}">${t[0]}</button>`).join('')}</div>
       <div class="gxmix"><label><span>BPM</span><input type="range" min="40" max="160" step="1" value="${Math.round(tf() * 100)}" data-spd="1" aria-label="Beat speed"><b>${Math.round(GS().bpm * tf())}</b></label></div>
       <div class="gxmsl">${STYLE_FAMS.map(f => `<h4>${esc(f)}</h4><div>${STYLES.filter(s => s.f === f).map(s => `<button data-gs="${s.id}" class="${s.id === cur ? 'on' : ''}">${esc(s.n)}</button>`).join('')}</div>`).join('')}</div></div>`;

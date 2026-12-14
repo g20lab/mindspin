@@ -93,7 +93,7 @@ const level = () => { MO.b0 = MO.b; M.note = 3; ladder(); };
 /* ---------- screen ---------- */
 function dom() {
   if (M.el) return; const d = document.createElement('div'); d.id = 'mb';
-  d.innerHTML = `<div class="mbbar"><button class="mbx" aria-label="Close">✕</button><div class="mbt">Motion Band</div><div class="mbm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div>
+  d.innerHTML = `<div class="mbbar"><button class="mbx" aria-label="Close">✕</button><div class="mbt">Motion Band</div><button class="mblib" aria-label="My Library: save or load a take">♥</button><div class="mbm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div>
     <div class="mbtempo"><button data-k="slow" aria-label="Slower">−</button><div class="mbbpm"><b></b><span>BPM</span></div><button data-k="fast" aria-label="Faster">+</button>
       <button data-k="met" class="mbtog">Click</button><button data-k="bars" class="mbtog"></button><button data-k="snap" class="mbtog"></button></div>
     <div class="mbloop"><canvas></canvas></div>
@@ -101,7 +101,7 @@ function dom() {
     <div class="mbstage"></div>
     <div class="mbctl"><button data-k="undo">Undo</button><button data-k="rec" class="mbrec"><i></i><span>Record</span></button><button data-k="play" class="mbplay"></button><button data-k="clear">Clear</button></div>`;
   document.body.appendChild(d); M.el = d; M.cv = d.querySelector('canvas'); M.c = M.cv.getContext('2d');
-  d.querySelector('.mbx').onclick = close;
+  d.querySelector('.mbx').onclick = close; d.querySelector('.mblib').onclick = () => { if (typeof MSLIB !== 'undefined') MSLIB.open('band'); };
   d.querySelector('.mbm').onclick = e => { const b = e.target.closest('[data-in]'); if (!b) return; const k = b.dataset.in;
     if (k === 'level') { if (M.mode !== 'motion') return toast('Re-level is for motion. Switch to Motion first.', 1800); level(); return toast('Level set. Hold the phone like this for the middle notes.', 1800); }
     if (k === 'touch') { M.mode = 'touch'; ui(); return; }
@@ -175,7 +175,7 @@ const has = t => t && (t.kind === 'band' || t.kind === 'bandi');
 function act(t) { open(t.inst || null); return true; }
 function card(t) { const I = INST[t.inst] || INST.drums, hue = t.hue || I.hue;
   return `<div class="stub" style="--h:${hue}"><div class="glyph">${svgI((t.ic || 'i:gband').slice(2))}</div></div><div class="card"><div class="k">Sound · ${t.kind === 'band' ? 'instrument' : 'Motion Band'}</div><h2>${esc(t.n)}</h2><div class="s">${esc(t.line || '')}</div>${hintL('Press Select to play.')}<div class="src">Tempo, a click, snap to the beat, and a loop you build layer by layer</div></div>`; }
-return { open, close, has, act, card, M, hit, record, V, NOTES };
+return { open, close, has, act, card, M, hit, record, V, NOTES, ui };
 })();
 window.__band = BAND;   /* for the test scripts */
 
