@@ -81,11 +81,11 @@ const grid = (() => {
 
   /* ---- the four keyboards, each with its own saved music ---- */
   const KB = [{ id: 'sq', n: 'Squares', snd: 0 }, { id: 'tri', n: 'Triangles', snd: 5 }, { id: 'hex', n: 'Hexagons', snd: 9 }, { id: 'kag', n: 'Honeycomb', snd: 3 }, { id: 'cross', n: 'Crosses', snd: 1 }, { id: 'cube', n: 'Cubes', snd: 8 }, { id: 'floor', n: 'Floor', snd: 0 }];
-  const kbI = () => (EMB ? Math.max(0, KB.findIndex(k => k.id === (EMB.kb || 'hex'))) : cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1));   /* set into another game, it is always the Hexagons */
+  const kbI = () => (EMB ? Math.max(0, KB.findIndex(k => k.id === (EMB.kb || 'hex'))) : REFLEX() ? KB.findIndex(k => k.id === 'hex') : cl(store.get('grid_kb', 0) | 0, 0, KB.length - 1));   /* set into another game, it is always the Hexagons */
   const saved = () => store.get('grid_kbs', null) || {};
   const sndI = () => { const sv = saved()[KB[kbI()].id]; return cl(sv && sv.snd != null ? sv.snd : KB[kbI()].snd, 0, SOUNDS.length - 1); };
   const cs = () => { const o = SOUNDS[sndI()]; return { v: ok(o.v) ? o.v : 'lead', a: ok(o.a) ? o.a : 'arp', c: ok(o.c) ? o.c : 'stab', d: o.d.map((x, i) => ok(x) ? x : (ok(DRUMV[i]) ? DRUMV[i] : DRUMF[i])) }; };
-  function save() { if (!st || EMB) return; const all = saved(); all[KB[kbI()].id] = Object.assign(MUS.snapshot(), { snd: sndI() }); try { store.set('grid_kbs', all); } catch (e) {} }
+  function save() { if (!st || EMB || REFLEX()) return; const all = saved(); all[KB[kbI()].id] = Object.assign(MUS.snapshot(), { snd: sndI() }); try { store.set('grid_kbs', all); } catch (e) {} }
   function setSnd(i) { const all = saved(), id = KB[kbI()].id; all[id] = Object.assign(all[id] || MUS.snapshot(), { snd: cl(i | 0, 0, SOUNDS.length - 1) }); store.set('grid_kbs', all); }
   function openKb(i) { save(); store.set('grid_kb', cl(i, 0, KB.length - 1)); MUS.restore(saved()[KB[kbI()].id] || null, DEF); build(); bar(); buzz(10); }
   function clearKb() { const all = saved(); delete all[KB[kbI()].id]; store.set('grid_kbs', all); MUS.restore(null, DEF); MUS.setOn(true); build(); bar(); toast(KB[kbI()].n + ' is cleared', 1600); }
@@ -257,7 +257,7 @@ const grid = (() => {
     '<path d="M8 4 L12 4 L14 8 L12 12 L8 12 L6 8 Z"/><path d="M12 12 L14 8 L18 8 L20 12 L18 16 L14 16 Z"/><path d="M12 12 L14 16 L12 20 L8 20 L6 16 L8 12 Z"/>',
     '<path d="M9 3 H15 V9 H21 V15 H15 V21 H9 V15 H3 V9 H9 Z"/>', '<path d="M12 3 L20 7.5 L12 12 L4 7.5 Z"/><path d="M4 7.5 V16.5 L12 21 V12"/><path d="M20 7.5 V16.5 L12 21"/>',
     '<path d="M8 5 H16 L21 20 H3 Z"/><path d="M5.5 12 H18.5"/><path d="M10.7 5 L9 20 M13.3 5 L15 20"/>'];
-  function bar() { if (!G.el) return; let el = G.el.querySelector('#gxkb'); if (!el) { el = document.createElement('div'); el.id = 'gxkb'; G.el.appendChild(el); let hold = 0, held = false;
+  function bar() { if (!G.el) return; if (REFLEX()) { const e = G.el.querySelector('#gxkb'); if (e) e.hidden = true; return; } let el = G.el.querySelector('#gxkb'); if (!el) { el = document.createElement('div'); el.id = 'gxkb'; G.el.appendChild(el); let hold = 0, held = false;
       ['pointerdown', 'pointerup', 'touchstart'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
       el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-kb]'); held = false; clearTimeout(hold); if (b && +b.dataset.kb === kbI()) hold = setTimeout(() => { held = true; clearKb(); }, 900); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => clearTimeout(hold)));
@@ -296,7 +296,7 @@ const grid = (() => {
     else if (q.kind === 'tri') { MUS.chord(q.i, DEF, q.style === 'roll' ? s.a : s.c, 'gt' + q.i, q.style === 'roll', q.oct + oct()); if (q.style === 'bass') MUS.hit(4 + [0, 1, 2, 3, 4, 4][q.i], DEF, 'sbass', -2 + oct(), 'gtb', 1.6); }
     else if (q.kind === 'drum') MUS.hit(0, DEF, s.d[q.i], 0, 'gdr' + q.i, q.i === 0 ? 2 : 1.2);
     else if (q.kind === 'note') MUS.hit(4 + (q.i % 5), DEF, s.v, noteOct(q), 'gn' + q.i);
-    st.played++; spark(q, quiet ? 5 : 10); buzz(quiet ? 4 : 8); st.dirty = true; }
+    st.played++; spark(q, quiet ? 5 : 10); buzz(quiet ? 4 : 8); st.dirty = true; if (rx && !quiet) rxTap(q); }
   /* the beat bar: change the beat or its speed while you play; the loop and riffs carry on in time */
   function tpPress(sub) { const cur = store.get('mus_groove', DEF), i = Math.max(0, STYLES.findIndex(x => x.id === cur));
     if (sub === 'prev' || sub === 'next') { const nx = STYLES[(i + (sub === 'next' ? 1 : STYLES.length - 1)) % STYLES.length]; MUS.setGroove(nx.id); st.tpMsg = { t: 1.6, s: nx.n }; }
@@ -331,8 +331,11 @@ const grid = (() => {
     modes: [{ n: 'Jam', tag: 'Six keyboards to play freely. Each keeps its own beat, riffs, loop and sounds.', best: { fmt: b => 'Most notes in one jam: ' + b, better: (a, b) => a > b } },
       { n: 'Simon Says', tag: 'Listen, then play it back; every round adds a note. Easy is classic Simon on four pads. Normal is real tunes on a wheel of eight notes. Hard adds the chords, so what you play back is a little arrangement.',
         how: { touch: 'Listen while the pads light up, then tap them back in the same order.', motion: 'Listen while the pads light up. Then point the phone at a pad to light it and swing to play it, or just tap.' },
+        best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } },
+      { n: 'Reflex', tag: 'Chase the lights on the Hexagons. Hit the glowing pad and the next one lights at once; sometimes two light together, one for each thumb. Every hit plays its part, and the better you play the fuller the band gets.',
+        how: { touch: 'Tap the glowing pad as fast as you can. When two glow, hit both.', motion: 'Tap the glowing pad as fast as you can. When two glow, hit both.' },
         best: { fmt: b => 'Best: ' + b + ' points', better: (a, b) => a > b } }] };
-  const SIMON = () => !EMB && G.gm === 1;
+  const SIMON = () => !EMB && G.gm === 1, REFLEX = () => !EMB && G.gm === 2;
   g.sounds = () => SOUNDS.map(o => o.n);
   g.packs = () => SOUNDS;   /* the full sound panel, shared with Loop Field and the Jam games */
   g.sound = () => sndI();
@@ -342,7 +345,7 @@ const grid = (() => {
   g.start = () => { if (SIMON()) { st = { P: [], rip: [], played: 0, flash: 0, oct: 0, mix: null }; lay(); MUS.quit(); smStart(); bar(); return; }
     sm = null; st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build();
     if (!MUS.M.on) MUS.setOn(true); MUS.restore(saved()[KB[kbI()].id] || null, DEF); if (vol('all') < 1) { MUS.setVol('all', 5); toast('Volume was all the way down, so it is back to normal', 2600); }
-    MUS.ui(); bar(); if (G.mode === 'motion') recenter(); };
+    MUS.ui(); bar(); if (G.mode === 'motion') recenter(); if (REFLEX()) rxStart(); else rx = null; };
   g.stop = () => { if (sm) { clearInterval(sm.timer); sm = null; } save(); const el = G.el && G.el.querySelector('#gxkb'); if (el) el.hidden = true; };
   g.down = p => { if (SIMON()) { if (sm && sm.phase === 'play') { const q = padAt(p); if (q) smInput(q.step); } return; } if (!st) return; const q = cellAt(p); if (!q) return; play(q); st.drag = q; st.hold = slides(q) ? { q, t: performance.now() } : null;
     if (G.mode === 'motion' && !EMB) st.mix = { sec: SEC[q.kind], t: performance.now(), b0: null, v0: vol(SEC[q.kind]), on: false }; };
@@ -366,7 +369,7 @@ const grid = (() => {
   g.swingNow = pk => { if (SIMON() || !st) return; const o = SWING[swingI()]; if (!o.v && !o.b && !o.solo) return;
     if (o.solo) MUS.solo('flare', 0, DEF, cs().a); if (o.b) MUS.hit(4, DEF, ok(o.b) ? o.b : 'sbass', -2, 'gsw', 2, true); if (o.v) o.v.forEach(v => MUS.hit(0, DEF, ok(v) ? v : 'hk', 0, 'gsw', 1.8, true));
     st.flash = .5; buzz(12); };
-  g.step = dt => { if (SIMON()) { smStep(dt); return; } if (!st) return; const t = performance.now();
+  g.step = dt => { if (SIMON()) { smStep(dt); return; } if (!st) return; const t = performance.now(); if (rx) { rxStep(dt); st.hold = null; if (st.fh) for (const id in st.fh) st.fh[id].hold = false; }
     /* mixing by moving: only after a key has been held still for a moment does tilting mix, and only down to 1, never silent */
     if (st.mix && G.mode === 'motion') { const held = t - st.mix.t; if (held > 350 && st.mix.b0 == null) st.mix.b0 = MO.b;
       if (st.mix.b0 != null) { const d = MO.b - st.mix.b0; if (!st.mix.on && Math.abs(d) > 7) { st.mix.on = true; st.hold = null; buzz(10); }
@@ -436,14 +439,44 @@ const grid = (() => {
       c.fillStyle = '#0a0322'; c.font = '800 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x, fy + .5);
       c.fillStyle = 'rgba(10,3,34,.8)'; const lbl = SECN[st.mix.sec]; c.font = '800 16px Inter, system-ui, sans-serif'; const tw = c.measureText(lbl).width + 28; rr(c, W / 2 - tw / 2, box.y - 4, tw, 32, 16); c.fill();
       c.fillStyle = '#fff'; c.fillText(lbl, W / 2, box.y + 12); c.restore(); }
+    if (rx) rxDraw(c);
     c.save(); c.globalCompositeOperation = 'lighter'; st.P.forEach(s => { c.globalAlpha = Math.max(0, s.l / s.L); c.fillStyle = s.col; c.beginPath(); c.arc(s.x, s.y, 2.5, 0, TAU); c.fill(); }); c.restore(); };
   /* the Hexagons keyboard set into another game (Car Racing's Jam): the same keys, controls, sounds and solos, in a box */
+  /* ---------- Reflex (Musical Reflex Grid): chase the lights on the Hexagons ----------
+     One pad glows; hit it and the next glows straight away. Now and then two glow together (one per thumb). Points for speed and
+     accuracy; the streak brings the band in part by part (the beat's layers), and a miss never stops the music. Short rounds. */
+  let rx = null;
+  const RXK = q => q.kind === 'note' || q.kind === 'roll' || q.kind === 'drum' || q.kind === 'flare';
+  const rxLen = () => [60, 45, 40][G.diff];
+  function rxStart() { MUS.restore(null, DEF); MUS.setOn(true); MUS.layer(2, DEF); rx = { left: rxLen(), on: false, sc: 0, hits: 0, miss: 0, streak: 0, best: 0, T: [], t0: 0, pops: [], band: 1, over: false };
+    st.ban = null; rxNext(); }
+  function rxNext() { const pool = cells.filter(q => RXK(q) && q.cx > box.x + 8 && q.cx < box.x + box.w - 8 && !rx.T.some(t => t.q === q)), pick = () => pool.splice((Math.random() * pool.length) | 0, 1)[0];
+    const two = rx.hits > 3 && Math.random() < [.12, .22, .32][G.diff]; rx.T = []; const a = pick(); if (!a) return; rx.T.push({ q: a, hit: false });
+    if (two) { const far = pool.filter(q => (q.cx < box.x + box.w / 2) !== (a.cx < box.x + box.w / 2)); const b = far.length ? far[(Math.random() * far.length) | 0] : pick(); if (b) rx.T.push({ q: b, hit: false }); }
+    rx.t0 = performance.now(); }
+  function rxTap(q) { if (!rx || rx.over) return; const T = rx.T.find(t => t.q === q && !t.hit);
+    if (!T) { rx.miss++; rx.streak = 0; rx.pops.push({ x: q.cx, y: q.cy, t: 0, s: '·', col: 'rgba(255,255,255,.6)' }); return; }   /* a wrong pad still plays; it only costs the streak */
+    if (!rx.on) { rx.on = true; } T.hit = true; const ms = performance.now() - rx.t0; rx.hits++; rx.streak++; rx.best = Math.max(rx.best, rx.streak);
+    const pts = Math.max(10, Math.round(100 - ms / 12)) * (1 + Math.floor(rx.streak / 10)); rx.sc += pts; rx.pops.push({ x: q.cx, y: q.cy, t: 0, s: '+' + pts, col: q.col || '#ffe14d' });
+    const lv = [0, 6, 14, 24, 36].filter(n => rx.streak >= n).length; if (lv > rx.band) { rx.band = lv; if (!(MUS.live() && MUS.layerOn([2, 0, 1, 3, 3][lv - 1]))) MUS.layer([2, 0, 1, 3, 3][lv - 1], DEF); st.flash = .8; st.ban = mkBanner(['', '', 'The beat joins', 'The bass joins', 'Full band!'][Math.min(4, lv)] || 'Full band!', '#7dffb0', { z: 26, d: 1 }); }
+    if (rx.T.every(t => t.hit)) { if (rx.T.length > 1) { rx.sc += 50; rx.pops.push({ x: G.W / 2, y: box.y + 20, t: 0, s: 'Both! +50', col: '#7dffb0' }); MUS.chordHere(cs().c, { gain: .9, fk: 'rxb' }); } rxNext(); } }
+  function rxStep(dt) { if (rx.over) return; rx.pops.forEach(p => { p.t += dt; }); rx.pops = rx.pops.filter(p => p.t < .8); stepBanner(st, dt);
+    if (rx.on) { rx.left -= dt; if (rx.left <= 0) { rx.left = 0; rx.over = true; const acc = Math.round(100 * rx.hits / Math.max(1, rx.hits + rx.miss)); setTimeout(() => G.end({ head: rx.sc.toLocaleString('en-US') + ' points', sub: `${rx.hits} hits · ${acc}% accurate · best streak ${rx.best}`, score: rx.sc }), 500); } } }
+  function rxDraw(c) { const now = performance.now(), age = (now - rx.t0) / 1000;
+    rx.T.forEach(t => { if (t.hit) return; const q = t.q, R = Math.max(18, (q.r || 22)), p = .5 + .5 * Math.sin(age * 10);
+      c.save(); c.globalCompositeOperation = 'lighter'; c.shadowColor = '#fff'; c.shadowBlur = 24; c.strokeStyle = '#ffffff'; c.lineWidth = 4 + p * 3; c.beginPath(); c.arc(q.cx, q.cy, R * (1.05 + p * .12), 0, TAU); c.stroke();
+      c.globalAlpha = .35 + p * .3; c.fillStyle = q.col || '#ffe14d'; c.beginPath(); c.arc(q.cx, q.cy, R * .9, 0, TAU); c.fill(); c.restore();
+      const k = Math.min(1, age / 1.2); c.save(); c.strokeStyle = 'rgba(255,225,77,.9)'; c.lineWidth = 3; c.beginPath(); c.arc(q.cx, q.cy, R * 1.35, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); c.stroke(); c.restore(); });
+    rx.pops.forEach(p => txt(c, p.s, p.x, p.y - 10 - p.t * 40, { s: 16, w: 900, c: p.col, sh: 1 }));
+    scoreHud(c, ['SCORE', rx.sc.toLocaleString('en-US'), '#ffe14d'], ['TIME', rx.on ? Math.ceil(rx.left) : rxLen(), rx.on && rx.left < 10 ? '#ff6b6b' : '#fff']);
+    if (!rx.on) txt(c, 'Hit the glowing pad', G.W / 2, box.y - 18 > 70 ? box.y - 18 : G.H - 40, { s: 18, w: 800, c: '#fff', sh: 1 }); banner(c, st.ban); }
   g.embed = { start: (bx, o) => { EMB = Object.assign({ box: bx }, o || {}); st = { P: [], rip: [], played: 0, flash: 0, oct: 0, drag: null, hold: null, mix: null, dirty: false, saveT: 0 }; lay(); build(); },
     stop: () => { if (!EMB) return; EMB = null; st = null; cells = []; }, on: () => !!EMB, hit: p => !!(EMB && st && cellAt(p)), at: p => { const q = EMB && st && cellAt(p); return q ? q.uid : null; }, keys: () => cells.map(q => ({ uid: q.uid, x: q.cx, y: q.cy, r: q.r, kind: q.kind })),
     down: (p, id) => g.down2(p, id), move: (p, id) => g.move2(p, id), up: (p, id) => g.up2(p, id), step: dt => g.step(dt), draw: c => g.draw(c),
     sounds: () => g.sounds(), sound: () => g.sound(), setSound: i => g.setSound(i), preview: () => g.preview(), panelRows: () => g.panelRows() };
   g.test = { loud: (v, m = 64) => new Promise(res => { audioInit(); const an = AC.createAnalyser(); an.fftSize = 2048; const gn = AC.createGain(); gn.connect(an); DEST = gn; GM = 1; try { KIT[v](m); } catch (e) {} DEST = null; let pk = 0, sum = 0, n = 0; const buf = new Float32Array(2048);
       const iv = setInterval(() => { an.getFloatTimeDomainData(buf); let r = 0; for (const x of buf) { r += x * x; pk = Math.max(pk, Math.abs(x)); } r = Math.sqrt(r / buf.length); sum += r; n++; }, 20); setTimeout(() => { clearInterval(iv); res({ v, rms: +(sum / n).toFixed(4), pk: +pk.toFixed(3) }); }, 450); }),
+    get rx() { return rx; }, rxTargets: () => rx ? rx.T.filter(t => !t.hit).map(t => [t.q.cx, t.q.cy]) : [],
     get sm() { return sm; }, smPads: () => sm ? pads().map(q => { const w = wheel(), am = (q.a0 + q.a1) / 2, rm = (q.r0 + q.r1) / 2; return { t: q.step.t, i: q.step.i, x: w.cx + Math.cos(am) * rm, y: w.cy + Math.sin(am) * rm }; }) : [], get st() { return st; }, vol, kb: () => kbI(), openKb, clearKb, saved, missing: () => [...new Set(SOUNDS.flatMap(o => [o.v, o.a, o.c, ...o.d]))].filter(x => !KIT[x]),
     cells: () => cells.map(q => ({ kind: q.kind, sub: q.sub, arm: q.arm, face: q.face, i: q.i, x: q.cx, y: q.cy, r: q.r, on: isOn(q), style: q.style, up: q.up, oct: q.oct })) };
 
