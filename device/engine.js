@@ -634,6 +634,8 @@ function PL(f, dur, gain, o, type, open) {
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   os.connect(lp); lp.connect(g); g.connect(dest()); vreg(os, g, t); os.start(t); os.stop(t + dur + .03);
 }
+/* a real recorded instrument note at frequency f, at loudness a (the FidgetSpin packs speak in frequencies, the instruments in notes) */
+function realNote(name, f, a) { const g = GM; GM = g * Math.min(1.8, a); try { KIT[name](Math.round(69 + 12 * Math.log2(f / 440))); } catch (e) {} finally { GM = g; } }
 const PACKS = (() => {
 const PENTA = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
 const MINP = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
@@ -654,10 +656,12 @@ return [
       [[1, .2, 3], [2.76, .08, 1.7], [5.4, .04, 1], [8.93, .02, .6]].forEach(([m, g, du]) => T('sine', f * m, null, du, g * a, j, o)); } },
   { id: 'piano', n: 'Piano', c: '#f4f4f4', gap: .06, play(r, d, a, o) { pianoStep++; const k = Math.floor(pianoStep / 64) % SCALES.length, st = SCALES[k];
       const f = 261.63 * Math.pow(2, (ROOTS[k] + st[mod(d, st.length)]) / 12) * [.25, .5, 1, 2][r];
+      if (typeof SAMPLES !== 'undefined' && SAMPLES.on()) return realNote('piano', f, a * 1.1);   /* the real concert grand (falls back to the synth piano until its notes have loaded) */
       [[1, .28, 1.8], [2, .11, 1.1], [3, .05, .7], [4, .025, .45]].forEach(([m, g, du]) => T(m === 1 ? 'triangle' : 'sine', f * m, null, du * (r === 0 ? 1.4 : 1), g * a, 0, o)); } },
   { id: 'kalimba', n: 'Kalimba', c: '#ffd166', gap: .05, play(r, d, a, o) { const f = pick([392, 440, 493.88, 587.33, 659.25, 783.99, 880], d) * OCT[r];
       T('sine', f, null, 1.1, .3 * a, 0, o); T('sine', f * 5.95, null, .12, .05 * a, 0, o); T('triangle', f * 2, null, .25, .04 * a, 0, o); } },
   { id: 'marimba', n: 'Marimba', c: '#e07a5f', gap: .04, play(r, d, a, o) { const f = pick([261.63, 293.66, 329.63, 392, 440], d) * OCT[r];
+      if (typeof SAMPLES !== 'undefined' && SAMPLES.on()) return realNote('marim', f, a);   /* a real marimba */
       T('sine', f, null, .5, .32 * a, 0, o); T('sine', f * 4, null, .06, .08 * a, 0, o); T('sine', f * 10, null, .02, .03 * a, 0, o); } },
   { id: 'steel', n: 'Steel drum', c: '#f2c14e', gap: .05, play(r, d, a, o) { const f = pick([293.66, 329.63, 369.99, 440, 493.88, 587.33], d) * [.5, 1, 1.5, 2][r];
       [[1, .24, .9], [2, .12, .6], [3, .06, .4], [4.1, .03, .25]].forEach(([m, g, du]) => T('sine', f * m, null, du, g * a, 0, o)); } },
