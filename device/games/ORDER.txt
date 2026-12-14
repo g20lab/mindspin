@@ -28,6 +28,7 @@ rocket.js
 blaster.js
 bubble.js
 meteor.js
+river.js
 road.js
 race.js
 tour.js
