@@ -51,7 +51,7 @@ const pinball = (() => {
     const drops5 = [0, 1, 2, 3, 4].map(i => { const a = P(.378 + i * .038, .53), b = P(.41 + i * .038, .53), t = { i, bank: 5, down: false, a, b, fl: 0, dz: 0 }; segs.push({ a, b, e: .45, drop: t }); return t; });
     const drops3 = [0, 1, 2].map(i => { const a = P(.785, .36 + i * .048), b = P(.785, .4 + i * .048), t = { i, bank: 3, down: false, a, b, fl: 0, dz: 0 }; segs.push({ a, b, e: .45, drop: t }); return t; });
     const comet = { u0: .405, u1: .535, v: .475, w: .06, t: 0, x: X(.47), fl: 0, seg: { a: P(.44, .475), b: P(.50, .475), e: .55, comet: true } }; segs.push(comet.seg);
-    const bump = [[.42, .185], [.62, .185], [.375, .30], [.665, .30], [.52, .355]].map(([u, v], i) => ({ x: X(u), y: Y(v), r: 22, i, fl: 0, ring: 0 }));
+    const bump = [[.42, .185, 22], [.62, .185, 22], [.375, .30, 22], [.665, .30, 22], [.52, .355, 22], [.32, .20, 17], [.73, .20, 17]].map(([u, v, r], i) => ({ x: X(u), y: Y(v), r, i, fl: 0, ring: 0, kc: null }));   /* five big pops round the planet, two mini jets at the edges */
     const planet = { x: X(.52), y: Y(.255), r: 24, a: 0, w: .4, fl: 0 };
     const scoop = { x: X(.207), y: Y(.205), r: br * 1.5, fl: 0, spin: 0 };
     /* the captive Moon ball: a short clear channel, the ball inside it, the MOON target at its top */
@@ -92,7 +92,7 @@ const pinball = (() => {
   g.lay = () => { if (!st) return; st.box = box(); st.jam = STAGE.active(); };
   g.start = () => { T = build(); st = { sc: 0, ball: 1, balls: [], extra: 0, mult: 1, bonus: 0, plunger: null, auto: 0, ptr: {}, keyHold: [0, 0], nud: 0, tilted: false, saveT: 0, pops: [], parts: [], t: 0, over: false, ban: null, launchT: 0,
       mission: 0, mprog: 0, locks: 0, lockLit: false, mball: false, jackpot: 0, combo: { n: 0, t: -9 }, ramps: 0, comets: 0, skill: 0, skillOn: false, orbit: null, chord: 0, notes: 0, band: 0, moon: 0, kickLit: true, spins: 0,
-      L: new Float32Array(T.ins.length), fx: { all: 0, strobe: 0, chase: 0, cluster: 0, rampRun: [0, 0], shake: 0, gi: 1, dark: 0 }, dmd: { q: [], cur: null }, box: null, jam: false, later: [] };
+      L: new Float32Array(T.ins.length), fx: { all: 0, strobe: 0, chase: 0, cluster: 0, rampRun: [0, 0], shake: 0, gi: 1, dark: 0, flash: [0, 0, 0, 0], laser: 0, sweep: 0 }, waves: [], arcs: [], jm: 0, prize: 0, tk: false, loopI: 0, keyN: 0, dmd: { q: [], cur: null }, box: null, jam: false, later: [] };
     g.lay(); newBall(true); if (MU()) { if (!MUS.M.on) MUS.setOn(true); if (G.gm === 1 && !(MUS.live() && MUS.layerOn(2))) MUS.layer(2, grv()); } if (G.mode === 'motion') recenter();
     if (typeof PIN3D !== 'undefined') PIN3D.load(T); };
   function newBall(quiet) { const [x, y] = T.launch; st.balls = [{ x, y, vx: 0, vy: 0, inLane: true, trail: [], hold: 0, ramp: null, z: 0 }]; st.saveT = D().save; st.tilted = false; st.nud = 0; T.gate.off = true; st.fx.dark = 0;
@@ -101,7 +101,21 @@ const pinball = (() => {
   /* ---------- sound: table sounds in Classic; in Musical and Jam the table plays notes, chords and runs in key ---------- */
   const V = () => (KIT.piano ? 'piano' : 'lead'), BUMPV = () => (KIT.strings ? 'strings' : V()), RAMPV = () => (KIT.harp ? 'harp' : V()), TGTV = () => (KIT.marim ? 'marim' : V()), LOWV = () => (KIT.upright ? 'upright' : V());
   let spinNote = 0;
-  function snd(kind, i) { if (!MU()) { const f = { bump: () => SFX.ding(.5 + i * .08), sling: () => SFX.clack(.8), drop: () => SFX.tick(1), lane: () => SFX.beep(700 + i * 120), ramp: () => { SFX.whoosh(); SFX.ding(1); }, scoop: () => SFX.thud(.6), comet: () => SFX.cheer(.4), flip: () => SFX.tick(.35), jack: () => SFX.cheer(1),
+  /* Jam: the table plays YOUR keyboard. Each toy plays one of the frame's keys (it lights up as if you pressed it): bumpers and the
+     planet play chords, targets climb the notes, the ramps play the rising keys, the Black Hole switches one of your loops on or off */
+  const KP = () => STAGE.keys().filter(k => k.t === 'fr' && k.kind !== 'skin' && !k.knob);
+  function tableKey(kind, i) { const K = KP(); if (!K.length) return false; const by = f => K.filter(f), notes = by(k => k.kind === 'note'), chords = by(k => k.kind === 'chord'), rises = by(k => k.kind === 'rise' || k.kind === 'harm'), loops = by(k => k.kind === 'loop' && k.zone === 'top');
+    const pick = (L, n) => L.length ? L[((n % L.length) + L.length) % L.length] : null, nx = () => st.keyN++;
+    const k = { bump: () => pick(chords.length ? chords : notes, i), planet: () => pick(chords.length ? chords : notes, st.chord++), sling: () => pick(notes, i ? 7 : 2), drop: () => pick(notes, nx()), lane: () => pick(notes, i * 2 + 4), cap: () => pick(notes, nx()),
+      moon: () => pick(rises.length ? rises : notes, nx()), comet: () => pick(rises.length ? rises : notes, nx()), ramp: () => pick(rises.length ? rises : notes, i || 0), spin: () => (st.spins % 2 ? null : pick(notes, nx())), kick: () => pick(notes, 0),
+      scoop: () => pick(loops, st.loopI++) }[kind]; if (!k) return false; const key = k(); if (!key) return false;
+    st.tk = true; try { STAGE.play(key); } finally { st.tk = false; } if (kind === 'bump' && T.bump[i]) T.bump[i].kc = key.col || null; return true; }
+  /* Jam: keys played in time with the beat fill the Jam meter; a full meter wins the next prize */
+  const PRIZES = [['LANES LIT · BONUS UP', () => { T.lanes.forEach(l => { l.on = false; }); st.mult = Math.min(6, st.mult + 1); }], ['JAM BALL SAVE', () => { st.saveT = Math.max(st.saveT, 12); }],
+    ['LOCK IS LIT', () => { st.lockLit = true; }], ['KICKBACK LIT', () => { st.kickLit = true; }], ['JAM JACKPOT 50,000', () => { pts(50000, T.X(.46), T.Y(.4), '#ffffff'); }]];
+  function jamHit() { const bt = beat(); let w = .5; if (bt >= 0) { const ph = (bt * 2) % 1, off = Math.min(ph, 1 - ph); w = off < .14 ? 1 : off < .24 ? .5 : 0; } if (!w) return; st.jm += w; st.jmShow = .4;   /* on the beat or the off-beat counts; near it counts half */
+    if (st.jm >= 12) { st.jm = 0; const P = PRIZES[st.prize++ % PRIZES.length]; P[1](); say(P[0], '#7dffb0', 34, 'BIG'); big(2); st.fx.sweep = 1; } }
+  function snd(kind, i) { if (JAM() && !st.tk && tableKey(kind, i)) return; if (!MU()) { const f = { bump: () => SFX.ding(.5 + i * .08), sling: () => SFX.clack(.8), drop: () => SFX.tick(1), lane: () => SFX.beep(700 + i * 120), ramp: () => { SFX.whoosh(); SFX.ding(1); }, scoop: () => SFX.thud(.6), comet: () => SFX.cheer(.4), flip: () => SFX.tick(.35), jack: () => SFX.cheer(1),
         spin: () => SFX.tick(.5), planet: () => SFX.rim(.7), moon: () => SFX.post(), kick: () => SFX.kick(), cap: () => SFX.clack(1) }[kind]; if (f) f(); return; }
     const D2 = grv();
     if (kind === 'bump') MUS.chord(st.chord++ % 4, D2, BUMPV(), 'pnb' + i, false, i === 4 ? 1 : 0);
@@ -123,11 +137,17 @@ const pinball = (() => {
   /* ---------- scoring, the display, light-show cues ---------- */
   function pts(n, x, y, col) { const p = Math.round(n * st.mult); st.sc += p; st.bonus += Math.round(n / 20); if (x != null) st.pops.push({ x, y, z: 30, t: 0, s: p.toLocaleString('en-US'), col: col || '#ffe14d' }); }
   function spark(x, y, col, n, sp, z) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * (sp || 220); st.parts.push({ x, y, z: z || 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(40, 260), t: 0, life: rnd(.3, .7), col }); } }
+  /* effects the 3D view draws: shockwave rings on the playfield, lightning between toys, the four flasher domes, laser sweeps */
+  function wave(x, y, col, r) { st.waves.push({ x, y, col, r: r || 20, t: 0 }); if (st.waves.length > 14) st.waves.shift(); }
+  function arc(a, b, col) { st.arcs.push({ a, b, col, t: 0, seed: Math.random() * 1e4 }); if (st.arcs.length > 8) st.arcs.shift(); }
+  const flash = (i, k) => { st.fx.flash[i] = Math.max(st.fx.flash[i], k || 1); };
+  function fireworks(n) { for (let k = 0; k < (n || 4); k++) later(k * .18, () => { const x = T.X(rnd(.15, .8)), y = T.Y(rnd(.15, .6)), col = ['#ff5df0', '#3ef3ff', '#ffe14d', '#7dffb0', '#ffffff'][(Math.random() * 5) | 0]; spark(x, y, col, 40, 340, 140); wave(x, y, col, 30); }); }
+  function big(laser) { st.fx.laser = Math.max(st.fx.laser, laser || 2.5); fireworks(5); [0, 1, 2, 3].forEach(i => flash(i, 1.2)); }
   /* say: the dot-matrix display shows it (anim: BALL, BIG, FLASH, SCROLL); the biggest moments also flash across the table */
-  function say(s, col, z, anim) { st.dmd.q.length = 0; st.dmd.cur = { s, col: col || '#ffb547', t: 0, d: anim === 'BIG' ? 2.2 : 1.6, anim: anim || 'FLASH' }; if (z) st.ban = mkBanner(s, col || '#ffe14d', { z, d: 1.3 }); }
+  function say(s, col, z, anim) { st.dmd.q.length = 0; st.dmd.cur = { s, col: col || '#ffb547', t: 0, d: anim === 'BIG' ? 2.2 : 1.6, anim: anim || 'FLASH' }; if (z) st.ban = mkBanner(s, col || '#ffe14d', { z: Math.min(z, (G.W - 24) / (s.length * .64)), d: 1.3 }); }   /* long words shrink to fit the screen */
   function combo() { st.combo.n = st.t - st.combo.t < 4 ? st.combo.n + 1 : 1; st.combo.t = st.t; if (st.combo.n >= 2) { pts(5000 * st.combo.n, T.X(.46), T.Y(.6), '#7dffb0'); say('COMBO ×' + st.combo.n, '#7dffb0'); } }
   function progress(kind) { const m = MISSIONS[st.mission]; if (!m || m[2] !== kind) return; if (++st.mprog < m[1]) return;
-    const was = st.mission; st.mission++; st.mprog = 0; pts(25000, T.X(.46), T.Y(.75), '#ff8ad8'); bandUp(); spark(T.X(.46), T.Y(.815), '#ff8ad8', 30, 300); buzz([20, 30, 40]); st.fx.all = Math.max(st.fx.all, .5);
+    const was = st.mission; st.mission++; st.mprog = 0; pts(25000, T.X(.46), T.Y(.75), '#ff8ad8'); bandUp(); spark(T.X(.46), T.Y(.815), '#ff8ad8', 30, 300); buzz([20, 30, 40]); st.fx.all = Math.max(st.fx.all, .5); st.fx.sweep = 1; fireworks(3); flash(0); flash(1);
     const nx = MISSIONS[st.mission]; if (nx && nx[2] === 'lock') st.lockLit = true; say(st.lockLit && nx ? 'LOCK IS LIT' : 'MISSION COMPLETE', '#ff8ad8', 0, 'BIG'); if (m[2] === 'lanes' && !st.extra) { st.extra = 1; later(1.4, () => say('EXTRA BALL', '#3ef3ff', 36, 'BIG')); } }
 
   /* ---------- input ---------- */
@@ -139,7 +159,7 @@ const pinball = (() => {
     const side = st.ptr[id]; delete st.ptr[id]; if (side != null && !Object.values(st.ptr).includes(side) && !st.keyHold[side]) flip(side, false); }
   function launch(k) { const b = st.balls[0]; st.plunger = null; if (!b || !b.inLane) return; b.vy = -T.B.h * (1.55 + 1.05 * k); st.launchT = st.t; st.fx.shake = Math.max(st.fx.shake, .15); SFX.whoosh(); buzz(12); }
   g.down = p => press(p, 'm'); g.up = () => release('m'); g.down2 = (p, id) => press(p, id); g.up2 = (p, id) => release(id);
-  g.onKey = k => { if (!st || G.gm !== 2 || k.t !== 'fr' || (k.zone !== 'left' && k.zone !== 'right') || k.kind === 'skin') return;   /* Jam: the side keys are the flippers */
+  g.onKey = k => { if (!st || st.tk || G.gm !== 2 || k.t !== 'fr' || k.kind === 'skin') return; jamHit(); if (k.zone !== 'left' && k.zone !== 'right') return;   /* Jam: the side keys are the flippers; every key you play feeds the Jam meter */
     if (waiting()) return launch(.75); const side = k.zone === 'left' ? 0 : 1; flip(side, true); st.keyHold[side] = Math.max(st.keyHold[side], .16); };
   g.flick = () => { if (!st) return; st.balls.forEach(b => { if (!b.inLane && !b.ramp && !b.hold) { b.vy -= T.B.h * .25; b.vx += rnd(-1, 1) * T.B.w * .2; } }); st.nud += 1; st.fx.shake = Math.max(st.fx.shake, .35); buzz(25);
     if (st.nud > D().tilt && !st.tilted) { st.tilted = true; T.fl.forEach(f => { f.held = false; }); st.fx.dark = 1; say('TILT', '#ff5d73', 46, 'BIG'); if (SFX.buzzer) SFX.buzzer(); } };
@@ -160,38 +180,39 @@ const pinball = (() => {
     b.vy += B.h * d.g * h; b.vx += gx * h; const sp = Math.hypot(b.vx, b.vy), mx = B.h * 2.8; if (sp > mx) { b.vx *= mx / sp; b.vy *= mx / sp; } b.x += b.vx * h; b.y += b.vy * h;
     if (b.inLane && b.y < T.gate.b[1] - T.br * 1.5) { b.inLane = false; T.gate.off = false; }
     for (const s of T.segs) { if ((s.gate && (T.gate.off || b.vy < 0)) || (s.drop && s.drop.down)) continue; const hh = hitSeg(b, s, T.br); if (!hh) continue;
-      if (s.kick) { if (hh.vn < -20) { snd('sling', s.sling); pts(110, b.x, b.y - 14, '#7dffb0'); spark(b.x, b.y, '#7dffb0', 6); buzz(6); T.slings[s.sling].fl = 1; } }
+      if (s.kick) { if (hh.vn < -20) { snd('sling', s.sling); pts(110, b.x, b.y - 14, '#7dffb0'); spark(b.x, b.y, '#7dffb0', 6); buzz(6); T.slings[s.sling].fl = 1; wave(b.x, b.y, MU() ? '#ff5df0' : '#ff7a5a', 16); flash(2 + s.sling, .8); } }
       else if (s.drop && Math.abs(hh.vn) > 40) dropHit(s.drop);
-      else if (s.comet && Math.abs(hh.vn) > 40) { T.comet.fl = 1; st.comets++; snd('comet'); pts(st.mball ? 20000 : 7500, T.comet.x, T.Y(T.comet.v) - 16, '#3ef3ff'); spark(T.comet.x, T.Y(T.comet.v), '#3ef3ff', 16, 280); progress('comet'); buzz(14); say('COMET!', '#3ef3ff');
-        if (st.mball && st.comets % 3 === 0) { pts(100000, T.X(.46), T.Y(.4), '#ffffff'); say('SUPERNOVA!', '#ffffff', 40, 'BIG'); st.fx.all = 1.4; st.fx.shake = .6; snd('jack'); spark(T.X(.46), T.Y(.4), '#ffffff', 60, 420); } } }   /* hidden: three Comets in one multiball */
+      else if (s.comet && Math.abs(hh.vn) > 40) { T.comet.fl = 1; st.comets++; snd('comet'); pts(st.mball ? 20000 : 7500, T.comet.x, T.Y(T.comet.v) - 16, '#3ef3ff'); spark(T.comet.x, T.Y(T.comet.v), '#3ef3ff', 16, 280); wave(T.comet.x, T.Y(T.comet.v), '#3ef3ff', 24); arc([T.comet.x, T.Y(T.comet.v)], [T.planet.x, T.planet.y], '#3ef3ff'); progress('comet'); buzz(14); say('COMET!', '#3ef3ff');
+        if (st.mball && st.comets % 3 === 0) { pts(100000, T.X(.46), T.Y(.4), '#ffffff'); say('SUPERNOVA!', '#ffffff', 40, 'BIG'); st.fx.all = 1.4; st.fx.shake = .6; big(3.5); snd('jack'); spark(T.X(.46), T.Y(.4), '#ffffff', 60, 420); } } }   /* hidden: three Comets in one multiball */
     for (const q of T.bump) if (hitCircle(b, q.x, q.y, q.r, 0)) { const dx = b.x - q.x, dy = b.y - q.y, dd = Math.hypot(dx, dy) || 1; b.vx = dx / dd * B.h * .8; b.vy = dy / dd * B.h * .8;
-      q.fl = 1; q.ring = 1; st.fx.cluster = 1; snd('bump', q.i); pts(500, q.x, q.y - q.r - 6, '#ff5d9e'); spark(q.x, q.y, '#ff8ad8', 10, 220, 24); buzz(7); }
-    const pl = T.planet, ph = hitCircle(b, pl.x, pl.y, pl.r, .55); if (ph && ph.vn < -30) { pl.w += cl(-ph.vn / 160, 1, 7) * (b.vx * ph.ny - b.vy * ph.nx > 0 ? 1 : -1); pl.fl = 1; snd('planet'); pts(1000, pl.x, pl.y - 30, '#ffd27a'); spark(pl.x, pl.y, '#ffd27a', 8, 200, 28); b.vx += ph.nx * 120; b.vy += ph.ny * 120; }
+      q.fl = 1; q.ring = 1; st.fx.cluster = 1; snd('bump', q.i); pts(500, q.x, q.y - q.r - 6, '#ff5d9e'); spark(q.x, q.y, q.kc || '#ff8ad8', 10, 220, 24); buzz(7);
+      wave(q.x, q.y, q.kc || (MU() ? '#ff5df0' : '#ffb84d'), q.r); const nb = T.bump.filter(o => o !== q && o.fl > .3)[0]; arc([q.x, q.y], nb ? [nb.x, nb.y] : [T.planet.x, T.planet.y], q.kc || (MU() ? '#ff9af0' : '#9fd8ff')); }   /* a second bumper still lit: lightning jumps between them */
+    const pl = T.planet, ph = hitCircle(b, pl.x, pl.y, pl.r, .55); if (ph && ph.vn < -30) { pl.w += cl(-ph.vn / 160, 1, 7) * (b.vx * ph.ny - b.vy * ph.nx > 0 ? 1 : -1); pl.fl = 1; snd('planet'); pts(1000, pl.x, pl.y - 30, '#ffd27a'); wave(pl.x, pl.y, '#ffd27a', pl.r); spark(pl.x, pl.y, '#ffd27a', 8, 200, 28); b.vx += ph.nx * 120; b.vy += ph.ny * 120; }
     const cp = T.cap, ch = hitCircle(b, cp.x, cp.y, cp.r, .25); if (ch && ch.vn < -30 && ch.ny > .3) { cp.vy = Math.min(cp.vy, -Math.abs(ch.vn) * 1.05); snd('cap'); pts(250, cp.x, cp.y + 20, '#e8f0ff'); }
     T.fl.forEach(f => flipHit(b, f));
-    for (const R of T.ramps) if (!b.inLane && b.vy < -B.h * .45 && inRect(b, R.mouth)) { b.ramp = { i: R.id, s: 0, v: Math.max(B.h * 1.3, -b.vy) }; R.fl = 1; st.ramps++; st.fx.rampRun[R.id] = 1; snd('ramp', R.id); combo(); progress('ramp');
-      if (st.mball) { st.jackpot++; pts(50000, T.X(.46), T.Y(.08), '#ffffff'); say('JACKPOT!', '#ffffff', 40, 'BIG'); st.fx.all = 1.2; st.fx.shake = .5; snd('jack'); buzz([20, 40, 60]); } else { pts(10000, b.x, b.y - 20, R.col); say(R.name, R.col); } return; }
-    if (Math.hypot(b.x - T.scoop.x, b.y - T.scoop.y) < T.scoop.r && Math.hypot(b.vx, b.vy) < B.h * 2.2) { b.hold = 1.1; b.x = T.scoop.x; b.y = T.scoop.y; b.vx = b.vy = 0; T.scoop.fl = 1; snd('scoop'); pts(5000, T.scoop.x, T.scoop.y - 20, '#b48cff'); st.fx.shake = Math.max(st.fx.shake, .15);
+    for (const R of T.ramps) if (!b.inLane && b.vy < -B.h * .45 && inRect(b, R.mouth)) { b.ramp = { i: R.id, s: 0, v: Math.max(B.h * 1.3, -b.vy) }; R.fl = 1; st.ramps++; st.fx.rampRun[R.id] = 1; snd('ramp', R.id); flash(R.id, 1); combo(); progress('ramp');
+      if (st.mball) { st.jackpot++; pts(50000, T.X(.46), T.Y(.08), '#ffffff'); say('JACKPOT!', '#ffffff', 40, 'BIG'); st.fx.all = 1.2; st.fx.shake = .5; big(2.5); snd('jack'); buzz([20, 40, 60]); } else { pts(10000, b.x, b.y - 20, R.col); say(R.name, R.col); } return; }
+    if (Math.hypot(b.x - T.scoop.x, b.y - T.scoop.y) < T.scoop.r && Math.hypot(b.vx, b.vy) < B.h * 2.2) { b.hold = 1.1; b.x = T.scoop.x; b.y = T.scoop.y; b.vx = b.vy = 0; T.scoop.fl = 1; snd('scoop'); pts(5000, T.scoop.x, T.scoop.y - 20, '#b48cff'); st.fx.shake = Math.max(st.fx.shake, .15); wave(T.scoop.x, T.scoop.y, '#b48cff', 30); flash(0, 1);
       if (st.lockLit && !st.mball) { st.locks++; progress('lock'); say('BALL ' + st.locks + ' LOCKED', '#b48cff', 0, 'BIG'); if (st.locks >= 2) startMulti(); } else { combo(); say('BLACK HOLE', '#b48cff'); } return; }
     for (const q of T.lanes) if (Math.abs(b.x - q.x) < B.w * .045 && Math.abs(b.y - q.y) < T.br * 1.6 && b.vy > 0) {
-      if (st.skillOn) { st.skillOn = false; if (q.i === st.skill) { pts(25000, q.x, q.y + 20, '#ffffff'); say('SKILL SHOT!', '#ffffff', 36, 'BIG'); st.fx.all = .8; spark(q.x, q.y, '#fff', 24); } }
+      if (st.skillOn) { st.skillOn = false; if (q.i === st.skill) { pts(25000, q.x, q.y + 20, '#ffffff'); say('SKILL SHOT!', '#ffffff', 36, 'BIG'); st.fx.all = .8; big(1.5); spark(q.x, q.y, '#fff', 24); } }
       if (!q.on) { q.on = true; q.fl = 1; snd('lane', q.i); pts(1000, q.x, q.y + 18, '#ffe14d'); if (T.lanes.every(l => l.on)) { T.lanes.forEach(l => { l.on = false; }); st.mult = Math.min(6, st.mult + 1); say('BONUS ×' + st.mult, '#ffe14d'); progress('lanes'); } } }
     const sp2 = T.spin; if (b.x > sp2.x0 && b.x < sp2.x1 && (py0 - sp2.y) * (b.y - sp2.y) < 0) { sp2.w += Math.abs(b.vy) * .02 * (b.vy < 0 ? 1 : -1); }   /* the spinner turns as the ball goes through */
-    if (st.kickLit && b.x < T.X(.105) && b.y > T.Y(.885) && b.vy > 0) { st.kickLit = false; b.vy = -B.h * 2.25; b.vx = 30; T.kick.fl = 1; snd('kick'); say('KICKBACK', '#ff5d73'); st.fx.shake = .3; buzz([15, 20]); }
+    if (st.kickLit && b.x < T.X(.105) && b.y > T.Y(.885) && b.vy > 0) { st.kickLit = false; b.vy = -B.h * 2.25; b.vx = 30; T.kick.fl = 1; snd('kick'); say('KICKBACK', '#ff5d73'); st.fx.shake = .3; wave(b.x, b.y, '#ff5d73', 24); flash(2, 1); buzz([15, 20]); }
     if (b.x < T.X(.10) && b.y < T.Y(.5) && b.vy < 0) st.orbit = { t: st.t, d: 0 };
     if (b.x > T.X(.80) && b.x < T.X(.90) && b.y < T.Y(.5) && b.y > T.Y(.3) && b.vy < 0 && !b.inLane) st.orbit = { t: st.t, d: 1 };
     if (st.orbit && st.t - st.orbit.t < 2 && ((st.orbit.d === 0 && b.x > T.X(.80) && b.y < T.Y(.3)) || (st.orbit.d === 1 && b.x < T.X(.10) && b.y > T.Y(.36) && b.vy > 0))) { st.orbit = null; pts(7500, b.x, b.y + 10, '#7dffb0'); say('ORBIT', '#7dffb0'); combo(); snd('lane', 2); } }
-  function dropHit(t) { t.down = true; t.fl = 1; snd('drop', t.i); const mx = (t.a[0] + t.b[0]) / 2, my = (t.a[1] + t.b[1]) / 2; pts(t.bank === 5 ? 2500 : 2000, mx, my, '#ff9f43'); spark(mx, my, '#ff9f43', 10, 200, 14); buzz(10);
+  function dropHit(t) { t.down = true; t.fl = 1; snd('drop', t.i); const mx = (t.a[0] + t.b[0]) / 2, my = (t.a[1] + t.b[1]) / 2; pts(t.bank === 5 ? 2500 : 2000, mx, my, '#ff9f43'); spark(mx, my, '#ff9f43', 10, 200, 14); wave(mx, my, '#ff9f43', 14); buzz(10);
     const bank = t.bank === 5 ? T.drops5 : T.drops3; if (!bank.every(q => q.down)) return;
-    if (t.bank === 5) { pts(15000, T.X(.46), T.Y(.5), '#ff9f43'); say('METEOR SHOWER', '#ff9f43', 0, 'BIG'); st.fx.all = Math.max(st.fx.all, .6); progress('drops'); if (st.mission >= MISSIONS.length && !st.mball) { st.lockLit = true; say('LOCK IS LIT', '#b48cff'); } }
+    if (t.bank === 5) { pts(15000, T.X(.46), T.Y(.5), '#ff9f43'); say('METEOR SHOWER', '#ff9f43', 0, 'BIG'); st.fx.all = Math.max(st.fx.all, .6); for (let k = 0; k < 6; k++) later(k * .12, () => { const x = T.X(rnd(.2, .75)); spark(x, T.Y(.05), '#ff9f43', 14, 160, 220); wave(x, T.Y(rnd(.3, .7)), '#ff9f43', 18); }); progress('drops'); if (st.mission >= MISSIONS.length && !st.mball) { st.lockLit = true; say('LOCK IS LIT', '#b48cff'); } }
     else { pts(10000, T.X(.7), T.Y(.42), '#ff9f43'); if (!st.kickLit) { st.kickLit = true; say('KICKBACK LIT', '#ff5d73'); } else { st.saveT = Math.max(st.saveT, 6); say('BALL SAVE LIT', '#7dffb0'); } }
     later(2.6, () => bank.forEach(q => { q.down = false; q.fl = .6; })); }
   function capStep(h) { const c = T.cap; c.vy += T.B.h * D().g * h; c.y += c.vy * h;   /* the captive ball rolls back down its channel; hitting the top scores MOON */
-    if (c.y < c.yTop) { c.y = c.yTop; if (c.vy < -150) { st.moon++; T.moonT.fl = 1; snd('moon'); pts(5000, c.x, c.yTop - 10, '#e8f0ff'); spark(c.x, c.yTop - 12, '#e8f0ff', 12, 200, 14); if (st.moon % 4 === 0) { pts(25000, c.x, c.y, '#ffffff'); st.saveT = Math.max(st.saveT, 10); say('FULL MOON · BALL SAVE', '#e8f0ff', 0, 'BIG'); st.fx.all = .5; } else say('MOON ' + (st.moon % 4) + '/4', '#e8f0ff'); } c.vy = -c.vy * .35; }
+    if (c.y < c.yTop) { c.y = c.yTop; if (c.vy < -150) { st.moon++; T.moonT.fl = 1; snd('moon'); pts(5000, c.x, c.yTop - 10, '#e8f0ff'); spark(c.x, c.yTop - 12, '#e8f0ff', 12, 200, 14); if (st.moon % 4 === 0) { pts(25000, c.x, c.y, '#ffffff'); st.saveT = Math.max(st.saveT, 10); say('FULL MOON · BALL SAVE', '#e8f0ff', 0, 'BIG'); st.fx.all = .5; st.fx.sweep = 1; } else say('MOON ' + (st.moon % 4) + '/4', '#e8f0ff'); } c.vy = -c.vy * .35; }
     if (c.y > c.y0) { c.y = c.y0; c.vy = c.vy > 60 ? -c.vy * .3 : 0; } }
   function ballBall(a, b) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), r = T.br * 2; if (d >= r || d === 0 || a.ramp || b.ramp || a.hold || b.hold || a.inLane || b.inLane) return; const nx = dx / d, ny = dy / d, o = (r - d) / 2;
     a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0) { a.vx += vn * nx * .95; a.vy += vn * ny * .95; b.vx -= vn * nx * .95; b.vy -= vn * ny * .95; } }
-  function startMulti() { st.mball = true; st.lockLit = false; st.locks = 0; say('MULTIBALL!', '#ff5d9e', 44, 'BIG'); snd('jack'); buzz([30, 40, 60, 80]); st.saveT = 12; st.fx.strobe = 3; st.fx.shake = .6;
+  function startMulti() { st.mball = true; st.lockLit = false; st.locks = 0; say('MULTIBALL!', '#ff5d9e', 44, 'BIG'); snd('jack'); buzz([30, 40, 60, 80]); st.saveT = 12; st.fx.strobe = 3; st.fx.shake = .6; big(4);
     addBall(T.scoop.x, T.scoop.y + T.scoop.r + 10, T.B.w * .3, T.B.h * .5); later(.9, () => st.mball && addBall(T.X(.52), T.Y(.06), -T.B.w * .3, T.B.h * .2)); spark(T.scoop.x, T.scoop.y, '#ff5d9e', 50, 380); }
   g.step = dt => { if (!st || !T) return; if (st.later.length) { const due = st.later.filter(q => q.t <= st.t + dt); st.later = st.later.filter(q => q.t > st.t + dt); due.forEach(q => q.f()); } if (st.over) { st.t += dt; return; } if (st.jam !== STAGE.active()) g.lay(); stepBanner(st, dt); st.t += dt; st.nud = Math.max(0, st.nud - dt * .55); if (!waiting()) st.saveT = Math.max(0, st.saveT - dt);
     const FL = 19 * D().flip;
@@ -227,7 +248,8 @@ const pinball = (() => {
   /* ---------- the light show: every insert's brightness, every frame ---------- */
   function beat() { return typeof B !== 'undefined' && B.on && AC ? (AC.currentTime - B.start) * B.bpm / 60 : -1; }
   function lamps(dt) { const L = st.L, t = st.t, bl = Math.sin(t * 8) > 0 ? 1 : .15, slow = .55 + .45 * Math.sin(t * 4), fx = st.fx, wt = waiting();
-    fx.all = Math.max(0, fx.all - dt * 1.6); fx.cluster = Math.max(0, fx.cluster - dt * 4); fx.strobe = Math.max(0, fx.strobe - dt); fx.shake = Math.max(0, fx.shake - dt * 1.8); fx.rampRun = fx.rampRun.map(v => Math.max(0, v - dt * .9)); fx.dark = Math.max(0, fx.dark - dt * .7);
+    fx.all = Math.max(0, fx.all - dt * 1.6); fx.cluster = Math.max(0, fx.cluster - dt * 4); fx.strobe = Math.max(0, fx.strobe - dt); fx.shake = Math.max(0, fx.shake - dt * 1.8); fx.rampRun = fx.rampRun.map(v => Math.max(0, v - dt * .9)); fx.dark = Math.max(0, fx.dark - dt * .7); fx.flash = fx.flash.map(v => Math.max(0, v - dt * 3.2)); fx.laser = Math.max(0, fx.laser - dt); fx.sweep = Math.max(0, fx.sweep - dt * .8);
+    st.waves.forEach(w => { w.t += dt; }); st.waves = st.waves.filter(w => w.t < .7); st.arcs.forEach(a => { a.t += dt; }); st.arcs = st.arcs.filter(a => a.t < .28); st.jmShow = Math.max(0, (st.jmShow || 0) - dt);
     const bt = beat(); fx.gi = (MU() && bt >= 0 ? .72 + .38 * Math.pow(1 - (bt % 1), 3) : 1) * (1 - fx.dark * .75) * (st.tilted ? .25 : 1);   /* Musical and Jam: the lights breathe with the beat */
     T.ins.forEach((q, i) => { const k = q.key; let v = 0;
       if (k[0] === 'm' && k.length === 2) { const n = +k[1]; v = n < st.mission ? 1 : n === st.mission ? bl : 0; }
@@ -247,6 +269,7 @@ const pinball = (() => {
       if (wt && !st.over) v = Math.max(v, Math.max(0, Math.sin(t * 6 - q.y / 60)) ** 6);   /* waiting at the plunger: the attract chase runs up the table */
       if (fx.all > 0) v = Math.max(v, Math.min(1, fx.all * 1.2) * (Math.sin(t * 30) > 0 ? 1 : .4));
       if (fx.strobe > 0) v = Math.max(v, Math.sin(t * 22 + q.x * .05) > .5 ? 1 : 0);
+      if (fx.sweep > 0) v = Math.max(v, Math.max(0, 1 - Math.abs(q.y - (1 - fx.sweep) * 1150 + 80) / 70));   /* a bright bar sweeps down the table */
       for (let r = 0; r < 2; r++) if (fx.rampRun[r] > 0) { const R = T.ramps[r], d = Math.hypot(q.x - R.mouth[0], q.y - R.mouth[1]); v = Math.max(v, Math.max(0, 1 - Math.abs(d / 380 - (1 - fx.rampRun[r]) * 1.6)) * fx.rampRun[r]); }
       L[i] = lerp(L[i], v, Math.min(1, dt * 30)); }); }
 
@@ -257,6 +280,9 @@ const pinball = (() => {
     for (let i = 0; i < 40; i++) { const sx = x + ((i * 97.3) % w), sy = y + ((i * 53.7) % h); c.fillStyle = 'rgba(255,255,255,' + (.25 + .5 * Math.abs(Math.sin(t * 1.3 + i))) * gi + ')'; c.fillRect(sx, sy, 1.5, 1.5); }
     const ty = y + Math.min(h * .32, h - 70), fs = Math.min(34, w / 6.5); if (h > 90) { c.save(); c.shadowColor = neon ? '#ff3df0' : '#3ef3ff'; c.shadowBlur = 14 + 10 * st.fx.all; txt(c, 'NEBULA', x + w / 2, ty, { s: fs, w: 900, c: neon ? '#ffb3f2' : '#bdf6ff' }); c.restore();
       const n = 9; for (let i = 0; i < n; i++) { const a = i / (n - 1), on = (Math.floor(t * 6) + i) % 3 === 0 || st.fx.all > .2; c.fillStyle = on ? (neon ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(x + 14 + a * (w - 28), ty + fs * .75, 2.6, 0, TAU); c.fill(); } }
+    if (G.gm === 2) { const n = 12, bw = (w - 28) / n, by = y + h - 64 - Math.min(30, h * .12); txt(c, 'JAM METER · PLAY ON THE BEAT', x + w / 2, by - 9, { s: 9, w: 800, c: 'rgba(255,255,255,.7)' });
+      for (let i = 0; i < n; i++) { const on = i < st.jm; c.fillStyle = on ? (i < 4 ? '#3ef3ff' : i < 8 ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.1)'; if (on && st.jmShow > 0) { c.shadowColor = c.fillStyle; c.shadowBlur = 10; } rr(c, x + 14 + i * bw, by, bw - 3, 8, 3); c.fill(); c.shadowBlur = 0; }
+      txt(c, 'NEXT: ' + PRIZES[st.prize % PRIZES.length][0], x + w / 2, by + 19, { s: 8.5, w: 700, c: 'rgba(125,255,176,.8)' }); }
     c.restore(); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; rr(c, x, y, w, h, 8); c.stroke(); }
   let dmdC = null, dmdMask = null, dmdMaskK = '';
   function dmd(c, R) { const W = 128, H = 32; if (!dmdC) { dmdC = document.createElement('canvas'); dmdC.width = W; dmdC.height = H; } const d = dmdC.getContext('2d'); d.fillStyle = '#000'; d.fillRect(0, 0, W, H); d.textBaseline = 'middle'; d.textAlign = 'center';

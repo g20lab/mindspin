@@ -169,8 +169,22 @@ const PIN3D = (() => {
     E.ballG = bg; E.ballM = bm2; E.mirM = mirM; E.balls = []; E.shadowT = radial([[0, 'rgba(0,0,0,.75)'], [.5, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); E.shadowM = new THREE.MeshBasicMaterial({ map: E.shadowT, transparent: true, depthWrite: false });
     E.capSh = new THREE.Mesh(lay(new THREE.PlaneGeometry(1, 1)), E.shadowM); E.capSh.renderOrder = 2; scn.add(E.capSh);
     /* sparks */
-    const NP = 400, pp = new THREE.BufferGeometry(); pp.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3)); pp.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NP * 3), 3)); pp.setDrawRange(0, 0);
+    const NP = 700, pp = new THREE.BufferGeometry(); pp.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3)); pp.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NP * 3), 3)); pp.setDrawRange(0, 0);
     E.sparks = new THREE.Points(pp, new THREE.PointsMaterial({ size: .07, map: radial([[0, 'rgba(255,255,255,1)'], [.4, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true })); E.sparks.frustumCulled = false; E.NP = NP; scn.add(E.sparks);
+    /* effects: shockwave rings, lightning, flasher domes, laser beams, ball trails, a chasing LED strip round the cabinet */
+    E.waves = []; const rgW = lay(new THREE.RingGeometry(.82, 1, 48)); for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(rgW, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.y = .015; m.visible = false; m.renderOrder = 4; scn.add(m); E.waves.push(m); }
+    E.arcs = []; for (let i = 0; i < 8; i++) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(14 * 3), 3)); const L1 = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); L1.frustumCulled = false; L1.visible = false; scn.add(L1); E.arcs.push(L1); }
+    const dcol = neon ? ['#ff3df0', '#3ef3ff', '#ff3df0', '#3ef3ff'] : ['#ff4a3a', '#3e9bff', '#ffd23e', '#7dffb0'], halo2 = radial([[0, 'rgba(255,255,255,1)'], [.2, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
+    E.domes = [[.02, .27], [.98, .27], [.02, .66], [.98, .66]].map(([u, v], i) => { const g = new THREE.Group(); g.position.set(wx(T.X(u)), .44, wz(T.Y(v))); const m = mat({ color: dcol[i], emissive: dcol[i], emissiveIntensity: .2, roughness: .15, transparent: true, opacity: .85 });
+      const d = new THREE.Mesh(new THREE.SphereGeometry(.1, 20, 10, 0, TAU, 0, Math.PI / 2), m); g.add(d); const base = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .03, 20), chrome); g.add(base);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo2, color: dcol[i], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(.85); sp.position.y = .08; g.add(sp); scn.add(g); return { m, sp, c: new THREE.Color(dcol[i]) }; });
+    const beamT = canvasTex(8, 128, (c, w, h) => { const g6 = c.createLinearGradient(0, 0, 0, h); g6.addColorStop(0, 'rgba(255,255,255,0)'); g6.addColorStop(.6, 'rgba(255,255,255,.6)'); g6.addColorStop(1, 'rgba(255,255,255,1)'); c.fillStyle = g6; c.fillRect(0, 0, w, h); });
+    E.lasers = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .03, 1, 6, 1, true), new THREE.MeshBasicMaterial({ map: beamT, color: ['#ff3df0', '#3ef3ff', '#7dffb0', '#ffe14d'][i], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; scn.add(m);
+      const spot = new THREE.Mesh(lay(new THREE.PlaneGeometry(.5, .5)), new THREE.MeshBasicMaterial({ map: halo2, color: m.material.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); spot.visible = false; spot.renderOrder = 4; scn.add(spot); return { m, spot }; });
+    const TN = 40, tg2 = new THREE.BufferGeometry(); tg2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TN * 3), 3)); tg2.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TN * 3), 3));
+    E.trails = new THREE.Points(tg2, new THREE.PointsMaterial({ size: .22, map: halo, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); E.trails.frustumCulled = false; scn.add(E.trails); E.TN = TN;
+    const edge = T.outer.map(p => p).filter(p => p[1] < 990), eo = offset(edge, 9).map(p => v3(p[0], p[1], .03)), eg = tube(eo, .012, 240), en = eg.attributes.position.count; eg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(en * 3), 3));
+    E.edge = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ vertexColors: true })); E.edgeN = en; scn.add(E.edge);
     built = true; }
   function ballMesh(i) { while (E.balls.length <= i) { const m = new THREE.Mesh(E.ballG, E.ballM), mir = new THREE.Mesh(E.ballG, E.mirM), sh = new THREE.Mesh(lay(new THREE.PlaneGeometry(1, 1)), E.shadowM); sh.renderOrder = 2; scn.add(m); scn.add(mir); scn.add(sh); E.balls.push({ m, mir, sh }); } return E.balls[i]; }
 
@@ -219,7 +233,7 @@ const PIN3D = (() => {
       /* moving parts */
       T.fl.forEach((f, i) => { const A = f.s > 0 ? f.a : Math.PI - f.a; E.fl[i].rotation.y = -A; });
       T.slings.forEach((s, i) => { const e = E.slings[i]; e.pm.emissiveIntensity = .25 + s.fl * 3; e.band.position.set(...(() => { const dx = s.b[1] - s.a[1], dy = -(s.b[0] - s.a[0]), l = Math.hypot(dx, dy); const k = s.fl * .03 * (i ? -1 : 1); return [dx / l * k, 0, dy / l * k]; })()); });
-      T.bump.forEach((q, i) => { const e = E.bump[i]; e.bm.emissiveIntensity = .35 + q.fl * 4 + (neon ? .2 * gi : 0); e.cm.emissiveIntensity = .1 + q.fl * 2.5; e.ring.position.y = .1 - q.ring * .07; e.star.material.color.set(q.fl > .3 ? '#ffffff' : (neon ? '#ff5df0' : '#ffb84d')); });
+      T.bump.forEach((q, i) => { const e = E.bump[i]; e.bm.emissiveIntensity = .35 + q.fl * 4 + (neon ? .2 * gi : 0); e.bm.emissive.set(q.kc && q.fl > .05 ? q.kc : (neon ? '#ff4fb8' : '#ff9a2e')); e.cm.emissiveIntensity = .1 + q.fl * 2.5; e.ring.position.y = .1 - q.ring * .07; e.star.material.color.set(q.fl > .3 ? '#ffffff' : (neon ? '#ff5df0' : '#ffb84d')); });
       const pl = T.planet; E.planetBall.rotation.y = pl.a; E.planetRing.rotation.z = pl.a * .15; E.planetM.emissiveIntensity = .05 + pl.fl * 1.2;
       E.vortex.rotation.z = -T.scoop.spin; E.vortex.material.color.setScalar(.7 + T.scoop.fl * 2.5 + (st.lockLit ? .6 + .4 * Math.sin(t * 8) : 0));
       E.drops.forEach(d => { d.mesh.visible = d.q.dz < .97; d.mesh.position.y = .085 - d.q.dz * .18; d.m.emissiveIntensity = .15 + d.q.fl * 2.5; });
@@ -238,6 +252,23 @@ const PIN3D = (() => {
         e.m.position.set(wx(b.x), T.br * S + h, wz(b.y)); e.mir.position.set(wx(b.x), -T.br * S - h, wz(b.y)); e.mir.visible = e.mir.visible && h < .02; const sz = .38 + h * .9; e.sh.position.set(wx(b.x) + .03 + h * .25, .004, wz(b.y) + .05 + h * .3); e.sh.scale.set(sz, 1, sz); e.sh.material.opacity = 1;
         if (b.inLane && b.vy === 0 && o.plunge) e.m.position.z += o.plunge * .28; });
       for (let i = st.balls.length; i < E.balls.length; i++) { const e = E.balls[i]; e.m.visible = e.mir.visible = e.sh.visible = false; }
+      /* shockwaves */
+      E.waves.forEach((m, i) => { const w = st.waves[i]; m.visible = !!w; if (!w) return; const k = w.t / .7; m.position.x = wx(w.x); m.position.z = wz(w.y); m.scale.setScalar(w.r * S * (1.2 + k * 4.5)); m.material.color.set(w.col).multiplyScalar(2.2 * (1 - k) * (1 - k)); });
+      /* lightning: a jagged line that re-draws itself every frame while it lives */
+      E.arcs.forEach((L1, i) => { const a = st.arcs[i]; L1.visible = !!a; if (!a) return; const pa2 = L1.geometry.attributes.position, n2 = 14, ax = wx(a.a[0]), az = wz(a.a[1]), bx = wx(a.b[0]), bz = wz(a.b[1]), nx2 = -(bz - az), nz2 = bx - ax, ln = Math.hypot(nx2, nz2) || 1;
+        for (let k = 0; k < n2; k++) { const u = k / (n2 - 1), j = (k && k < n2 - 1) ? (Math.random() - .5) * .22 : 0; pa2.setXYZ(k, lerp(ax, bx, u) + nx2 / ln * j, .26 + Math.sin(u * Math.PI) * .12 + (Math.random() - .5) * .05, lerp(az, bz, u) + nz2 / ln * j); } pa2.needsUpdate = true;
+        L1.material.color.set(a.col).multiplyScalar(6 * (1 - a.t / .28)); });
+      /* flasher domes */
+      E.domes.forEach((d, i) => { const f = fx.flash[i] + (fx.strobe > 0 && Math.sin(t * 22 + i * 1.6) > .4 ? .8 : 0); d.m.emissiveIntensity = .2 + f * 6; d.sp.material.color.copy(d.c).multiplyScalar(f * 1.1); d.sp.visible = f > .02; });
+      /* lasers: sweep the table on the biggest moments */
+      E.lasers.forEach((L2, i) => { const on = fx.laser > 0; L2.m.visible = L2.spot.visible = on; if (!on) return; const o2 = new THREE.Vector3((i - 1.5) * 1.1, 1.6, -5.4), tgt = new THREE.Vector3(Math.sin(t * (1.3 + i * .3) + i * 1.7) * 2.1, 0, -2.6 + (i % 2) * 3 + Math.sin(t * .9 + i) * 2), d2 = tgt.clone().sub(o2), L = d2.length();
+        L2.m.position.copy(o2).addScaledVector(d2, .5); L2.m.scale.set(1, L, 1); L2.m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d2.normalize()); const k = Math.min(1, fx.laser) * (.8 + .2 * Math.sin(t * 40 + i)); L2.m.material.opacity = k; L2.spot.position.set(tgt.x, .02, tgt.z); L2.spot.material.opacity = k; });
+      /* ball trails */
+      { const ta = E.trails.geometry.attributes.position, tc = E.trails.geometry.attributes.color; let n3 = 0; const tcol = C1.set(neon ? '#ff5df0' : '#7fb8ff'); st.balls.forEach(b => { if (b.hold || b.inLane) return; const sp2 = Math.hypot(b.vx, b.vy) / 2400 + (b.ramp ? .4 : 0); b.trail.forEach((p, k) => { if (n3 >= E.TN) return; const f2 = (k + 1) / b.trail.length * Math.min(1, sp2) * .9; ta.setXYZ(n3, wx(p[0]), T.br * S + (p[2] || 0) * S, wz(p[1])); tc.setXYZ(n3, tcol.r * f2, tcol.g * f2, tcol.b * f2); n3++; }); });
+        E.trails.geometry.setDrawRange(0, n3); ta.needsUpdate = tc.needsUpdate = true; }
+      /* the LED strip round the cabinet: a slow chase, faster and rainbow in multiball, white on a jackpot */
+      { const ec = E.edge.geometry.attributes.color, segs = 240, sp3 = st.mball ? 9 : 2.2; for (let i = 0; i <= segs; i++) { const u = i / segs, w2 = .5 + .5 * Math.sin(u * 40 - t * sp3), k = (.15 + .85 * w2 ** 3) * gi * (st.tilted ? .2 : 1) + fx.all;
+          if (st.mball || neon) C1.setHSL((u * 2 + t * .15) % 1, .9, .55); else C1.set('#ffb46a'); for (let j = 0; j < 9; j++) { const vi = i * 9 + j; if (vi < E.edgeN) ec.setXYZ(vi, C1.r * k * 1.6, C1.g * k * 1.6, C1.b * k * 1.6); } } ec.needsUpdate = true; }
       /* sparks */
       const pa = E.sparks.geometry.attributes.position, ca2 = E.sparks.geometry.attributes.color, n = Math.min(E.NP, st.parts.length); st.parts.slice(-n).forEach((p, i) => { pa.setXYZ(i, wx(p.x), (p.z || 0) * S + .02, wz(p.y)); C1.set(p.col).multiplyScalar(2.2 * (1 - p.t / p.life)); ca2.setXYZ(i, C1.r, C1.g, C1.b); });
       E.sparks.geometry.setDrawRange(0, n); pa.needsUpdate = ca2.needsUpdate = true;
