@@ -12,6 +12,9 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
 - The old content wheels (ArtSpin, DogSpin, animals, science…) are **archived, not deleted**: Settings > Learning wheels shows
   them. Never delete their code or content.
 - Home wheel: FidgetSpin, Sound (Motion Band), and the games in Arcade, Carnival, Sports, Ride, Outdoors (`ENT` in `device/band.js`).
+- **One app for every age, no Kids Mode** (founder, 14 Dec 2026). MindSpin has no adult content, no chat between players, no ads and
+  no buy-ins, so there is no separate children's version: difficulty (Easy/Normal/Hard) does that job. Kids Mode is switched off for good
+  (`device/kids.js` is dormant, its buttons removed). Never build Kids versions or Kids worlds, and don't raise it again as a question.
 - The founder works from an **iPhone**. It must be a phone app; on a computer the site is just a pointer to the phone.
 
 ## Founder's standing rules
@@ -48,7 +51,12 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/engine.js` | The wheel, rings, navigation, sound engine, FidgetSpin, loop pedal, volume mixer, settings |
 | `device/games/` | **One file per game.** `core.js` (motion, sounds, drawing helpers, opens the `GAMES` block), then each game, `road.js` (the shared arcade 3D road), and `wheel.js` (the game list, icons, menus, scores; closes the block). `ORDER.txt` is the join order |
 | `device/band.js` | Motion Band (Sound shelf) and `ENT`, the entertainment home wheel and Shuffle |
-| `device/kids.js` | Kids Mode (lock, its own wheel, Easy-only games) |
+| `device/kids.js` | Retired Kids Mode (dormant since 14 Dec 2026: `KIDS_ON()` is always false). Don't build on it |
+| `device/samples.js` | Real recorded instruments (`SAMPLES`): orchestra from VSCO 2 CE, Salamander grand, the rest Fluid R3; hall reverb. Files in `docs/preview/samples2/<inst>/<midi>.mp3` (`samples/` is the old set, kept for older trials), credits beside them |
+| `device/orchestra.js` | FidgetSpin's orchestral sound packs (appended to `PACKS`, never inserted, so saved indices hold) |
+| `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
+| `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
+| `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
 
@@ -57,7 +65,7 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 1. Create `device/games/<id>.js` with `const <id> = (() => { … return g; })();`, modelled on a recent one (`rocket.js`, `tour.js`).
    A game object has: `id, n, hue, ic, line, tag, how: { touch, motion }, best: { fmt, better }` (or `modes: [...]`), and
    `start, step(dt), draw(c)`, optional `down/move/up` (touch), `flick(pk)` (motion fling), `lay` (resize), `test` (for scripts).
-   End with `G.end({ head, sub, score })`. Difficulty is `G.diff` (0 Easy, 1 Normal, 2 Hard; Kids Mode is always Easy); mode is `G.gm`.
+   End with `G.end({ head, sub, score })`. Difficulty is `G.diff` (0 Easy, 1 Normal, 2 Hard); mode is `G.gm`.
 2. Add its file name to `ORDER.txt` (before `road.js` if it doesn't use the road, after it if it does), add it to `LIST` in
    `wheel.js`, add a 24×24 stroked icon to the `P` icons there, and put it in a section in `ENT` (`device/band.js`).
 3. Motion: `MO.tx`/`MO.ty` are tilt (−1..1, ±24° full scale), `MO.px`/`MO.py` the pointer (reaches the edges at ~15°).
@@ -68,12 +76,11 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 ```bash
 python3 -m playwright install webkit          # once per machine
 python3 tests/preview/games_smoke.py          # every game: on the wheel, opens, plays by motion and touch, no errors (~2 min)
-python3 tests/preview/games_smoke.py --kids   # the same in Kids Mode
 python3 tests/preview/band_smoke.py           # home wheel, Motion Band recording and snapping, FidgetSpin mixer
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets
-`window.__tb` / `__tg`. Test hooks: `window.__as` (wheel), `__gx` (games, each game's `g.test`), `__band`, `__kids`.
+`window.__tb` / `__tg`. Test hooks: `window.__as` (wheel), `__gx` (games, each game's `g.test`), `__band`.
 Tests prove nothing crashes; only the founder's phone proves how it feels, so say so and ask.
 
 ## Permanent quality standard (founder, 14 Dec 2026; applies to every game)
@@ -99,12 +106,12 @@ Rules:
 
 ## The quality bar (every game, before it counts as done)
 
-Every game comes in six worlds the player picks: three for everyone (**Sunlit**, **Neon**, **Toy Box**) and three for Kids Mode
-(**Farm**, **Space**, **Penguins**). The reference for all six is `docs/preview/bowling-looks/` (themindspin.com/preview/bowling-looks/).
-The Kids worlds are not reskins: own characters, a shorter, closer, simpler game, no reading needed.
+Every game comes in three worlds the player picks: **Sunlit**, **Neon** and **Toy Box**. The reference is Bowling
+(`docs/preview/bowling-looks/`, themindspin.com/preview/bowling-looks/). (Bowling also has Farm, Space and Penguins worlds from the
+retired Kids Mode; they are no longer reachable. Whether to offer them to everyone is the founder's call.)
 
 
-Looks finished in all six MindSpin worlds · alive (animation on every hit, miss, score) · its own sounds, switchable off ·
+Looks finished in all three MindSpin worlds · alive (animation on every hit, miss, score) · its own sounds, switchable off ·
 clear in 3 seconds, no words needed · Easy winnable by a child or a grandparent, Hard still hard · motion and touch both good ·
 big and readable at arm's length · smooth on an older iPhone · fun to watch over someone's shoulder · tested by the founder.
 
