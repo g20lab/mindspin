@@ -29,6 +29,8 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
 6. **Motion is the default** in every game, every time (never remember "touch" as the last mode); touch must always work too.
    A visible Motion | Touch switch and a ⟲ re-level button stay on screen.
    In Jam, the keyboard button in the top bar slides the frame keys away for every game (`STAGE.slide()`, stored `jam_slide`).
+   Exception (founder, 15 Dec): Pinball is touch-only (`touchOnly: true` on the game hides the Motion | Touch switch) until a motion
+   control earns its place (e.g. twist to flip).
 7. Never remove an established feature or redesign an approved component without the founder's say-so.
 8. Write for the founder in plain words: what changed and what to try on the phone, not code talk.
 9. **Fine-tuning mode (since 9 Dec 2026).** Change only what the founder asked for in that message. Touch nothing else, even

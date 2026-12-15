@@ -15,7 +15,7 @@ const pinball = (() => {
   let st = null, T = null;
   const W0 = 500, H0 = 1000;
   const BEST = { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b };
-  const g = { frameOpt: { compact: true, noScore: true, top: 52 }, music: 'always', recentre: true, id: 'pinball',   /* Jam: the compact keyboard (no top rows, no Jam score or wrap-up), founder 15 Dec */
+  const g = { touchOnly: true, frameOpt: { compact: true, noScore: true, top: 52 }, music: 'always', recentre: true, id: 'pinball',   /* Jam: the compact keyboard (no top rows, no Jam score or wrap-up), founder 15 Dec */
     n: 'Pinball', hue: '#ff5d9e', ic: 'gpin', line: 'Five real 3D tables: Nebula, Rock Arena, Deep Ocean, Dragon Volcano, Neon City.',
     tag: 'Five full 3D pinball tables, each with its own flippers, bumpers, ramps, toys, lights and music. Complete the missions to lock balls and start multiball. Pick a table below.',
     how: { touch: 'Touch the left or right half of the table to flip (each side works all the flippers on that side). Hold, then let go, to pull the plunger and launch.', motion: 'Touch left or right to flip; hold and let go to launch. Tilt the phone to lean on the table, flick it to nudge.' },

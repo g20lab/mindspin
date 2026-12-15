@@ -122,7 +122,14 @@ const PINROCK3D = (() => {
     /* apron and plunger */
     M(lay(new THREE.ExtrudeGeometry(shapeFrom([[10, 958], [150, 958], [200, 975], [275, 975], [325, 958], [458, 958], [458, 1020], [10, 1020]]), { depth: .06, bevelEnabled: false })), mat({ color: '#1a0608', roughness: .4, metalness: .3, emissive: '#ff3a1a', emissiveIntensity: .05 }));
     const at2 = canvasTex(512, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = '900 30px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd23e'; c.fillText('R O C K   A R E N A', w / 2, h / 2 + 2); });
-    const al = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .28), new THREE.MeshBasicMaterial({ map: at2, transparent: true, depthWrite: false })); al.rotation.x = -Math.PI / 2; al.position.copy(v3(237, 990, .065)); scn.add(al);
+    /* the apron's dot-matrix display (score, ball, stage, messages): the score lives on the machine, not above it */
+    X.dmdTex = null; X.dmd = new THREE.Mesh(new THREE.PlaneGeometry(1.72, .43).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })); X.dmd.position.copy(v3(237.5, 998, .066)); X.dmd.visible = false; scn.add(X.dmd);
+    const bez = new THREE.Mesh(new THREE.PlaneGeometry(1.82, .52).rotateX(-Math.PI / 2), mat({ color: '#c9a24a', metalness: .9, roughness: .3 })); bez.position.copy(v3(237.5, 998, .064)); scn.add(bez);
+    /* the mic stand: a chrome post between the flippers that rises to save the ball */
+    X.mic = new THREE.Group(); X.mic.position.copy(v3(237.5, 962, 0)); scn.add(X.mic);
+    const pole = sh(new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, .3, 14), chrome)); pole.position.y = .15; X.mic.add(pole);
+    X.micM = mat({ color: '#2a2a30', metalness: .6, roughness: .3, emissive: '#7dffb0', emissiveIntensity: 0 }); const micHead = sh(new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), X.micM)); micHead.position.y = .33; X.mic.add(micHead);
+    const grillR = new THREE.Mesh(new THREE.TorusGeometry(.07, .008, 6, 20), chrome); grillR.rotation.x = Math.PI / 2; grillR.position.y = .33; X.mic.add(grillR);
     X.plunger = new THREE.Group(); const rod = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .5, 10), chrome); rod.rotation.x = Math.PI / 2; rod.position.z = .25; X.plunger.add(rod); const knob = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 10), mat({ color: '#e8453c', roughness: .3 })); knob.position.z = .52; X.plunger.add(knob);
     X.plunger.position.copy(v3(T.launch[0], T.launch[1] + T.br + 2, T.br * S)); scn.add(X.plunger);
     /* the show: back wall with the LED video wall, crowd behind, overhead truss with moving heads, haze, flame jets */
@@ -225,6 +232,9 @@ const PINROCK3D = (() => {
     X.kick.position.y = .04 + T.kick.fl * .08; X.kickM.emissiveIntensity = .2 + (L.kick || 0) * 1.2 + T.kick.fl * 3; X.enc.position.y = .04 + T.encore.fl * .08; X.encM.emissiveIntensity = .2 + (L.encore || 0) * 1.2 + T.encore.fl * 3;
     X.trap.position.x = wx(T.holes.trap.x) + (T.holes.trap.open ? .3 : 0); X.trapM.emissiveIntensity = .1 + (L.trap || 0) * 1.5; X.magM.opacity = .35 + (L.roadie || 0) * .5 + T.holes.magnet.fl; X.magnet.scale.setScalar(1 + T.holes.magnet.fl * .4);
     X.plunger.position.z = wz(T.launch[1] + T.br + 2) + o.plunge * .28;
+    if (st.dmdCv) { if (!X.dmdTex) { X.dmdTex = new THREE.CanvasTexture(st.dmdCv); X.dmdTex.colorSpace = THREE.SRGBColorSpace; X.dmdTex.anisotropy = 4; X.dmd.material.map = X.dmdTex; X.dmd.material.needsUpdate = true; X.dmd.visible = true; X.dmdV = -1; }
+      if (X.dmdV !== st.dmdVer) { X.dmdV = st.dmdVer; X.dmdTex.needsUpdate = true; } }
+    { const h = T.micH || 0; X.mic.position.y = (h - 1) * .42; X.mic.visible = h > .02; X.micM.emissiveIntensity = h * (.8 + .6 * pulse) + (st.micHits && st.t - (st.micT || 0) < .2 ? 2 : 0); }
     X.neckM.emissiveIntensity = .12 + (T.ramps[0].fl || 0) * 1.2 + (L.neck || 0) * .25; const fr = st.fx.fret || 0, own = st.stage === 3 ? Math.round((st.sp.frets || 0)) : 0;
     for (let i = 0; i < X.frets.count; i++) { const on = i < own, run = Math.exp(-(((i - fr) / 2.2) ** 2)) * (T.ramps[0].fl || 0); X.frets.setColorAt(i, C1.set(i % 5 === 0 ? '#ffffff' : '#ffd27a').multiplyScalar(.25 + (on ? 1.6 : 0) + run * 3 + (L.neck || 0) * .3 * gi)); } X.frets.instanceColor.needsUpdate = true;
     { const ca = X.rigLed.geometry.attributes.color, run = fx.rampRun[1], onB = st.balls.find(b => b.ramp && b.ramp.i === 1), bu = onB ? onB.ramp.s / T.ramps[1].len : -9, rad = 9, segs = Math.floor(X.rigN / rad) - 1; C1.set('#3ef3ff');
