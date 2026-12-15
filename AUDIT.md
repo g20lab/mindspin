@@ -9,7 +9,7 @@ The founder's phone is the only real test of feel. Nothing below has been checke
 |---|---|---|
 | Bowling | The reference: three worlds (plus three retired Kids ones), deep modes, own keys | Phone feel check only |
 | Star Blaster | Stages, formations, boss, keyboard-as-weapons, prizes | Six worlds; ship and enemy art polish |
-| Pinball (Nebula) | Rebuilt in real 3D 15 Dec (three.js): Nebula v3 with 3 flippers, 2 ramps, 5 bumpers, planet, spinner, scoop, 5+3 drops, Comet, captive ball, kickback; light shows; three modes incl. Jam | Phone test: feel and frame rate; tune physics on device; second table later |
+| Pinball (Nebula) | Rock Arena rebuilt 15 Dec as the flagship to the approved proposal: own engine + 3D scene, riser, rotating stage, 8-stage concert, 4 multiballs, ball size option; needs the founder's phone for feel and fps. Rebuilt in real 3D 15 Dec (three.js): Nebula v3 with 3 flippers, 2 ramps, 5 bumpers, planet, spinner, scoop, 5+3 drops, Comet, captive ball, kickback; light shows; three modes incl. Jam | Phone test: feel and frame rate; tune physics on device; second table later |
 | Car Racing | Grand Prix, Highway, Cruise, Joyride, Karts, Melody Roll, Luge | Vehicle art (queue Add.9); draw-order bug when pushed ahead |
 | Bubble Wrap, Keyboard (grid) | Instruments in their own right, rich sound | Reflex mode's score display overlaps the top row |
 

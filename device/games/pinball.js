@@ -26,7 +26,7 @@ const pinball = (() => {
   g.multi = true; g.jamAlways = () => G.gm === 2;
   /* the tables, picked like a game's worlds: on the start card, or along the bottom before the first ball is launched */
   g.worlds = () => PINTABLES.map(t => t.short); g.world = () => cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1);
-  g.setWorld = i => { store.set('pin_table', cl(i | 0, 0, PINTABLES.length - 1)); if (st) g.start(G); };
+  g.setWorld = i => { const was = RK; store.set('pin_table', cl(i | 0, 0, PINTABLES.length - 1)); if (st || was) { if (was) PINROCK.stop(); g.start(G); } };
   g.canSwitch = () => !!st && !st.over && st.ball === 1 && st.sc === 0 && waiting();
   const MU = () => G.gm >= 1, JAM = () => G.gm === 2 && STAGE.active(), grv = () => (G.gm === 2 || !T ? store.get('mus_groove', 'funk') : T.def.groove);   /* Musical plays the table's own music; in Jam the band is yours */
   const D = () => [{ g: .95, save: 10, flip: 1.15, tilt: 3.4 }, { g: 1.12, save: 6, flip: 1, tilt: 2.6 }, { g: 1.3, save: 3, flip: .94, tilt: 2 }][KM() ? 0 : G.diff];
@@ -296,7 +296,7 @@ const pinball = (() => {
       if (cur.anim === 'BIG') { for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + t * 2, r = 10 + k * 90; d.fillRect(64 + Math.cos(a) * r, 16 + Math.sin(a) * r * .35, 2, 2); } }
       const sz = cur.s.length > 14 ? 11 : cur.s.length > 10 ? 13 : 16, sc = cur.anim === 'BIG' ? Math.min(1, k * 6) : 1; d.save(); d.translate(64, 16); d.scale(sc, sc); d.font = '900 ' + sz + 'px Inter, system-ui, sans-serif'; d.fillText(cur.s, 0, 1); d.restore(); }
     else { d.fillStyle = amber; d.font = '900 15px Inter, system-ui, sans-serif'; d.fillText(st.sc.toLocaleString('en-US'), 64, 11);
-      d.font = '700 8px Inter, system-ui, sans-serif'; const line = waiting() ? (G.gm === 2 ? 'SIDE KEY TO LAUNCH' : 'HOLD, THEN LET GO') : st.mball ? 'MULTIBALL · RAMPS = JACKPOT' : m ? m[0] + (st.mprog ? ' ' + st.mprog + '/' + m[1] : '') : 'ALL MISSIONS DONE';
+      d.font = '700 8px Inter, system-ui, sans-serif'; const line = waiting() ? (G.gm === 2 && STAGE.keys().length ? 'SIDE KEY TO LAUNCH' : 'HOLD, THEN LET GO') : st.mball ? 'MULTIBALL · RAMPS = JACKPOT' : m ? m[0] + (st.mprog ? ' ' + st.mprog + '/' + m[1] : '') : 'ALL MISSIONS DONE';
       d.fillText('BALL ' + Math.min(3, st.ball) + (st.mult > 1 ? ' ×' + st.mult : '') + '  ·  ' + line, 64, 26); }
     const img = d.getImageData(0, 0, W, H), px = img.data; for (let i = 0; i < px.length; i += 4) { const v = px[i] > 90 ? 255 : px[i] > 30 ? 110 : 0; px[i] = v; px[i + 1] = v * .62; px[i + 2] = v * .1; px[i + 3] = 255; } d.putImageData(img, 0, 0);
     c.save(); c.fillStyle = '#0d0700'; rr(c, R.x - 3, R.y - 3, R.w + 6, R.h + 6, 6); c.fill(); c.strokeStyle = 'rgba(255,170,40,.35)'; c.lineWidth = 1; c.stroke();
@@ -343,6 +343,10 @@ const pinball = (() => {
     ballD({ x: T.cap.x, y: T.cap.y, z: 0 }); st.balls.forEach(ballD);
     T.fl.forEach(f => { const [tx, ty] = tip(f); c.lineCap = 'round'; c.strokeStyle = '#e8ecf2'; c.lineWidth = 15; path(c, [[f.x, f.y], [tx, ty]]); c.stroke(); c.strokeStyle = neon ? '#ff3df0' : '#e8453c'; c.lineWidth = 5; c.stroke(); });
     c.globalCompositeOperation = 'lighter'; st.parts.forEach(p => { c.globalAlpha = 1 - p.t / p.life; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 3, 0, TAU); c.fill(); }); c.restore(); }
-  g.test = { get st() { return st; }, get T() { return T; }, press, release, flip, launch, startMulti, waiting, box: () => st && st.box, get v3() { return typeof PIN3D !== 'undefined' ? PIN3D : null; } };
+  /* Rock Arena runs its own table engine (pinrock.js): while that table is picked, every call goes to it; the other tables are untouched */
+  let RK = false; Object.assign(PINKIT, { hitSeg, along, plen, box });
+  const base = {}; ['start', 'step', 'draw', 'down', 'up', 'down2', 'up2', 'onKey', 'flick', 'stop', 'lay', 'canSwitch'].forEach(k => { base[k] = g[k]; g[k] = (...a) => (RK ? (PINROCK[k] ? PINROCK[k](...a) : undefined) : base[k] && base[k](...a)); });
+  g.start = (...a) => { TI = cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1); RK = PINTABLES[TI].engine === 'rock'; if (RK) { st = null; T = null; return PINROCK.start(); } return base.start(...a); };
+  g.test = { get rock() { return RK ? PINROCK.test : null; }, get st() { return st; }, get T() { return T; }, press, release, flip, launch, startMulti, waiting, box: () => st && st.box, get v3() { return typeof PIN3D !== 'undefined' ? PIN3D : null; } };
   return g;
 })();

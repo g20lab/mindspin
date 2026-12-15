@@ -40,6 +40,10 @@ const STAGE = (() => {
   let S = null;
   const enabled = g => has(g) && !KM() && (!!store.get('jam_' + g.id, false) || !!(g.jamAlways && g.jamAlways()));   /* a mode can bring the stage with it (Car Racing's Joyride) */
   const active = () => !!(S && G.on && G.cur && S.gid === G.cur.id);
+  /* the keyboard can slide away (the ⌨ button in the top bar, founder 15 Dec): every game shares the choice. Away, the frame keys
+     are not drawn or played and games that lay themselves out round the keys get the whole screen; the music keeps playing */
+  const away = () => !!store.get('jam_slide', false), isFrame = () => !!(S && S.frame && !S.own);
+  function slide() { store.set('jam_slide', !away()); if (G.cur && G.cur.lay) G.cur.lay(); if (typeof hap === 'function') hap(); }
   function start(g) { S = { rep: {}, gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
     if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
   function stop() { if (S) { if (S.emb) S.emb.stop(); S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
@@ -347,7 +351,7 @@ const STAGE = (() => {
     if (!(S.own && S.own.moving !== undefined)) return null; let best = null, bd = 22; for (const k of K) { if (k.still) continue; const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - (Math.min(...xs) + Math.max(...xs)) / 2, p.y - (Math.min(...ys) + Math.max(...ys)) / 2); if (d < bd) { bd = d; best = k; } } return best; };   /* small moving keys: the nearest one within reach */
   const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
-  function down(p, id) { if (!active()) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
+  function down(p, id) { if (!active()) return false; if (isFrame() && (away() || (S.sl || 0) > .3)) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
     if (S.emb && S.emb.hit(p)) { S.emb.down(p, id); S.ptr[id] = { emb: true }; return true; }
     if (S.own && S.own.dash) { const dk = S.keys.find(k => k.pts.length && inPoly(p.x, p.y, k.pts)); if (dk) {
       if (S.latch[dk.id]) { MUS.riff('jlt' + dk.id, def(), S.latch[dk.id]); delete S.latch[dk.id]; toggled(false); S.ptr[id] = { none: true }; buzz(10); return true; }   /* a held step or chord: tap it to let go */
@@ -361,7 +365,7 @@ const STAGE = (() => {
     const k = hit(p); if (k && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; buzz(3); } }
   function up(id) { if (S) { const P = S.ptr[id]; if (P && P.emb && S.emb) S.emb.up(null, id); delete S.ptr[id]; } }
   const owns = id => !!(S && S.ptr[id]);
-  function step(dt) { if (!active()) return; JAM.tick(dt); if (S.emb) S.emb.step(dt); const now = performance.now();
+  function step(dt) { if (!active()) return; { const to = away() ? 1 : 0, k = Math.min(1, (+dt > 0 ? +dt : .016) * 9), v = (+S.sl || 0) + (to - (+S.sl || 0)) * k; S.sl = Number.isFinite(v) && Math.abs(v - to) > .002 ? v : to; } JAM.tick(dt); if (S.emb) S.emb.step(dt); const now = performance.now();
     /* keys that move (the road's): a finger resting on the ground plays each key that slides in under it */
     if (S.own && S.own.moving) for (const id in S.ptr) { const P = S.ptr[id]; if (P.none || !P.at || P.hold) continue; const k = hit(P.at); if (k && !k.still && k.id !== P.k && slides(k)) { play(k, true); P.k = k.id; } }
     for (const id in S.ptr) { const P = S.ptr[id]; if (P.hold && now - P.hold > (S.own && S.own.moving && !P.dash ? 450 : 750)) { P.hold = 0; if (MUS.riff('jlt' + P.k, def(), P.spec)) { S.latch[P.k] = P.spec; buzz(14); toggled(true); if (!store.get('jam_holdtip')) { store.set('jam_holdtip', 1); toast('Held: it keeps playing. Tap it again to stop', 1600); } } } } }
@@ -425,7 +429,8 @@ const STAGE = (() => {
     S.top.forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), fl = MUS.flash('jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); });
     JAM.draw(c, S.stripY - 2, { x0: S.stripX, w: W - S.stripX - 8 }); }
-  function draw(c) { if (!active()) return; if (S.own) return drawTop(c); if (S.frame) { S.keys.forEach(k => frKey(c, k)); return drawParts(c); } const W = G.W, g = S.geo;
+  function draw(c) { if (!active()) return; if (S.own) return drawTop(c); if (S.frame) { const sl = Number.isFinite(S.sl) ? S.sl : 0; if (sl < .999) { const L = Math.max(...S.keys.filter(k => k.zone === 'left' || (k.kind === 'skin')).flatMap(k => k.pts.map(q => q[0])), 0) + 8, Rr = G.W - Math.min(...S.keys.filter(k => k.zone === 'right').flatMap(k => k.pts.map(q => q[0])), G.W) + 8, Tp = Math.max(...S.keys.filter(k => k.zone === 'top').flatMap(k => k.pts.map(q => q[1])), 0) + 8, e = sl * sl * (3 - 2 * sl);
+      S.keys.forEach(k => { const z = k.zone || (k.kind === 'skin' ? 'bottom' : (k.x || k.pts[0][0]) < G.W / 2 ? 'left' : 'right'), dx = z === 'left' ? -L * e : z === 'right' ? Rr * e : 0, dy = z === 'top' ? -Tp * e : z === 'bottom' ? 90 * e : 0; if (!dx && !dy) return frKey(c, k); c.save(); c.globalAlpha = 1 - e * .6; c.translate(dx, dy); frKey(c, k); c.restore(); }); } return drawParts(c); }   /* sliding away: each zone leaves by its own edge */ const W = G.W, g = S.geo;
     c.save(); c.fillStyle = 'rgba(16,12,30,.42)'; poly(c, [[0, g.top], [W, g.top], [g.cx + g.it, g.yC], [g.cx - g.it, g.yC]]); c.fill();   /* the ceiling */
     c.fillStyle = 'rgba(16,12,30,.3)'; poly(c, [[0, g.top], [g.cx - g.it, g.yC], [g.cx - g.it, g.yF], [0, g.yO]]); c.fill(); poly(c, [[W, g.top], [g.cx + g.it, g.yC], [g.cx + g.it, g.yF], [W, g.yO]]); c.fill();   /* the side walls */
     c.fillStyle = 'rgba(16,12,30,.5)'; c.fillRect(g.cx - g.it, g.yC, g.it * 2, g.yF - g.yC); c.restore();   /* the back wall */
@@ -436,5 +441,5 @@ const STAGE = (() => {
   /* what is switched on, and switching it off (Car Racing's clear-up) */
   const isOnK = k => !!S && (!!S.latch[k.id] || (k.kind === 'part' && MUS.live() && MUS.layerOn(k.i)) || (k.kind === 'fx' && !!GROOVE[k.fx.f] && fxOn(k.fx)));
   function offK(k) { if (!S || !isOnK(k)) return; if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); return; } play(k, false); }
-  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? S.keys : []), tops: () => (S ? S.top : []) };
+  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? (isFrame() && away() ? [] : S.keys) : []), away, slide, isFrame, tops: () => (S ? S.top : []) };
 })();

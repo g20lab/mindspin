@@ -28,6 +28,7 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
 5. **Ask every time** before using computer-use / desktop control. Close any browser tabs opened by automation when done.
 6. **Motion is the default** in every game, every time (never remember "touch" as the last mode); touch must always work too.
    A visible Motion | Touch switch and a ⟲ re-level button stay on screen.
+   In Jam, the keyboard button in the top bar slides the frame keys away for every game (`STAGE.slide()`, stored `jam_slide`).
 7. Never remove an established feature or redesign an approved component without the founder's say-so.
 8. Write for the founder in plain words: what changed and what to try on the phone, not code talk.
 9. **Fine-tuning mode (since 9 Dec 2026).** Change only what the founder asked for in that message. Touch nothing else, even
@@ -61,6 +62,7 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
 | `device/games/pintables.js` | Pinball's five tables as data (`PINTABLES`): walls, flippers, bumpers, toys, ramps, words, music, look. A new table is a new entry here |
 | `device/games/pinball3d.js` | Pinball's 3D picture (`PIN3D`): three.js scene, materials, lights, bloom, camera, quality that follows the phone. Presentation only; the table, rules and physics stay in `pinball.js` |
+| `device/games/pinrock.js`, `pinrock3d.js` | Rock Arena, the flagship table: its own engine (levels, riser, rotating stage, 8-stage concert) and its own 3D scene on PIN3D's renderer. `pinball.js` delegates to it when `PINTABLES[i].engine === 'rock'` |
 | `docs/preview/lib/three.module.min.js` | three.js r187 (MIT) + the add-ons Pinball uses, one ES module, loaded only when Pinball opens. How to rebuild it: `tools/three/README.md` |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
@@ -86,6 +88,7 @@ python3 tests/preview/library_smoke.py        # My Library: migration, save/load
 python3 tests/preview/studio_smoke.py         # instruments in tune, Studio import/loop/record/save/WAV export
 python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, multi-touch, loop, save
 python3 tests/preview/pinball_sim.py 600     # Pinball physics: a flipper bot plays 10 minutes fast; reports every toy reached, stuck balls, missions
+python3 tests/preview/rock_sim.py 600 0 0 1 0   # Rock Arena: secs, mode, ball (0 std, 1 large), difficulty, start stage; every toy, level, stage, stuck ball
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets

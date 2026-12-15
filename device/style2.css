@@ -545,11 +545,12 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 .mixk .mixrow{grid-template-columns:110px 1fr 30px}.mixk .mixrow b{font-size:18px}.mixk .mixrow input{height:44px}
 
 /* the music instrument: a switch and a beat button in the game's top bar (hidden until found), and the beat picker */
-#gx #gxmw{display:flex;gap:6px;align-items:center;margin-left:auto;margin-right:6px}
+#gx #gxmw{display:flex;gap:5px;align-items:center;margin-left:auto;margin-right:6px}
 #gx #gxmu,#gx #gxgr{height:38px;border:0;border-radius:19px;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:700 12px Inter,system-ui,sans-serif}
 #gx #gxmu{width:38px;display:grid;place-items:center;padding:0}#gx #gxmu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #gx #gxmu.on{background:#ff3df0;color:#fff;box-shadow:0 0 14px rgba(255,61,240,.7)}#gx #gxgr{padding:0 10px;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gx #gxmu[hidden],#gx #gxgr[hidden]{display:none}
+#gx #gxmu[hidden],#gx #gxgr[hidden],#gx #gxks[hidden]{display:none}
+#gx #gxks{position:static;width:34px;height:38px;flex:none;border:0;border-radius:19px;display:grid;place-items:center;padding:0;background:rgba(24,16,48,.42);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#gx #gxks svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#gx #gxks.on{background:#7d5dff;box-shadow:0 0 12px rgba(125,93,255,.7)}
 #gx #gxmu.spark{animation:gxspark 1.2s ease-out 2}@keyframes gxspark{0%{transform:scale(.4);box-shadow:0 0 0 0 rgba(255,225,77,.9)}40%{transform:scale(1.25)}100%{transform:scale(1);box-shadow:0 0 0 22px rgba(255,225,77,0)}}
 #gx #gxms{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}#gx #gxms.on{display:flex}
 #gx .gxmsc{width:min(100vw,62vh);max-height:72vh;overflow:auto;background:#140c30;color:#fff;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box;font:600 14px Inter,system-ui,sans-serif}

@@ -32,6 +32,8 @@ river.js
 shoes.js
 pintables.js
 pinball3d.js
+pinrock3d.js
+pinrock.js
 pinball.js
 road.js
 race.js

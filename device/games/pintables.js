@@ -5,6 +5,7 @@
    Positions are in table units: u across (0..1 = 500), v down the table (0..1 = 1000). Every table shares the cabinet:
    the outer wall and top arch, the shooter lane on the right, the inlanes and slingshots at the bottom.
    Flippers: [u, v, s (+1 points right, -1 points left), side (0 left buttons, 1 right buttons), length]. */
+const PINKIT = {};   /* physics and layout helpers pinball.js shares with table engines (Rock Arena) */
 const PINTABLES = [
   { id: 'nebula', n: 'Nebula', short: 'Nebula', groove: 'funk',
     words: { title: 'NEBULA', missions: ['RAMP RUN', 'METEOR SHOWER', 'LIGHT THE LANES', 'CATCH THE COMET', 'BLACK HOLE LOCK'], ramps: ['NEBULA RAMP', 'COMET RAMP'], rampLab: ['RAMP', 'COMET RAMP'],
@@ -23,7 +24,7 @@ const PINTABLES = [
       sling: '#e8453c', slingN: '#ff3df0', bumpC: '#ff9a2e', bumpCN: '#ff4fb8', glow: '#ffb84d', glowN: '#ff5df0', wire: '#3ef3ff', plastic: '#ff5df0', plasticTint: '#ff9ef0',
       domes: ['#ff4a3a', '#3e9bff', '#ffd23e', '#7dffb0'], domesN: ['#ff3df0', '#3ef3ff', '#ff3df0', '#3ef3ff'], gi: '#ffd9a0', trail: '#7fb8ff', apron: '#0d1a3a', apronN: '#2a0a3a', title: '#8ab8ff', titleN: '#ff8ae8' } },
 
-  { id: 'rock', n: 'Rock Arena', short: 'Rock', groove: 'rock',
+  { id: 'rock', n: 'Rock Arena', short: 'Rock', groove: 'rock', engine: 'rock',   /* its own table engine: pinrock.js (the data below is no longer used) */
     words: { title: 'ROCK ARENA', missions: ['SOUNDCHECK', 'SMASH THE AMPS', 'LIGHT THE STAGE', 'HIT THE SPOTLIGHT', 'MOSH PIT LOCK'], ramps: ['GUITAR NECK', 'STAGE RAMP'], rampLab: ['GUITAR NECK', 'STAGE'],
       scoop: 'MOSH PIT', comet: 'SPOTLIGHT', moon: 'ENCORE', bank5: 'AMPS SMASHED', bank3: 'SPEAKERS', supernova: 'ENCORE!', orbit: 'CROWD SURF', toy: 'THE RECORD' },
     voices: { bump: 'guitar', ramp: 'brass', tgt: 'piano', low: 'cbass', solo: 'guitar' },
