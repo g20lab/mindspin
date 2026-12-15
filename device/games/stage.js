@@ -419,8 +419,9 @@ const STAGE = (() => {
       fl = Math.max(MUS.flash(k.id), k.kind === 'fx' ? MUS.flash('jfx' + k.fx.f) : 0);
     if (k.knob) return frKnob(c, k, lit, fl);
     c.save(); poly(c, k.pts); if (lit) { c.shadowColor = k.col; c.shadowBlur = 12; }
-    c.fillStyle = k.col; c.globalAlpha = lit ? .72 + .18 * Math.sin(G.t * 6 + k.j) : fl > .03 ? .15 + fl * .75 : .06; c.fill(); c.shadowBlur = 0;
-    c.globalAlpha = lit || fl > .2 ? 1 : .75; c.strokeStyle = lit || fl > .4 ? '#fff' : k.col; c.lineWidth = 1.8; c.lineJoin = 'round'; c.stroke();
+    const dim = S.compact && !lit && fl < .03 && k.kind !== 'loop';   /* Pinball: resting keys fade back so the table shows through (founder 15 Dec) */
+    c.fillStyle = k.col; c.globalAlpha = lit ? .72 + .18 * Math.sin(G.t * 6 + k.j) : fl > .03 ? .15 + fl * .75 : dim ? .025 : .06; c.fill(); c.shadowBlur = 0;
+    c.globalAlpha = lit || fl > .2 ? 1 : dim ? .4 : .75; c.strokeStyle = lit || fl > .4 ? '#fff' : k.col; c.lineWidth = dim ? 1.3 : 1.8; c.lineJoin = 'round'; c.stroke();
     if (k.kind !== 'note') { let mx = 0, my = 0; k.pts.forEach(q => { mx += q[0]; my += q[1]; }); mx /= k.pts.length; my /= k.pts.length; frIcon(c, k, mx, my, Math.min(k.w, k.h) * .3, lit || fl > .3); }
     c.restore(); }
   /* every kind of key wears the same picture in every skin, so it is known at a glance */

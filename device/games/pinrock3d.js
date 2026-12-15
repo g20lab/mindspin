@@ -5,18 +5,22 @@ const PINROCK3D = (() => {
   let E = null;
   const RH = .32, DECK = .16;
   function build(K, T, neon) { const { THREE, scn, mat, tube, canvasTex, radial, wallGeo, merge, wx, wz, v3, lay, insertGeo, offset, shapeFrom, S } = K; E = K.E; E.rock = {}; const X = E.rock;
-    const chrome = mat({ color: '#ffffff', metalness: 1, roughness: .1 }), brushed = mat({ color: '#c8ccd4', metalness: .9, roughness: .35 }), black = mat({ color: '#121016', roughness: .5, metalness: .3 }), rubW = mat({ color: '#f4f4f4', roughness: .75 }), rubB = mat({ color: '#1b1b20', roughness: .8 });
+    const chrome = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 1, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.6 }), brushed = new THREE.MeshPhysicalMaterial({ color: '#cfd3db', metalness: .95, roughness: .26, clearcoat: .4, clearcoatRoughness: .2, envMapIntensity: 1.35 }), black = mat({ color: '#121016', roughness: .5, metalness: .3 }), rubW = mat({ color: '#f4f4f4', roughness: .75 }), rubB = mat({ color: '#1b1b20', roughness: .8 });
     const sh = o => { o.castShadow = true; o.receiveShadow = true; return o; }, M = (g, m, cast) => { const o = new THREE.Mesh(g, m); if (cast) sh(o); else o.receiveShadow = true; scn.add(o); return o; };
     K.R.shadowMap.enabled = true; K.R.shadowMap.type = THREE.PCFSoftShadowMap;
     /* lights: low warm key with shadows, hemisphere fill, rim; flash lamps for the big moments */
     X.hemi = new THREE.HemisphereLight('#8a7aff', '#200810', .45); scn.add(X.hemi);
-    X.key = new THREE.DirectionalLight('#ffe6c8', 1.35); X.key.position.set(-2.5, 9, 5); X.key.castShadow = true; X.key.shadow.mapSize.set(1024, 1024); Object.assign(X.key.shadow.camera, { left: -3, right: 3, top: 5.5, bottom: -5.5, near: 2, far: 20 }); X.key.shadow.bias = -.0005; scn.add(X.key);
+    X.key = new THREE.DirectionalLight('#ffe6c8', 1.35); X.key.position.set(-2.5, 9, 5); X.key.castShadow = true; X.key.shadow.mapSize.set(2048, 2048); X.key.shadow.radius = 3; X.key.shadow.normalBias = .015; Object.assign(X.key.shadow.camera, { left: -3, right: 3, top: 5.5, bottom: -5.5, near: 2, far: 20 }); X.key.shadow.bias = -.0005; scn.add(X.key);
     X.rim = new THREE.DirectionalLight(neon ? '#ff6ad8' : '#ff8a5a', .5); X.rim.position.set(2, 3, -8); scn.add(X.rim);
     X.pl = ['#ffb020', '#ffd23e', '#ff7a20', '#ffffff'].map(c => { const p = new THREE.PointLight(c, 0, 3.4, 2); scn.add(p); return p; });
     /* the cabinet floor and the painted playfield (stadium seen from the stage) */
     const under = new THREE.Mesh(new THREE.PlaneGeometry(14, 22), mat({ color: '#060308', roughness: .9 })); under.rotation.x = -Math.PI / 2; under.position.y = -.02; scn.add(under);
     const art = paint(K, T, neon), pfG = lay(new THREE.ShapeGeometry(shapeFrom(T.outer), 48)), pos = pfG.attributes.position, uv = pfG.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) / S + 250) / 500, 1 - (pos.getZ(i) / S + 500) / 1000);
-    X.pfm = mat({ map: art, emissiveMap: art, emissive: '#ffffff', emissiveIntensity: .75, roughness: .3, metalness: .05 }); X.pf = M(pfG, X.pfm);
+    const bump = K.canvasTex(512, 1024, (c, w, h) => { c.scale(w / 500, h / 1000); c.fillStyle = '#808080'; c.fillRect(0, 0, 500, 1000);
+      for (let y = 440, r = 0; y < 1000; y += 22, r++) for (let x = (r % 3) * -70; x < 500; x += 210) { c.fillStyle = '#9a9a9a'; c.fillRect(x + 1.5, y + 1.5, 207, 19); c.strokeStyle = '#3a3a3a'; c.lineWidth = 1.6; c.strokeRect(x + .8, y + .8, 209, 21);
+        for (let g = 0; g < 6; g++) { c.strokeStyle = Math.random() < .5 ? '#888' : '#a8a8a8'; c.lineWidth = .8; c.beginPath(); const gy = y + 2 + Math.random() * 18; c.moveTo(x + 2, gy); c.lineTo(x + 206, gy + Math.random() * 2 - 1); c.stroke(); } }
+      for (let y = 40; y < 420; y += 92) for (let x = 0; x < 500; x += 124) { const cx = x + (y / 92 % 2) * 62 - 31; c.fillStyle = '#6a6a6a'; c.fillRect(cx + 3, y + 3, 118, 86); c.fillStyle = '#5a5a5a'; for (let gy = y + 10; gy < y + 84; gy += 4) for (let gx = cx + 10; gx < cx + 114; gx += 4) c.fillRect(gx, gy, 1.5, 1.5); } });
+    X.pfm = mat({ map: art, emissiveMap: art, emissive: '#ffffff', emissiveIntensity: .75, roughness: .34, metalness: .05, bumpMap: bump, bumpScale: 1.4 }); X.pf = M(pfG, X.pfm);
     /* cabinet walls, chrome lockdown rails, steel guides, Count-In posts, the shooter lane */
     M(merge(wallGeo(T.outer, .5, .16)), mat({ color: '#1a0608', roughness: .4, metalness: .4 }), true);
     M(tube(T.outer.map(p => v3(p[0], p[1], .51)), .028, 180), chrome);
@@ -99,7 +103,7 @@ const PINROCK3D = (() => {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
     const neck = T.ramps[0], np = samp(neck, 180); X.neckM = new THREE.MeshPhysicalMaterial({ color: '#ffb02e', emissive: '#ff8a10', emissiveIntensity: .12, roughness: .06, metalness: 0, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1 });
     const nm = new THREE.Mesh(ribbon(np, 16, .1), X.neckM); nm.renderOrder = 3; scn.add(nm);
-    const rails = []; [16, -16].forEach(o => rails.push(tube(offset(np.map(p => [p[0], p[1]]), o).map((q, i) => v3(q[0], q[1], np[i][2] * S + .12)), .011, 260))); M(merge(rails), chrome);
+    const rails = []; [16, -16].forEach(o => rails.push(tube(offset(np.map(p => [p[0], p[1]]), o).map((q, i) => v3(q[0], q[1], np[i][2] * S + .12)), .011, 260))); M(merge(rails), chrome, true);
     X.frets = new THREE.InstancedMesh(new THREE.BoxGeometry(.3, .016, .022), new THREE.MeshBasicMaterial({ color: '#ffffff' }), neck.fretS.length); { const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);   /* 26 frets, one draw */
       neck.fretS.forEach((s2, i) => { const [x, y, a] = PINKIT.along(neck.path, s2); m4.compose(v3(x, y, neck.h(s2) * S + .012), q4.setFromAxisAngle(Y, -a + Math.PI / 2), one); X.frets.setMatrixAt(i, m4); X.frets.setColorAt(i, new THREE.Color('#ffd27a')); }); } scn.add(X.frets);
     { const inl = []; [3, 5, 7, 9, 12, 15, 17, 19, 21, 24].forEach(n => { if (n >= neck.fretS.length) return; const sm = (neck.fretS[n - 1] + neck.fretS[n]) / 2, [x, y, a] = PINKIT.along(neck.path, sm), dbl = n % 12 === 0;
@@ -183,13 +187,13 @@ const PINROCK3D = (() => {
   /* the painted playfield: an original stadium seen from the stage */
   function paint(K, T, neon) { const X = u => u, Kc = 2.048; return K.canvasTex(1024, 2048, c => { c.scale(Kc, Kc);
       const gr = c.createLinearGradient(0, 0, 0, 1000); gr.addColorStop(0, neon ? '#1a0624' : '#160a12'); gr.addColorStop(.5, neon ? '#2a0a2c' : '#26101a'); gr.addColorStop(1, '#0a0406'); c.fillStyle = gr; c.fillRect(0, 0, 500, 1000);
-      c.strokeStyle = 'rgba(255,200,150,.05)'; c.lineWidth = 1; for (let y = 430; y < 1000; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(500, y); c.stroke(); for (let x = (y / 16 % 2) * 40; x < 500; x += 80) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }   /* stage boards */
+      artFloor(c, neon);
       c.save(); c.globalCompositeOperation = 'lighter'; [[60, 'rgba(255,220,120,.12)', 200], [250, 'rgba(255,255,255,.07)', 260], [440, 'rgba(255,90,60,.12)', 330]].forEach(([x, col, tx]) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 6, 0); c.lineTo(x + 6, 0); c.lineTo(tx + 110, 860); c.lineTo(tx - 110, 860); c.closePath(); c.fill(); }); c.restore();
       for (let i = 0; i < 3; i++) { c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 4; c.beginPath(); c.moveTo(rnd(60, 440), 430); c.bezierCurveTo(rnd(0, 500), 600, rnd(0, 500), 700, rnd(60, 440), 900); c.stroke(); }   /* stage cables */
       c.strokeStyle = 'rgba(255,240,180,.25)'; c.lineWidth = 3; [[150, 520], [330, 520], [237, 690]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x + 10, y); c.moveTo(x, y - 10); c.lineTo(x, y + 10); c.stroke(); });   /* gaffer-tape marks */
       [[118, 700], [357, 700]].forEach(([cx, cy]) => { c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(cx, cy, 24, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.1)'; for (let a = 2; a < 24; a += 4) for (let b = 0; b < TAU; b += .45) c.fillRect(cx + Math.cos(b + a) * a, cy + Math.sin(b + a) * a, 1.1, 1.1); });
       c.save(); c.translate(237, 735); c.shadowColor = '#ffd23e'; c.shadowBlur = 16; c.fillStyle = 'rgba(255,210,62,.5)'; c.beginPath(); [[-6, -34], [12, -34], [2, -5], [16, -5], [-9, 36], [-2, 5], [-16, 5]].forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fill(); c.restore();
-      c.font = '900 24px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.16)'; c.fillText('ROCK ARENA', 237, 690);
+      artLogo(c);
       for (let i = 0; i < 46; i++) { const x = 14 + i * 10.3, h = 10 + 9 * Math.abs(Math.sin(i * 1.7)); c.fillStyle = '#040203'; c.beginPath(); c.arc(x, 930 - h, 6, 0, TAU); c.fill(); c.fillRect(x - 6, 930 - h, 12, h + 40); if (i % 3 === 0) { c.save(); c.translate(x + 4, 924 - h); c.rotate(-.25); c.fillRect(0, -18, 3, 17); c.restore(); c.fillStyle = 'rgba(255,246,200,.9)'; c.beginPath(); c.arc(x + 7, 905 - h, 2.4, 0, TAU); c.fill(); } }   /* the crowd at your feet */
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 ' + (s.length > 10 ? 8 : 9) + 'px Inter, system-ui, sans-serif'; c.fillStyle = col; c.globalAlpha = .75; c.fillText(s, 0, 0); c.restore(); };
       lab('GUITAR NECK', 385, 690, '#ffd27a', .15); lab('LIGHT RIG', 138, 660, '#9ff8ff', -.08); lab('STAGE', 275, 590, '#ffe58a'); lab('PYRO PIT', 100, 535, '#ffb06a'); lab('CROWD SURF', 35, 600, '#9fc', -Math.PI / 2); lab('BACKSTAGE', 275, 660, '#d8c0ff');
@@ -197,7 +201,39 @@ const PINROCK3D = (() => {
       ['R', 'O', 'C', 'K'].forEach((l, i) => lab(l, T.rock[i].x, T.rock[i].y + 44, '#ffe58a')); ['1', '2', '3', '4'].forEach((l, i) => lab(l, T.lanes[i].x, 148, '#ffe58a'));
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(458, 100, 38, 900);
       insertsFor(T).forEach(q => { if (q.lv) return; c.save(); c.translate(q.x, q.y); c.rotate(q.rot); c.fillStyle = q.col; c.globalAlpha = .26; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); const r = q.r; if (q.sh === 'arrow') { c.moveTo(0, -r); c.lineTo(r * .8, r * .6); c.lineTo(0, r * .25); c.lineTo(-r * .8, r * .6); } else if (q.sh === 'star') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; c.lineTo(Math.cos(a) * k, Math.sin(a) * k); } } else c.arc(0, 0, r, 0, TAU); c.closePath(); c.fill(); c.globalAlpha = .5; c.stroke(); c.restore(); });
-      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 3; T.walls.forEach(w => { if (w.k === 'outer' || w.lv) return; c.beginPath(); w.pts.forEach((p, i) => i ? c.lineTo(p[0] + 3, p[1] + 4) : c.moveTo(p[0] + 3, p[1] + 4)); c.stroke(); }); }); }
+      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 3; T.walls.forEach(w => { if (w.k === 'outer' || w.lv) return; c.beginPath(); w.pts.forEach((p, i) => i ? c.lineTo(p[0] + 3, p[1] + 4) : c.moveTo(p[0] + 3, p[1] + 4)); c.stroke(); });
+      artShadows(c, T); }); }
+  /* the stage floor: a wall of speaker cabinets upstage (behind the bumpers and the riser), lacquered wooden planks downstage with grain,
+     nail heads, worn paint and scuffs, a gaffer-taped setlist; painted only, so it costs nothing per frame */
+  const R2 = (a, b) => a + Math.random() * (b - a);
+  function artFloor(c, neon) {
+    for (let y = 40; y < 420; y += 92) for (let x = 0; x < 500; x += 124) { const cx = x + (y / 92 % 2) * 62 - 31;   /* the speaker wall */
+      c.fillStyle = 'rgba(8,6,10,.85)'; c.fillRect(cx + 3, y + 3, 118, 86); c.strokeStyle = 'rgba(200,160,90,.28)'; c.lineWidth = 2; c.strokeRect(cx + 4, y + 4, 116, 84);
+      c.fillStyle = 'rgba(70,60,70,.35)'; for (let gy = y + 10; gy < y + 84; gy += 4) for (let gx = cx + 10 + (gy / 4 % 2) * 2; gx < cx + 114; gx += 4) c.fillRect(gx, gy, 1.3, 1.3);
+      [[cx + 34, y + 46], [cx + 90, y + 46]].forEach(([sx, sy]) => { const g = c.createRadialGradient(sx - 4, sy - 4, 2, sx, sy, 22); g.addColorStop(0, 'rgba(120,110,120,.35)'); g.addColorStop(.7, 'rgba(20,18,24,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, 22, 0, TAU); c.fill(); });
+      c.fillStyle = 'rgba(230,200,120,.35)'; c.fillRect(cx + 50, y + 8, 24, 4); }
+    const fl = c.createLinearGradient(0, 400, 0, 450); fl.addColorStop(0, 'rgba(0,0,0,0)'); fl.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = fl; c.fillRect(0, 400, 500, 50);   /* the stage lip */
+    for (let y = 440, r = 0; y < 1000; y += 22, r++) { const tone = [[60, 34, 20], [52, 30, 18], [66, 38, 22], [48, 27, 16]][r % 4];   /* planks */
+      for (let x = (r % 3) * -70; x < 500; x += 210) { c.fillStyle = `rgba(${tone[0] + R2(-6, 6)},${tone[1] + R2(-4, 4)},${tone[2]},.55)`; c.fillRect(x + 1, y + 1, 208, 20);
+        c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.4; c.strokeRect(x + .7, y + .7, 209, 21);
+        for (let g = 0; g < 7; g++) { c.strokeStyle = `rgba(${R2(0, 1) < .5 ? '20,10,6' : '120,80,50'},${R2(.08, .2)})`; c.lineWidth = R2(.4, 1.1); c.beginPath(); const gy = y + R2(3, 19); c.moveTo(x + 2, gy); c.bezierCurveTo(x + 70, gy + R2(-2, 2), x + 140, gy + R2(-2, 2), x + 206, gy + R2(-1, 1)); c.stroke(); }
+        c.fillStyle = 'rgba(200,190,170,.35)'; [[x + 6, y + 6], [x + 6, y + 16], [x + 202, y + 6], [x + 202, y + 16]].forEach(([nx, ny]) => { c.beginPath(); c.arc(nx, ny, .9, 0, TAU); c.fill(); }); } }
+    for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(255,255,255,${R2(.02, .06)})`; c.lineWidth = R2(.5, 2); c.beginPath(); const x = R2(20, 480), y = R2(450, 980); c.moveTo(x, y); c.lineTo(x + R2(-30, 30), y + R2(-6, 6)); c.stroke(); }   /* scuffs */
+    c.save(); c.translate(400, 615); c.rotate(.09); c.fillStyle = 'rgba(235,230,215,.5)'; c.fillRect(-26, -34, 52, 68); c.fillStyle = 'rgba(30,20,20,.55)'; for (let i = 0; i < 9; i++) c.fillRect(-20, -26 + i * 6.5, R2(18, 38), 1.6);   /* the setlist */
+      c.fillStyle = 'rgba(40,40,46,.7)'; c.fillRect(-30, -38, 18, 7); c.fillRect(12, 31, 18, 7); c.restore(); }
+  /* the logo: gold chrome letters over two crossed guitars and flames, with a starburst behind */
+  function artLogo(c) { c.save(); c.translate(237, 690); c.scale(.72, .72);   /* sized to sit between the slingshots */
+    c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; c.fillStyle = i % 2 ? 'rgba(255,170,40,.05)' : 'rgba(255,80,40,.05)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - .07) * 170, Math.sin(a - .07) * 120); c.lineTo(Math.cos(a + .07) * 170, Math.sin(a + .07) * 120); c.fill(); } c.globalCompositeOperation = 'source-over';
+    [-1, 1].forEach(k => { c.save(); c.rotate(k * .55); c.fillStyle = 'rgba(120,14,20,.55)'; c.strokeStyle = 'rgba(255,200,120,.35)'; c.lineWidth = 1.2;   /* guitar silhouettes */
+      c.beginPath(); c.ellipse(0, 52, 26, 22, 0, 0, TAU); c.ellipse(0, 26, 19, 16, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = 'rgba(60,30,14,.7)'; c.fillRect(-3.5, -78, 7, 100); c.fillStyle = 'rgba(30,14,8,.8)'; c.fillRect(-6, -96, 12, 20); c.fillStyle = 'rgba(255,220,160,.35)'; for (let f = 0; f < 12; f++) c.fillRect(-3.5, -74 + f * 7.5, 7, .9); c.restore(); });
+    for (let i = 0; i < 9; i++) { const x = -110 + i * 27.5, h = R2(28, 48), g = c.createLinearGradient(0, 20, 0, 20 - h); g.addColorStop(0, 'rgba(255,90,20,.35)'); g.addColorStop(1, 'rgba(255,220,80,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 12, 22); c.quadraticCurveTo(x - 6, 20 - h * .5, x, 20 - h); c.quadraticCurveTo(x + 6, 20 - h * .5, x + 12, 22); c.fill(); }   /* flames */
+    c.font = '900 40px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(0,0,0,.75)'; c.lineWidth = 7; c.strokeText('ROCK ARENA', 0, 0); const lg = c.createLinearGradient(0, -18, 0, 18); lg.addColorStop(0, '#fff6c8'); lg.addColorStop(.45, '#ffc93a'); lg.addColorStop(.55, '#b9741a'); lg.addColorStop(1, '#ffd96a');
+    c.fillStyle = lg; c.globalAlpha = .62; c.fillText('ROCK ARENA', 0, 0); c.globalAlpha = .5; c.strokeStyle = '#fff1c0'; c.lineWidth = 1; c.strokeText('ROCK ARENA', 0, 0); c.restore(); }
+  /* soft contact shadows painted under every part that stands on the playfield: posts, bumpers, slings, the stage, the stack, the riser */
+  function artShadows(c, T) { const blob = (x, y, rx, ry, a) => { c.save(); c.translate(x, y); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill(); c.restore(); };
+    T.bump.forEach(q => blob(q.x + 4, q.y + 6, q.r * 2, q.r * 2, .6)); blob(T.stage.x + 5, T.stage.y + 8, T.stage.r * 1.35, T.stage.r * 1.35, .55); blob(398, 400, 40, 80, .45);
+    T.slings.forEach(sg => blob((sg.a[0] + sg.b[0] + sg.c[0]) / 3 + 3, (sg.a[1] + sg.b[1] + sg.c[1]) / 3 + 6, 34, 50, .45)); blob(130, 200, 90, 150, .5); T.lanes.forEach(q => blob(q.x - 20 + 3, 90, 8, 30, .35)); }
 
   /* ---------- every frame ---------- */
   function update(K, T, st, o) { const { THREE, wx, wz, S, C1 } = K, X = K.E.rock, EN = st.energy || .3, fx = st.fx, t = st.t, gi = fx.gi, L = st.L, bt = fx.beat >= 0 ? fx.beat : t * 2, pulse = Math.pow(1 - (bt % 1), 3);
