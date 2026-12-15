@@ -86,6 +86,27 @@ python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, mu
 `window.__tb` / `__tg`. Test hooks: `window.__as` (wheel), `__gx` (games, each game's `g.test`), `__band`, `__kids`.
 Tests prove nothing crashes; only the founder's phone proves how it feels, so say so and ask.
 
+## Permanent quality standard (founder, 14 Dec 2026; applies to every game)
+
+MindSpin pursues excellence, not minimum viable products. Fewer games, more depth, exceptional execution.
+A game is complete only when it passes all four pillars:
+1. **Visual Excellence:** professional graphics, a consistent art direction, polished animation, attention to detail. Looks impressive in a still screenshot.
+2. **Gameplay Excellence:** responsive controls, engaging mechanics, real depth, originality, progression, replay value.
+3. **Musical Excellence:** in every compatible game, real musical interaction in key and on the beat, creative freedom, pleasing to anyone. Never only sound effects.
+4. **Integration Excellence:** play, music, motion and interface work as one activity.
+
+Rules:
+- Working is the starting point, not the finish line. A tech demo is not a finished product; loading and basic mechanics do not make a game complete.
+- Never put the number of games ahead of their quality.
+- Never drop established MindSpin features quietly.
+- Never ship primitive graphics or placeholder scenery as final.
+- Never swap real musical integration for surface sound effects.
+- Never duplicate an existing engine.
+- Every compatible arcade game uses the established Jam frame (stage.js/frame.js). Any exception must be justified in writing (see `NO` in stage.js).
+- Name technical limits openly; never hide them behind reduced features or lower standards.
+- Before calling something done: look at it at phone size in every mode, test physics and controls, test Jam, and say plainly what still needs the founder's iPhone.
+- The catalog audit and backlog are in `AUDIT.md`. The flagship pattern is Pinball (`device/games/pinball.js`): one engine, Classic / Musical / Jam, keys doubling as controls through `G.cur.onKey` and `STAGE.held()`.
+
 ## The quality bar (every game, before it counts as done)
 
 Every game comes in six worlds the player picks: three for everyone (**Sunlit**, **Neon**, **Toy Box**) and three for Kids Mode

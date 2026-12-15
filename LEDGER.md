@@ -70,3 +70,5 @@ Placement: Studio on the Sound shelf. Master Spinner lives in FidgetSpin (founde
 Sample pipeline: VSCO octave names are one higher than scientific except solo violin and harp; pitch was measured on every file. Files and licences in docs/preview/samples2/ (the old set stays in samples/ so older previews and trials keep their sounds).
 Known gaps: Studio speed changes pitch (like a record); exported project files don't carry the song; still Fluid R3: rhodes, choir, guitars, sax, vibes, organ, koto, kalimba, steel; synth drums unchanged.
 Exact next action: founder's phone feedback on sound, Studio and spinner; then Studio phase 2 or more spinner layouts.
+
+- 14 Dec evening: Pinball rebuilt from scratch as the flagship "Nebula" table (ramp, orbit, Black Hole scoop + 2-ball lock, drop bank, moving Comet, 3 bumpers, slings, top lanes + lane change + skill shot, missions x5, multiball + jackpots + hidden Supernova, ball save, bonus x, end-of-ball bonus, extra ball, tilt, plunger). Modes: Classic / Musical / Jam (side keys = flippers, hold = hold; score on the table display). Jam frame enabled for Pinball. Four pillars added to CLAUDE.md; AUDIT.md written.
