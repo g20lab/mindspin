@@ -7,7 +7,7 @@ The founder's phone is the only real test of feel. Nothing below has been checke
 ## 1. Close to commercial quality (minor refinement)
 | Game | Why | Still missing |
 |---|---|---|
-| Bowling | The reference: six worlds, deep modes, own keys | Phone feel check only |
+| Bowling | The reference: three worlds (plus three retired Kids ones), deep modes, own keys | Phone feel check only |
 | Star Blaster | Stages, formations, boss, keyboard-as-weapons, prizes | Six worlds; ship and enemy art polish |
 | Pinball (Nebula) | Rebuilt 14 Dec: ramp, orbit, scoop, drops, Comet, missions, lock, multiball, three modes incl. Jam | Phone feel test; ball physics tuning on device; second table later |
 | Car Racing | Grand Prix, Highway, Cruise, Joyride, Karts, Melody Roll, Luge | Vehicle art (queue Add.9); draw-order bug when pushed ahead |
@@ -15,14 +15,14 @@ The founder's phone is the only real test of feel. Nothing below has been checke
 
 ## 2. Working, but needs a lot more work
 Air Hockey, Home Run Derby, Penalty Shootout, Fishing, Rodeo, Rocket Landing, Meteor Storm, River Hop, Loop Field, Drum Pad, Free Throw.
-Missing across this group: the six worlds, Kids versions, celebration animations, and depth beyond one loop. River Hop and Rocket Landing also need their own music (in key, not just sound effects).
+Missing across this group: the three worlds, celebration animations, and depth beyond one loop. River Hop and Rocket Landing also need their own music (in key, not just sound effects).
 
 ## 3. Early versions that need a full redesign (under ~80 dense lines, simple art, one mechanic)
 Pong, Breakout, Cycling (Tour Stage), Downhill Skate, Surfing, Darts, Balloon Darts, Ring Toss, Knock 'Em Down, Shooting Gallery, Skee-Ball, Marble Maze, Horseshoes, Mini Golf, Paper Toss, Archery.
 
 ## 4. Missing Jam Mode or other established features
 - No Jam, on purpose: Bowling, Keyboard, Drum Pad, Loop Field, Bubble Wrap. These are instruments themselves; the exception is written down in stage.js `NO`. Re-check each one against the new rule.
-- No game except Bowling has all six worlds; none of the new games has a Kids version.
+- No game except Bowling has its three worlds. (Kids Mode is retired: no Kids versions are needed.)
 - The free-play session timer exists but has no settings switch.
 - Home-screen pictures are missing for any game added after trial 113 (check `docs/preview/shots`).
 

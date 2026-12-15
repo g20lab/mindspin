@@ -4,7 +4,11 @@
    turning it off needs a grown-up: hold the button for three seconds, then answer a sum. ===== */
 const KIDS = (() => {
 const rewheel = () => { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); commitView(true); } catch (e) {} };
-const on = () => !!store.get('kmode', false);
+/* 14 Dec 2026, founder: MindSpin is one all-ages app (no adult content, no chat, no ads, no buy-ins), so there is no Kids Mode.
+   It is switched off for good here and its button is gone; a phone that had it on goes back to the normal wheel. The code
+   stays (dormant) in case any part of it is wanted again. */
+if (store.get('kmode', false)) store.set('kmode', false);
+const on = () => false;
 window.KIDS_ON = on;
 const ADULT = ROOT.c;
 /* Animals: our own short pages, three facts each, every one taken from DogSpin's checked breed writing */
@@ -141,7 +145,7 @@ function kbtns() { if ($('kbtns')) return; const d = document.createElement('div
 function szLabel() { const b = $('kSz'); if (!b) return; const big = store.get('kbig', false); b.innerHTML = svgI(big ? 'small' : 'big') + '<span>' + (big ? 'Smaller' : 'Bigger') + '</span>'; b.setAttribute('aria-label', big ? 'Smaller picture' : 'Bigger picture'); }
 kbtns();
 /* the switch sits on the screen's top bar, beside Settings, so it is always one tap away */
-(function mount() { const g = $('setBtn'); if (g && !$('bKids')) { const b = document.createElement('button'); b.className = 'kidsb'; b.id = 'bKids'; g.parentNode.insertBefore(b, g); b.onclick = e => { e.stopPropagation(); press(); }; } apply(true); })();
+(function mount() { const g = $('setBtn'); if (false && g && !$('bKids')) { const b = document.createElement('button'); b.className = 'kidsb'; b.id = 'bKids'; g.parentNode.insertBefore(b, g); b.onclick = e => { e.stopPropagation(); press(); }; } apply(true); })();
 return { on, set, press, lockSheet, lockGuide, OS, act, card, verb, has, fallback, shuffle, say, KROOT, AN };
 })();
 window.__kids = KIDS;
