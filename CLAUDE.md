@@ -89,6 +89,7 @@ python3 tests/preview/studio_smoke.py         # instruments in tune, Studio impo
 python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, multi-touch, loop, save
 python3 tests/preview/pinball_sim.py 600     # Pinball physics: a flipper bot plays 10 minutes fast; reports every toy reached, stuck balls, missions
 python3 tests/preview/rock_sim.py 600 0 0 1 0   # Rock Arena: secs, mode, ball (0 std, 1 large), difficulty, start stage; every toy, level, stage, stuck ball
+python3 tests/preview/rock_toggle.py          # Rock Arena: keyboard hidden/shown and screen rotated mid-ball with a recorded loop; nothing resets or stops
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets

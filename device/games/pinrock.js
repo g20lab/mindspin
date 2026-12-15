@@ -7,6 +7,7 @@
    A game is one concert of 8 stages (Soundcheck → Stadium Takeover). Pinball.js hands every call to this file when the Rock
    Arena table is picked, so the other tables are untouched. Table units: 500 across, 1000 down; ball radius 14 or 18. */
 const PINROCK = (() => {
+  const DEV = () => { try { return /[?&#]fps\b/.test(location.search + location.hash) || !!store.get('dev_fps', false); } catch (e) { return false; } };   /* the fps counter: developer mode only (add ?fps to the link) */
   const W0 = 500, H0 = 1000, REST = .6, UP = -.48, mini = { REST: .5, UP: -.55 };
   let T = null, st = null;
   const BR = () => (store.get('pin_ball', 0) ? 18 : 14);
@@ -71,6 +72,7 @@ const PINROCK = (() => {
       fx: { all: 0, strobe: 0, shake: 0, gi: 1, dark: 0, flash: [0, 0, 0, 0], laser: 0, sweep: 0, pyro: 0, smoke: 0, fret: 0, rampRun: [0, 0, 0], crowd: 0 }, L: {}, dmd: { cur: null }, box: null, jam: false };
     beginStage(0, true); lay(); newBall(true); if (MU()) { if (!MUS.M.on) MUS.setOn(true); } setBand(1);
     if (G.mode === 'motion') recenter(); if (typeof PIN3D !== 'undefined') PIN3D.load(); }
+  let hapL = 0; function hapt(ms) { const t = performance.now(); if (t - hapL < 70) return; hapL = t; buzz(ms); }
   const later = (s, f) => st.later.push({ t: st.t + s, f });
   function newBall(quiet) { const [x, y] = T.launch; st.balls = [mkBall(x, y, 0, 0, { inLane: true })]; st.saveT = D().save; st.tilted = false; st.nud = 0; T.gate.off = true; st.fx.dark = 0; st.ballSpins = 0;
     st.skill = (Math.random() * 4) | 0; st.skillOn = true; st.auto = G.gm === 2 ? 2.4 : 0; st.plunger = null; if (!quiet) say(st.ball === 3 ? 'LAST BALL' : 'BALL ' + st.ball, '#ffe14d', 0, 'BALL'); }
@@ -87,7 +89,7 @@ const PINROCK = (() => {
   function drum(v, gain, now) { if (MUS.M.on) MUS.hit(0, grv(), v, 0, null, gain || 1.2, !!now); else SFX.clack && SFX.clack(.6); }
   function fill(n) { if (!MUS.M.on) return; const sp = typeof B !== 'undefined' && B.on ? 60 / B.bpm / 4 : .1, seq = [V.snare(), V.snare(), V.tom(), V.tom(), V.snare(), V.tom(), V.kick(), V.crash()]; for (let i = 0; i < (n || 8); i++) setTimeout(() => MUS.M.on && MUS.hit(0, grv(), seq[i % seq.length], 0, null, i === 7 ? 1.5 : 1.1, true), i * sp * 1000); }
   const scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19];
-  function snd(kind, i) { const g = grv(), mu = MUS.M.on;
+  const sndT = {}; function snd(kind, i) { const g = grv(), mu = MUS.M.on, key = kind + (i == null ? '' : i), now = st.t; if (kind !== 'flip' && sndT[key] != null && now - sndT[key] < .055) return; sndT[key] = now;
     if (JAM() && !st.tk && tableKey(kind, i)) return;
     if (!mu) { const f = { drum: () => SFX.ding(.5 + i * .1), mosh: () => SFX.ding(.9), sling: () => SFX.clack(.8), amp: () => SFX.tick(1), ramp: () => { SFX.whoosh(); SFX.ding(1); }, stage: () => SFX.thud(.6), spot: () => SFX.cheer(.4), jack: () => SFX.cheer(1), spin: () => SFX.tick(.5), cym: () => SFX.rim(.8), lane: () => SFX.beep(700 + i * 120), kick: () => SFX.kick(), flip: () => SFX.tick(.3), vuk: () => SFX.thud(.8) }[kind]; if (f) f(); return; }
     if (kind === 'drum') { drum([V.kick(), V.snare(), V.tom()][i], 1.4); st.sp.drumRow = (st.sp.drumRow || 0) + 1; if (st.sp.drumRow % 3 === 0) fill(4); }   /* three quick hits: a fill */
@@ -112,6 +114,9 @@ const PINROCK = (() => {
   /* the band: layers come in as the concert goes on (drums, bass, chords, melody) */
   function setBand(n) { if (!MU() || G.gm === 2) return; n = cl(n, 0, 4); for (let l = 0; l < 4; l++) { const want = l < n; if (!!(MUS.live() && MUS.layerOn(l)) !== want) MUS.layer(l, grv()); } st.layers = n; }
   function bandUp() { if (st.layers < 4) setBand(st.layers + 1); }
+  /* Soundcheck: drums, then the bass comes in with the amps; Opening Act adds the guitar chords; Headliner on adds the melody.
+     A new tour leg keeps the full band. Combos can bring layers in early; nothing ever takes a layer away mid-show */
+  const BASE = [1, 3, 3, 3, 3, 4, 4, 4]; function stageBand(i) { if (!st) return; if (i === 0) return; setBand(Math.max(st.layers || 0, BASE[i])); }
   /* Jam: the table plays your keys; keys on the beat fill the Jam meter */
   function tableKey(kind, i) { const K = STAGE.keys().filter(k => k.t === 'fr' && k.kind !== 'skin' && !k.knob); if (!K.length) return false; const notes = K.filter(k => k.kind === 'note'), chords = K.filter(k => k.kind === 'chord'), loops = K.filter(k => k.kind === 'loop' && k.zone === 'top');
     const P = (L, n) => (L.length ? L[((n % L.length) + L.length) % L.length] : null), n = (st.kn = (st.kn || 0) + 1);
@@ -123,7 +128,7 @@ const PINROCK = (() => {
     if (st.jm >= 12) { st.jm = 0; const P = PRIZES[st.prize++ % PRIZES.length]; P[1](); say(P[0], '#7dffb0', 30, 'BIG'); big(2); } }
 
   /* ---------- scoring, display, effects ---------- */
-  function pts(n, x, y, col) { const p = Math.round((+n || 0) * st.tour * (st.mb ? 2 : 1)); st.sc += p; st.bonus += Math.round(n / 25); if (x != null) st.pops.push({ x, y, z: 40, t: 0, s: p.toLocaleString('en-US'), col: col || '#ffe14d' }); return p; }
+  function pts(n, x, y, col) { const p = Math.round((+n || 0) * st.tour * (st.mb ? 2 : 1)); st.sc += p; if (p >= 2500) st.award = { n: p, t: st.t }; st.bonus += Math.round(n / 25); if (x != null) st.pops.push({ x, y, z: 40, t: 0, s: p.toLocaleString('en-US'), col: col || '#ffe14d' }); return p; }
   function spark(x, y, col, n, sp, z, lv) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * (sp || 220); st.parts.push({ x, y, z: (z || 8) + (lv ? 30 : 0), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(60, 320), t: 0, life: rnd(.35, .8), col }); } }
   function wave(x, y, col, r, lv) { st.waves.push({ x, y, col, r: r || 20, t: 0, lv: lv || 0 }); if (st.waves.length > 14) st.waves.shift(); }
   function arcFx(a, b, col) { st.arcs.push({ a, b, col, t: 0 }); if (st.arcs.length > 8) st.arcs.shift(); }
@@ -142,6 +147,7 @@ const PINROCK = (() => {
     if (i === 5) { st.locks = 0; S.jack = 0; }
     if (i === 6) { S.left = D().hurry; S.val = 250000; T.holes.trap.open = true; st.fx.crowd = 1; }
     if (i === 7) { addBalls(3, 'all'); st.mb = 'takeover'; S.jack = 0; S.t = st.t; st.saveT = 15; big(4); }
+    stageBand(i);
     if (!quiet) { say(STAGES[i][0], SCOL[i], 34, 'BIG'); later(2.3, () => say(STAGES[i][1], SCOL[i], 0, 'SCROLL')); fill(8); flash(0); flash(1); st.fx.sweep = 1; } }
   function completeStage(reward) { if (st.sp.done) return; st.sp.done = true; const i = st.stage; pts(reward || 25000, 250, 500, SCOL[i]); say(STAGES[i][0] + ' COMPLETE', SCOL[i], 0, 'BIG'); big(1.6); bandUp(); spark(250, 820, SCOL[i], 40, 320);
     if (i === 7) { st.tour++; later(2, () => { say('TOUR LEG ' + st.tour, '#ffffff', 36, 'BIG'); beginStage(0); }); return; }
@@ -155,19 +161,19 @@ const PINROCK = (() => {
     st.balls.push(b); spark(b.x, b.y, '#ffffff', 20, 260, 20, b.lv); }); st.saveT = Math.max(st.saveT, 10); st.fx.strobe = 3; flash(0); flash(1); }
 
   /* ---------- input ---------- */
-  function flip(side, on) { if (!st) return; const F = T.fl.filter(f => f.side === side); if (on && !F[0].held) { F.forEach(f => { f.held = true; }); snd('flip', side); buzz(5); if (!st.tilted) laneChange(side); } else if (!on) F.forEach(f => { f.held = false; }); }
+  function flip(side, on) { if (!st) return; const F = T.fl.filter(f => f.side === side); if (on && !F[0].held) { F.forEach(f => { f.held = true; }); snd('flip', side); hapt(5); if (!st.tilted) laneChange(side); } else if (!on) F.forEach(f => { f.held = false; }); }
   function laneChange(side) { const L = T.lanes, s = L.map(l => l.on); L.forEach((l, i) => { l.on = s[(i + (side ? 3 : 1)) % 4]; }); const R = T.rock, r = R.map(l => l.on); R.forEach((l, i) => { l.on = r[(i + (side ? 3 : 1)) % 4]; }); if (st.skillOn && waiting()) st.skill = (st.skill + (side ? 1 : 3)) % 4; }
-  function ballPill() { const B = st.box || PINKIT.box(); return { x: B.x + B.w - 132, y: B.y + 8, w: 124, h: 30 }; }
+  function ballPill() { if (st.pillR) return st.pillR; const B = st.box || PINKIT.box(); return { x: B.x + B.w - 132, y: B.y + 8, w: 124, h: 30 }; }
   function press(p, id) { if (!st || st.over) return; if (waiting()) { const P = ballPill(); if (p.x > P.x && p.x < P.x + P.w && p.y > P.y && p.y < P.y + P.h) { store.set('pin_ball', store.get('pin_ball', 0) ? 0 : 1); const sc = st.sc; T = build(); st.balls = []; newBall(true); st.sc = sc; say(BR() > 14 ? 'LARGE BALL' : 'STANDARD BALL', '#ffffff'); return; }
       st.plunger = { id, t: performance.now() }; st.superSkill = T.fl[0].held; return; }
     const Bx = st.box, side = p.x < Bx.x + Bx.w / 2 ? 0 : 1; st.ptr[id] = side; flip(side, true); }
   function release(id) { if (!st) return; if (st.plunger && st.plunger.id === id) return launch(cl((performance.now() - st.plunger.t) / 1000, .3, 1));
     const side = st.ptr[id]; delete st.ptr[id]; if (side != null && !Object.values(st.ptr).includes(side) && !st.keyHold[side]) flip(side, false); }
   function launchBall(b, k) { if (b && b.inLane && b.vy === 0) { b.vy = -H0 * (1.45 + 1.15 * k); T.gate.off = true; } }
-  function launch(k) { const b = liveBalls()[0]; st.plunger = null; if (!b || !b.inLane) return; T.gate.off = true; b.vy = -H0 * (1.45 + 1.15 * k); st.launchT = st.t; st.superSkill = st.superSkill || (T.fl[0].held && k > .7); st.fx.shake = .15; SFX.whoosh(); buzz(12); }
+  function launch(k) { const b = liveBalls()[0]; st.plunger = null; if (!b || !b.inLane) return; T.gate.off = true; b.vy = -H0 * (1.45 + 1.15 * k); st.launchT = st.t; st.superSkill = st.superSkill || (T.fl[0].held && k > .7); st.fx.shake = .15; SFX.whoosh(); hapt(12); }
   function onKey(k) { if (!st || st.tk || G.gm !== 2 || k.t !== 'fr' || k.kind === 'skin') return; jamHit(); if (k.zone !== 'left' && k.zone !== 'right') return; if (waiting()) return launch(.75);
     const side = k.zone === 'left' ? 0 : 1; flip(side, true); st.keyHold[side] = Math.max(st.keyHold[side], .16); }
-  function flick() { if (!st) return; st.balls.forEach(b => { if (b.lv === 0 && !b.inLane && !b.ramp && !b.hold) { b.vy -= H0 * .25; b.vx += rnd(-1, 1) * 100; } }); st.nud += 1; st.fx.shake = .35; buzz(25);
+  function flick() { if (!st) return; st.balls.forEach(b => { if (b.lv === 0 && !b.inLane && !b.ramp && !b.hold) { b.vy -= H0 * .25; b.vx += rnd(-1, 1) * 100; } }); st.nud += 1; st.fx.shake = .35; hapt(25);
     if (st.nud > D().tilt && !st.tilted) { st.tilted = true; T.fl.forEach(f => { f.held = false; }); st.fx.dark = 1; say('TILT', '#ff5d73', 46, 'BIG'); } }
 
   /* ---------- physics ---------- */
@@ -196,7 +202,7 @@ const PINROCK = (() => {
     if (b.inLane && b.x < 458 - T.br - 2) { b.inLane = false; if (!st.balls.some(q => q.inLane && q !== b)) T.gate.off = false; }
     if (b.inLane && b.vy > 0 && b.y >= T.launch[1]) { b.x = T.launch[0]; b.y = T.launch[1]; b.vx = b.vy = 0; if (!waiting()) later(.4, () => launchBall(b, .8)); return; }   /* a weak plunge rolls back to the plunger */
     for (const s of T.segs) { if ((s.gate && (T.gate.off || b.vy < 0)) || (s.amp && s.amp.down)) continue; const hh = PINKIT.hitSeg(b, s, T.br); if (!hh) continue;
-      if (s.kick) { if (hh.vn < -20) { snd('sling', s.sling); pts(110, b.x, b.y - 14, '#7dffb0'); spark(b.x, b.y, '#ff7a5a', 6); T.slings[s.sling].fl = 1; wave(b.x, b.y, '#ff3a2a', 16); flash(2 + s.sling, .7); buzz(6); } }
+      if (s.kick) { if (hh.vn < -20) { snd('sling', s.sling); pts(110, b.x, b.y - 14, '#7dffb0'); spark(b.x, b.y, '#ff7a5a', 6); T.slings[s.sling].fl = 1; wave(b.x, b.y, '#ff3a2a', 16); flash(2 + s.sling, .7); hapt(6); } }
       else if (s.amp && Math.abs(hh.vn) > 40) ampHit(s.amp, b);
       else if (s.cone && Math.abs(hh.vn) > 40) coneHit(b);
       else if (s.vox && Math.abs(hh.vn) > 40) standup(s.vox, 'vox', b);
@@ -220,14 +226,14 @@ const PINROCK = (() => {
     if (st.kickLit && b.x < 55 && b.y > 880 && b.vy > 0) { st.kickLit = false; b.vy = -H0 * 2.2; b.vx = 25; T.kick.fl = 1; snd('kick'); say('STAGE DIVE KICKBACK', '#ff5d73'); st.fx.shake = .3; st.dives++; if (st.dives === 3 && !st.found.dive) secret('dive', 'STAGE DIVE!'); wave(b.x, b.y, '#ff5d73', 24); }
     if (st.encoreLit && b.x > 420 && b.x < 458 && b.y > 880 && b.vy > 0) { st.encoreLit = false; b.vy = -H0 * 2.1; b.vx = -40; T.encore.fl = 1; snd('kick'); say('ENCORE SAVE', '#7d9bff'); wave(b.x, b.y, '#7d9bff', 24); } }
   /* the hits */
-  function drumHit(q, b) { q.fl = 1; snd('drum', q.i); pts(700, q.x, q.y - 30, '#ff5d73'); spark(q.x, q.y, '#ffd9a0', 10, 220, 40, 1); wave(q.x, q.y, '#ff3a2a', q.r, 1); buzz(7); st.fx.crowd = Math.max(st.fx.crowd, .4);
+  function drumHit(q, b) { q.fl = 1; snd('drum', q.i); pts(700, q.x, q.y - 30, '#ff5d73'); spark(q.x, q.y, '#ffd9a0', 10, 220, 40, 1); wave(q.x, q.y, '#ff3a2a', q.r, 1); hapt(7); st.fx.crowd = Math.max(st.fx.crowd, .4);
     if (st.stage === 2) { const S = st.sp; if (S.t == null) { S.t = st.t; S.time = 0; say('DRUM SOLO: ' + soloT() + ' SECONDS ON THE RISER', '#ffd23e'); } S.drums++; if (S.drums % 5 === 0) say('DRUMS ' + S.drums + '/20', '#ffd23e'); checkDrumSolo(); } }
   function cymHit(c, b) { c.fl = 1; snd('cym', c.i); pts(2000, (c.a[0] + c.b[0]) / 2, 70, '#ffd23e'); spark(b.x, b.y, '#ffd23e', 12, 240, 50, 1); if (st.stage === 2) { st.sp.cym[c.i] = true; c.hit = true; checkDrumSolo(); } }
   const soloT = () => [60, 45, 30][G.diff | 0];
   function checkDrumSolo() { const S = st.sp; if (S.done) return; if (S.t != null && S.time > soloT()) { S.t = null; S.drums = 0; S.cym = [false, false, false]; T.cym.forEach(c => { c.hit = false; }); say('TIME! TRY AGAIN ON THE RISER', '#ff9f43'); return; } if (S.drums >= 20 && S.cym.filter(Boolean).length >= [1, 2, 3][G.diff | 0]) { completeStage(60000); addBalls(1, 'riser'); st.mb = 'drums'; say('DRUM BATTLE MULTIBALL', '#ffd23e', 34, 'BIG'); } }
-  function moshHit(q, b) { q.fl = 1; q.ring = 1; snd('mosh', q.i); pts(500, q.x, q.y - q.r - 6, '#ffd23e'); spark(q.x, q.y, '#ffd23e', 12, 230, 24); wave(q.x, q.y, '#ffb020', q.r); const nb = T.bump.find(o => o !== q && o.fl > .3); arcFx([q.x, q.y], nb ? [nb.x, nb.y] : [T.stage.x, T.stage.y], '#ffe7a0'); buzz(7); st.fx.crowd = Math.max(st.fx.crowd, .5); shot('mosh', b); }
-  function ampHit(t, b) { t.down = true; t.fl = 1; snd('amp', t.i); pts(2500, b.x, b.y, '#ff9f43'); spark(b.x, b.y, '#ff9f43', 10, 200, 14); wave(b.x, b.y, '#ff9f43', 14); buzz(10); shot('amp', b);
-    if (st.stage === 0) { st.sp.amps[t.i] = true; soundcheck(); }
+  function moshHit(q, b) { q.fl = 1; q.ring = 1; snd('mosh', q.i); pts(500, q.x, q.y - q.r - 6, '#ffd23e'); spark(q.x, q.y, '#ffd23e', 12, 230, 24); wave(q.x, q.y, '#ffb020', q.r); const nb = T.bump.find(o => o !== q && o.fl > .3); arcFx([q.x, q.y], nb ? [nb.x, nb.y] : [T.stage.x, T.stage.y], '#ffe7a0'); hapt(7); st.fx.crowd = Math.max(st.fx.crowd, .5); shot('mosh', b); }
+  function ampHit(t, b) { t.down = true; t.fl = 1; snd('amp', t.i); pts(2500, b.x, b.y, '#ff9f43'); spark(b.x, b.y, '#ff9f43', 10, 200, 14); wave(b.x, b.y, '#ff9f43', 14); hapt(10); shot('amp', b);
+    if (st.stage === 0) { st.sp.amps[t.i] = true; if ((st.layers || 0) < 2) { setBand(2); say('BASS IN', '#ff9f43'); } soundcheck(); }
     if (T.amp.every(q => q.down)) { st.kickLit = true; say('AMPS DOWN · KICKBACK LIT · CRANK THE SPEAKER', '#ff9f43'); later(6, () => T.amp.forEach(q => { q.down = false; q.fl = .6; })); } }
   function coneHit(b) { T.stack.fl = 1; snd('cone'); pts(20000, 398, 470, '#ffffff'); say('CRANK IT!', '#ffffff', 34, 'BIG'); bandUp(); st.fx.shake = .4; wave(398, 470, '#ffffff', 30); flash(3, 1.2); st.fx.crowd = 1; shot('cone', b); }
   function standup(t, kind, b) { t.fl = 1; t.lit = true; snd(kind, t.i); pts(1500, b.x, b.y, kind === 'vox' ? '#7dffb0' : '#7d9bff'); wave(b.x, b.y, kind === 'vox' ? '#7dffb0' : '#7d9bff', 14); shot(kind, b);
@@ -281,7 +287,9 @@ const PINROCK = (() => {
       if (!live.length && !st.balls.length) drain(); else if (!live.length) { const [x, y] = T.launch; st.balls.push(mkBall(x, y, 0, 0, { inLane: true })); T.gate.off = true; st.auto = G.gm === 2 ? 1.5 : 0; say('NEW BALL · THE STAGE HOLDS YOURS', '#ff5df0'); } else if (live.length <= 1 && st.mb) endMulti(); }
     const dec = (q, k) => { q.fl = Math.max(0, (q.fl || 0) - dt * k); }; [...T.bump, ...T.drums].forEach(q => { dec(q, 3.5); q.ring = Math.max(0, (q.ring || 0) - dt * 8); }); [...T.lanes, ...T.rock, ...T.cym, ...T.vox, ...T.keys, T.spot, T.stage, T.kick, T.encore, T.stack, ...T.ramps, ...Object.values(T.holes)].forEach(q => dec(q, 2.5)); T.slings.forEach(q => dec(q, 6)); T.amp.forEach(q => { dec(q, 2); q.dz = lerp(q.dz, q.down ? 1 : 0, Math.min(1, dt * 18)); });
     st.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 900 * dt; p.vx *= .97; p.vy *= .97; }); st.parts = st.parts.filter(p => p.t < p.life); st.pops.forEach(q => { q.t += dt; }); st.pops = st.pops.filter(q => q.t < .9);
+    st.dsc = st.dsc == null ? st.sc : st.dsc + (st.sc - st.dsc) * Math.min(1, dt * 7) + Math.sign(st.sc - st.dsc) * Math.min(Math.abs(st.sc - st.dsc), dt * 400);   /* the score rolls up */
     if (st.dmd.cur) { st.dmd.cur.t += dt; if (st.dmd.cur.t > st.dmd.cur.d) st.dmd.cur = null; }
+    st.energy = lerp(st.energy || .3, Math.min(1, .3 + st.stage * .1 + (st.mb ? .25 : 0) + (st.tour - 1) * .1), Math.min(1, dt));
     lights(dt); }
   function endMulti() { const was = st.mb; st.mb = null; st.fx.strobe = 0; say('MULTIBALL OVER', '#ff8ad8');
     if (was === 'battle' && st.stage === 4) say('KEEP ALTERNATING: ' + st.sp.you + ' – ' + st.sp.rival, '#ff5d73');
@@ -289,7 +297,7 @@ const PINROCK = (() => {
     if (was === 'takeover' && st.stage === 7) completeStage(250000); }
   function drain() { if (st.saveT > 0 && !st.tilted) { say('BALL SAVED', '#7dffb0', 34, 'BIG'); newBall(true); st.saveT = 0; launch(.8); return; }
     if (G.gm === 2) { say('ROADIES BRING A NEW BALL', '#7dffb0'); later(.8, () => newBall(true)); return; }   /* Jam: no game over; Wrap up ends the show */
-    const bonus = st.tilted ? 0 : st.bonus * st.mult; st.sc += bonus; st.bonus = 0; st.mult = 1; st.mb = null; st.fx.dark = 1; st.kickLit = true; st.orbitRow = 0; buzz([30, 40]);
+    const bonus = st.tilted ? 0 : st.bonus * st.mult; st.sc += bonus; st.bonus = 0; st.mult = 1; st.mb = null; st.fx.dark = 1; st.kickLit = true; st.orbitRow = 0; hapt([30, 40]);
     say(bonus ? 'BONUS ' + bonus.toLocaleString('en-US') : 'BALL LOST', '#ffe14d', 0, 'BIG');
     st.ball++; if (st.ball > 3) { st.over = true; const sc = st.sc, pb = store.get('rock_pb', { combo: 0, jack: 0 }); pb.combo = Math.max(pb.combo, st.stats.bestCombo); pb.jack = Math.max(pb.jack, st.stats.bigJack); store.set('rock_pb', pb);
       return later(1.3, () => G.end({ head: sc.toLocaleString('en-US') + ' points', sub: 'Rock Arena · reached ' + STAGES[st.stage][0].toLowerCase() + ' · best combo ×' + pb.combo + ' · biggest jackpot ' + pb.jack.toLocaleString('en-US'), score: sc })); }
@@ -311,23 +319,38 @@ const PINROCK = (() => {
 
   /* ---------- the dot-matrix display and the backglass ---------- */
   let dC = null, dM = null, dMk = '';
-  function dmd(c, R) { const W = 128, H = 32; if (!dC) { dC = document.createElement('canvas'); dC.width = W; dC.height = H; } const d = dC.getContext('2d'); d.fillStyle = '#000'; d.fillRect(0, 0, W, H); d.textBaseline = 'middle'; d.textAlign = 'center'; const cur = st.dmd.cur, amber = '#ffa31a';
-    if (cur) { const k = cur.t / cur.d; d.fillStyle = cur.anim === 'FLASH' ? amber : (Math.sin(cur.t * 18) > -.3 ? amber : '#5a3400'); if (cur.anim === 'BIG') for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + st.t * 2, r = 10 + k * 90; d.fillRect(64 + Math.cos(a) * r, 16 + Math.sin(a) * r * .35, 2, 2); }
-      const sz = cur.s.length > 22 ? 8 : cur.s.length > 14 ? 11 : cur.s.length > 10 ? 13 : 16, sc = cur.anim === 'BIG' ? Math.min(1, k * 6) : 1; d.save(); d.translate(cur.anim === 'SCROLL' ? 64 + 140 * (.5 - k) : 64, 16); d.scale(sc, sc); d.font = '900 ' + sz + 'px Inter, system-ui, sans-serif'; d.fillText(cur.s, 0, 1); d.restore(); }
-    else { d.fillStyle = amber; d.font = '900 15px Inter, system-ui, sans-serif'; d.fillText(st.sc.toLocaleString('en-US'), 64, 11); d.font = '700 8px Inter, system-ui, sans-serif';
-      const line = waiting() ? (G.gm === 2 && STAGE.keys().length ? 'SIDE KEY TO LAUNCH' : 'HOLD, THEN LET GO') : (st.stage + 1) + '. ' + STAGES[st.stage][0] + (st.stage === 6 ? ' ' + Math.ceil(st.sp.left) + 's' : '');
-      d.fillText((G.gm === 2 ? 'JAM' : 'BALL ' + Math.min(3, st.ball)) + (st.tour > 1 ? ' · LEG ' + st.tour : '') + '  ·  ' + line, 64, 26); }
-    const img = d.getImageData(0, 0, W, H), px = img.data; for (let i = 0; i < px.length; i += 4) { const v = px[i] > 90 ? 255 : px[i] > 30 ? 110 : 0; px[i] = v; px[i + 1] = v * .62; px[i + 2] = v * .1; px[i + 3] = 255; } d.putImageData(img, 0, 0);
-    c.save(); c.fillStyle = '#0d0700'; rr(c, R.x - 3, R.y - 3, R.w + 6, R.h + 6, 6); c.fill(); c.strokeStyle = 'rgba(255,170,40,.35)'; c.lineWidth = 1; c.stroke(); c.imageSmoothingEnabled = false; c.drawImage(dC, R.x, R.y, R.w, R.h); c.imageSmoothingEnabled = true;
-    const mk = Math.round(R.w) + 'x' + Math.round(R.h); if (dMk !== mk) { dMk = mk; const dp = Math.min(2, G.dpr); dM = document.createElement('canvas'); dM.width = Math.round(R.w * dp); dM.height = Math.round(R.h * dp); const q = dM.getContext('2d'), sx = dM.width / W, sy = dM.height / H;
-      q.fillStyle = '#0d0700'; q.fillRect(0, 0, dM.width, dM.height); q.globalCompositeOperation = 'destination-out'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { q.beginPath(); q.arc((x + .5) * sx, (y + .5) * sy, Math.min(sx, sy) * .42, 0, TAU); q.fill(); } }
+  /* the dot-matrix display: 160×40 amber dots (the off dots glow faintly, like a real one). Text is solid, never flickering; long
+     messages wrap to two big lines; the score rolls up so every award is seen, and the last big award shows beside the score */
+  const DW = 160, DH = 40, DF = 'Inter, system-ui, sans-serif';
+  function fitFont(d, s, w, max, wt) { let z = max; d.font = wt + ' ' + z + 'px ' + DF; while (z > 7 && d.measureText(s).width > w) { z--; d.font = wt + ' ' + z + 'px ' + DF; } return z; }
+  function wrap2(s) { if (s.length <= 14) return [s]; const w = s.split(' '); let best = null; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), m = Math.max(a.length, b.length); if (!best || m < best[2]) best = [a, b, m]; } return best ? [best[0], best[1]] : [s]; }
+  function dmd(c, R) { const W = DW, H = DH; if (!dC) { dC = document.createElement('canvas'); dC.width = W; dC.height = H; } const d = dC.getContext('2d'); d.fillStyle = '#000'; d.fillRect(0, 0, W, H); d.textBaseline = 'middle'; d.textAlign = 'center'; d.fillStyle = '#fff'; const cur = st.dmd.cur;
+    if (cur) { const k = cur.t / cur.d, L = wrap2(cur.s);
+      if (cur.anim === 'BIG') { const r = 30 + k * 120; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + st.t * 1.5; d.fillRect(80 + Math.cos(a) * r, 20 + Math.sin(a) * r * .3, 2, 2); } }
+      const sc = cur.anim === 'BIG' ? Math.min(1, .5 + k * 8) : 1, ox = cur.anim === 'SCROLL' && L.length === 1 ? Math.max(0, 160 * (.35 - k)) : 0; d.save(); d.translate(80 + ox, 20); d.scale(sc, sc);
+      if (L.length === 1) { fitFont(d, L[0], W - 8, 24, '900'); d.fillText(L[0], 0, 1); } else { const z = Math.min(fitFont(d, L[0], W - 8, 17, '900'), fitFont(d, L[1], W - 8, 17, '900')); d.font = '900 ' + z + 'px ' + DF; d.fillText(L[0], 0, -9); d.fillText(L[1], 0, 10); } d.restore(); }
+    else { const s = Math.round(st.dsc).toLocaleString('en-US'), aw = st.award && st.t - st.award.t < 1.4 ? '+' + st.award.n.toLocaleString('en-US') : '';
+      if (aw) { const z = fitFont(d, s, 100, 22, '900'); d.textAlign = 'left'; d.fillText(s, 4, 13); d.textAlign = 'right'; d.font = '800 ' + Math.min(13, z) + 'px ' + DF; d.fillText(aw, W - 3, 13); d.textAlign = 'center'; }
+      else { fitFont(d, s, W - 8, 22, '900'); d.fillText(s, 80, 13); }
+      const line = waiting() ? (G.gm === 2 && STAGE.keys().length ? 'SIDE KEY TO LAUNCH' : 'HOLD, THEN LET GO') : (st.stage + 1) + '. ' + STAGES[st.stage][0] + (st.stage === 6 ? ' ' + Math.ceil(st.sp.left) + 's' : ''),
+        full = (G.gm === 2 ? 'JAM' : 'BALL ' + Math.min(3, st.ball)) + (st.tour > 1 ? ' · LEG ' + st.tour : '') + ' · ' + line; fitFont(d, full, W - 6, 11, '800'); d.fillText(full, 80, 32); }
+    const img = d.getImageData(0, 0, W, H), px = img.data; for (let i = 0; i < px.length; i += 4) { const v = px[i] > 110 ? 255 : px[i] > 45 ? 150 : 26; px[i] = v; px[i + 1] = v * .64; px[i + 2] = v * .12; px[i + 3] = 255; } d.putImageData(img, 0, 0);
+    c.save(); c.fillStyle = '#0a0500'; rr(c, R.x - 3, R.y - 3, R.w + 6, R.h + 6, 6); c.fill(); c.strokeStyle = 'rgba(255,170,40,.45)'; c.lineWidth = 1; c.stroke(); c.imageSmoothingEnabled = false; c.drawImage(dC, R.x, R.y, R.w, R.h); c.imageSmoothingEnabled = true;
+    const mk = Math.round(R.w) + 'x' + Math.round(R.h); if (dMk !== mk) { dMk = mk; const dp = Math.min(2, G.dpr || 1); dM = document.createElement('canvas'); dM.width = Math.round(R.w * dp); dM.height = Math.round(R.h * dp); const q = dM.getContext('2d'), sx = dM.width / W, sy = dM.height / H;
+      q.fillStyle = '#0a0500'; q.fillRect(0, 0, dM.width, dM.height); q.globalCompositeOperation = 'destination-out'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { q.beginPath(); q.arc((x + .5) * sx, (y + .5) * sy, Math.min(sx, sy) * .47, 0, TAU); q.fill(); } }
     c.drawImage(dM, R.x, R.y, R.w, R.h); c.restore(); }
   function backglass(c, x, y, w, h) { const t = st.t, gi = st.fx.gi; c.save(); rr(c, x, y, w, h, 8); c.clip(); const gr = c.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#2a0608'); gr.addColorStop(1, '#0c0204'); c.fillStyle = gr; c.fillRect(x, y, w, h);
     for (let i = 0; i < 9; i++) { const bx = x + w * (i + .5) / 9, hh = h * (.25 + .5 * Math.abs(Math.sin(t * (2 + i * .3) + i))) * gi; const g2 = c.createLinearGradient(bx, y + h, bx, y + h - hh); g2.addColorStop(0, 'rgba(255,60,40,.5)'); g2.addColorStop(1, 'rgba(255,210,60,0)'); c.fillStyle = g2; c.fillRect(bx - 6, y + h - hh, 12, hh); }
-    const ty = y + Math.min(h * .3, h - 70), fs = Math.min(30, w / 7); if (h > 90) { c.save(); c.shadowColor = '#ff3a2a'; c.shadowBlur = 14 + 10 * st.fx.all; txt(c, 'ROCK ARENA', x + w / 2, ty, { s: fs, w: 900, c: '#ffd23e' }); c.restore(); txt(c, (st.stage + 1) + '. ' + STAGES[st.stage][0], x + w / 2, ty + fs * .9, { s: 10, w: 800, c: SCOL[st.stage] }); }
-    if (G.gm === 2) { const n = 12, bw = (w - 28) / n, by = y + h - 64 - Math.min(30, h * .12); txt(c, 'JAM METER · PLAY ON THE BEAT', x + w / 2, by - 9, { s: 9, w: 800, c: 'rgba(255,255,255,.7)' });
-      for (let i = 0; i < n; i++) { const on = i < st.jm; c.fillStyle = on ? (i < 4 ? '#3ef3ff' : i < 8 ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.1)'; rr(c, x + 14 + i * bw, by, bw - 3, 8, 3); c.fill(); }
-      txt(c, 'NEXT: ' + PRIZES[st.prize % PRIZES.length][0], x + w / 2, by + 19, { s: 8.5, w: 700, c: 'rgba(125,255,176,.8)' }); }
+    /* laid out from the bottom up (the display sits at the bottom, drawn by draw()): the Jam meter, then the title if there is room */
+    let top = y + h - (st.dmdH || 30) - 12; const fz = (s, mx, wt) => { c.font = wt + ' ' + mx + 'px ' + DF; let z = mx; while (z > 7 && c.measureText(s).width > w - 16) { z -= .5; c.font = wt + ' ' + z + 'px ' + DF; } return z; };
+    if (G.gm === 2 && top - y <= 40 && top - y > 14) { const n = 12, x0 = x + 44, bw = (w - 54) / n, by = top - 13; txt(c, 'JAM', x + 24, by + 4.5, { s: 10, w: 900, c: '#fff' });   /* small phones: the meter on one line */
+      for (let i = 0; i < n; i++) { const on = i < st.jm; c.fillStyle = on ? (i < 4 ? '#3ef3ff' : i < 8 ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.14)'; rr(c, x0 + i * bw, by, bw - 3, 9, 3); c.fill(); } top = by - 4; }
+    else if (G.gm === 2 && top - y > 40) { const n = 12, bw = (w - 28) / n, nx = 'NEXT: ' + PRIZES[st.prize % PRIZES.length][0], hd = 'JAM METER · PLAY ON THE BEAT';
+      txt(c, nx, x + w / 2, top - 7, { s: fz(nx, 10, 800), w: 800, c: '#7dffb0' }); const by = top - 24;
+      for (let i = 0; i < n; i++) { const on = i < st.jm; c.fillStyle = on ? (i < 4 ? '#3ef3ff' : i < 8 ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.14)'; rr(c, x + 14 + i * bw, by, bw - 3, 9, 3); c.fill(); }
+      txt(c, hd, x + w / 2, by - 9, { s: fz(hd, 10, 800), w: 800, c: '#fff' }); top = by - 18; }
+    const room = top - y; if (room > 34) { const fs = Math.min(30, w / 7.4, room * .48); c.save(); c.shadowColor = '#ff3a2a'; c.shadowBlur = 14 + 10 * st.fx.all; txt(c, 'ROCK ARENA', x + w / 2, y + Math.max(fs * .62 + 4, room * .42), { s: fs, w: 900, c: '#ffd23e' }); c.restore();
+      if (room > fs + 22) txt(c, (st.stage + 1) + '. ' + STAGES[st.stage][0], x + w / 2, y + Math.max(fs * .62 + 4, room * .42) + fs * .78, { s: 10.5, w: 800, c: SCOL[st.stage] }); }
     c.restore(); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; rr(c, x, y, w, h, 8); c.stroke(); }
 
   /* ---------- drawing: 3D when ready, a flat table otherwise; then pops, display, ball-size switch, banners ---------- */
@@ -336,14 +359,16 @@ const PINROCK = (() => {
     if (!v3) flat(c, Bx);
     const k0 = Math.min(Bx.w / W0, Bx.h / H0), ox = Bx.x + (Bx.w - W0 * k0) / 2, oy = Bx.y + (Bx.h - H0 * k0) / 2, toScr = v3 ? (x, y, z) => PIN3D.project(x, y, z) : (x, y) => [ox + x * k0, oy + y * k0];
     st.pops.forEach(q => { const p = toScr(q.x, q.y, q.z || 40); if (p) txt(c, q.s, p[0], p[1] - q.t * 34, { s: 13, w: 900, c: q.col, sh: 1 }); });
-    let R = Bx.dmd; if (Bx.jam) { const top = v3 ? PIN3D.top() : Bx.y + Bx.h - H0 * k0, free = (top || Bx.y) - Bx.y - 6; if (free > 40) { backglass(c, Bx.x, Bx.y, Bx.w, free); const dh = Math.min(48, Math.max(26, free * .34)), dw = Math.min(Bx.w - 12, dh * 4); R = { x: Bx.x + (Bx.w - dw) / 2, y: Bx.y + free - dh - 8, w: dw, h: dh }; } }
+    const wt = waiting(); let R = Bx.dmd; st.pillR = null;
+    if (Bx.jam) { const top = v3 ? PIN3D.top() : Bx.y + Bx.h - H0 * k0, free = (top || Bx.y) - Bx.y - 6; if (free > 40) { const dh = Math.min(46, Math.max(28, free * .3)), pw = wt ? Math.min(104, Bx.w * .38) : 0, dw = Math.min(Bx.w - 14 - (pw ? pw + 8 : 0), dh * 4), gx = Bx.x + (Bx.w - dw - (pw ? pw + 8 : 0)) / 2;
+        st.dmdH = dh; backglass(c, Bx.x, Bx.y, Bx.w, free); R = { x: gx, y: Bx.y + free - dh - 8, w: dw, h: dh }; if (pw) st.pillR = { x: gx + dw + 8, y: R.y + (dh - 30) / 2, w: pw, h: 30 }; } }
     dmd(c, R);
-    if (waiting()) { const P = ballPill(), big2 = BR() > 14; c.save(); c.fillStyle = 'rgba(10,6,14,.78)'; rr(c, P.x, P.y, P.w, P.h, P.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1; c.stroke();
-      c.fillStyle = '#ffd23e'; rr(c, P.x + (big2 ? P.w / 2 : 0) + 2, P.y + 2, P.w / 2 - 4, P.h - 4, (P.h - 4) / 2); c.fill(); txt(c, 'Std ball', P.x + P.w / 4, P.y + P.h / 2 + 4, { s: 11, w: 800, c: big2 ? '#fff' : '#1a0b16' }); txt(c, 'Large', P.x + P.w * .75, P.y + P.h / 2 + 4, { s: 11, w: 800, c: big2 ? '#1a0b16' : '#fff' }); c.restore();
+    if (wt) { const P = ballPill(), big2 = BR() > 14; c.save(); c.fillStyle = 'rgba(10,6,14,.78)'; rr(c, P.x, P.y, P.w, P.h, P.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1; c.stroke();
+      c.fillStyle = '#ffd23e'; rr(c, P.x + (big2 ? P.w / 2 : 0) + 2, P.y + 2, P.w / 2 - 4, P.h - 4, (P.h - 4) / 2); c.fill(); txt(c, P.w < 116 ? 'Std' : 'Std ball', P.x + P.w / 4, P.y + P.h / 2 + 4, { s: 11, w: 800, c: big2 ? '#fff' : '#1a0b16' }); txt(c, 'Large', P.x + P.w * .75, P.y + P.h / 2 + 4, { s: 11, w: 800, c: big2 ? '#1a0b16' : '#fff' }); c.restore();
       if (st.plunger) { const pull = cl((performance.now() - st.plunger.t) / 1000, 0, 1), x = Bx.x + Bx.w - 14, y = Bx.y + Bx.h - 160; c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, x, y, 6, 90, 3); c.fill(); c.fillStyle = pull > .85 ? '#ff5d73' : '#ffe14d'; rr(c, x, y + 90 - 90 * pull, 6, 90 * pull, 3); c.fill(); } }
     if (st.saveT > 0 && Math.sin(st.t * 6) > 0 && !waiting()) txt(c, 'BALL SAVE', Bx.x + Bx.w / 2, Bx.y + Bx.h - 14, { s: 11, w: 900, c: '#7dffb0' });
     const now = performance.now(); if (st.fpsT) { const f = 1000 / Math.max(1, now - st.fpsT); st.fps = st.fps ? lerp(st.fps, f, .05) : f; } st.fpsT = now;   /* the real frame rate on this phone */
-    if (st.fps) { const f = Math.round(st.fps), q = typeof PIN3D !== 'undefined' && PIN3D.Q ? PIN3D.Q.k : 1; txt(c, f + ' fps' + (v3 && q < .99 ? ' · ' + Math.round(q * 100) + '% res' : ''), Bx.x + 8, Bx.y + Bx.h - 8, { s: 10, w: 700, c: f >= 55 ? 'rgba(125,255,176,.55)' : f >= 40 ? 'rgba(255,225,77,.6)' : 'rgba(255,93,115,.7)', a: 'left' }); }
+    if (st.fps && DEV()) { const f = Math.round(st.fps), q = typeof PIN3D !== 'undefined' && PIN3D.Q ? PIN3D.Q.k : 1; txt(c, f + ' fps' + (v3 && q < .99 ? ' · ' + Math.round(q * 100) + '% res' : ''), Bx.x + 8, Bx.y + Bx.h - 8, { s: 10, w: 700, c: f >= 55 ? 'rgba(125,255,176,.55)' : f >= 40 ? 'rgba(255,225,77,.6)' : 'rgba(255,93,115,.7)', a: 'left' }); }
     banner(c, st.ban); }
   function flat(c, Bx) { const k = Math.min(Bx.w / W0, Bx.h / H0), ox = Bx.x + (Bx.w - W0 * k) / 2, oy = Bx.y + (Bx.h - H0 * k) / 2; c.save(); c.translate(ox, oy); c.scale(k, k);
     const P = (pts) => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
