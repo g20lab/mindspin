@@ -30,6 +30,7 @@ bubble.js
 meteor.js
 river.js
 shoes.js
+pintables.js
 pinball3d.js
 pinball.js
 road.js

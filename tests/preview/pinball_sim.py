@@ -1,10 +1,10 @@
 """Pinball physics check: plays the table with a simple flipper bot, much faster than real time, and reports what the ball
 reached (ramps, scoop, drops, comet, spinner, captive, orbits, bumpers), drains, and any ball that got stuck.
-Usage: python3 tests/preview/pinball_sim.py [seconds=600] [mode=0]"""
+Usage: python3 tests/preview/pinball_sim.py [seconds=600] [mode=0] [tables=0,1,2,3,4]"""
 import sys, json
 from playwright.sync_api import sync_playwright
 from common import serve, page
-secs = int(sys.argv[1]) if len(sys.argv) > 1 else 600; mode = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+secs = int(sys.argv[1]) if len(sys.argv) > 1 else 600; mode = int(sys.argv[2]) if len(sys.argv) > 2 else 0; tables = sys.argv[3].split(',') if len(sys.argv) > 3 else ['0', '1', '2', '3', '4']
 BOT = r"""(([secs, mode]) => { const P = __gx.list.find(g => g.id === 'pinball'), G = __gx.G; G.gm = mode; G.mode = 'touch'; P.start(G); const t = P.test;
   const S = { t: 0, drains: 0, stuck: [], hits: {}, heat: {}, balls: 0, maxBalls: 1, games: 1 }, hit = k => S.hits[k] = (S.hits[k] || 0) + 1;
   const W = t.T; let rel = [0, 0], still = new Map(), last = {}; const dt = 1 / 60;
@@ -25,11 +25,13 @@ BOT = r"""(([secs, mode]) => { const P = __gx.list.find(g => g.id === 'pinball')
     st.balls.forEach((b, i) => { const k = Math.floor(b.x / 25) + ',' + Math.floor(b.y / 25); if (!b.inLane && !b.ramp && !b.hold) S.heat[k] = (S.heat[k] || 0) + 1;
       const sp = Math.hypot(b.vx, b.vy); const key = i; if (!b.inLane && !b.ramp && !b.hold && sp < 25) { const v = (still.get(key) || 0) + dt; still.set(key, v); if (v > 3) { S.stuck.push([Math.round(b.x), Math.round(b.y)]); b.vy -= 600; b.vx += 200; still.set(key, 0); } } else still.set(key, 0); });
   }
-  S.score = t.st.sc; S.searches = t.st.searches; S.searchAt = t.st.searchAt; S.heat = Object.entries(S.heat).sort((a, b) => b[1] - a[1]).slice(0, 12); return S; })"""
+  S.score = t.st.sc; S.searches = t.st.searches; S.searchAt = t.st.searchAt; S.heat = Object.entries(S.heat).sort((a, b) => b[1] - a[1]).slice(0, 6); return S; })"""
 serve()
 with sync_playwright() as pw:
     b, pg, errs = page(pw)
-    pg.evaluate("__gx.open('pinball',{direct:true})"); pg.wait_for_timeout(400)
-    r = pg.evaluate(BOT, [secs, mode])
-    print(json.dumps(r, indent=None)[:3000]); print('errors', errs[:3])
+    for tb in tables:
+        pg.evaluate(f"localStorage.setItem('ms_pin_table','{tb}')"); pg.evaluate("__gx.open('pinball',{direct:true})"); pg.wait_for_timeout(400)
+        r = pg.evaluate(BOT, [secs, mode]); r['table'] = pg.evaluate("__gx.list.find(g=>g.id==='pinball').test.T.def.id")
+        print(json.dumps(r, indent=None)[:1500]); pg.evaluate("__gx.close()")
+    print('errors', errs[:3])
     b.close()
