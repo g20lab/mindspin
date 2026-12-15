@@ -83,7 +83,17 @@ const STAGE = (() => {
     { kind: 'n', v: 'marim', pat: '7.6.5.4.3.2.1.0.', gain: .4, g: 'step' }, { kind: 'n', v: 'rhodes', pat: '0.2.1.3.2.4.3.5.', gain: .4, g: 'step' }, { kind: 'c', v: 'organ', pat: '..x...x...x...x.', gain: .45 },
     { mod: 'harm' }, { mod: 'gospel' }, { kind: 'n', v: 'rhodes', pat: '9.7...5.4...2...', gain: .4 }, { kind: 'n', v: 'arp', pat: '0.4.7.4.2.5.9.5.', gain: .4, g: 'step' },
     { kind: 'c', v: 'pad', pat: 'x...x...........', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '0...4...7...4...', oct: 2, gain: .3 }, { kind: 'n', v: 'strings', pat: '0.......4.......', gain: .4 }, { kind: 'n', v: 'marim', pat: '0.2.4.5.7.5.4.2.', oct: 1, gain: .35, g: 'step' }];
-  const frLoop = k => { const q = FRLOOP[(k.li != null ? k.li : k.zone === 'top' ? k.j : 16 + (k.j + (k.sd || 0) * 2) % 4) % FRLOOP.length];   /* compact frames number their loops (li) */ if (q.mod) return q; const sp = Object.assign({}, q); delete sp.g; if (!KIT[sp.v]) sp.v = snd().v; return { sp, g: q.g || (q.kind === 'c' ? 'chord' : 'note') }; };
+  /* the compact frame's 16 loops (Pinball, founder 15 Dec): every one a real instrument with its own pattern, lower registers,
+     levelled so each is clearly heard on its own; nothing percussive, nothing that only changes other sounds */
+  const CLOOP = [{ kind: 'n', v: 'cello', pat: '0...0...4...3...', oct: -1, gain: 0.83 }, { kind: 'c', v: 'strings', pat: 'x.......x.......', gain: 0.33 },
+    { kind: 'n', v: 'nylon', pat: '0.2.4.2.0.2.4.2.', gain: 1.74 }, { kind: 'c', v: 'rhodes', pat: '..x...x...x...x.', gain: 0.65 },
+    { kind: 'n', v: 'upright', pat: '0.2.4.5.4.2.0...', oct: -1, gain: 1.91 }, { kind: 'n', v: 'marim', pat: '0..4..2.0..4..2.', gain: 2.59 },
+    { kind: 'c', v: 'organ', pat: 'x.......x...x...', gain: 2.3 }, { kind: 'n', v: 'bassoon', pat: '4...2...0...2...', oct: -1, gain: 0.85 },
+    { kind: 'n', v: 'harp', pat: '0.4.7.4.0.4.7.4.', gain: 2.14 }, { kind: 'c', v: 'brass', pat: 'x..x......x.....', gain: 0.65 },
+    { kind: 'n', v: 'piano', pat: '0.4.2.4.0.4.2.4.', gain: 2.65 }, { kind: 'c', v: 'choir', pat: 'x.......x.......', gain: 0.46 },
+    { kind: 'n', v: 'tuba', pat: '0.......4...2...', oct: -1, gain: 0.66 }, { kind: 'n', v: 'clarinet', pat: '2...4.5.4...2...', gain: 0.43 },
+    { kind: 'c', v: 'guitar', pat: 'x.x...x.x...x...', gain: 1.8 }, { kind: 'n', v: 'trombone', pat: '0...0.2.4...2...', oct: -1, gain: 0.42 }];
+  const frLoop = k => { const q = k.li != null ? CLOOP[k.li % CLOOP.length] : FRLOOP[(k.zone === 'top' ? k.j : 16 + (k.j + (k.sd || 0) * 2) % 4) % FRLOOP.length];   /* compact frames number their loops (li) */ if (q.mod) return q; const sp = Object.assign({}, q); delete sp.g; if (!KIT[sp.v]) sp.v = snd().v; return { sp, g: q.g || (q.kind === 'c' ? 'chord' : 'note') }; };
   const skinKey = () => 'jam_skin_' + S.gid;
   function layFrame() { S.frame = true; const fo = G.cur && G.cur.frameOpt || null; S.compact = !!(fo && fo.compact); S.keys = FRAME.layout(store.get(skinKey(), 0) | 0, G.W, G.H, G.hudY, fo); S.keys.forEach(k => { if (k.kind === 'fx' && !k.fx) k.fx = { f: FRFX[k.j % FRFX.length] }; });
     const d = 34, y0 = (G.hudY || 64) - 15; S.top = S.compact ? [] : PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = S.compact ? 0 : y0; S.stripX = 8 + 4 * (d + 6); }   /* compact: the band parts live in the columns */
@@ -443,5 +453,8 @@ const STAGE = (() => {
   /* what is switched on, and switching it off (Car Racing's clear-up) */
   const isOnK = k => !!S && (!!S.latch[k.id] || (k.kind === 'part' && MUS.live() && MUS.layerOn(k.i)) || (k.kind === 'fx' && !!GROOVE[k.fx.f] && fxOn(k.fx)));
   function offK(k) { if (!S || !isOnK(k)) return; if (S.latch[k.id]) { MUS.riff('jlt' + k.id, def(), S.latch[k.id]); delete S.latch[k.id]; toggled(false); return; } play(k, false); }
-  return { folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? (isFrame() && away() ? [] : S.keys) : []), away, slide, isFrame, tops: () => (S ? S.top : []) };
+  /* test hooks: a level meter on the loops' bus, and the instruments that exist */
+  const _meter = () => { audioInit(); const a = AC.createAnalyser(); a.fftSize = 2048; MUS._bus('riffs').connect(a); return a; }, _voices = () => Object.keys(KIT);
+  return { _meter, _voices, _loop: k => frLoop(k), folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? (isFrame() && away() ? [] : S.keys) : []), away, slide, isFrame, tops: () => (S ? S.top : []) };
 })();
+window.__aud = () => ({ AC, OUT: typeof OUT !== 'undefined' ? OUT : null });   /* test hook: the audio output, for the loop meter */
