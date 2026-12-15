@@ -360,7 +360,7 @@ const PINROCK = (() => {
     const k0 = Math.min(Bx.w / W0, Bx.h / H0), ox = Bx.x + (Bx.w - W0 * k0) / 2, oy = Bx.y + (Bx.h - H0 * k0) / 2, toScr = v3 ? (x, y, z) => PIN3D.project(x, y, z) : (x, y) => [ox + x * k0, oy + y * k0];
     st.pops.forEach(q => { const p = toScr(q.x, q.y, q.z || 40); if (p) txt(c, q.s, p[0], p[1] - q.t * 34, { s: 13, w: 900, c: q.col, sh: 1 }); });
     const wt = waiting(); let R = Bx.dmd; st.pillR = null;
-    if (Bx.jam) { const top = v3 ? PIN3D.top() : Bx.y + Bx.h - H0 * k0, free = (top || Bx.y) - Bx.y - 6; if (free > 40) { const dh = Math.min(46, Math.max(28, free * .3)), pw = wt ? Math.min(104, Bx.w * .38) : 0, dw = Math.min(Bx.w - 14 - (pw ? pw + 8 : 0), dh * 4), gx = Bx.x + (Bx.w - dw - (pw ? pw + 8 : 0)) / 2;
+    if (Bx.jam) { const top = v3 ? PIN3D.top() : Bx.y + Bx.h - H0 * k0, free = (top || Bx.y) - Bx.y - 6; if (free > 40) { const dh = Math.min(free > 260 ? 62 : 46, Math.max(28, free * .3)), pw = wt ? Math.min(104, Bx.w * .38) : 0, dw = Math.min(Bx.w - 14 - (pw ? pw + 8 : 0), dh * 4), gx = Bx.x + (Bx.w - dw - (pw ? pw + 8 : 0)) / 2;
         st.dmdH = dh; backglass(c, Bx.x, Bx.y, Bx.w, free); R = { x: gx, y: Bx.y + free - dh - 8, w: dw, h: dh }; if (pw) st.pillR = { x: gx + dw + 8, y: R.y + (dh - 30) / 2, w: pw, h: 30 }; } }
     dmd(c, R);
     if (wt) { const P = ballPill(), big2 = BR() > 14; c.save(); c.fillStyle = 'rgba(10,6,14,.78)'; rr(c, P.x, P.y, P.w, P.h, P.h / 2); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1; c.stroke();

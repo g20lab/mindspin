@@ -15,7 +15,8 @@ const pinball = (() => {
   let st = null, T = null;
   const W0 = 500, H0 = 1000;
   const BEST = { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b };
-  const g = { music: 'always', recentre: true, id: 'pinball', n: 'Pinball', hue: '#ff5d9e', ic: 'gpin', line: 'Five real 3D tables: Nebula, Rock Arena, Deep Ocean, Dragon Volcano, Neon City.',
+  const g = { frameOpt: { compact: true, noScore: true, top: 52 }, music: 'always', recentre: true, id: 'pinball',   /* Jam: the compact keyboard (no top rows, no Jam score or wrap-up), founder 15 Dec */
+    n: 'Pinball', hue: '#ff5d9e', ic: 'gpin', line: 'Five real 3D tables: Nebula, Rock Arena, Deep Ocean, Dragon Volcano, Neon City.',
     tag: 'Five full 3D pinball tables, each with its own flippers, bumpers, ramps, toys, lights and music. Complete the missions to lock balls and start multiball. Pick a table below.',
     how: { touch: 'Touch the left or right half of the table to flip (each side works all the flippers on that side). Hold, then let go, to pull the plunger and launch.', motion: 'Touch left or right to flip; hold and let go to launch. Tilt the phone to lean on the table, flick it to nudge.' },
     best: BEST,
@@ -92,7 +93,7 @@ const pinball = (() => {
   /* ---------- where the table sits on screen (the 3D view and the flat view both use it) ---------- */
   const DMDH = () => JAM() ? 30 : 54;
   function box() { const W = G.W, H = G.H; if (STAGE.active()) { const K = STAGE.keys().filter(k => k.t === 'fr'), xs = z => K.filter(k => k.zone === z).flatMap(k => k.pts.map(q => q[0])), ty = K.filter(k => k.zone === 'top').flatMap(k => k.pts.map(q => q[1]));
-      const l = Math.max(4, ...xs('left')) + 4, r = Math.min(W - 4, ...xs('right')) - 4, y = (ty.length ? Math.max(...ty) : 90) + 6; return { x: l, y, w: r - l, h: H - 4 - y, jam: true, dmd: { x: l, y, w: r - l, h: DMDH() } }; }
+      const l = Math.max(4, ...xs('left')) + 4, r = Math.min(W - 4, ...xs('right')) - 4, y = (ty.length ? Math.max(...ty) : 52 * Math.min(W / 390, H / 844, 1.3)) + 6; return { x: l, y, w: r - l, h: H - 4 - y, jam: true, dmd: { x: l, y, w: r - l, h: DMDH() } }; }
     const y = Math.max(G.hudY || 64, 64) - 12, dw = Math.min(W - 24, 4 * DMDH() + 40); return { x: 0, y: y + DMDH() + 6, w: W, h: H - y - DMDH() - 6, dmd: { x: (W - dw) / 2, y, w: dw, h: DMDH() } }; }
   g.lay = () => { if (!st) return; st.box = box(); st.jam = STAGE.active(); };
   g.start = () => { TI = cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1); T = build(); MISSIONS = MKIND.map(([n, k], i) => [T.words.missions[i], n, k]); st = { sc: 0, ball: 1, balls: [], extra: 0, mult: 1, bonus: 0, plunger: null, auto: 0, ptr: {}, keyHold: [0, 0], nud: 0, tilted: false, saveT: 0, pops: [], parts: [], t: 0, over: false, ban: null, launchT: 0,

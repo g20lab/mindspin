@@ -77,7 +77,7 @@ const FRAME = (() => {
       const xs = P.map(q => q[0]); L.push({ kind: 'note', pts: P, x: Math.min(...xs), y: y0, w: Math.max(...xs) - Math.min(...xs), h: y1 - y0, r, c }); }
     return L; }
   /* ---------- the whole frame for a screen ---------- */
-  function layout(si, W, H, hudY) { const sk = SKINS[((si % SKINS.length) + SKINS.length) % SKINS.length], s = Math.min(W / 390, H / 844, 1.3), K = [];
+  function layout(si, W, H, hudY, opt) { if (opt && opt.compact) return compact(si, W, H, opt); const sk = SKINS[((si % SKINS.length) + SKINS.length) % SKINS.length], s = Math.min(W / 390, H / 844, 1.3), K = [];
     const top = (hudY || 64) + 32, colY = top + 86 * s, colB = H - 70 * s, box = { x: 2 * s, y: colY, w: (sk.side === 'swipe' || sk.side === 'brick' ? 90 : 80) * s, h: Math.max(60, colB - colY) };
     /* the top: two rows of loop circles between the two knobs, as many as fit */
     const d = 28 * s, gp = 6 * s, room = W - 2 * (50 * s), n = Math.max(5, Math.floor((room + gp) / (d + gp))), x0 = W / 2 - (n * d + (n - 1) * gp) / 2;
@@ -92,6 +92,23 @@ const FRAME = (() => {
     const kn = 44 * s;   /* the two knobs: effects with a beat ring; the skin switch at the bottom, under the game */
     const knobs = [[4 * s, top + 6 * s, kn, 'solo'], [W - 4 * s - kn, top + 6 * s, kn, 'flare']].map(([x, y, z, f], i) => ({ t: 'fr', kind: 'fx', knob: true, fx: { f }, col: FXP, id: 'frk' + i, j: i, x, y, w: z, h: z, pts: shape('circ', x, y, z, z) }));
     const pw = box.w, ph = 24 * s, sw = { t: 'fr', kind: 'skin', id: 'frskin', j: 0, col: '#d8d5f5', x: box.x, y: H - ph - 4 * s, w: pw, h: ph, still: true, label: sk.n }; sw.pts = shape('pill', sw.x, sw.y, pw, ph);
+    return K.concat(knobs, [sw]); }
+  /* ---------- the compact frame (Pinball, founder 15 Dec): nothing across the top, so the game gets the full height. Each side column
+     runs from under the top bar to the bottom: two band-part buttons at its head (left drums and bass, right chords and melody),
+     the skin's keys, then at its foot two loop circles and an effect knob (and on the left, the skin switch) ---------- */
+  function compact(si, W, H, opt) { const sk = SKINS[((si % SKINS.length) + SKINS.length) % SKINS.length], s = Math.min(W / 390, H / 844, 1.3), K = [];
+    const bw = (sk.side === 'swipe' || sk.side === 'brick' ? 90 : 80) * s, top = (opt.top || 52) * s, pd = 34 * s, cd = 30 * s, kn = 40 * s, ph = 24 * s;
+    const foot = cd + 6 * s + kn + 6 * s + ph + 6 * s, colY = top + pd + 8 * s, colB = H - foot - 4 * s, box = { x: 2 * s, y: colY, w: bw, h: Math.max(60, colB - colY) };
+    const side = FILL[sk.side](box, s);
+    [0, 1].forEach(sd => { const X = x => (sd ? W - x : x);
+      side.forEach((k, i) => K.push(Object.assign({}, k, { x: sd ? W - k.x - k.w : k.x, s: sd && MIR[k.s] ? MIR[k.s] : k.s, zone: sd ? 'right' : 'left', sd, i })));
+      [0, 1].forEach(c2 => { const x = box.x + box.w / 2 + (c2 ? 3 * s : -3 * s - pd), li = sd * 2 + c2; K.push(Object.assign(mk('circ', sd ? W - x - pd : x, top, pd, pd, 'part', ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'][li]), { zone: sd ? 'right' : 'left', sd, i: li, part: true })); });
+      const fy = colB + 6 * s; [0, 1].forEach(c2 => { const x = box.x + box.w / 2 + (c2 ? 4 * s : -4 * s - cd); K.push(Object.assign(mk('circ', sd ? W - x - cd : x, fy, cd, cd, 'loop', LP), { zone: sd ? 'right' : 'left', sd, i: 900 + c2 })); }); });
+    ['left', 'right'].forEach(z => [0, 1].forEach(sd => { let n = 0, c = 0, m = 0; K.filter(k => k.zone === z && k.sd === sd && !k.part).sort((a, b) => (b.y + b.h / 2) - (a.y + a.h / 2) || a.x - b.x).forEach(k => {
+      if (k.kind === 'note') { k.j = n++; k.col = k.col || NC[k.j % 5]; } else if (k.kind === 'chord') { k.j = c++; k.col = CH; } else { k.j = m++; k.col = k.col || { fx: FXP, rise: ST, loop: LP }[k.kind]; } }); }));
+    K.forEach((k, i) => { k.t = 'fr'; k.id = 'fr' + k.zone[0] + (k.sd || 0) + '_' + (k.part ? 'p' + k.i : i); if (!k.pts) k.pts = shape(k.s, k.x, k.y, k.w, k.h, k.rot); k.small = false; if (k.part) k.j = k.i; });
+    const ky = colB + 6 * s + cd + 6 * s, knobs = [[box.x + (box.w - kn) / 2, ky, 'solo'], [W - box.x - box.w + (box.w - kn) / 2, ky, 'flare']].map(([x, y, f], i) => ({ t: 'fr', kind: 'fx', knob: true, fx: { f }, col: FXP, id: 'frk' + i, j: i, x, y, w: kn, h: kn, zone: i ? 'right' : 'left', pts: shape('circ', x, y, kn, kn) }));
+    const sw = { t: 'fr', kind: 'skin', id: 'frskin', j: 0, col: '#d8d5f5', x: box.x, y: H - ph - 4 * s, w: bw, h: ph, still: true, label: sk.n }; sw.pts = shape('pill', sw.x, sw.y, bw, ph);
     return K.concat(knobs, [sw]); }
   return { SKINS, layout };
 })();

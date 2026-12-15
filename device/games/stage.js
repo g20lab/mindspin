@@ -45,7 +45,7 @@ const STAGE = (() => {
   const away = () => !!store.get('jam_slide', false), isFrame = () => !!(S && S.frame && !S.own);
   function slide() { store.set('jam_slide', !away()); if (G.cur && G.cur.lay) G.cur.lay(); if (typeof hap === 'function') hap(); }
   function start(g) { S = { rep: {}, gid: g.id, keys: [], ptr: {}, latch: {}, round: 0, R: Object.assign({}, DEF, ROOM[g.id] || {}), own: g.jam || null }; S.emb = S.own && S.own.embed ? S.own.embed() : null; G.jamStage = S.emb || SND; lay();
-    if (!(S.own && S.own.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
+    if (!(S.own && S.own.noScore) && !(g.frameOpt && g.frameOpt.noScore)) JAM.attach({ id: g.id, clear: () => { MUS.quit(); if (S) S.latch = {}; } }); MUS.discover(); MUS.M.found = true; if (!MUS.M.on) MUS.setOn(true); MUS.ui(); }
   function stop() { if (S) { if (S.emb) S.emb.stop(); S = null; fxStop(); drumI = -1; drumMenu(false); G.jamStage = null; JAM.detach(); try { MUS.ui(); } catch (e) {} } }
   /* ---------- the room's shape: a few quads, each cut into panels ---------- */
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -85,8 +85,8 @@ const STAGE = (() => {
     { kind: 'c', v: 'pad', pat: 'x...x...........', oct: 1, gain: .4 }, { kind: 'n', v: 'bell', pat: '0...4...7...4...', oct: 2, gain: .3 }, { kind: 'n', v: 'strings', pat: '0.......4.......', gain: .4 }, { kind: 'n', v: 'marim', pat: '0.2.4.5.7.5.4.2.', oct: 1, gain: .35, g: 'step' }];
   const frLoop = k => { const q = FRLOOP[(k.zone === 'top' ? k.j : 16 + (k.j + (k.sd || 0) * 2) % 4) % FRLOOP.length]; if (q.mod) return q; const sp = Object.assign({}, q); delete sp.g; if (!KIT[sp.v]) sp.v = snd().v; return { sp, g: q.g || (q.kind === 'c' ? 'chord' : 'note') }; };
   const skinKey = () => 'jam_skin_' + S.gid;
-  function layFrame() { S.frame = true; S.keys = FRAME.layout(store.get(skinKey(), 0) | 0, G.W, G.H, G.hudY); S.keys.forEach(k => { if (k.kind === 'fx' && !k.fx) k.fx = { f: FRFX[k.j % FRFX.length] }; });
-    const d = 34, y0 = (G.hudY || 64) - 15; S.top = PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = y0; S.stripX = 8 + 4 * (d + 6); }
+  function layFrame() { S.frame = true; const fo = G.cur && G.cur.frameOpt || null; S.compact = !!(fo && fo.compact); S.keys = FRAME.layout(store.get(skinKey(), 0) | 0, G.W, G.H, G.hudY, fo); S.keys.forEach(k => { if (k.kind === 'fx' && !k.fx) k.fx = { f: FRFX[k.j % FRFX.length] }; });
+    const d = 34, y0 = (G.hudY || 64) - 15; S.top = S.compact ? [] : PADC.map((col, i) => ({ i, col, x: 8 + i * (d + 6), y: y0, w: d, h: d })); S.stripY = S.compact ? 0 : y0; S.stripX = 8 + 4 * (d + 6); }   /* compact: the band parts live in the columns */
   function frSkin() { for (const id in S.latch) MUS.riff('jlt' + id, def(), S.latch[id]); S.latch = {}; const n = FRAME.SKINS.length, i = ((store.get(skinKey(), 0) | 0) + 1) % n; store.set(skinKey(), i); layFrame(); toast(FRAME.SKINS[i].n, 900); }
   /* a game with its own keyboard (g.jam): no room; along the top, the beat parts and then the effects bank, two rows of round buttons */
   /* first row, right: three loops that join the band and follow the chords (a bass line, offbeat chords, an arpeggio);
@@ -401,7 +401,9 @@ const STAGE = (() => {
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); if (fl > .02) { c.globalAlpha = fl * .5; c.fillStyle = t.col; c.fill(); c.globalAlpha = 1; }
       if (t.fx) fxIcon(c, t.fx.f, t.x + t.w / 2, t.y + t.h / 2, 8.5, on ? '#14101f' : t.col); else topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); }); }
   /* the frame: see-through outlines that fill with their colour when played or held; knobs with a ring of beat lights */
-  function frKey(c, k) { if (k.kind === 'skin') { c.save(); c.globalAlpha = .9; c.fillStyle = 'rgba(20,16,40,.85)'; poly(c, k.pts); c.fill(); c.strokeStyle = 'rgba(216,213,245,.5)'; c.lineWidth = 1; c.stroke();
+  function frKey(c, k) { if (k.kind === 'part') { const on = MUS.live() && MUS.layerOn(k.i), fl = MUS.flash('jl' + k.i), cx = k.x + k.w / 2, cy = k.y + k.h / 2, r = k.w / 2; c.save(); c.fillStyle = on ? k.col : 'rgba(30,24,50,.9)'; c.shadowColor = k.col; c.shadowBlur = on ? 12 : fl * 12; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill(); c.shadowBlur = 0;
+      c.strokeStyle = on ? '#fff' : k.col; c.lineWidth = on ? 2 : 1.4; c.stroke(); topIcon(c, k.i, cx, cy, r * .5, on ? '#14101f' : k.col); c.restore(); return; }
+    if (k.kind === 'skin') { c.save(); c.globalAlpha = .9; c.fillStyle = 'rgba(20,16,40,.85)'; poly(c, k.pts); c.fill(); c.strokeStyle = 'rgba(216,213,245,.5)'; c.lineWidth = 1; c.stroke();
       c.fillStyle = '#e9e6ff'; const tx = '‹ ' + k.label + ' ›'; c.font = `800 ${Math.round(Math.min(k.h * .5, k.w / (tx.length * .56)))}px ${G.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tx, k.x + k.w / 2, k.y + k.h / 2 + 1); c.restore(); return; }
     const sl = isLoop(k) ? frLoop(k) : null, on = sl ? (sl.mod ? MUS.modOn(sl.mod) : MUS.riffOn('jrl' + k.id)) : k.kind === 'fx' ? fxOn(k.fx) : false, lit = !!S.latch[k.id] || on,
       fl = Math.max(MUS.flash(k.id), k.kind === 'fx' ? MUS.flash('jfx' + k.fx.f) : 0);
@@ -430,7 +432,7 @@ const STAGE = (() => {
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); });
     JAM.draw(c, S.stripY - 2, { x0: S.stripX, w: W - S.stripX - 8 }); }
   function draw(c) { if (!active()) return; if (S.own) return drawTop(c); if (S.frame) { const sl = Number.isFinite(S.sl) ? S.sl : 0; if (sl < .999) { const L = Math.max(...S.keys.filter(k => k.zone === 'left' || (k.kind === 'skin')).flatMap(k => k.pts.map(q => q[0])), 0) + 8, Rr = G.W - Math.min(...S.keys.filter(k => k.zone === 'right').flatMap(k => k.pts.map(q => q[0])), G.W) + 8, Tp = Math.max(...S.keys.filter(k => k.zone === 'top').flatMap(k => k.pts.map(q => q[1])), 0) + 8, e = sl * sl * (3 - 2 * sl);
-      S.keys.forEach(k => { const z = k.zone || (k.kind === 'skin' ? 'bottom' : (k.x || k.pts[0][0]) < G.W / 2 ? 'left' : 'right'), dx = z === 'left' ? -L * e : z === 'right' ? Rr * e : 0, dy = z === 'top' ? -Tp * e : z === 'bottom' ? 90 * e : 0; if (!dx && !dy) return frKey(c, k); c.save(); c.globalAlpha = 1 - e * .6; c.translate(dx, dy); frKey(c, k); c.restore(); }); } return drawParts(c); }   /* sliding away: each zone leaves by its own edge */ const W = G.W, g = S.geo;
+      S.keys.forEach(k => { const z = k.zone || (k.kind === 'skin' ? 'bottom' : (k.x || k.pts[0][0]) < G.W / 2 ? 'left' : 'right'), dx = z === 'left' ? -L * e : z === 'right' ? Rr * e : 0, dy = z === 'top' ? -Tp * e : z === 'bottom' ? 90 * e : 0; if (!dx && !dy) return frKey(c, k); c.save(); c.globalAlpha = 1 - e * .6; c.translate(dx, dy); frKey(c, k); c.restore(); }); } return S.compact ? null : drawParts(c); }   /* sliding away: each zone leaves by its own edge */ const W = G.W, g = S.geo;
     c.save(); c.fillStyle = 'rgba(16,12,30,.42)'; poly(c, [[0, g.top], [W, g.top], [g.cx + g.it, g.yC], [g.cx - g.it, g.yC]]); c.fill();   /* the ceiling */
     c.fillStyle = 'rgba(16,12,30,.3)'; poly(c, [[0, g.top], [g.cx - g.it, g.yC], [g.cx - g.it, g.yF], [0, g.yO]]); c.fill(); poly(c, [[W, g.top], [g.cx + g.it, g.yC], [g.cx + g.it, g.yF], [W, g.yO]]); c.fill();   /* the side walls */
     c.fillStyle = 'rgba(16,12,30,.5)'; c.fillRect(g.cx - g.it, g.yC, g.it * 2, g.yF - g.yC); c.restore();   /* the back wall */
