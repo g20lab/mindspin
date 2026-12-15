@@ -59,6 +59,7 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
 | `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
 | `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
+| `device/games/pintables.js` | Pinball's five tables as data (`PINTABLES`): walls, flippers, bumpers, toys, ramps, words, music, look. A new table is a new entry here |
 | `device/games/pinball3d.js` | Pinball's 3D picture (`PIN3D`): three.js scene, materials, lights, bloom, camera, quality that follows the phone. Presentation only; the table, rules and physics stay in `pinball.js` |
 | `docs/preview/lib/three.module.min.js` | three.js r187 (MIT) + the add-ons Pinball uses, one ES module, loaded only when Pinball opens. How to rebuild it: `tools/three/README.md` |
 | `device/style2.css` | Preview styles |
