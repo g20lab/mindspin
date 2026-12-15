@@ -87,7 +87,7 @@ const pinball = (() => {
   /* ---------- where the table sits on screen (the 3D view and the flat view both use it) ---------- */
   const DMDH = () => JAM() ? 30 : 54;
   function box() { const W = G.W, H = G.H; if (STAGE.active()) { const K = STAGE.keys().filter(k => k.t === 'fr'), xs = z => K.filter(k => k.zone === z).flatMap(k => k.pts.map(q => q[0])), ty = K.filter(k => k.zone === 'top').flatMap(k => k.pts.map(q => q[1]));
-      const l = Math.max(4, ...xs('left')) + 4, r = Math.min(W - 4, ...xs('right')) - 4, y = (ty.length ? Math.max(...ty) : 90) + 6; return { x: l, y: y + DMDH() + 4, w: r - l, h: H - 4 - y - DMDH() - 4, dmd: { x: l, y, w: r - l, h: DMDH() } }; }
+      const l = Math.max(4, ...xs('left')) + 4, r = Math.min(W - 4, ...xs('right')) - 4, y = (ty.length ? Math.max(...ty) : 90) + 6; return { x: l, y, w: r - l, h: H - 4 - y, jam: true, dmd: { x: l, y, w: r - l, h: DMDH() } }; }
     const y = Math.max(G.hudY || 64, 64) - 12, dw = Math.min(W - 24, 4 * DMDH() + 40); return { x: 0, y: y + DMDH() + 6, w: W, h: H - y - DMDH() - 6, dmd: { x: (W - dw) / 2, y, w: dw, h: DMDH() } }; }
   g.lay = () => { if (!st) return; st.box = box(); st.jam = STAGE.active(); };
   g.start = () => { T = build(); st = { sc: 0, ball: 1, balls: [], extra: 0, mult: 1, bonus: 0, plunger: null, auto: 0, ptr: {}, keyHold: [0, 0], nud: 0, tilted: false, saveT: 0, pops: [], parts: [], t: 0, over: false, ban: null, launchT: 0,
@@ -251,6 +251,13 @@ const pinball = (() => {
       L[i] = lerp(L[i], v, Math.min(1, dt * 30)); }); }
 
   /* ---------- the dot-matrix display (both views): score and ball, or the latest event with its animation ---------- */
+  /* the backglass: a lit panel over the table (Jam, where the table is narrower than the space) with the title and the display */
+  function backglass(c, x, y, w, h) { const neon = MU(), t = st.t, gi = st.fx.gi; c.save(); rr(c, x, y, w, h, 8); c.clip();
+    const gr = c.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, neon ? '#2a0640' : '#0a1a44'); gr.addColorStop(1, neon ? '#12021f' : '#050b20'); c.fillStyle = gr; c.fillRect(x, y, w, h);
+    for (let i = 0; i < 40; i++) { const sx = x + ((i * 97.3) % w), sy = y + ((i * 53.7) % h); c.fillStyle = 'rgba(255,255,255,' + (.25 + .5 * Math.abs(Math.sin(t * 1.3 + i))) * gi + ')'; c.fillRect(sx, sy, 1.5, 1.5); }
+    const ty = y + Math.min(h * .32, h - 70), fs = Math.min(34, w / 6.5); if (h > 90) { c.save(); c.shadowColor = neon ? '#ff3df0' : '#3ef3ff'; c.shadowBlur = 14 + 10 * st.fx.all; txt(c, 'NEBULA', x + w / 2, ty, { s: fs, w: 900, c: neon ? '#ffb3f2' : '#bdf6ff' }); c.restore();
+      const n = 9; for (let i = 0; i < n; i++) { const a = i / (n - 1), on = (Math.floor(t * 6) + i) % 3 === 0 || st.fx.all > .2; c.fillStyle = on ? (neon ? '#ff5df0' : '#ffe14d') : 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(x + 14 + a * (w - 28), ty + fs * .75, 2.6, 0, TAU); c.fill(); } }
+    c.restore(); c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; rr(c, x, y, w, h, 8); c.stroke(); }
   let dmdC = null, dmdMask = null, dmdMaskK = '';
   function dmd(c, R) { const W = 128, H = 32; if (!dmdC) { dmdC = document.createElement('canvas'); dmdC.width = W; dmdC.height = H; } const d = dmdC.getContext('2d'); d.fillStyle = '#000'; d.fillRect(0, 0, W, H); d.textBaseline = 'middle'; d.textAlign = 'center';
     const cur = st.dmd.cur, t = st.t, amber = '#ffa31a', m = MISSIONS[st.mission];
@@ -273,7 +280,9 @@ const pinball = (() => {
     if (!v3) draw2d(c, Bx);
     const toScr = v3 ? (x, y, z) => PIN3D.project(x, y, z) : (x, y) => { const k = Math.min(Bx.w / W0, Bx.h / H0), ox = Bx.x + (Bx.w - W0 * k) / 2, oy = Bx.y + (Bx.h - H0 * k) / 2; return [ox + x * k, oy + y * k]; };
     st.pops.forEach(q => { const p = toScr(q.x, q.y, q.z || 30); if (p) txt(c, q.s, p[0], p[1] - q.t * 34, { s: 13, w: 900, c: q.col, sh: 1 }); });
-    dmd(c, Bx.dmd); if (st.plunger) { const pull = cl((performance.now() - st.plunger.t) / 1000, 0, 1), x = Bx.x + Bx.w - 14, y = Bx.y + Bx.h - 110; c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, x, y, 6, 90, 3); c.fill(); c.fillStyle = pull > .85 ? '#ff5d73' : '#ffe14d'; rr(c, x, y + 90 - 90 * pull, 6, 90 * pull, 3); c.fill(); }
+    let R = Bx.dmd; if (Bx.jam) { const k2 = Math.min(Bx.w / W0, Bx.h / H0), top = v3 ? PIN3D.top() : Bx.y + Bx.h - H0 * k2, free = (top || Bx.y) - Bx.y - 6;   /* Jam: the space over the table becomes the backglass */
+      if (free > 40) { backglass(c, Bx.x, Bx.y, Bx.w, free); const dh = Math.min(48, Math.max(26, free * .34)), dw = Math.min(Bx.w - 12, dh * 4); R = { x: Bx.x + (Bx.w - dw) / 2, y: Bx.y + free - dh - 8, w: dw, h: dh }; } }
+    dmd(c, R); if (st.plunger) { const pull = cl((performance.now() - st.plunger.t) / 1000, 0, 1), x = Bx.x + Bx.w - 14, y = Bx.y + Bx.h - 110; c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, x, y, 6, 90, 3); c.fill(); c.fillStyle = pull > .85 ? '#ff5d73' : '#ffe14d'; rr(c, x, y + 90 - 90 * pull, 6, 90 * pull, 3); c.fill(); }
     if (st.saveT > 0 && Math.sin(st.t * 6) > 0 && !waiting()) txt(c, 'BALL SAVE', Bx.x + Bx.w / 2, Bx.y + Bx.h - 14, { s: 11, w: 900, c: '#7dffb0' });
     banner(c, st.ban); };
   /* the flat table (no WebGL): the same table, drawn top-down to fit the box */

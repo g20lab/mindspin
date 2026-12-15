@@ -59,6 +59,8 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
 | `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
 | `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
+| `device/games/pinball3d.js` | Pinball's 3D picture (`PIN3D`): three.js scene, materials, lights, bloom, camera, quality that follows the phone. Presentation only; the table, rules and physics stay in `pinball.js` |
+| `docs/preview/lib/three.module.min.js` | three.js r187 (MIT) + the add-ons Pinball uses, one ES module, loaded only when Pinball opens. How to rebuild it: `tools/three/README.md` |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
 
@@ -82,6 +84,7 @@ python3 tests/preview/band_smoke.py           # home wheel, Motion Band recordin
 python3 tests/preview/library_smoke.py        # My Library: migration, save/load everywhere, tracks, versions, import checks
 python3 tests/preview/studio_smoke.py         # instruments in tune, Studio import/loop/record/save/WAV export
 python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, multi-touch, loop, save
+python3 tests/preview/pinball_sim.py 600     # Pinball physics: a flipper bot plays 10 minutes fast; reports every toy reached, stuck balls, missions
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets
@@ -108,6 +111,7 @@ Rules:
 - Name technical limits openly; never hide them behind reduced features or lower standards.
 - Before calling something done: look at it at phone size in every mode, test physics and controls, test Jam, and say plainly what still needs the founder's iPhone.
 - The catalog audit and backlog are in `AUDIT.md`. The flagship pattern is Pinball (`device/games/pinball.js`): one engine, Classic / Musical / Jam, keys doubling as controls through `G.cur.onKey` and `STAGE.held()`.
+- 3D games: three.js is vendored in `docs/preview/lib/` and loaded on demand (dynamic `import()`), never in the main page. Physics stays 2D on the game's plane; 3D is presentation, with a flat fallback if WebGL can't start. Free the WebGL buffers when the game closes (iPhones cap total canvas memory).
 
 ## The quality bar (every game, before it counts as done)
 

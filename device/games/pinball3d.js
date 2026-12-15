@@ -28,7 +28,7 @@ const PIN3D = (() => {
     const pm = new THREE.PMREMGenerator(R), t = pm.fromScene(es, .03).texture; pm.dispose(); return t; }
   /* hidden when Pinball closes; free = also give back the big drawing buffers (iPhones cap what all canvases may use together) */
   function hide(free) { if (cv) cv.style.display = 'none'; if (free && R && ok()) { try { R.setSize(1, 1, false); comp.setSize(1, 1); size = ''; } catch (e) {} } }
-  let seen = 0, watch = false; function watcher() { if (performance.now() - seen > 250) { hide(); watch = false; return; } requestAnimationFrame(watcher); }   /* if Pinball stops drawing without closing (another screen took over), hide the 3D layer */
+  let watch = 0; function watcher() { if (!(G.cur && G.cur.id === 'pinball' && G.el && G.el.classList.contains('on'))) { hide(); clearInterval(watch); watch = 0; } }   /* if another game or screen takes over without Pinball closing, hide the 3D layer */
 
   /* ---------- small builders ---------- */
   const merge = gs => { const m = THREE.mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g)); gs.forEach(g => g.dispose()); return m; };
@@ -144,7 +144,7 @@ const PIN3D = (() => {
         const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(ix); gg.computeVertexNormals();
         out.plM = new THREE.MeshStandardMaterial({ color: '#ff9ef0', transparent: true, opacity: .32, roughness: .08, metalness: 0, side: THREE.DoubleSide, depthWrite: false, emissive: '#ff3df0', emissiveIntensity: .15 }); const pm3 = new THREE.Mesh(gg, out.plM); pm3.renderOrder = 3; g.add(pm3);
         g.add(new THREE.Mesh(merge([tube(Lt, .008, 260), tube(Rt, .008, 260)]), chrome)); }
-      const sup = []; for (let i = 6; i < pts.length - 6; i += 9) if (pts[i][2] > 16) { const p = pts[i]; [-1, 1].forEach(k => { const o = offset(pts.map(q => [q[0], q[1]]), k * 18)[i], h = p[2] * S; const cy = new THREE.CylinderGeometry(.011, .011, h, 6); cy.translate(wx(o[0]), h / 2, wz(o[1])); sup.push(cy); }); }
+      const sup = []; for (let i = 8; i < pts.length - 8; i += 16) if (pts[i][2] > 20) { const p = pts[i]; [Rp.kind === "wire" ? 1 : -1].forEach(k => { const o = offset(pts.map(q => [q[0], q[1]]), k * 18)[i], h = p[2] * S; const cy = new THREE.CylinderGeometry(.011, .011, h, 6); cy.translate(wx(o[0]), h / 2, wz(o[1])); sup.push(cy); }); }
       if (sup.length) g.add(new THREE.Mesh(merge(sup), steel));
       const led = tube(at(Rp.kind === 'wire' ? 16 : 19, Rp.kind === 'wire' ? .12 : .13), .013, 200), n = led.attributes.position.count, col = new Float32Array(n * 3); led.setAttribute('color', new THREE.BufferAttribute(col, 3)); out.led = new THREE.Mesh(led, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: true })); g.add(out.led); out.n = n; out.c = new THREE.Color(Rp.col);
       const flap = new THREE.Mesh(new THREE.BoxGeometry(.24, .01, .12), steel); flap.position.copy(v3(pts[1][0], pts[1][1], .015)); flap.rotation.y = -Math.atan2(pts[3][1] - pts[0][1], pts[3][0] - pts[0][0]) + Math.PI / 2; flap.rotation.x = -.25; g.add(flap);
@@ -179,9 +179,11 @@ const PIN3D = (() => {
     const pts = [[0, 0], [500, 0], [0, 1000], [500, 1000], [250, 40], [10, 240], [490, 240], [0, 1030], [500, 1030]].map(p => new THREE.Vector3(wx(p[0]), 0, wz(p[1]))), q = new THREE.Vector3();
     const bb = d => { cam.position.copy(tgt).addScaledVector(dir, d); cam.lookAt(tgt); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(p => { q.copy(p).project(cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }); return { x0, x1, y0, y1 }; };
     let lo = 3, hi = 40; for (let k = 0; k < 28; k++) { const d = (lo + hi) / 2; for (let n = 0; n < 4; n++) { const b = bb(d); tgt.z -= (b.y0 + b.y1) / 2 * d * .35; } const b = bb(d); if (b.x0 > -1.03 && b.x1 < 1.03 && b.y0 > -.985 && b.y1 < .985) hi = d; else lo = d; }
-    for (let n = 0; n < 4; n++) { const b = bb(hi); tgt.z -= (b.y0 + b.y1) / 2 * hi * .35; } look = { tgt: tgt.clone(), dir, d: hi }; }
+    for (let n = 0; n < 6; n++) { const b = bb(hi); tgt.z -= (b.y0 + .975) * hi * .35; }   /* sit the table on the bottom edge: any spare room goes to the backglass above it */
+    const b = bb(hi); look = { tgt: tgt.clone(), dir, d: hi, top: b.y1 }; }
   const tv = () => new THREE.Vector3();
   let tmpV = null, lastBox = null;
+  const top = () => look && lastBox ? lastBox.y + (1 - look.top) / 2 * lastBox.h : null;
   function project(x, y, z) { if (!cam || !lastBox) return null; tmpV.set(wx(x), (z || 0) * S, wz(y)).project(cam); return [lastBox.x + (tmpV.x + 1) / 2 * lastBox.w, lastBox.y + (1 - tmpV.y) / 2 * lastBox.h]; }
 
   /* ---------- quality that follows the phone: if frames run slow for a couple of seconds, render fewer pixels (never fewer
@@ -194,7 +196,7 @@ const PIN3D = (() => {
   let C1 = null;
   function frame(T, st, box, o) { if (!ok()) return false;
     try { const neon = !!o.mu; if (!built || E.neon !== neon) { build(T, neon); size = ''; } if (!tmpV) { tmpV = tv(); C1 = new THREE.Color(); }
-      if (!cv.parentNode && G.el) G.el.insertBefore(cv, G.cv); cv.style.display = 'block'; seen = performance.now(); if (!watch) { watch = true; requestAnimationFrame(watcher); }
+      if (!cv.parentNode && G.el) G.el.insertBefore(cv, G.cv); cv.style.display = 'block'; if (!watch) watch = setInterval(watcher, 300);
       const now = performance.now(), ft = E.lastT ? now - E.lastT : 16; E.lastT = now; adapt(ft); const dpr = Math.min(Q.max, G.dpr || 1) * Q.k, key = [box.x, box.y, box.w, box.h, dpr].map(Math.round).join(',');
       if (key !== size) { size = key; cv.style.left = 'calc(50% - ' + (G.W / 2) + 'px + ' + box.x + 'px)'; cv.style.top = box.y + 'px'; cv.style.width = box.w + 'px'; cv.style.height = box.h + 'px'; R.setPixelRatio(dpr); R.setSize(box.w, box.h, false); comp.setPixelRatio(dpr); comp.setSize(box.w, box.h); bloom.resolution.set(box.w * dpr / 2, box.h * dpr / 2); fit(T, box.w / box.h); }
       lastBox = box; const fx = st.fx, t = st.t, gi = fx.gi;
@@ -240,5 +242,5 @@ const PIN3D = (() => {
       const pa = E.sparks.geometry.attributes.position, ca2 = E.sparks.geometry.attributes.color, n = Math.min(E.NP, st.parts.length); st.parts.slice(-n).forEach((p, i) => { pa.setXYZ(i, wx(p.x), (p.z || 0) * S + .02, wz(p.y)); C1.set(p.col).multiplyScalar(2.2 * (1 - p.t / p.life)); ca2.setXYZ(i, C1.r, C1.g, C1.b); });
       E.sparks.geometry.setDrawRange(0, n); pa.needsUpdate = ca2.needsUpdate = true;
       R.info.reset(); comp.render(); return true; } catch (e) { console.warn('pinball 3D frame', e); state = 'failed'; hide(); return false; } }
-  return { load, ok, frame, hide, project, Q, get state() { return state; }, get calls() { return R ? R.info.render.calls : 0; } };
+  return { load, ok, frame, hide, project, top, Q, get state() { return state; }, get calls() { return R ? R.info.render.calls : 0; } };
 })();

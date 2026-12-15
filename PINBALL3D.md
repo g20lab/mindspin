@@ -29,3 +29,15 @@ things happen when you hit bumpers, more flippers, dense table, professional. He
 2. Move the physics into the 3D view (ball, flippers, walls); check the feel.
 3. Build the full layout and the toys; then the light shows; then the sounds/music; then Jam.
 4. Screenshot every mode at phone size; check frame rate headless; founder's phone test.
+
+## Status (15 Dec 2026, built on branch `monday-queue`)
+- Steps 1-3 done: three.js vendored (`docs/preview/lib/`), lazy loader, flat fallback; Nebula v3 layout and physics; the full
+  3D table with every toy; light shows (attract chase, hit sequences, bumper cluster flash, ramp runners, multiball strobe,
+  jackpot flash, GI dimming on drains/tilt and breathing with the beat in Musical/Jam); dot-matrix display; Jam with the
+  backglass over the table; sounds/music per toy in Classic and Musical.
+- Step 4 partly: screenshots of every mode at phone size; 31/31 game smoke + home wheel pass; physics bot (`tests/preview/pinball_sim.py`)
+  shows no stuck balls and every toy reached. 120 draw calls a frame. Frame rate can't be measured headless (the test browser draws
+  on the CPU), so the renderer lowers its own resolution if frames run slow; the founder's phone test decides.
+- Known limits: the playfield reflection is the ball's mirror image under a glossy, slightly see-through playfield (no full
+  mirror render: too costly on older iPhones); the inserts glow with halos and four flash lamps rather than one real light each
+  (dozens of real lights would not hold 60 fps). Playfield art texture is 1024x2048 (the plan said 1024 max): sharper near the flippers.
