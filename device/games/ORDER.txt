@@ -42,6 +42,9 @@ pt_space.js
 pt_reactor.js
 pt_midnight.js
 pt_carnival.js
+pt_ocean.js
+pt_dragon.js
+pt_city.js
 pinball.js
 road.js
 race.js

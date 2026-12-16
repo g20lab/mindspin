@@ -39,8 +39,9 @@ const PINPRO = (() => {
          outlane. kick: a kickback at the bottom of the outlane that fires the ball back up along it. */
       lowerSide(side, o) { const f = o.f, k = side ? -1 : 1, ca = Math.cos(REST), sa = Math.sin(REST), S0 = [o.lx, o.ty], S1 = [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6], w = o.w || 46;
         const dx = S1[0] - S0[0], dy = S1[1] - S0[1], L = Math.hypot(dx, dy), nn = side ? [dy / L, -dx / L] : [-dy / L, dx / L];
-        const O0 = [S0[0] + nn[0] * w, S0[1] + nn[1] * w], O1 = [S1[0] + nn[0] * w, S1[1] + nn[1] * w], edge = side ? 458 : 10;
-        K.wall([S0, S1], { e: .25, k: 'guide' }); K.block([[edge, o.top[0][1]], ...o.top, O0, O1, [O1[0], 995], [edge, 995]], { col: o.col, h: o.h });
+        const O0 = [S0[0] + nn[0] * w, S0[1] + nn[1] * w], O1 = [S1[0] + nn[0] * (w + 18), S1[1] + nn[1] * (w + 18)], edge = side ? 458 : 10;
+        K.wall([S0, S1], { e: .25, k: 'guide' }); const ox = side ? 46 : -46;   /* below the lane the outlane opens out, so even the large ball drops past the flipper's pivot */
+        K.block([[edge, o.top[0][1]], ...o.top, O0, O1, [O1[0] + ox, O1[1] + 46], [O1[0] + ox, 995], [edge, 995]], { col: o.col, h: o.h });
         const mid = [(S1[0] + O1[0]) / 2, (S1[1] + O1[1]) / 2 + 30], out = { S0, S1, O0, O1, mid, dir: [-dx / L, -dy / L] };
         if (o.kick) K.kickback(side, mid[0], Object.assign({ y: mid[1] + 10, vx: -dx / dy, lamp: [(S0[0] + O0[0]) / 2 + (S1[0] - S0[0]) * .55, (S0[1] + O0[1]) / 2 + (S1[1] - S0[1]) * .55] }, o.kick === true ? {} : o.kick));
         return out; },
@@ -52,7 +53,7 @@ const PINPRO = (() => {
       spinner(id, a, b, o = {}) { const s = Object.assign({ id, a, b, ang: 0, w: 0, acc: 0, i: T.spins.length, col: '#e6ebf2' }, o); T.spins.push(s); return s; },
       lane(id, x, y, o = {}) { const l = Object.assign({ id, x, y, r: 14, on: false, fl: 0, i: T.lanes.filter(q => q.id === id).length, cool: 0, lv: 0 }, o); T.lanes.push(l); return l; },
       ramp(id, mouth, path, hmax, o = {}) { const r = Object.assign({ id, mouth, path, hmax, i: T.ramps.length, col: '#3ef3ff', style: 'acrylic', fl: 0, to: null, run: 0 }, o); r.len = plen(path);
-        r.h = r.hf || (s => { const u = s / r.len; return u < .16 ? hmax * (u / .16) ** .8 : u > .84 ? hmax * ((1 - u) / .16) ** 1.2 : hmax; }); T.ramps.push(r); return r; },
+        r.h = r.hf || (s => { const u = Math.min(1, Math.max(0, s / r.len)); return u < .16 ? hmax * (u / .16) ** .8 : u > .84 ? hmax * ((1 - u) / .16) ** 1.2 : hmax; }); T.ramps.push(r); return r; },
       hole(id, x, y, r = 20, o = {}) { const h = Object.assign({ id, x, y, r, lit: true, fl: 0, i: T.holes.length, hold: .8, col: '#ffd23e' }, o); T.holes.push(h); return h; },
       magnet(id, x, y, r = 40, o = {}) { const m = Object.assign({ id, x, y, r, lit: false, fl: 0 }, o); T.mags.push(m); return m; },
       teleport(id, from, to, o = {}) { const t = Object.assign({ id, from, to, lit: true, fl: 0 }, o); T.tele.push(t); return t; },

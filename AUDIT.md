@@ -47,3 +47,8 @@ Still open:
 - Bumper counts: Nebula 5, Neon 5 (with the Core), Space 3, Reactor 4, Midnight 3, Carnival 5; the brief asked 6 to 10 where suitable.
 - Missions that the test bot rarely finishes (aimed shots): Neon Circuit Sequence, Reactor Turbine, Space Docking, Midnight Madness. Fine for players, but worth a look on the phone.
 - Ocean, Dragon and Neon City (old engine) are still in the table list; keep, retire or rebuild is the founder's call.
+
+### Trial 130 (15 Dec, founder's notes on 129)
+- Every table is now full screen with the score on the apron display: Deep Ocean, Dragon Volcano and Neon City were rebuilt on the Collection engine with new layouts (shipwreck island, volcano crater and lava flow, skyscraper canyon and subway). No scoreboard or words at the top on any table (backdrop signs removed).
+- Every Collection table has its own lower half: shaped solid sides, narrow outlanes with kickbacks or magnets, different kickers. The flipper/outlane structure itself is still the standard pinball arrangement on all of them.
+- Open: ball life with the test bot is short on Carnival and Ocean (about 10 to 13 seconds a ball on Normal); needs the founder's hands to judge. The Std ball | Large | Calm switch still shows at the top before the first launch.

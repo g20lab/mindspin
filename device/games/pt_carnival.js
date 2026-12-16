@@ -32,7 +32,7 @@ PINPRO.def((() => {
       K.gate('swing', [378, 262], [434, 262], { col: '#f1c40f' });
       K.mover('duckA', [150, 585], [350, 585], 30, .3, { col: '#f1c40f', pts: 2500 }); K.mover('duckB', [150, 612], [350, 612], 30, .42, { col: '#2ec27e', pts: 2500, u: .6 });
       K.ramp('coaster', [128, 470, 180, 522], [[154, 496], [150, 420], [100, 360], [64, 280], [80, 210], [150, 176], [250, 196], [340, 220], [430, 300], [440, 460], [420, 620], [361, 784]], 150, { style: 'wire', col: '#e63946', pts: 10000,
-        hf: s => { const L = T.ramps[0].len, u = s / L; return 150 * Math.min(1, u / .14, (1 - u) / .14) + 30 * Math.sin(u * 22) * Math.min(1, u * 5, (1 - u) * 5); } });   /* a real coaster: it dips and climbs */
+        hf: s => { const L = T.ramps[0].len, u = Math.min(1, Math.max(0, s / L)); return 150 * Math.min(1, u / .14, (1 - u) / .14) + 30 * Math.sin(u * 22) * Math.min(1, u * 5, (1 - u) * 5); } });   /* a real coaster: it dips and climbs */
       const sp = []; for (let i = 0; i <= 28; i++) { const a = Math.PI * .5 + i / 28 * TAU * 1.05, r = 64 - i * .4; sp.push([372 + Math.cos(a) * r, 330 + Math.sin(a) * r]); }
       K.ramp('helter', [342, 476, 394, 528], [[368, 502], [372, 430], ...sp, [300, 330], [130, 560], [80, 700], [114, 784]], 120, { style: 'acrylic', col: '#2a9df4', pts: 9000, opacity: .34 });
       

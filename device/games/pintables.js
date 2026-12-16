@@ -47,7 +47,7 @@ const PINTABLES = [
   { id: 'reactor', n: 'Orbital Reactor', short: 'Reactor', groove: 'techno', engine: 'pro' },
   { id: 'midnight', n: 'Midnight Arcade', short: 'Midnight', groove: 'synthwave', engine: 'pro' },
   { id: 'carnival', n: 'Carnival of Sound', short: 'Carnival', groove: 'funk', engine: 'pro' },
-  { id: 'ocean', n: 'Deep Ocean', short: 'Ocean', groove: 'bossa',
+  { id: 'ocean', n: 'Deep Ocean', engine: 'pro', short: 'Ocean', groove: 'bossa',
     words: { title: 'DEEP OCEAN', missions: ['RIDE THE CURRENT', 'RAISE THE TREASURE', 'LIGHT THE REEF', 'CATCH THE MANTA', 'SHIPWRECK LOCK'], ramps: ['THE CURRENT', 'WHIRLPOOL'], rampLab: ['CURRENT', 'WHIRLPOOL'],
       scoop: 'SHIPWRECK', comet: 'MANTA RAY', moon: 'BOTTLE', bank5: 'TREASURE RAISED', bank3: 'CORAL', supernova: 'KRAKEN!', orbit: 'RIPTIDE', toy: 'THE PEARL' },
     voices: { bump: 'harp', ramp: 'marim', tgt: 'nylon', low: 'cello', solo: 'flute' },
@@ -64,7 +64,7 @@ const PINTABLES = [
       sling: '#ff6f61', slingN: '#ff5ad0', bumpC: '#3ee6ff', bumpCN: '#ff6ad9', glow: '#bdf8ff', glowN: '#ffb0f0', wire: '#3ef3ff', plastic: '#4affb5', plasticTint: '#a8ffe0',
       domes: ['#3ef3ff', '#7d5dff', '#ff7ad9', '#4affb5'], domesN: ['#ff5ad0', '#3ef3ff', '#7d5dff', '#4affb5'], gi: '#9ff6ff', trail: '#9ff6ff', apron: '#04263a', apronN: '#1a0a40', title: '#9ff6ff', titleN: '#ffb0f0' } },
 
-  { id: 'dragon', n: 'Dragon Volcano', short: 'Dragon', groove: 'maqsum',
+  { id: 'dragon', n: 'Dragon Volcano', engine: 'pro', short: 'Dragon', groove: 'maqsum',
     words: { title: 'DRAGON VOLCANO', missions: ['WAKE THE DRAGON', 'BREAK THE SCALES', 'LIGHT THE FIRES', 'CATCH THE FIREBALL', 'LAIR LOCK'], ramps: ['LAVA FALLS', 'MAGMA RAMP'], rampLab: ['LAVA FALLS', 'MAGMA'],
       scoop: 'DRAGON LAIR', comet: 'FIREBALL', moon: 'GEM', bank5: 'SCALES BROKEN', bank3: 'CLAWS', supernova: 'DRAGONFIRE!', orbit: 'WING RUN', toy: 'DRAGON EGG' },
     voices: { bump: 'trombone', ramp: 'strings', tgt: 'koto', low: 'tuba', solo: 'trumpet' },
@@ -81,7 +81,7 @@ const PINTABLES = [
       sling: '#ff6a1a', slingN: '#ff2e6a', bumpC: '#ff5a10', bumpCN: '#ff2e6a', glow: '#ffd23e', glowN: '#ffb03e', wire: '#ff8a1a', plastic: '#ff3a1a', plasticTint: '#ff9a6a',
       domes: ['#ff3a1a', '#ffb21a', '#ff3a1a', '#ffd23e'], domesN: ['#ff2e6a', '#ffb21a', '#ff2e6a', '#ffd23e'], gi: '#ff9a4a', trail: '#ffa040', apron: '#200a04', apronN: '#2a0414', title: '#ffb03e', titleN: '#ff8a8a' } },
 
-  { id: 'city', n: 'Neon City', short: 'City', groove: 'house',
+  { id: 'city', n: 'Neon City', engine: 'pro', short: 'City', groove: 'swing',
     words: { title: 'NEON CITY', missions: ['HIT THE HIGHWAY', 'LIGHT THE BILLBOARDS', 'GREEN LIGHTS', 'CATCH THE TAXI', 'SUBWAY LOCK'], ramps: ['SKYLINE', 'HIGHWAY'], rampLab: ['SKYLINE', 'HIGHWAY'],
       scoop: 'SUBWAY', comet: 'TAXI', moon: 'METRO', bank5: 'BILLBOARDS LIT', bank3: 'SIGNS', supernova: 'GRIDLOCK!', orbit: 'RING ROAD', toy: 'THE BILLBOARD' },
     voices: { bump: 'rhodes', ramp: 'sax', tgt: 'piano', low: 'upright', solo: 'sax' },
