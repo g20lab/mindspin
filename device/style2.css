@@ -567,7 +567,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx #gxwd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;display:flex;gap:4px;padding:4px;border-radius:22px;background:rgba(24,16,48,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .25s}
 #gx #gxwd{max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#gx #gxwd::-webkit-scrollbar{display:none}#gx #gxwd button{flex:none}#gx #gxwd[hidden]{display:none}#gx #gxwd.off{opacity:0;pointer-events:none}
 #gx #gxwd button{border:0;border-radius:18px;padding:9px 14px;background:transparent;color:#fff;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap}
-#gx #gxwd button.on{background:#ffd166;color:#1c1430}
+#gx #gxwd.pin button{padding:12px 16px;border-radius:20px}#gx #gxwd button.on{background:#ffd166;color:#1c1430}
 #gx.kids #gxwd button{padding:12px 16px;font-size:15px}
 
 #gx .gxmss{margin:8px 0 6px;font-size:12px;opacity:.6}
