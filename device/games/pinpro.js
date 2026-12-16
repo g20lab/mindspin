@@ -200,7 +200,7 @@ const PINPRO = (() => {
   function stepMain(b, h, px, py) {
     if (b.inLane && b.x < (T.shooterX || 458) - T.br - 2) { b.inLane = false; if (T.gate && !st.balls.some(q => q.inLane && q !== b)) T.gate.off = false; }
     if (b.inLane && b.vy > 0 && b.y >= T.launch[1]) { b.x = T.launch[0]; b.y = T.launch[1]; b.vx = b.vy = 0; if (!waiting()) later(.4, () => launchBall(b, .8)); return; }
-    for (const s of T.segs) { if ((s.gate && (s.off || b.vy < 0)) || (s.drop && s.drop.down) || (s.gateT && (s.gateT.open || (s.gateT.oneway && b.vy > 0)))) continue; const hh = hitSeg(b, s, T.br); if (!hh) continue;
+    for (const s of T.segs) { if ((s.gate && (s.off || b.vy < 0)) || (s.drop && s.drop.down) || (s.gateT && (s.gateT.open || (s.gateT.oneway === 'up' ? b.vy < 0 : s.gateT.oneway && b.vy > 0)))) continue; const hh = hitSeg(b, s, T.br); if (!hh) continue;
       if (s.kick) { if (hh.vn < -20) { b.src = 'sling'; snd('sling', s.sling); pts(110, b.x, b.y - 14, TD.pal[1]); spark(b.x, b.y, TD.pal[0], 6); T.slings[s.sling].fl = 1; wave(b.x, b.y, TD.pal[0], 16); flash(2 + (s.sling % 2), .7); hapt(6); if (TD.on) TD.on('sling', T.slings[s.sling], b, E); } }
       else if (s.drop && Math.abs(hh.vn) > 40) dropHit(s.drop, s.bank, b);
       else if (s.stand && Math.abs(hh.vn) > 40) standHit(s.stand, b);
