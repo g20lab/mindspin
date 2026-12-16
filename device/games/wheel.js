@@ -38,7 +38,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
 /* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
 function dom() {
   if (G.el) return; const d = document.createElement('div'); d.id = 'gx';
-  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Close the game">✕</button><div id="gxt"></div><div id="gxmw"><button id="gxks" hidden aria-label="Slide the keyboard away or back"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></button><button id="gxmu" hidden aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg></button><button id="gxgr" hidden aria-label="Sounds and beat"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2.4"/><circle cx="12" cy="15" r="2.4"/><circle cx="19" cy="7" r="2.4"/></svg></button><button id="gxlp" hidden aria-label="Loop pedal"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
+  d.innerHTML = '<canvas id="gxc"></canvas><div class="gxbar"><button id="gxx" aria-label="Home: back to the wheel"><i></i></button><div id="gxt"></div><div id="gxmw"><button id="gxks" hidden aria-label="Slide the keyboard away or back"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></button><button id="gxmu" hidden aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg></button><button id="gxgr" hidden aria-label="Sounds and beat"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2.4"/><circle cx="12" cy="15" r="2.4"/><circle cx="19" cy="7" r="2.4"/></svg></button><button id="gxlp" hidden aria-label="Loop pedal"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M20 6H8a4 4 0 0 0-4 4v1"/><path d="M7 21l-3-3 3-3"/><path d="M4 18h12a4 4 0 0 0 4-4v-1"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button></div><div id="gxm" role="group" aria-label="How to play"><button data-in="motion">Motion</button><button data-in="touch">Touch</button><button data-in="level" aria-label="Re-level the phone">⟲</button></div></div><div id="gxp"></div>';
   document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
   const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   G.cv.addEventListener('pointerdown', e => { e.preventDefault();
@@ -48,7 +48,10 @@ function dom() {
   G.cv.addEventListener('pointermove', e => { if (STAGE.owns(e.pointerId)) { STAGE.move(pt(e), e.pointerId); return; } if (e.pointerId !== G.ptr) { if (G.on && !G.panel && G.cur.multi && G.cur.move2) G.cur.move2(pt(e), e.pointerId); return; } const p = pt(e); G.hist.push(p); if (G.hist.length > 40) G.hist.shift(); if (G.on && !G.panel && G.cur.move) G.cur.move(p); });
   const up = e => { if (e.pointerId === G.skipPtr) { G.skipPtr = null; return; } if (STAGE.owns(e.pointerId)) { STAGE.up(e.pointerId); return; } if (e.pointerId !== G.ptr) { if (G.cur && G.cur.multi && G.cur.up2) G.cur.up2(pt(e), e.pointerId); return; } G.ptr = null; const p = pt(e); G.hist.push(p); if (G.on && !G.panel && G.cur.up) G.cur.up(p, swipe()); };
   G.cv.addEventListener('pointerup', up); G.cv.addEventListener('pointercancel', up);
-  d.querySelector('#gxx').onclick = close;
+  { const hx = d.querySelector('#gxx'); let shut = 0;   /* home on the first touch: the game's own touch handling can swallow a plain tap on iPhone */
+    hx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (shut) return; shut = 1; hap(); close(); setTimeout(() => { shut = 0; }, 400); });
+    hx.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });   /* no ghost tap on the wheel underneath */
+    hx.addEventListener('click', e => { e.stopPropagation(); if (!shut && G.el.classList.contains('on')) close(); }); }
   d.querySelector('#gxmu').onclick = e => { e.stopPropagation(); MUS.setOn(!MUS.M.on); hap(); };
   d.querySelector('#gxks').onclick = e => { e.stopPropagation(); STAGE.slide(); };
   d.querySelector('#gxgr').onclick = e => { e.stopPropagation(); MUS.sheet(); };
@@ -68,10 +71,10 @@ function dom() {
     if (k === 'touch') { G.mode = 'touch'; chip(); toast('Touch controls', 1200); return; }
     if (G.mode === 'motion') { recenter(); return; }
     motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else G.motionHelp(); }); };
-  d.querySelector('#gxp').addEventListener('click', e => { const jm = e.target.closest('[data-jam]'); if (jm) { store.set('jam_' + G.cur.id, jm.dataset.jam === '1'); hap(); return intro(); } const wv = e.target.closest('[data-world]'); if (wv) { G.cur.setWorld(+wv.dataset.world); hap(); worldBar(); return intro(); } const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
+  d.querySelector('#gxp').addEventListener('click', e => { const jm = e.target.closest('[data-jam]'); if (jm) { store.set('jam_' + G.cur.id, jm.dataset.jam === '1'); hap(); return redraw(); } const wv = e.target.closest('[data-world]'); if (wv) { G.cur.setWorld(+wv.dataset.world); hap(); worldBar(); return redraw(); } const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); hap(); return redraw(); }
     const lv = e.target.closest('[data-lvl]'); if (lv) { G.diff = +lv.dataset.lvl; store.set('gdiff_' + G.cur.id, G.diff); hap();
       if (mOK()) return motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); G.mode = 'touch'; return begin(); }
-    const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
+    const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); hap(); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
     if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
     if (go === 'motion') return motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); begin(); } else { G.mode = 'touch'; begin(); G.motionHelp(); } });
@@ -134,11 +137,8 @@ function kids(n) {
        its picture and name above, Select starts that version. The ring opens on the version last played. */
     if (g.worlds && !KM()) { const W = g.worlds(), full = g.worldNames ? g.worldNames() : W; W.forEach((wn, i) => out.push(node(base + 'w' + i, 'gact', { act: 'world', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue, n: full[i] })));
       if (S.mem[n.id] == null) S.mem[n.id] = g.world ? g.world() : 0; if (g.id === 'pinball') return out; }   /* Pinball: the inner ring is the tables, nothing else */
-    out.push(node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
-      node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' }));
-    if (!KM()) DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (gd(g.id) === i ? '  ✓' : ''))));
     (g.modes || []).forEach((md, i) => out.push(node(base + 'm' + i, 'gact', { act: 'mode', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => md.n + ((store.get('gmode_' + g.id, 0) || 0) === i ? '  ✓' : ''))));
-    out.push(node(base + 'hist', 'gact', { act: 'hist', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, n: 'My scores' }), node(base + 'top', 'gact', { act: 'top', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, n: 'Top 10' }));
+    out.push(node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue, n: 'Play' }));
     return out; }
   if (n.act === 'hist') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const h = hist(g, d, m), out = h.map((e, i) => node('gh-' + g.id + '-' + skey(g, d, m) + '-' + e.d, 'gact', { act: 'row', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, row: e, n: (e.s == null ? e.h : fmtS(g, e.s)) + ' · ' + when(e.d) })); G.diff = dd; G.gm = mm; return out; }
   if (n.act === 'top') { const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const t = top(g, d, m), out = t.map((e, i) => node('gt-' + g.id + '-' + skey(g, d, m) + '-' + i + '-' + e.d, 'gact', { act: 'trow', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, row: e, rank: i + 1, n: '#' + (i + 1) + ' ' + e.i + ' · ' + fmtS(g, e.s) })); G.diff = dd; G.gm = mm; return out; }
@@ -146,30 +146,31 @@ function kids(n) {
 }
 function rewheel() { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); } catch (e) {} }
 function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
-  if (t.act === 'play') return open(g.id, { direct: true });
-  if (t.act === 'world') { if (g.worldKey) store.set(g.worldKey, t.val); else if (g.setWorld) g.setWorld(t.val); S.mem[t.parent] = t.val; return open(g.id, g.id === 'pinball' ? { level: true } : { direct: true }); }   /* start that version */
+  if (t.act === 'play') return open(g.id);   /* the start screen: Play or Jam, version, level, motion or touch */
+  if (t.act === 'world') { if (g.worldKey) store.set(g.worldKey, t.val); else if (g.setWorld) g.setWorld(t.val); S.mem[t.parent] = t.val; return open(g.id, g.id === 'pinball' ? { level: true } : null); }   /* start that version */
   if (t.act === 'how') return open(g.id);
   if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
-  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n, 1400); return open(g.id, { direct: true }); }   /* picking a mode starts it */
+  if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); return open(g.id); }   /* picking a mode starts it */
   if (t.act === 'hist' || t.act === 'top') { const k = kids(t); if (!k.length) return toast(t.act === 'hist' ? 'No games yet at this level. Select Play.' : 'The Top 10 is empty. Be the first on it.', 2600); return enter(t); }
   if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
 function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
   let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
   if (t.act === 'world') { k = g.n; s = M.tag; hint = 'Press Select to play this one.'; }
-  else if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
+  else if (t.act === 'play') { s = M.tag; hint = 'Press Select to play.'; }
   else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
   else if (t.act === 'diff') { s = ['Gentler and more forgiving: made to be won.', 'The standard game.', 'For when Normal gets easy.'][t.val] + ' Best scores are kept separately for each level.'; hint = d === t.val ? 'This is the current level.' : 'Press Select to switch to ' + DIFFN[t.val] + '.'; }
-  else if (t.act === 'mode') { s = g.modes[t.val].tag; hint = m === t.val ? 'This is the current mode.' : 'Press Select to switch.'; }
+  else if (t.act === 'mode') { s = g.modes[t.val].tag; hint = 'Press Select to play.'; }
   else if (t.act === 'hist') { const hh = hist(g, d, m); s = hh.length ? hh.length + ' game' + (hh.length === 1 ? '' : 's') + ' on ' + DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + '. Most recent: ' + (hh[0].s == null ? hh[0].h : fmtS(g, hh[0].s)) + ', ' + when(hh[0].d) + '.' : 'No games yet on ' + DIFFN[d] + '.'; hint = hh.length ? 'Press Select to go through them one by one.' : ''; }
   else if (t.act === 'top') { s = DIFFN[d] + (g.modes ? ' · ' + g.modes[m].n : '') + ' on this device.'; extra = topHTML(g, -1) || 'No scores yet. The first game you finish puts you on it.'; hint = top(g, d, m).length ? 'Press Select to step through the board.' : ''; }
   else if (t.act === 'row') { const e = t.row; s = (e.h || '') + ' · ' + when(e.d) + (e.m ? ' · played with ' + e.m : ''); }
   else if (t.act === 'trow') { const e = t.row; s = 'Number ' + t.rank + ' on the ' + DIFFN[d] + ' board, by ' + e.i + ', ' + when(e.d) + '.'; }
   G.diff = dd; G.gm = mm;
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">${esc(k)}</div><h2>${esc(h)}</h2><div class="s">${esc(s)}</div>${extra ? `<div class="src gxcardx">${extra}</div>` : ''}${hint ? hintL(hint) : ''}</div>`; }
-const verb = t => ({ world: 'Play', play: 'Play', how: 'Open', diff: 'Set', mode: 'Set', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
+const verb = t => ({ world: 'Play', play: 'Play', how: 'Open', diff: 'Set', mode: 'Play', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
 
-function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html; p.classList.add('on'); G.panel = true; }
-function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; }
+function redraw() { if (G.pk === 'end') endCard(); else intro(); }
+function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html; p.classList.add('on'); G.panel = true; G.el.classList.add('pnl'); }
+function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; G.el.classList.remove('pnl'); G.pk = null; }
 const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
 const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 /* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
@@ -178,10 +179,27 @@ if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2
 function levelAsk() { const g = G.cur, wi = g.world ? g.world() : 0, wn = g.worldNames ? g.worldNames()[wi] : g.n, LV = [['Easy', 'gsprout', '#6ee7a8'], ['Normal', 'leaf', '#ffd166'], ['Hard', 'gflame', '#ff6b7d']];
   panel(`<div class="gxcard gxlv"><div class="shot" style="background-image:url('shots/${g.id}-w${wi}.jpg')"><h2>${esc(wn)}</h2></div>
     <div class="lv" role="group" aria-label="Level">${LV.map(([n, ic, c], i) => `<button data-lvl="${i}" class="${i === G.diff ? 'on' : ''}" style="--c:${c}"><span class="i">${svgI(ic)}</span><span class="n">${n}</span></button>`).join('')}</div>
-    <button data-go="exit" class="back">Back to the wheel</button></div>`); }
-function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${jamRow(g0)}${modeRow(g0)}${worldRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
-  <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
-  <div class="gxbtns">${mOK() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+    </div>`); }
+/* ---------- the start screen (founder, 16 Dec 2026): no instructions, no score lists. A picture of the game, then the choices
+   as big buttons a 6-year-old or a 70-year-old gets at a glance: Play or Jam, the version, the level, motion or touch.
+   Everything is remembered, so playing again is one tap. Home is the mini wheel in the top-left corner, on every screen. ---------- */
+const SV = { play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', jam: '<path d="M9 18V5.5l11-2.5v12.5"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/>',
+  motion: '<rect x="7" y="3" width="10" height="18" rx="2.4" transform="rotate(-16 12 12)"/><path d="M2.5 9.5a7 7 0 0 0 1 5M21.5 9.5a7 7 0 0 1-1 5"/>',
+  touch: '<path d="M9 11V5.5a1.6 1.6 0 0 1 3.2 0V11m0-1.2a1.6 1.6 0 0 1 3.2 0V12m0-1a1.6 1.6 0 0 1 3.2 0v4.5c0 3-2.2 5.5-5.4 5.5h-1.2c-2 0-3.3-.8-4.4-2.4L4.2 14.6a1.6 1.6 0 0 1 2.6-1.8L9 15"/>' };
+const sv = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SV[k]}</svg>`;
+const LVL = [['Easy', 'gsprout', '#6ee7a8'], ['Normal', 'leaf', '#ffd166'], ['Hard', 'gflame', '#ff6b7d']];
+const jamOn = g => !!store.get('jam_' + g.id, false);
+function choices(g) {
+  const jam = STAGE.has(g) && !KM() ? `<div class="gxseg two" role="group" aria-label="Play or Jam"><button data-jam="0" class="${jamOn(g) ? '' : 'on'}">${sv('play')}Play</button><button data-jam="1" class="${jamOn(g) ? 'on' : ''}">${sv('jam')}Jam</button></div>` : '';
+  const modes = g.modes ? `<div class="gxseg" role="group" aria-label="Version">${g.modes.map((m, i) => `<button data-gm="${i}" class="${i === G.gm ? 'on' : ''}">${esc(m.n)}</button>`).join('')}</div>` : '';
+  const worlds = g.worlds && g.id !== 'pinball' ? `<div class="gxseg" role="group" aria-label="World">${g.worlds().map((n, i) => `<button data-world="${i}" class="${i === g.world() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
+  const lv = KM() ? '' : `<div class="gxlvl" role="group" aria-label="Level">${LVL.map(([n, ic, c], i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}" style="--c:${c}">${svgI(ic)}<span>${n}</span></button>`).join('')}</div>`;
+  const go = mOK() ? ['motion', 'touch'].map(k => `<button data-go="${k}" class="${k === 'motion' ? 'pri' : ''}">${sv(k)}Play with ${k}</button>`).join('') : `<button data-go="touch" class="pri">${sv('play')}Play</button>`;
+  return jam + modes + worlds + lv + `<div class="gxgo">${go}</div>`;
+}
+const shotOf = g => g.worlds && g.world && g.id === 'bowl' ? `shots/${g.id}-w${g.world()}.jpg` : `shots/${g.id}-1.jpg`;
+function intro() { const g = G.cur; G.pk = 'intro';
+  panel(`<div class="gxcard gxst"><div class="shot" style="--h:${g.hue}"><div class="gl">${svgI(g.ic)}</div><img src="${shotOf(g)}" alt="" onerror="this.remove()"><h2>${esc(g.n)}</h2></div><div class="ch">${choices(g)}</div></div>`); }
 /* ---------- free-play sessions (a proposal being tested; off unless a length is set) ----------
    One timer for every game, not one per game. It counts only while a game is actually being played (not the intro, menus,
    the end screen or the motion question). When it runs out the game closes back to the wheel; Play is there again at once.
@@ -194,13 +212,13 @@ const SESS = { t: 0, warned: false, len() { if (store.get('paid', false) || !G.c
     if (this.t >= L) { this.reset(); const n = store.get('sess_n', 0) + 1; store.set('sess_n', n); close(); toast('Free play is ' + L + ' seconds a go. Play again any time.', 3000); } } };
 function begin() { hidePanel(); audioInit(); G.t = 0; SESS.reset(); size(); G.cur.start(G); G.cur.lay && G.cur.lay(); if (STAGE.enabled(G.cur)) STAGE.start(G.cur); else STAGE.stop(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
 function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
-function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2><p class="gxtag">${esc(g.n)}${g.modes ? ' · ' + esc(MD(g).n) : ''}. Pick a level to restart on it, or carry on.</p>
+function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2>
   ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
-  <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+  <div class="gxbtns"><button data-go="resume" class="pri">Keep playing</button><button data-go="again">Restart</button></div></div>`); }
 G.end = r => { if (STAGE.endRound(r)) return; G.lastR = r; const g = G.cur, k = bkey(g), b = store.get(k, null); let nb = false; const rank = record(g, r); G.rank = rank; if (r.score != null && !(!r.score && MD(g).best.better(1, 0)) && (b == null || MD(g).best.better(r.score, b))) { store.set(k, r.score); nb = true; }
-  if (nb) SFX.chime(); const ini = store.get('ginit', '') || ''; panel(`<div class="gxcard">${icon(g)}<h2>${esc(r.head)}</h2><p class="gxtag">${esc(r.sub || '')}</p><p class="gxbest">${nb ? '<b>New best!</b> ' : ''}${esc(bestTxt(g))}</p>
-  ${rank >= 0 ? `<div class="gxini"><b>You made the Top 10 at #${rank + 1}!</b><div><input id="gxini" maxlength="3" autocapitalize="characters" autocomplete="off" placeholder="ABC" value="${esc(ini)}"><button data-go="ini">Save initials</button></div></div>` : ''}${topHTML(g, rank)}${modeRow(g)}${diffRow()}
-  <div class="gxbtns"><button data-go="again" class="pri">Play again</button>${mOK() ? `<button data-go="${G.mode === 'motion' ? 'touch' : 'motion'}">Play with ${G.mode === 'motion' ? 'touch' : 'motion'}</button>` : ''}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); };
+  if (nb) SFX.chime(); G.pk = 'end'; endCard(); };
+function endCard() { const g = G.cur, r = G.lastR || {};
+  panel(`<div class="gxcard gxst gxend"><div class="res" style="--h:${g.hue}">${icon(g)}<h2>${esc(r.head || g.n)}</h2>${r.sub ? `<p>${esc(r.sub)}</p>` : ''}</div><div class="ch">${choices(g)}</div></div>`); }
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
   MO.px = cl((MO.tx + (MO.yaw || 0) / 28) * 1.65, -1, 1); MO.py = cl(MO.ty * 1.65, -1, 1);   /* the pointer reaches the edges with a small turn or tilt (about 15 degrees), not a big one */   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
@@ -217,7 +235,7 @@ function close() { try { STAGE.stop(); MUS.quit(); if (G.cur && G.cur.stop) G.cu
 function card(t) { const g = LIST.find(x => x.id === t.game);
   /* the game itself, not words: two pictures of it being played, drifting slowly and fading one into the other (made by
      device/make_shots.py); the name sits over the bottom. If the pictures can't load, the old icon card shows through */
-  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="gshot" style="--h:${g.hue};--fy:${({ race: 70, tour: 70, skate: 60, surf: 55 })[g.id] || 38}%"><img src="shots/${g.id}-1.jpg" alt="" onerror="this.remove()"><img src="shots/${g.id}-2.jpg" alt="" onerror="this.remove()"></div><div class="card gcard"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div><div class="src">${esc(bestTxt(g))}</div></div>`; }
+  return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="gshot" style="--h:${g.hue};--fy:${({ race: 70, tour: 70, skate: 60, surf: 55 })[g.id] || 38}%"><img src="shots/${g.id}-1.jpg" alt="" onerror="this.remove()"><img src="shots/${g.id}-2.jpg" alt="" onerror="this.remove()"></div><div class="card gcard"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
 return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };

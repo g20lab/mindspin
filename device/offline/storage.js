@@ -175,7 +175,8 @@ MSOFF.on('change', soon); MSOFF.on('progress', soon); MSOFF.on('net', soon);
 
 /* first run: a small card, once (platform/offline/architecture.md: the starter library) */
 function welcome(miss, bytes) {
-  if (document.getElementById('msstw') || (typeof GAMES !== 'undefined' && GAMES.G && GAMES.G.on)) return;
+  if (document.getElementById('msstw')) return;
+  { const gx = document.getElementById('gx'); if (gx && gx.classList.contains('on')) return setTimeout(() => welcome(miss, bytes), 20000); }   /* never over a game: wait until the player is back on the wheel */
   const w = document.createElement('div'); w.id = 'msstw'; w.setAttribute('role', 'dialog');
   w.innerHTML = `<b>Play anywhere, even with no signal</b><span>Get the games and the core instruments ready for offline: ${mb(bytes)}. Best on Wi-Fi.</span><div><button data-w="go">Get ready</button><button data-w="later">Later</button></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));

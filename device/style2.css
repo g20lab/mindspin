@@ -735,3 +735,32 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #gx .gxlv .lv button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
 #gx .gxlv .lv button:active{transform:scale(.96)}
 #gx .gxlv .back{appearance:none;-webkit-appearance:none;border:0;background:none;color:rgba(255,255,255,.6);font:600 14px Inter,system-ui,sans-serif;padding:12px 16px 16px;width:100%;cursor:pointer}
+
+/* ===== Start screen and Home corner (16 Dec 2026): no instructions, big choices, the mini wheel always top-left ===== */
+#gxx{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;background:rgba(20,22,26,.4);border:1px solid rgba(255,255,255,.22);touch-action:none;-webkit-tap-highlight-color:transparent}
+#gxx::after{content:"";position:absolute;left:-18px;top:-18px;right:-4px;bottom:0}   /* the hit area grows only into the corner, never down or across into the play keys */
+#gxx i{width:36px;height:36px;border-radius:50%;display:block;background:url(icons/icon-192.png) center/118% no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.6)}   /* the MindSpin wheel itself, the same picture as the app icon */
+#gxx:active{transform:scale(.92)}
+#gx.pnl .gxbar{z-index:5}#gx.pnl .gxbar>*:not(#gxx){visibility:hidden}
+#gx .gxst{padding:0;overflow:hidden;width:min(360px,92vw);text-align:left}
+#gx .gxst .shot{position:relative;height:170px;background:radial-gradient(120% 90% at 70% 20%,color-mix(in srgb,var(--h) 45%,#111),#121418);overflow:hidden}
+#gx .gxst .shot .gl{position:absolute;right:18px;top:18px;width:84px;height:84px;color:var(--h);opacity:.45}#gx .gxst .shot .gl svg{width:100%;height:100%}
+#gx .gxst .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+#gx .gxst .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,25,29,0) 35%,rgba(23,25,29,.8) 78%,#1d1f23 100%)}
+#gx .gxst .shot h2{position:absolute;left:16px;right:16px;bottom:8px;margin:0;z-index:1;font:800 28px/1.1 Inter,system-ui,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#gx .gxst .ch{padding:12px 14px 16px;display:grid;gap:10px}
+#gx .gxseg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.06);border-radius:14px;padding:4px}
+#gx .gxseg button{flex:1 1 30%;min-width:88px;min-height:44px;padding:4px 6px;line-height:1.15;border:0;border-radius:11px;background:transparent;color:rgba(255,255,255,.72);font:700 15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px}
+#gx .gxseg button svg{width:20px;height:20px}
+#gx .gxseg button.on{background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#gx .gxseg.two button[data-jam="1"].on{background:#ff4fd8;color:#fff}
+#gx .gxlvl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#gx .gxlvl button{min-height:76px;border-radius:16px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 15px Inter,system-ui,sans-serif}
+#gx .gxlvl button svg{width:28px;height:28px;color:var(--c)}
+#gx .gxlvl button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+#gx .gxgo{display:grid;gap:8px;margin-top:2px}
+#gx .gxgo button{min-height:56px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:800 17px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px}
+#gx .gxgo button svg{width:24px;height:24px}
+#gx .gxgo button.pri{background:#ffd166;border-color:#ffd166;color:#1a1406}
+#gx .gxgo button:active,#gx .gxlvl button:active,#gx .gxseg button:active{transform:scale(.97)}
+#gx .gxend .res{padding:20px 16px 4px;text-align:center}#gx .gxend .res h2{margin:0 0 4px;font:800 26px Inter,system-ui,sans-serif}#gx .gxend .res p{margin:0;color:rgba(255,255,255,.7);font-size:14px}

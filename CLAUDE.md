@@ -27,6 +27,15 @@ Storage screen (Settings › Storage & downloads); `MSENT` is the offline subscr
 never manage caches; nothing from other sites at runtime (fonts are self-hosted); user data (`ms_*`, the `mindspin` database)
 is never touched by the platform. Test: `python3 tests/offline/acceptance.py chromium` and `… webkit`.
 
+## No instructions, no score lists (founder, 16 Dec 2026, firm)
+
+MindSpin is a fidget spinner: it doesn't come with instructions. You learn by exploring. So: **no "How to play", no
+instruction text on any screen, no My scores, no Top 10, no score history.** A game's own live score while playing is fine.
+Every game starts the same way: Select on the wheel opens one start screen with a picture of the game and big choices only
+(Play or Jam, version, Easy / Normal / Hard, Play with motion / Play with touch), remembered for next time. Home is the mini
+MindSpin wheel in the top-left corner of every game screen, reacting on first touch; its hit area grows only into the corner,
+never into the play keys. Built for a 6-year-old and a 70-year-old alike: if it needs explaining, simplify it.
+
 ## Founder's standing rules
 
 1. **Preview first.** All work goes to `/preview` (themindspin.com/preview). The live site (`docs/index.html`) is never changed
