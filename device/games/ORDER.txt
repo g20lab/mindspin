@@ -38,6 +38,7 @@ pinpro3d.js
 pinpro.js
 pt_nebula.js
 pt_neon.js
+pt_space.js
 pinball.js
 road.js
 race.js
