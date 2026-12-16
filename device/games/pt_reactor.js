@@ -32,20 +32,24 @@ PINPRO.def((() => {
       K.wall([[56, 260], [56, 440]]); K.gate('valve', [10, 470], [52, 512], { oneway: 'up', col: '#36c6ff' });   /* a one-way valve: shots go up the accelerator, the ball coming down is turned to the inlane */ K.boost('chamber', [14, 290, 54, 470], [0, -1], { col: '#36c6ff', k: 1.45 }); K.magnet('contain', 96, 430, 34, { fling: [520, -1150], name: 'CONTAINMENT' });
       K.wall([[364, 290], [364, 410]]); K.wall([[424, 290], [424, 410]]); K.spinner('turbine', [366, 352], [422, 352], { col: '#ffb020' });
       K.bumper(392, 196, 18, { col: '#ff4b3e', pts: 900 });
-      K.ramp('transfer', [328, 478, 382, 530], [[355, 504], [350, 400], [330, 300], [330, 200], [300, 120], [230, 104], [160, 120], [110, 200], [96, 330], [84, 560], [74, 700], [72, 745]], 150, { style: 'acrylic', col: '#36c6ff', pts: 10000, opacity: .26 });
-      K.ramp('coolant', [112, 520, 164, 572], [[138, 546], [140, 440], [150, 330], [190, 250], [250, 218], [310, 250], [380, 300], [404, 420], [404, 600], [402, 712]], 120, { style: 'wire', col: '#7dff6a', pts: 9000 });
-      const fl = K.mainFlippers(150, 325, 892); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
-      K.kickback(0, 32); K.kickback(1, 442, { name: 'SCRAM' }); K.centrePost();
+      K.ramp('transfer', [328, 478, 382, 530], [[355, 504], [350, 400], [330, 300], [330, 200], [300, 120], [230, 104], [160, 120], [110, 200], [96, 330], [84, 560], [74, 700], [110, 784]], 150, { style: 'acrylic', col: '#36c6ff', pts: 10000, opacity: .26 });
+      K.ramp('coolant', [112, 520, 164, 572], [[138, 546], [140, 440], [150, 330], [190, 250], [250, 218], [310, 250], [380, 300], [404, 420], [404, 600], [365, 784]], 120, { style: 'wire', col: '#7dff6a', pts: 9000 });
+      
+      
+      /* the lower half: curved vessel sides filled solid, two steel piston kickers set high, containment magnets that catch the ball in the outlanes */
+      const fl = K.mainFlippers(155, 320, 895);
+      const sl = K.lowerSide(0, { f: fl[0], lx: 80, ty: 770, top: [[10, 590], [16, 680], [30, 740]], col: '#22272e' }), sr = K.lowerSide(1, { f: fl[1], lx: 395, ty: 770, top: [[458, 590], [452, 680], [440, 740]], col: '#22272e' });
+      K.sling([104, 604], [142, 716], [104, 716], 0, { style: 'bar', col: '#36c6ff', kick: .55 }); K.sling([371, 604], [333, 716], [371, 716], 1, { style: 'bar', col: '#36c6ff', kick: .55 });
+      [[sl, 'saveL'], [sr, 'saveR']].forEach(([q, id]) => K.magnet(id, (q.S0[0] + q.O0[0]) / 2 + (q.S1[0] - q.S0[0]) * .45, (q.S0[1] + q.O0[1]) / 2 + (q.S1[1] - q.S0[1]) * .45, 24, { lit: true, fling: [q.dir[0] * 1550, q.dir[1] * 1550], name: 'CONTAINMENT SAVE' })); K.centrePost();
       for (let i = 0; i < 10; i++) K.lamp('ch' + i, 160 + i * 20, 640, 6, i < 6 ? '#36c6ff' : i < 9 ? '#ffb020' : '#ff4b3e', i === 9 ? 'star' : 'circle');
       K.lamp('div', 270, 560, 9, '#7dff6a', 'arrow', -.3); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi, core = T.holes[0], ch = n => { if (core.lit) return; const was = Math.floor(st.x.ch / 25); st.x.ch = Math.min(100, st.x.ch + n); const now = Math.floor(st.x.ch / 25); if (now > was) { E.bandUp(); E.say(now >= 4 ? 'CORE CRITICAL · SHOOT THE CORE' : 'REACTOR ' + now * 25 + '%', now >= 4 ? '#ff4b3e' : '#36c6ff', now >= 4 ? 30 : 0); E.snd('boost'); } if (st.x.ch >= 100) core.lit = true; };
       if (ev === 'stand' && o.id === 'charge') { ch(3); if (o.lit) { o.lit = false; if (mi === 0 && T.stands.every(q => !q.lit)) E.missionDone(60000); } }
       if (ev === 'rotor') ch(.6); if (ev === 'bump') ch(.6); if (ev === 'mover') ch(2);
       if (ev === 'spin' && o.id === 'turbine') { ch(.25); if (mi === 1 && E.prog('turb', 1, 30) && !st.mp.done) E.missionDone(70000); }
-      if (ev === 'ramp') { ch(5); if (o.id === 'coolant') { T.mags[0].lit = true; E.say('MAGNET ENERGISED', '#7dff6a'); } if (o.id === 'transfer' && mi === 3 && E.prog('xfer', 1, 3, 'TRANSFER')) E.missionDone(80000); }
+      if (ev === 'ramp') { ch(5); T.mags.forEach(m => { if (m.id !== 'contain' && !m.lit) { m.lit = true; E.say('OUTLANE MAGNETS ON', '#7dff6a'); } }); if (o.id === 'coolant') { T.mags[0].lit = true; E.say('MAGNET ENERGISED', '#7dff6a'); } if (o.id === 'transfer' && mi === 3 && E.prog('xfer', 1, 3, 'TRANSFER')) E.missionDone(80000); }
       if (ev === 'rampEnd' && o.id === 'transfer') { st.x.div ^= 1; if (st.x.div) { E.toFloor(b, RX, RY - 110, 0, 240); E.say('DIVERTED INTO THE REACTOR', '#7dff6a'); return true; } }
-      if (ev === 'mag') { ch(4); if (mi === 2 && E.prog('mag', 1, 2, 'CONTAINED')) E.missionDone(75000); }
+      if (ev === 'mag' && o.id !== 'contain') { E.say('SAVED BY THE MAGNET', '#7dff6a', 0, 'BIG'); return; } if (ev === 'magOut' && o.id !== 'contain') return; if (ev === 'mag') { ch(4); if (mi === 2 && E.prog('mag', 1, 2, 'CONTAINED')) E.missionDone(75000); }
       if (ev === 'hole' && o.id === 'core') { st.x.ch = 0; core.lit = false;
         if (st.mb === 'overload') { st.x.chain = st.t - (st.x.chainT || -99) < 12 ? st.x.chain + 1 : 1; st.x.chainT = st.t; E.jackpot(100000 * Math.pow(2, st.x.chain - 1), RX, RY, 'CHAIN REACTION ×' + Math.pow(2, st.x.chain - 1)); core.lit = true; }
         else { E.startMB('overload', 2, k => [k ? 380 : 120, 230, k ? -180 : 180, 260]); core.lit = true; if (mi === 4) E.missionDone(120000); } }
@@ -66,7 +70,7 @@ PINPRO.def((() => {
       [[110, 850], [390, 850]].forEach(([x, y], i) => { c.fillStyle = '#f2f2ea'; c.beginPath(); c.arc(x, y, 24, 0, TAU); c.fill(); c.strokeStyle = '#1c2026'; c.lineWidth = 4; c.stroke(); c.strokeStyle = '#e8413c'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, 18, Math.PI * .1, Math.PI * .4); c.stroke(); c.strokeStyle = '#1c2026'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(-.8 - i) * 16, y + Math.sin(-.8 - i) * 16); c.stroke(); });
       c.save(); c.translate(250, 812); c.font = '900 26px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const lg = c.createLinearGradient(0, -14, 0, 14); lg.addColorStop(0, '#ffffff'); lg.addColorStop(.5, '#9aa8b8'); lg.addColorStop(1, '#e8eef6'); c.strokeStyle = '#1c2026'; c.lineWidth = 5; c.strokeText('ORBITAL REACTOR', 0, 0); c.fillStyle = lg; c.fillText('ORBITAL REACTOR', 0, 0); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#1c2026'; const w = c.measureText(s).width + 8; c.fillRect(-w / 2, -9, w, 12); c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); };
-      lab('TRANSFER', 355, 548, '#36c6ff'); lab('COOLANT', 138, 594, '#7dff6a'); lab('TURBINE', 394, 428, '#ffb020'); lab('ACCELERATOR', 34, 380, '#36c6ff', -Math.PI / 2); lab('MAGNET', 96, 476, '#7dff6a'); lab('CHARGE', 250, 625, '#36c6ff'); lab('KICKBACK', 32, 905, '#ff4b3e'); lab('SCRAM', 442, 905, '#ff4b3e'); lab('SHOOT AGAIN', 237, 950, '#7dff6a'); },
+      lab('TRANSFER', 355, 548, '#36c6ff'); lab('COOLANT', 138, 594, '#7dff6a'); lab('TURBINE', 394, 428, '#ffb020'); lab('ACCELERATOR', 34, 380, '#36c6ff', -Math.PI / 2); lab('MAGNET', 96, 476, '#7dff6a'); lab('CHARGE', 250, 625, '#36c6ff'); lab('SHOOT AGAIN', 237, 950, '#7dff6a'); },
     surface(c) { for (let y = 0; y < 1000; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < 500; x += 16) { c.save(); c.translate(x, y); c.rotate((y / 16) % 2 ? .6 : -.6); c.fillStyle = '#d8d8d8'; c.fillRect(-5, -1.5, 10, 3); c.restore(); } },
     three: {
       build(K, T, X) { const { THREE, scn, mat, v3, radial, tube, S } = K;

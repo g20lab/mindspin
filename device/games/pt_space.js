@@ -30,10 +30,13 @@ PINPRO.def((() => {
       K.wall([[205, 330], [205, 440]]); K.wall([[285, 330], [285, 440]]); K.spinner('radar', [207, 396], [283, 396], { col: '#2ad1c9' });
       K.hole('dock', 420, 318, 20, { col: '#2ad1c9', eject: [-280, 330], hold: 1, lamp: [-34, 30], lampRot: -.8 });
       K.bank('bank5', [318, 592], [394, 498], 5, { col: '#ff8a1f', bonus: 25000 });
-      K.ramp('hyperspace', [118, 470, 170, 522], [[144, 496], [140, 380], [128, 250], [140, 150], [190, 118], [234, 150], [222, 262], [184, 420], [112, 600], [78, 700], [72, 745]], 150, { style: 'wire', col: '#2ad1c9', pts: 12000 });
-      const fl = K.mainFlippers(150, 325, 892); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
-      K.kickback(0, 32); K.centrePost();
+      K.ramp('hyperspace', [118, 470, 170, 522], [[144, 496], [140, 380], [128, 250], [140, 150], [190, 118], [234, 150], [222, 262], [184, 420], [112, 600], [78, 700], [106, 784]], 150, { style: 'wire', col: '#2ad1c9', pts: 12000 });
+      
+      
+      /* the lower half: straight chamfered sides filled solid, rubber post arcs instead of slingshots, a guard flipper on the right wall, a launch tube on the left */
+      const fl = K.mainFlippers(150, 325, 888); K.flipper(448, 640, -1, 54);
+      K.lowerSide(0, { f: fl[0], lx: 76, ty: 760, top: [[10, 660], [38, 740]], col: '#2a2e34', kick: { name: 'LAUNCH TUBE' } }); K.lowerSide(1, { f: fl[1], lx: 399, ty: 760, top: [[458, 620], [455, 652], [440, 740]], col: '#2a2e34' });
+      [[[120, 636], [130, 690], [146, 740]], [[355, 636], [345, 690], [329, 740]]].forEach(ps => { ps.forEach(([x, y]) => K.post(x, y, 9, { e: .9 })); K.wall(ps, { e: .95, k: 'rubber' }); }); K.centrePost();
       RANKS.forEach((r, i) => K.lamp('rank' + i, 160 + i * 34, 690, 8, i < 5 ? '#ffd23e' : '#ffffff', i === 5 ? 'star' : 'circle'));
       [0, 1].forEach(i => K.lamp('lock' + i, 392 + i * 22, 372, 7, '#2ad1c9')); K.lamp('emerg', 245, 560, 13, '#e8413c', 'star'); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi;
@@ -66,7 +69,7 @@ PINPRO.def((() => {
       for (let i = 0; i < 8; i++) { const x = 180 + i * 18; c.fillStyle = '#202428'; c.fillRect(x, 640, 12, 22); c.fillStyle = i % 3 ? '#d8dce0' : '#e8413c'; c.fillRect(x + 3, i % 2 ? 643 : 652, 6, 7); }
       c.save(); c.translate(250, 818); c.font = '900 22px "Courier New", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#151515'; c.fillRect(-112, -18, 224, 36); c.strokeStyle = '#ffd23e'; c.lineWidth = 3; c.strokeRect(-112, -18, 224, 36); c.fillStyle = '#ffd23e'; c.fillText('SPACE COMMAND', 0, 2); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px "Courier New", monospace'; c.textAlign = 'center'; c.fillStyle = '#151515'; const w = c.measureText(s).width + 8; c.fillRect(-w / 2, -9, w, 12); c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); };
-      lab('HYPERSPACE', 144, 548, '#2ad1c9'); lab('RADAR', 245, 460, '#3cff8c'); lab('DOCKING', 412, 365, '#2ad1c9'); lab('SHIELDS', 360, 618, '#ff8a1f', -.9); lab('SHIELDS', 90, 448, '#2ad1c9', -Math.PI / 2); lab('NAV', 82, 252, '#2ad1c9'); lab('COMMS', 86, 302, '#ffd23e'); lab('WPN', 82, 352, '#e8413c'); lab('FUEL', 300, 124, '#ff8a1f'); lab('KICKBACK', 32, 905, '#e8413c'); lab('SHOOT AGAIN', 237, 950, '#3cff8c');
+      lab('HYPERSPACE', 144, 548, '#2ad1c9'); lab('RADAR', 245, 460, '#3cff8c'); lab('DOCKING', 412, 365, '#2ad1c9'); lab('SHIELDS', 360, 618, '#ff8a1f', -.9); lab('SHIELDS', 90, 448, '#2ad1c9', -Math.PI / 2); lab('NAV', 82, 252, '#2ad1c9'); lab('COMMS', 86, 302, '#ffd23e'); lab('WPN', 82, 352, '#e8413c'); lab('FUEL', 300, 124, '#ff8a1f'); lab('SHOOT AGAIN', 237, 950, '#3cff8c');
       ['F', 'U', 'E'].forEach((l, i) => { c.font = '900 13px "Courier New", monospace'; c.fillStyle = '#ffd23e'; c.textAlign = 'center'; c.fillText(l, 250 + i * 50, 66); }); },
     surface(c) { for (let y = 0; y < 1000; y += 100) for (let x = 0; x < 500; x += 125) { c.strokeStyle = '#303030'; c.lineWidth = 3; c.strokeRect(x + 2, y + 2, 121, 96); c.fillStyle = '#d0d0d0'; [[6, 6], [117, 6], [6, 92], [117, 92]].forEach(([a, b]) => { c.beginPath(); c.arc(x + a, y + b, 2.5, 0, TAU); c.fill(); }); } },
     three: {
@@ -89,7 +92,7 @@ PINPRO.def((() => {
         X.dockL = new THREE.Mesh(new THREE.TorusGeometry(.2, .008, 6, 40), new THREE.MeshBasicMaterial({ color: '#2ad1c9', toneMapped: false })); X.dockL.rotation.x = Math.PI / 2; X.dockL.position.y = .1; ring.add(X.dockL);
         /* console beacons on the cabinet: rotating warning lights */
         X.beacons = [[22, 90], [478, 140]].map(([x, y]) => { const g = new THREE.Group(); g.position.copy(v3(x, y, .52)); scn.add(g); const m = mat({ color: '#e8413c', emissive: '#e8413c', emissiveIntensity: .3, transparent: true, opacity: .9 }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, .09, 16), m)); const L = new THREE.SpotLight('#ff4020', 0, 2.5, .5, .6); L.position.set(0, .05, 0); L.target.position.set(1, -.3, 0); g.add(L); g.add(L.target); return { g, m, L }; });
-        const sky = canvasTex(1024, 256, (c, w, h) => { c.fillStyle = '#1a1c20'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 64) { c.fillStyle = '#26292e'; c.fillRect(x + 2, 10, 60, h - 20); for (let k = 0; k < 6; k++) { c.fillStyle = ['#e8413c', '#ffd23e', '#3cff8c', '#2ad1c9'][(x / 64 + k) % 4]; c.globalAlpha = Math.random() < .5 ? .9 : .25; c.beginPath(); c.arc(x + 16 + (k % 3) * 16, 40 + Math.floor(k / 3) * 30, 5, 0, TAU); c.fill(); } c.globalAlpha = 1; c.fillStyle = '#0a1a10'; c.fillRect(x + 8, 120, 48, 60); c.strokeStyle = '#3cff8c'; c.beginPath(); for (let k = 0; k < 48; k++) c.lineTo(x + 8 + k, 150 + Math.sin(k * .4 + x) * 18); c.stroke(); } });
+        const sky = canvasTex(1024, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05060c'); g.addColorStop(1, '#1a2a40'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(255,255,255,${Math.random()})`; c.fillRect(Math.random() * w, Math.random() * h * .8, 1.5, 1.5); } c.fillStyle = '#0a0c10'; [[180, 150], [520, 200], [840, 120]].forEach(([x, hh]) => { c.fillRect(x - 6, h - hh, 12, hh); for (let y = h - hh; y < h; y += 14) { c.fillRect(x - 18, y, 36, 2); } }); });
         const back = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.6), new THREE.MeshBasicMaterial({ map: sky })); back.position.set(0, .8, -5.1); scn.add(back); },
       update(K, T, st, X, f) { const t = st.t, r = st.x.rocket || 0, rad = T.spins[0];
         X.rocket.position.y = .05 + Math.max(0, r - .4) * .35 + (r > 0 ? Math.sin(t * 40) * .004 : 0); X.flame.visible = r > 0; X.flame.scale.set(.25 + r * .15, .4 + r * .5 + Math.sin(t * 30) * .05, 1);

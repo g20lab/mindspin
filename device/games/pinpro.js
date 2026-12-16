@@ -30,10 +30,22 @@ const PINPRO = (() => {
       shooter(x = 458, top = 100) { K.wall([[x, 995], [x, top]], { k: 'lane' }); T.gate = { a: [x, top], b: [496, top - 16], e: .3, gate: true, off: true }; T.segs.push(T.gate); T.shooterX = x; },
       post(x, y, r = 7, o = {}) { const p = Object.assign({ x, y, r, lv: 0, e: .6 }, o); T.posts.push(p); return p; },
       bumper(x, y, r = 22, o = {}) { const q = Object.assign({ x, y, r, i: T.bump.length, lv: 0, fl: 0, ring: 0, kick: .8, hits: 0 }, o); T.bump.push(q); return q; },
-      sling(a, b, c, side) { T.segs.push({ a, b, e: 1.05, kick: H0 * .55, sling: T.slings.length }); K.wall([a, c, b], { e: .35, k: 'sling' }); const s = { a, b, c, i: T.slings.length, side, fl: 0 }; T.slings.push(s); return s; },
+      sling(a, b, c, side, o = {}) { T.segs.push({ a, b, e: 1.05, kick: H0 * (o.kick || .55), sling: T.slings.length }); K.wall([a, c, b], { e: .35, k: 'sling' }); const s = Object.assign({ a, b, c, i: T.slings.length, side, fl: 0, style: 'tri' }, o); T.slings.push(s); return s; },
       flipper(x, y, s, len, o = {}) { const f = Object.assign({ x, y, s, side: s > 0 ? 0 : 1, len, lv: 0, mini: false, a: o.mini ? MINI.REST : REST, w: 0, held: false, i: T.fl.length }, o); f.a = f.mini ? MINI.REST : REST; T.fl.push(f); return f; },
       mainFlippers(xl = 150, xr = 325, y = 890) { const gap = 2 * br + [11, 16, 24][G.diff | 0], len = (xr - xl - gap) / (2 * Math.cos(REST)); return [K.flipper(xl, y, 1, len), K.flipper(xr, y, -1, len)]; },
-      inlanes(lx, rx, fl) { const ca = Math.cos(REST), sa = Math.sin(REST), on = (f, k) => [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6]; K.wall([[lx, 745], on(fl[0], 1)], { e: .25, k: 'guide' }); K.wall([[rx, 745], on(fl[1], -1)], { e: .25, k: 'guide' }); },
+      inlanes(lx, rx, fl, ty = 745) { const ca = Math.cos(REST), sa = Math.sin(REST), on = (f, k) => [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6]; K.wall([[lx, ty], on(fl[0], 1)], { e: .25, k: 'guide' }); K.wall([[rx, ty], on(fl[1], -1)], { e: .25, k: 'guide' }); },
+      /* one lower side: the inlane guide, a narrow outlane running beside it down to the drain, and the whole corner outside the outlane filled
+         solid (no open space for the ball to fall through). top: the table's own shape of the side wall above the lanes, from high up down to the
+         outlane. kick: a kickback at the bottom of the outlane that fires the ball back up along it. */
+      lowerSide(side, o) { const f = o.f, k = side ? -1 : 1, ca = Math.cos(REST), sa = Math.sin(REST), S0 = [o.lx, o.ty], S1 = [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6], w = o.w || 46;
+        const dx = S1[0] - S0[0], dy = S1[1] - S0[1], L = Math.hypot(dx, dy), nn = side ? [dy / L, -dx / L] : [-dy / L, dx / L];
+        const O0 = [S0[0] + nn[0] * w, S0[1] + nn[1] * w], O1 = [S1[0] + nn[0] * w, S1[1] + nn[1] * w], edge = side ? 458 : 10;
+        K.wall([S0, S1], { e: .25, k: 'guide' }); K.block([[edge, o.top[0][1]], ...o.top, O0, O1, [O1[0], 995], [edge, 995]], { col: o.col, h: o.h });
+        const mid = [(S1[0] + O1[0]) / 2, (S1[1] + O1[1]) / 2 + 30], out = { S0, S1, O0, O1, mid, dir: [-dx / L, -dy / L] };
+        if (o.kick) K.kickback(side, mid[0], Object.assign({ y: mid[1] + 10, vx: -dx / dy, lamp: [(S0[0] + O0[0]) / 2 + (S1[0] - S0[0]) * .55, (S0[1] + O0[1]) / 2 + (S1[1] - S0[1]) * .55] }, o.kick === true ? {} : o.kick));
+        return out; },
+      /* a solid raised block (the shaped lower cabinet sides, islands): walls all round and a solid piece in 3D */
+      block(pts, o = {}) { K.wall(pts.concat([pts[0]]), Object.assign({ k: 'block', e: .3 }, o)); (T.blocks = T.blocks || []).push(Object.assign({ pts }, o)); },
       bank(id, a, b, n, o = {}) { const tg = []; for (let i = 0; i < n; i++) { const k0 = i / n + .06 / n, k1 = (i + 1) / n - .06 / n, A = [lerp(a[0], b[0], k0), lerp(a[1], b[1], k0)], B = [lerp(a[0], b[0], k1), lerp(a[1], b[1], k1)]; const t = { i, a: A, b: B, down: false, dz: 0, fl: 0 }; tg.push(t); }
         const bk = Object.assign({ id, a, b, tg, done: 0, col: o.col || '#ffb020' }, o); tg.forEach(t => T.segs.push({ a: t.a, b: t.b, e: .45, drop: t, bank: bk })); T.banks.push(bk); return bk; },
       stand(id, a, b, o = {}) { const t = Object.assign({ id, a, b, fl: 0, lit: false, i: T.stands.length, col: '#7dffb0' }, o); T.segs.push({ a, b, e: .6, stand: t }); T.stands.push(t); return t; },
@@ -225,7 +237,7 @@ const PINPRO = (() => {
     for (const bo of T.boosts) { bo.cool = Math.max(0, bo.cool - 1 / 600); if (bo.cool <= 0 && inRect(b, bo.rect) && (b.vx * bo.dir[0] + b.vy * bo.dir[1]) > 200) { bo.cool = .5; bo.fl = 1; const k = Math.min(bo.k, H0 * 2.6 / Math.max(1, sp)); b.vx *= k; b.vy *= k; snd('boost'); spark(b.x, b.y, '#7dffff', 10, 200); if (TD.on) TD.on('boost', bo, b, E); } }
     for (const l of T.lanes) if (l.lv === 0) laneCheck(l, b);
     for (const s of T.spins) { const c = crossed(s, px, py, b.x, b.y); if (c) { s.w += Math.min(40, sp * .025) * c; s.fl = 1; if (TD.on) TD.on('spinPass', s, b, E); } }
-    for (const k of T.kicks) if (k.lit && Math.abs(b.x - k.x) < 22 && b.y > k.y - 50 && b.vy > 0) { k.lit = false; k.fl = 1; b.vy = -H0 * 2.15; b.vx = k.side ? -40 : 25; b.src = 'kickback'; snd('kick'); say(k.name || 'KICKBACK', '#ff5d73'); st.fx.shake = .3; wave(b.x, b.y, '#ff5d73', 24); if (TD.on) TD.on('kick', k, b, E); } }
+    for (const k of T.kicks) if (k.lit && Math.abs(b.x - k.x) < 22 && b.y > k.y - 50 && b.vy > 0) { k.lit = false; k.fl = 1; b.vy = -H0 * 2.15; b.vx = k.vx != null ? k.vx * H0 * 2.15 : (k.side ? -40 : 25); b.src = 'kickback'; snd('kick'); say(k.name || 'KICKBACK', '#ff5d73'); st.fx.shake = .3; wave(b.x, b.y, '#ff5d73', 24); if (TD.on) TD.on('kick', k, b, E); } }
   function dropHit(t, bk, b) { t.down = true; t.fl = 1; b.src = 'drop:' + bk.id; snd('drop', t.i); pts(bk.pts || 2500, b.x, b.y, bk.col); spark(b.x, b.y, bk.col, 10, 200, 14); wave(b.x, b.y, bk.col, 14); hapt(10); if (TD.on) TD.on('drop', bk, b, E);
     if (bk.tg.every(q => q.down)) { bk.done++; snd('bank'); pts(bk.bonus || 15000, (bk.a[0] + bk.b[0]) / 2, (bk.a[1] + bk.b[1]) / 2, '#ffffff'); bandUp(); if (TD.on) TD.on('bank', bk, b, E); later(bk.reset || 4, () => bk.tg.forEach(q => { q.down = false; q.fl = .6; })); } }
   function rotorHit(ro, b) { if (ro.kind === 'blades') { for (let k = 0; k < ro.n; k++) { const a = ro.a + k * TAU / ro.n, s = { a: [ro.x + Math.cos(a) * ro.r0, ro.y + Math.sin(a) * ro.r0], b: [ro.x + Math.cos(a) * ro.R, ro.y + Math.sin(a) * ro.R], e: .55 }, hh = hitSeg(b, s, T.br);

@@ -31,13 +31,17 @@ PINPRO.def((() => {
       K.hole('prize', 404, 222, 20, { col: '#f1c40f', hold: 2, eject: [-300, 340], lamp: [-28, 36], lampRot: -.7 });
       K.gate('swing', [378, 262], [434, 262], { col: '#f1c40f' });
       K.mover('duckA', [150, 585], [350, 585], 30, .3, { col: '#f1c40f', pts: 2500 }); K.mover('duckB', [150, 612], [350, 612], 30, .42, { col: '#2ec27e', pts: 2500, u: .6 });
-      K.ramp('coaster', [128, 470, 180, 522], [[154, 496], [150, 420], [100, 360], [64, 280], [80, 210], [150, 176], [250, 196], [340, 220], [430, 300], [440, 460], [420, 620], [402, 712]], 150, { style: 'wire', col: '#e63946', pts: 10000,
+      K.ramp('coaster', [128, 470, 180, 522], [[154, 496], [150, 420], [100, 360], [64, 280], [80, 210], [150, 176], [250, 196], [340, 220], [430, 300], [440, 460], [420, 620], [361, 784]], 150, { style: 'wire', col: '#e63946', pts: 10000,
         hf: s => { const L = T.ramps[0].len, u = s / L; return 150 * Math.min(1, u / .14, (1 - u) / .14) + 30 * Math.sin(u * 22) * Math.min(1, u * 5, (1 - u) * 5); } });   /* a real coaster: it dips and climbs */
       const sp = []; for (let i = 0; i <= 28; i++) { const a = Math.PI * .5 + i / 28 * TAU * 1.05, r = 64 - i * .4; sp.push([372 + Math.cos(a) * r, 330 + Math.sin(a) * r]); }
-      K.ramp('helter', [342, 476, 394, 528], [[368, 502], [372, 430], ...sp, [300, 330], [130, 560], [80, 700], [72, 745]], 120, { style: 'acrylic', col: '#2a9df4', pts: 9000, opacity: .34 });
-      const fl = K.mainFlippers(150, 325, 892); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
-      K.kickback(0, 32); K.centrePost();
+      K.ramp('helter', [342, 476, 394, 528], [[368, 502], [372, 430], ...sp, [300, 330], [130, 560], [80, 700], [114, 784]], 120, { style: 'acrylic', col: '#2a9df4', pts: 9000, opacity: .34 });
+      
+      
+      /* the lower half: tent-pole sides filled solid, balloon bumpers guarding both corners, striped trampolines for slingshots, kickbacks in both outlanes */
+      K.bumper(28, 572, 15, { col: '#e63946', pts: 400, balloon: true }); K.bumper(443, 572, 13, { col: '#2a9df4', pts: 400, balloon: true });
+      const fl = K.mainFlippers(145, 330, 885);
+      K.lowerSide(0, { f: fl[0], lx: 84, ty: 775, top: [[10, 610], [14, 700], [36, 750]], col: '#5a1018', kick: true }); K.lowerSide(1, { f: fl[1], lx: 391, ty: 775, top: [[458, 610], [454, 700], [436, 750]], col: '#5a1018', kick: true });
+      K.sling([102, 660], [152, 732], [102, 732], 0, { style: 'bar', col: '#f1c40f', kick: .65 }); K.sling([373, 660], [323, 732], [373, 732], 1, { style: 'bar', col: '#f1c40f', kick: .65 }); K.centrePost();
       K.lamp('finale', 250, 690, 14, '#f1c40f', 'star'); [0, 1, 2, 3].forEach(i => K.lamp('duck' + i, 214 + i * 24, 650, 6, '#2ec27e')); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi;
       if (ev === 'stand' && o.id === 'bell') { o.ring = 1; if (o.lit) { o.lit = false; const left = T.stands.filter(q => q.id === 'bell' && q.lit).length; E.say('BELL ' + (5 - left) + '/5', o.col);
@@ -68,7 +72,7 @@ PINPRO.def((() => {
       for (let x = 40; x < 470; x += 22) { c.fillStyle = ['#e63946', '#f1c40f', '#2a9df4', '#2ec27e'][(x / 22) % 4 | 0]; const y = roofY(x) + 12; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 18, y); c.lineTo(x + 9, y + 16); c.fill(); }
       c.save(); c.translate(250, 790); c.font = '900 30px Georgia, "Times New Roman", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 7; c.strokeStyle = '#5a1018'; c.strokeText('CARNIVAL', 0, 0); c.fillStyle = '#f1c40f'; c.fillText('CARNIVAL', 0, 0); c.font = 'italic 700 16px Georgia, serif'; c.lineWidth = 4; c.strokeText('of Sound', 0, 26); c.fillStyle = '#fff4e0'; c.fillText('of Sound', 0, 26); for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? '#fff' : '#f1c40f'; c.beginPath(); c.arc(-104 + i * 16, -24, 3, 0, TAU); c.fill(); } c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px Georgia, serif'; c.textAlign = 'center'; c.fillStyle = '#5a1018'; const w = c.measureText(s).width + 10; c.fillRect(-w / 2, -9, w, 12); c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); };
-      lab('COASTER', 154, 545, '#ff9aa2'); lab('HELTER SKELTER', 368, 550, '#8fd0ff'); lab('PRIZE WHEEL', 404, 272, '#f1c40f'); lab('SHOOTING GALLERY', 250, 548, '#2ec27e'); lab('KICKBACK', 32, 905, '#e63946'); lab('SHOOT AGAIN', 237, 950, '#2ec27e'); },
+      lab('COASTER', 154, 545, '#ff9aa2'); lab('HELTER SKELTER', 368, 550, '#8fd0ff'); lab('PRIZE WHEEL', 404, 272, '#f1c40f'); lab('SHOOTING GALLERY', 250, 548, '#2ec27e'); lab('SHOOT AGAIN', 237, 950, '#2ec27e'); },
     surface(c) { c.save(); c.translate(253, 20); for (let i = 0; i < 24; i++) { const a = Math.PI * (.08 + i * .84 / 24); c.strokeStyle = '#505050'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 1200, Math.sin(a) * 1200); c.stroke(); } c.restore(); },
     three: {
       build(K, T, X) { const { THREE, scn, mat, v3, canvasTex, tube, S } = K;

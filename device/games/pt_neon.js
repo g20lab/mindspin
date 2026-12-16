@@ -29,8 +29,8 @@ PINPRO.def((() => {
       K.gate('gL', [12, 270], [54, 270], { oneway: true, col: '#16f4ff', open: true }); K.gate('gR', [406, 270], [456, 270], { oneway: true, col: '#ff2bd6' });
       K.lane('drive', 33, 232, { name: 'L', col: '#16f4ff' }); K.lane('drive', 431, 232, { name: 'R', col: '#ff2bd6' });
       K.flipper(20, 506, 1, 60); K.flipper(448, 506, -1, 60);   /* the side flippers catch whatever comes down the speedways */
-      const fl = K.mainFlippers(150, 325, 892); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
+      
+      
       SEQ.forEach(([x, y], i) => { const a = Math.atan2(y - 300, x - 250) + Math.PI / 2, dx = Math.cos(a) * 15, dy = Math.sin(a) * 15; K.stand('seq', [x - dx, y - dy], [x + dx, y + dy], { col: ['#ff2bd6', '#9b5cff', '#16f4ff', '#3dff8a', '#ffe14d'][i], pts: 3000, lamp: [-(x - 250) * .18, -(y - 300) * .18] }); });
       [[112, 300], [142, 356], [178, 406], [218, 452]].forEach(([x, y], i) => K.bumper(x, y, 18, { col: ['#ff2bd6', '#9b5cff', '#16f4ff', '#3dff8a'][i], pts: 900 }));   /* the cascade */
       K.rotor('prism', 300, 340, 30, 3, { r: 13, w: -.9, cols: ['#ff2bd6', '#16f4ff', '#3dff8a'], hub: 16, pts: 2500, geo: (THREE, r) => new THREE.OctahedronGeometry(r * 1.15) });
@@ -41,8 +41,11 @@ PINPRO.def((() => {
       K.wall([[200, 172], [168, 172], [172, 50], [328, 50], [332, 172], [300, 172]], { lv: 1 }); K.bumper(250, 92, 22, { lv: 1, col: '#ffffff', pts: 5000, core: true });
       K.flipper(206, 160, 1, 44, { lv: 1, mini: true }); K.lane('core', 208, 64, { lv: 1, col: '#3dff8a' }); K.lane('core', 292, 64, { lv: 1, col: '#3dff8a' });
       K.ramp('overdrive', [330, 470, 385, 522], [[357, 496], [362, 400], [340, 300], [300, 226], [262, 182]], 120, { style: 'acrylic', col: '#ff2bd6', to: 'zone', pts: 8000, opacity: .4 });
-      K.ramp('circuit', [95, 560, 145, 612], [[120, 588], [108, 450], [112, 330], [150, 262], [250, 236], [350, 262], [388, 330], [392, 460], [398, 600], [400, 712]], 130, { style: 'wire', col: '#16f4ff', pts: 10000 });
-      K.kickback(0, 32); K.centrePost();
+      K.ramp('circuit', [95, 560, 145, 612], [[120, 588], [108, 450], [112, 330], [150, 262], [250, 236], [350, 262], [388, 330], [392, 460], [392, 640], [353, 784]], 130, { style: 'wire', col: '#16f4ff', pts: 10000 });
+      /* the lower half: angular sides filled solid, light-bar kickers set high and steep, boost kickbacks in both outlanes */
+      const fl = K.mainFlippers(165, 310, 900);
+      K.lowerSide(0, { f: fl[0], lx: 92, ty: 765, top: [[10, 600], [40, 680], [40, 740]], col: '#0a0814', kick: { name: 'BOOST' } }); K.lowerSide(1, { f: fl[1], lx: 383, ty: 765, top: [[458, 600], [428, 680], [428, 740]], col: '#0a0814', kick: { name: 'BOOST' } });
+      K.sling([106, 622], [160, 716], [106, 716], 0, { style: 'bar', col: '#16f4ff', kick: .6 }); K.sling([369, 622], [315, 716], [369, 716], 1, { style: 'bar', col: '#ff2bd6', kick: .6 }); K.centrePost();
       for (let i = 0; i < 10; i++) { K.lamp('en' + i, 218 + (i % 5) * 16, 700 + Math.floor(i / 5) * 16, 6, i < 5 ? '#16f4ff' : '#ff2bd6', 'circle'); }
       K.lamp('od', 250, 760, 14, '#ffffff', 'star'); K.lamp('core', 250, 140, 9, '#3dff8a', 'star', 0, 1); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi, en = n => { const was = Math.floor((st.x.en || 0) / 25); st.x.en = Math.min(100, (st.x.en || 0) + n); const now = Math.floor(st.x.en / 25); if (now > was && now < 4) { E.bandUp(); E.say('ENERGY ' + now * 25 + '%', '#16f4ff'); }
@@ -70,7 +73,7 @@ PINPRO.def((() => {
       [[34, 280, 440, '#16f4ff'], [431, 280, 440, '#ff2bd6']].forEach(([x, y0, y1, col]) => { for (let y = y0; y < y1; y += 26) { c.strokeStyle = col; c.globalAlpha = .45; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 12, y + 10); c.lineTo(x, y); c.lineTo(x + 12, y + 10); c.stroke(); } c.globalAlpha = 1; });
       c.save(); c.translate(250, 800); c.font = 'italic 900 38px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff2bd6'; c.shadowBlur = 18; c.fillStyle = '#ff9bf0'; c.fillText('OVERDRIVE', 0, 0); c.shadowColor = '#16f4ff'; c.font = '800 13px Inter, system-ui, sans-serif'; c.fillStyle = '#b8fbff'; c.fillText('N E O N', 0, -30); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col; c.globalAlpha = .85; c.fillText(s, 0, 0); c.restore(); };
-      lab('SPEEDWAY', 34, 380, '#16f4ff', -Math.PI / 2); lab('SPEEDWAY', 431, 380, '#ff2bd6', Math.PI / 2); lab('OVERDRIVE', 358, 545, '#ff9bf0'); lab('CIRCUIT', 120, 635, '#9ff8ff'); lab('ENERGY', 250, 690, '#ffffff'); lab('KICKBACK', 32, 905, '#f99'); lab('SHOOT AGAIN', 237, 950, '#9fc'); },
+      lab('SPEEDWAY', 34, 380, '#16f4ff', -Math.PI / 2); lab('SPEEDWAY', 431, 380, '#ff2bd6', Math.PI / 2); lab('OVERDRIVE', 358, 545, '#ff9bf0'); lab('CIRCUIT', 120, 635, '#9ff8ff'); lab('ENERGY', 250, 690, '#ffffff'); lab('SHOOT AGAIN', 237, 950, '#9fc'); },
     surface(c) { c.strokeStyle = '#a0a0a0'; c.lineWidth = 2; for (let i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(250 + i * 12, 640); c.lineTo(250 + i * 60, 1000); c.stroke(); } },
     three: {
       build(K, T, X) { const { THREE, scn, v3, tube, radial, S } = K;

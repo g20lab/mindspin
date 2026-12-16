@@ -25,8 +25,8 @@ PINPRO.def((() => {
                                                                           /* the long right return lane to the inlane */
       [[220, 50], [260, 48], [300, 50], [340, 54]].forEach(([x, y]) => K.wall([[x, y], [x, y + 46]], { k: 'post' }));
       ['S', 'T', 'A', 'R'].forEach((s, i) => K.lane('star', 200 + i * 40, 80, { name: s }));
-      const fl = K.mainFlippers(152, 323, 892); K.flipper(62, 604, 1, 58); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
+      
+      
       [[96, 168, 19], [150, 128, 19], [146, 214, 20]].forEach(([x, y, r]) => K.bumper(x, y, r, { col: '#6a4dff' }));   /* the asteroid belt */
       [[372, 160, 17], [412, 208, 16]].forEach(([x, y, r]) => K.bumper(x, y, r, { col: '#ff5df0', pts: 700 }));         /* the twin stars */
       K.well('blackhole', BH.x, BH.y, 118, .3, { col: '#7d5dff', core: 0, hold: 1.2 }); K.well('drift', 96, 300, 52, .35, { col: '#3ef3ff', on: false });
@@ -34,9 +34,12 @@ PINPRO.def((() => {
       K.teleport('wormhole', { x: 205, y: 572, r: 18 }, { x: 392, y: 112, vx: -320, vy: 260 }, { col: '#ff5df0' });
       K.bank('asteroids', [398, 492], [408, 612], 4, { col: '#ff9f43', bonus: 20000 });
       K.spinner('satellite', [12, 430], [56, 430], { col: '#3ef3ff' });
-      K.ramp('horizon', [292, 560, 348, 618], [[320, 590], [352, 470], [346, 360], [302, 258], [250, 234], [196, 254], [160, 330], [160, 430], [150, 540], [104, 640], [72, 745]], 110, { style: 'wire', col: '#ff5df0', pts: 12000 });
-      K.ramp('comet', [100, 498, 152, 558], [[126, 530], [116, 400], [108, 284], [132, 172], [200, 104], [300, 96], [380, 136], [436, 236], [440, 380], [440, 520], [418, 640], [402, 712]], 140, { style: 'acrylic', col: '#3ef3ff', pts: 10000 });
-      K.kickback(0, 32); K.kickback(1, 442, { name: 'ESCAPE POD' }); K.centrePost();
+      K.ramp('horizon', [292, 560, 348, 618], [[320, 590], [352, 470], [346, 360], [302, 258], [250, 234], [196, 254], [160, 330], [160, 430], [150, 540], [104, 640], [112, 784]], 110, { style: 'wire', col: '#ff5df0', pts: 12000 });
+      K.ramp('comet', [100, 498, 152, 558], [[126, 530], [116, 400], [108, 284], [132, 172], [200, 104], [300, 96], [380, 136], [436, 236], [440, 380], [440, 520], [418, 640], [363, 784]], 140, { style: 'acrylic', col: '#3ef3ff', pts: 10000 });
+      /* the lower half: rounded porthole sides filled solid, narrow outlanes beside the inlanes, the upper flipper on the left and a moon on the right for slingshots, escape pods in both outlanes */
+      const fl = K.mainFlippers(160, 315, 892); K.flipper(62, 604, 1, 58);
+      K.lowerSide(0, { f: fl[0], lx: 62, ty: 770, top: [[10, 650], [13, 700], [17, 750]], col: '#14123a', kick: { name: 'ESCAPE POD' } }); K.lowerSide(1, { f: fl[1], lx: 393, ty: 770, top: [[458, 630], [452, 690], [440, 745]], col: '#14123a', kick: { name: 'ESCAPE POD' } });
+      K.bumper(357, 646, 16, { col: '#ffd8a0', pts: 500, moon: true }); K.centrePost();
       K.lamp('nova', 250, 470, 12, '#ffffff', 'star'); [0, 1, 2].forEach(k => K.lamp('planet' + k, 214 + k * 36, 505, 7, ['#ff9f43', '#3ef3ff', '#b6ff6a'][k])); [0, 1, 2].forEach(k => K.lamp('bh' + k, 228 + k * 22, 450, 6, '#b48cff'));
       T.x = { BH }; },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi;
@@ -72,7 +75,7 @@ PINPRO.def((() => {
       [[300, 640, 28, '#d88a3a'], [430, 870, 16, '#5ad8ff'], [60, 470, 14, '#ff7aa8']].forEach(([x, y, r, col]) => { const pg = c.createRadialGradient(x - r * .4, y - r * .4, 2, x, y, r); pg.addColorStop(0, '#fff'); pg.addColorStop(.3, col); pg.addColorStop(1, 'rgba(0,0,0,.8)'); c.globalAlpha = .55; c.fillStyle = pg; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1; });
       c.save(); c.translate(250, 690); c.font = '900 34px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 6; c.strokeText('NEBULA', 0, 0); const lg = c.createLinearGradient(0, -16, 0, 16); lg.addColorStop(0, '#e8f4ff'); lg.addColorStop(.5, '#7aa8ff'); lg.addColorStop(1, '#d8b8ff'); c.fillStyle = lg; c.globalAlpha = .7; c.fillText('NEBULA', 0, 0); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 ' + (s.length > 10 ? 8 : 9) + 'px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col; c.globalAlpha = .8; c.fillText(s, 0, 0); c.restore(); };
-      lab('EVENT HORIZON', 320, 655, '#ff9ae8', -.2); lab('COMET', 128, 595, '#9ff8ff'); lab('WORMHOLE', 205, 610, '#ff9ae8'); lab('ASTEROIDS', 370, 640, '#ffc080'); lab('SATELLITE', 34, 470, '#9ff8ff', -Math.PI / 2); lab('ESCAPE POD', 442, 905, '#aab8ff'); lab('KICKBACK', 32, 905, '#f99'); lab('SHOOT AGAIN', 237, 950, '#9fc');
+      lab('EVENT HORIZON', 320, 655, '#ff9ae8', -.2); lab('COMET', 128, 595, '#9ff8ff'); lab('WORMHOLE', 205, 610, '#ff9ae8'); lab('ASTEROIDS', 370, 640, '#ffc080'); lab('SATELLITE', 34, 470, '#9ff8ff', -Math.PI / 2); lab('SHOOT AGAIN', 237, 950, '#9fc');
       ['S', 'T', 'A', 'R'].forEach((l, i) => lab(l, 200 + i * 40, 122, '#ffe58a')); },
     surface(c) { for (let y = 820; y < 1000; y += 30) for (let x = 0; x < 500; x += 70) { c.strokeStyle = '#4a4a4a'; c.lineWidth = 2; c.strokeRect(x + 2, y + 2, 66, 26); c.fillStyle = '#b0b0b0'; [[x + 6, y + 6], [x + 64, y + 6], [x + 6, y + 24], [x + 64, y + 24]].forEach(([a, b]) => c.fillRect(a - 1, b - 1, 3, 3)); } },
     three: {

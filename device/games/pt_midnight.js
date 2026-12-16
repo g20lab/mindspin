@@ -40,10 +40,13 @@ PINPRO.def((() => {
       K.flipper(118, 556, 1, 50); K.flipper(382, 556, -1, 50); K.post(118, 556, 6); K.post(382, 556, 6);
       K.mover('bonus', [190, 650], [310, 650], 34, .4, { col: '#f9c80e', pts: 3000 });
       K.ramp('midnight', [298, 440, 350, 492], [[324, 466], [336, 370], [326, 290], [280, 244], [220, 176], [160, 96], [120, 70]], 130, { style: 'acrylic', col: '#ff4fa3', to: 'zone', pts: 8000, opacity: .34 });
-      K.ramp('synth', [152, 452, 204, 504], [[178, 478], [182, 380], [210, 300], [300, 262], [372, 274], [440, 330], [446, 460], [420, 620], [402, 712]], 140, { style: 'wire', col: '#2de2e6', pts: 9000 });
-      const fl = K.mainFlippers(150, 325, 892); K.inlanes(55, 420, fl);
-      K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
-      K.kickback(0, 32); K.centrePost();
+      K.ramp('synth', [152, 452, 204, 504], [[178, 478], [182, 380], [210, 300], [300, 262], [372, 274], [440, 330], [446, 460], [420, 620], [359, 784]], 140, { style: 'wire', col: '#2de2e6', pts: 9000 });
+      
+      
+      /* the lower half: stepped sides filled solid, low flat keyboard-key kickers, kickbacks in both outlanes */
+      const fl = K.mainFlippers(150, 325, 892);
+      K.lowerSide(0, { f: fl[0], lx: 86, ty: 770, top: [[10, 600], [28, 640], [28, 700], [44, 736]], col: '#1a0f2e', kick: true }); K.lowerSide(1, { f: fl[1], lx: 389, ty: 770, top: [[458, 600], [440, 640], [440, 700], [430, 736]], col: '#1a0f2e', kick: true });
+      K.sling([108, 694], [176, 742], [108, 742], 0, { style: 'bar', col: '#f9c80e', kick: .5 }); K.sling([367, 694], [299, 742], [367, 742], 1, { style: 'bar', col: '#2de2e6', kick: .5 }); K.centrePost();
       [0, 1, 2].forEach(i => K.lamp('lock' + i, 380 + i * 18, 280, 7, '#f9c80e')); K.lamp('madness', 250, 600, 13, '#ff4fa3', 'star'); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi;
       if (ev === 'lanesAll' && o === 'nite') { E.pts(25000, 318, 72, '#2de2e6'); E.say('NITE LIT · BONUS ×' + ((st.x.bx = (st.x.bx || 1) + 1)), '#2de2e6'); if (mi === 0) E.missionDone(50000); }
@@ -70,7 +73,7 @@ PINPRO.def((() => {
       for (let y = 600; y < 1000; y += 30) for (let x = 0; x < 500; x += 30) { const k = ((x + y) / 30) % 4; c.fillStyle = ['rgba(255,79,163,.16)', 'rgba(45,226,230,.11)', 'rgba(249,200,14,.1)', 'rgba(157,78,221,.16)'][k]; c.fillRect(x + 1, y + 1, 28, 28); }
       c.save(); c.translate(250, 815); c.rotate(-.06); c.font = 'italic 900 34px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const lg = c.createLinearGradient(0, -18, 0, 18); lg.addColorStop(0, '#ffffff'); lg.addColorStop(.48, '#2de2e6'); lg.addColorStop(.52, '#1a0f2e'); lg.addColorStop(1, '#ff4fa3'); c.lineWidth = 6; c.strokeStyle = '#0b0420'; c.strokeText('MIDNIGHT', 0, 0); c.fillStyle = lg; c.fillText('MIDNIGHT', 0, 0); c.font = 'italic 700 16px Inter, system-ui, sans-serif'; c.fillStyle = '#f9c80e'; c.fillText('A R C A D E', 30, 26); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 6; c.fillText(s, 0, 0); c.restore(); };
-      lab('MIDNIGHT', 324, 512, '#ff4fa3'); lab('SYNTH', 178, 524, '#2de2e6'); lab('JACKPOT WHEEL', 410, 268, '#f9c80e'); lab('CASCADE', 336, 370, '#f9c80e', Math.PI / 2); lab('BONUS', 250, 680, '#f9c80e'); lab('KICKBACK', 32, 905, '#ff4fa3'); lab('SHOOT AGAIN', 237, 950, '#2de2e6');
+      lab('MIDNIGHT', 324, 512, '#ff4fa3'); lab('SYNTH', 178, 524, '#2de2e6'); lab('JACKPOT WHEEL', 410, 268, '#f9c80e'); lab('CASCADE', 336, 370, '#f9c80e', Math.PI / 2); lab('BONUS', 250, 680, '#f9c80e'); lab('SHOOT AGAIN', 237, 950, '#2de2e6');
       ['N', 'I', 'T', 'E'].forEach((l, i) => { c.font = '900 12px Inter, system-ui, sans-serif'; c.fillStyle = '#2de2e6'; c.textAlign = 'center'; c.fillText(l, 270 + i * 44, 128); }); },
     surface(c) { for (let y = 600; y < 1000; y += 30) for (let x = 0; x < 500; x += 30) { c.strokeStyle = '#404040'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, 28, 28); } },
     three: {
@@ -86,7 +89,7 @@ PINPRO.def((() => {
         /* the dance floor lights under the glass, flashing to the beat */
         X.tiles = new THREE.InstancedMesh(new THREE.PlaneGeometry(26 * K.S, 26 * K.S).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), 8 * 3); const m4 = new THREE.Matrix4(); let n = 0;
         for (let y = 0; y < 3; y++) for (let x = 0; x < 8; x++) { m4.makeTranslation(K.wx(120 + x * 30 + 15), .006, K.wz(600 + y * 30 + 15)); X.tiles.setMatrixAt(n, m4); X.tiles.setColorAt(n++, new THREE.Color(0)); } X.tiles.renderOrder = 2; scn.add(X.tiles);
-        const sign = canvasTex(1024, 256, (c, w, h) => { c.fillStyle = '#0b0420'; c.fillRect(0, 0, w, h); c.font = 'italic 900 120px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff4fa3'; c.shadowBlur = 30; c.strokeStyle = '#ff4fa3'; c.lineWidth = 6; c.strokeText('MIDNIGHT', w / 2, h / 2); c.shadowColor = '#2de2e6'; c.fillStyle = '#2de2e6'; for (let i = 0; i < 40; i++) c.fillRect(Math.random() * w, Math.random() * h, 2, 2); });
+        const sign = canvasTex(1024, 256, (c, w, h) => { c.fillStyle = '#0b0420'; c.fillRect(0, 0, w, h); c.font = 'italic 900 120px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff4fa3'; c.shadowBlur = 30; c.strokeStyle = '#ff4fa3'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, h * .8); for (let x = 0; x <= w; x += 32) c.lineTo(x, h * .8 - (20 + ((x * 13) % 70))); c.stroke(); c.shadowColor = '#2de2e6'; c.fillStyle = '#2de2e6'; for (let i = 0; i < 40; i++) c.fillRect(Math.random() * w, Math.random() * h, 2, 2); });
         X.sign = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 1.1), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false })); X.sign.position.set(0, .8, -5.1); scn.add(X.sign); },
       update(K, T, st, X, f) { const t = st.t, ro = T.rotors[0], mb = st.mb === 'madness';
         X.disco.rotation.y = t * .8; X.spots.forEach((s, i) => { const a = s.a + t * (.5 + (mb ? .8 : 0)), r = s.r; s.m.position.set(K.wx(DX + Math.cos(a) * r), .012, K.wz(DY + 90 + Math.sin(a) * r * 1.6)); s.m.material.opacity = (.25 + .35 * f.pulse) * f.gi * (f.RM ? .4 : 1); });

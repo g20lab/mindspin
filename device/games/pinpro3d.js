@@ -7,7 +7,7 @@ const PINPRO3D = (() => {
   function lampsFor(T) { if (T._lamps) return T._lamps; const TD = T.td, L = T.lampsAt.slice();
     T.lanes.forEach(q => L.push({ key: 'lane:' + q.id + q.i, x: q.x, y: q.y + (q.lampDy || 24), r: 8, col: q.col || TD.pal[1], sh: 'arrow', rot: q.rot || 0, lv: q.lv }));
     T.stands.forEach(q => L.push({ key: 'stand:' + q.id + q.i, x: (q.a[0] + q.b[0]) / 2 + (q.lamp ? q.lamp[0] : 0), y: (q.a[1] + q.b[1]) / 2 + (q.lamp ? q.lamp[1] : 18), r: 6, col: q.col, sh: 'circle', lv: q.lv }));
-    T.kicks.forEach(k => L.push({ key: 'kick' + k.side, x: k.x, y: 868, r: 10, col: '#ff5d73', sh: 'circle' })); L.push({ key: 'save', x: 237.5, y: 930, r: 11, col: '#7dffb0', sh: 'circle' });
+    T.kicks.forEach(k => L.push({ key: 'kick' + k.side, x: k.lamp ? k.lamp[0] : k.x, y: k.lamp ? k.lamp[1] : 868, r: k.lamp ? 8 : 10, col: '#ff5d73', sh: 'circle' })); L.push({ key: 'save', x: 237.5, y: 930, r: 11, col: '#7dffb0', sh: 'circle' });
     T.holes.forEach(h => L.push({ key: 'hole:' + h.id, x: h.x + (h.lamp ? h.lamp[0] : 0), y: h.y + (h.lamp ? h.lamp[1] : 36), r: 10, col: h.col, sh: 'arrow', rot: h.lampRot || 0 }));
     T.ramps.forEach(R => { if (R.mouth) L.push({ key: 'ramp:' + R.id, x: (R.mouth[0] + R.mouth[2]) / 2, y: R.mouth[3] + 26, r: 13, col: R.col, sh: 'arrow', rot: R.lampRot || 0 }); });
     T.tele.forEach(t => L.push({ key: 'tele:' + t.id, x: t.from.x, y: t.from.y + 34, r: 9, col: '#b48cff', sh: 'star' })); T.mags.forEach(m => L.push({ key: 'mag:' + m.id, x: m.x, y: m.y + 30, r: 9, col: '#7dffb0', sh: 'circle' }));
@@ -39,8 +39,12 @@ const PINPRO3D = (() => {
     X.pfm = mat(Object.assign({ map: art, emissiveMap: art, emissive: '#ffffff', emissiveIntensity: .6, roughness: LK.floorRough != null ? LK.floorRough : .32, metalness: LK.floorMetal || .05 }, bumpTex ? { bumpMap: bumpTex, bumpScale: 1.4 } : {})); M(pfG, X.pfm);
     /* cabinet, rails, guides */
     M(merge(wallGeo(T.outer, .5, .16)), mat({ color: LK.cab || '#140a1e', roughness: .4, metalness: .45 }), true); M(tube(T.outer.map(p => v3(p[0], p[1], .51)), .028, 180), chrome);
-    const inner = [], guides = []; T.walls.forEach(w => { if (w.k === 'outer' || w.k === 'sling' || w.lv) return; (w.k === 'guide' ? guides : inner).push(...wallGeo(w.pts, w.k === 'guide' ? .13 : (w.h || .2), .035)); });
+    const inner = [], guides = []; T.walls.forEach(w => { if (w.k === 'outer' || w.k === 'sling' || w.k === 'block' || w.lv) return; (w.k === 'guide' ? guides : inner).push(...wallGeo(w.pts, w.k === 'guide' ? .13 : (w.h || .2), .035)); });
     if (inner.length) M(merge(inner), steel, true); if (guides.length) M(merge(guides), chrome, true);
+    /* raised blocks: the shaped lower sides and islands, solid, with a chrome edge */
+    (T.blocks || []).forEach(bk => { const g = new THREE.ExtrudeGeometry(shapeFrom(bk.pts), { depth: bk.h || .16, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 2 }); g.rotateX(-Math.PI / 2);
+      M(g, [mat({ map: bk.tex ? canvasTex(256, 512, bk.tex) : null, color: bk.tex ? '#ffffff' : (bk.col || LK.block || LK.cab || '#1a1020'), roughness: .4, metalness: .35, emissive: bk.glow || '#000000', emissiveIntensity: .25 }), mat({ color: LK.blockSide || LK.cab || '#1a1020', roughness: .35, metalness: .5 })], true);
+      M(tube(bk.pts.concat([bk.pts[0]]).map(p => v3(p[0], p[1], (bk.h || .16) + .012)), .012, bk.pts.length * 8), chrome); });
     /* the upper level */
     if (T.zone) { const Z = T.zone; if (Z.floor) { const zg = new THREE.ExtrudeGeometry(shapeFrom(Z.floor), { depth: ZH, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 }); zg.rotateX(-Math.PI / 2);
         X.zfloor = M(zg, [mat({ map: Z.tex ? canvasTex(512, 512, Z.tex) : null, color: Z.tex ? '#ffffff' : (Z.col || '#1a1030'), roughness: .5, emissive: Z.glow || '#000000', emissiveIntensity: .25 }), mat({ color: LK.zoneSide || '#2a1a3a', roughness: .35, metalness: .4 })], true);
@@ -60,6 +64,9 @@ const PINPRO3D = (() => {
     /* slings */
     const slingT = LK.slingTex ? canvasTex(128, 128, LK.slingTex) : null;
     X.slings = T.slings.map(sg => { const g = new THREE.Group(), s2 = shapeFrom([sg.a, sg.c, sg.b]), pm = mat({ map: slingT, color: slingT ? '#ffffff' : (LK.sling || TD.pal[0]), emissive: LK.sling || TD.pal[0], emissiveIntensity: .3, roughness: .2, transparent: true, opacity: .88 });
+      if (sg.style === 'bar') { const L = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]) * S, col = sg.col || LK.sling || TD.pal[0], bm = mat({ color: col, emissive: col, emissiveIntensity: .5, roughness: .25 }), bar = sh(new THREE.Mesh(new THREE.BoxGeometry(L, .1, .045), bm));   /* a kicker bar instead of a triangle */
+        bar.position.copy(v3((sg.a[0] + sg.b[0]) / 2, (sg.a[1] + sg.b[1]) / 2, .07)); bar.rotation.y = -Math.atan2(sg.b[1] - sg.a[1], sg.b[0] - sg.a[0]); g.add(bar); g.add(new THREE.Mesh(merge([sg.a, sg.b].map(p => { const cy = new THREE.CylinderGeometry(.03, .03, .2, 12); cy.translate(wx(p[0]), .1, wz(p[1])); return cy; })), chrome));
+        g.add(new THREE.Mesh(tube([v3(sg.a[0], sg.a[1], .06), v3(sg.c[0], sg.c[1], .06), v3(sg.b[0], sg.b[1], .06)], .012, 12), steel)); scn.add(g); return { pm: bm }; }
       const top = new THREE.Mesh(lay(new THREE.ExtrudeGeometry(s2, { depth: .025, bevelEnabled: false })), pm); top.position.y = .2; g.add(top); g.add(sh(new THREE.Mesh(lay(new THREE.ExtrudeGeometry(s2, { depth: .13, bevelEnabled: false })), black)));
       g.add(new THREE.Mesh(merge([sg.a, sg.b, sg.c].map(p => { const cy = new THREE.CylinderGeometry(.028, .028, .22, 10); cy.translate(wx(p[0]), .11, wz(p[1])); return cy; })), chrome)); g.add(new THREE.Mesh(tube([v3(sg.a[0], sg.a[1], .08), v3(sg.b[0], sg.b[1], .08)], .03, 6), rubW)); scn.add(g); return { pm }; });
     /* flippers */
@@ -97,7 +104,7 @@ const PINPRO3D = (() => {
     X.boosts = T.boosts.map(bo => { const [x0, y0, x1, y1] = bo.rect, m = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0) * S * .7, (y1 - y0) * S * .8).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: chev, color: bo.col || '#3ef3ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
       m.position.copy(v3((x0 + x1) / 2, (y0 + y1) / 2, .014)); m.rotation.y = -Math.atan2(bo.dir[0], -bo.dir[1]); m.renderOrder = 3; scn.add(m); return m; });
     X.gates = T.gates.map(g => { const Lq = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]) * S, m = mat({ color: g.col || TD.pal[0], emissive: g.col || TD.pal[0], emissiveIntensity: 1.2, transparent: true, opacity: .85 }), o = new THREE.Mesh(new THREE.BoxGeometry(Lq, .14, .03), m); o.position.copy(v3((g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2, .07)); o.rotation.y = -Math.atan2(g.b[1] - g.a[1], g.b[0] - g.a[0]); scn.add(o); return { o, m }; });
-    X.kicks = T.kicks.map(k => { const m = mat({ color: '#ff5d73', emissive: '#ff2a48', emissiveIntensity: .2 }), o = M(new THREE.CylinderGeometry(.05, .05, .08, 14), m, true); o.position.copy(v3(k.x, k.y, .04)); return { o, m }; });
+    X.kicks = T.kicks.map(k => { const m = mat({ color: '#ff5d73', emissive: '#ff2a48', emissiveIntensity: .2 }), o = M(new THREE.CylinderGeometry(.05, .05, .08, 14), m, true); o.position.copy(v3(k.x, Math.min(k.y, 940), .04)); return { o, m }; });
     if (T.cpost) { X.cpost = new THREE.Group(); X.cpost.position.copy(v3(T.cpost.x, T.cpost.y, 0)); scn.add(X.cpost); const p = sh(new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, .3, 14), chrome)); p.position.y = .15; X.cpost.add(p);
       X.cpostM = mat({ color: '#2a2a30', metalness: .6, roughness: .3, emissive: TD.pal[1], emissiveIntensity: 0 }); const hd = sh(new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), X.cpostM)); hd.position.y = .33; X.cpost.add(hd); }
     /* rotors: rings of targets or turbine blades on a hub */
