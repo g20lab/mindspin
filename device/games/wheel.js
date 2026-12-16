@@ -25,7 +25,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
   ggoal: '<path d="M2.5 18.5V6.5h19v12"/><path d="M2.5 6.5l3 3h13l3-3M5.5 9.5v9M18.5 9.5v9M9 9.5v9M12 9.5v9M15 9.5v9M5.5 13h13M5.5 16h13"/>',
   gfield: '<circle cx="6" cy="6" r="2.6"/><circle cx="12" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="12" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/>',
   gbubble: '<circle cx="7" cy="7" r="3.2"/><circle cx="16" cy="7" r="3.2"/><circle cx="11.5" cy="15" r="3.2"/><circle cx="20" cy="15" r="2"/><circle cx="4" cy="15" r="2"/><path d="M6 6 l1 -1"/>',
-  gpin: '<path d="M4 20l5-3M20 20l-5-3"/><circle cx="12" cy="9" r="2.6"/><circle cx="7" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="15" r="1.4"/>',
+  gpinball: '<path d="M4 20l5-3M20 20l-5-3"/><circle cx="12" cy="9" r="2.6"/><circle cx="7" cy="6" r="1.6"/><circle cx="17" cy="6" r="1.6"/><circle cx="12" cy="15" r="1.4"/>',
   gshoe: '<path d="M7 20V11a5 5 0 0 1 10 0v9"/><path d="M5 20h4M15 20h4"/><path d="M12 4v3"/>',
   griver: '<path d="M3 8c3-2 5 2 9 0s6-2 9 0"/><path d="M3 18c3-2 5 2 9 0s6-2 9 0"/><ellipse cx="12" cy="12.5" rx="3.2" ry="2.6"/><circle cx="10.6" cy="10" r="1"/><circle cx="13.4" cy="10" r="1"/>',
   gmeteor: '<path d="M5 8 L9 4 L15 5 L18 10 L15 15 L9 16 L5 13 Z"/><path d="M18 20 l2 -4 l-4 1 z"/><circle cx="4" cy="20" r="1"/><circle cx="21" cy="4" r="1"/>',
@@ -126,8 +126,13 @@ function node(id, kind, props, nameFn) { if (NODES[id]) return NODES[id]; const 
 function kids(n) {
   const g = LIST.find(x => x.id === n.game); if (!g) return [];
   const d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0, base = 'ga-' + g.id + '-';
-  if (n.kind === 'game') { const out = [node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
-      node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' })];
+  if (n.kind === 'game') { const out = [];
+    /* a game that comes in versions (Pinball's tables, Bowling's worlds): the inner ring starts with the versions; landing on one shows
+       its picture and name above, Select starts that version. The ring opens on the version last played. */
+    if (g.worlds && !KM()) { const W = g.worlds(), full = g.worldNames ? g.worldNames() : W; W.forEach((wn, i) => out.push(node(base + 'w' + i, 'gact', { act: 'world', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue, n: full[i] })));
+      if (S.mem[n.id] == null) S.mem[n.id] = g.world ? g.world() : 0; }
+    out.push(node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
+      node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' }));
     if (!KM()) DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (gd(g.id) === i ? '  ✓' : ''))));
     (g.modes || []).forEach((md, i) => out.push(node(base + 'm' + i, 'gact', { act: 'mode', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => md.n + ((store.get('gmode_' + g.id, 0) || 0) === i ? '  ✓' : ''))));
     out.push(node(base + 'hist', 'gact', { act: 'hist', game: g.id, parent: n.id, ic: 'i:clock', hue: g.hue, n: 'My scores' }), node(base + 'top', 'gact', { act: 'top', game: g.id, parent: n.id, ic: 'i:star', hue: g.hue, n: 'Top 10' }));
@@ -139,6 +144,7 @@ function kids(n) {
 function rewheel() { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); } catch (e) {} }
 function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'play') return open(g.id, { direct: true });
+  if (t.act === 'world') { if (g.worldKey) store.set(g.worldKey, t.val); else if (g.setWorld) g.setWorld(t.val); S.mem[t.parent] = t.val; return open(g.id, { direct: true }); }   /* start that version */
   if (t.act === 'how') return open(g.id);
   if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
   if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n, 1400); return open(g.id, { direct: true }); }   /* picking a mode starts it */
@@ -146,7 +152,8 @@ function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
 function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
   let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
-  if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
+  if (t.act === 'world') { k = g.n; s = M.tag; hint = 'Press Select to play this one.'; }
+  else if (t.act === 'play') { s = M.tag; hint = 'Press Select to play now.'; extra = bestTxt(g); }
   else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
   else if (t.act === 'diff') { s = ['Gentler and more forgiving: made to be won.', 'The standard game.', 'For when Normal gets easy.'][t.val] + ' Best scores are kept separately for each level.'; hint = d === t.val ? 'This is the current level.' : 'Press Select to switch to ' + DIFFN[t.val] + '.'; }
   else if (t.act === 'mode') { s = g.modes[t.val].tag; hint = m === t.val ? 'This is the current mode.' : 'Press Select to switch.'; }
@@ -156,7 +163,7 @@ function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m
   else if (t.act === 'trow') { const e = t.row; s = 'Number ' + t.rank + ' on the ' + DIFFN[d] + ' board, by ' + e.i + ', ' + when(e.d) + '.'; }
   G.diff = dd; G.gm = mm;
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="card"><div class="k">${esc(k)}</div><h2>${esc(h)}</h2><div class="s">${esc(s)}</div>${extra ? `<div class="src gxcardx">${extra}</div>` : ''}${hint ? hintL(hint) : ''}</div>`; }
-const verb = t => ({ play: 'Play', how: 'Open', diff: 'Set', mode: 'Set', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
+const verb = t => ({ world: 'Play', play: 'Play', how: 'Open', diff: 'Set', mode: 'Set', hist: 'Enter', top: 'Enter', row: '—', trow: '—' })[t.act] || 'Open';
 
 function panel(html) { const p = G.el.querySelector('#gxp'); p.innerHTML = html; p.classList.add('on'); G.panel = true; }
 function hidePanel() { G.el.querySelector('#gxp').classList.remove('on'); G.panel = false; }

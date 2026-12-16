@@ -23,6 +23,8 @@ BEST = {
 # games whose home screen shows a set of pictures side by side: extra pictures, named <id>-<name>.jpg
 SETS = {
     'grid': [(f'kb{i}', {'grid_kb': str(i)}) for i in range(7)],   # every keyboard: Squares, Triangles, Hexagons, Honeycomb, Crosses, Cubes, Floor
+    'pinball': [(f'w{i}', {'pin_table': str(i), 'gmode_pinball': '0', 'jam_pinball': 'false'}) for i in range(10)],   # every table, for the version ring
+    'bowl': [(f'w{i}', {'gworld': str(i), 'jam_bowl': 'false'}) for i in range(3)],   # every world, for the version ring
     'race': [('gp', {'gmode_race': '0', 'jam_race': 'false'}), ('hw', {'gmode_race': '1', 'jam_race': 'false'}), ('joy', {'gmode_race': '3'})],   # Grand Prix, Highway, Joyride
 }
 serve()

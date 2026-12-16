@@ -636,6 +636,7 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 .gshow{position:absolute;inset:0;overflow:hidden;background:#0b0c0e}
 .gshow .pic{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
 .gshow .pic.on{opacity:1}
+.gshow .gcap{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;text-align:center;font:800 18px Inter,system-ui,sans-serif;color:#fff;letter-spacing:.02em;background:linear-gradient(transparent,rgba(0,0,0,.75));text-shadow:0 1px 6px rgba(0,0,0,.8);z-index:3}
 .gshow .bg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}
 .gshow .fg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;border-radius:10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
 

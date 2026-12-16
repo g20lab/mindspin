@@ -1399,7 +1399,7 @@ const g = { recentre: true, music: true, id: 'bowl', n: 'Bowling', hue: '#c08bff
     { n: 'Jam', tag: 'The Jam challenge: every key you play and everything you leave playing scores, in every skin. When you are ready, tap Wrap up, pick a time, and switch it all off before the clock runs out for a bonus.',
       how: { touch: 'Play the keys all around the lane and switch on loops; the more that plays, the faster the score climbs. Switch skins to build there too. Then Wrap up, pick 1 to 5 minutes, and turn everything off in time.', motion: 'Play the keys with your fingers; bowl by swinging as usual. Wrap up when you are ready and turn everything off before the clock runs out.' },
       best: { fmt: b => 'Best jam: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b } }] };
-g.worlds = () => WNAMES[KM() ? 1 : 0];
+g.worlds = () => WNAMES[KM() ? 1 : 0]; g.worldKey = 'gworld';
 g.sounds = () => SOUNDS[wk()].map(o => o.n);
 g.sound = () => sndI();
 g.setSound = i => store.set('bsnd' + wk(), cl(i | 0, 0, SOUNDS[wk()].length - 1));

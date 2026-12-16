@@ -16,7 +16,7 @@ const pinball = (() => {
   const W0 = 500, H0 = 1000;
   const BEST = { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b };
   const g = { touchOnly: true, frameOpt: { compact: true, noScore: true, top: 52 }, music: 'always', recentre: true, id: 'pinball',   /* Jam: the compact keyboard (no top rows, no Jam score or wrap-up), founder 15 Dec */
-    n: 'Pinball', hue: '#ff5d9e', ic: 'gpin', line: 'Five real 3D tables: Nebula, Rock Arena, Deep Ocean, Dragon Volcano, Neon City.',
+    n: 'Pinball', hue: '#ff5d9e', ic: 'gpinball', line: 'Ten real 3D tables, each its own game.',
     tag: 'Five full 3D pinball tables, each with its own flippers, bumpers, ramps, toys, lights and music. Complete the missions to lock balls and start multiball. Pick a table below.',
     how: { touch: 'Touch the left or right half of the table to flip (each side works all the flippers on that side). Hold, then let go, to pull the plunger and launch.', motion: 'Touch left or right to flip; hold and let go to launch. Tilt the phone to lean on the table, flick it to nudge.' },
     best: BEST,
@@ -26,7 +26,7 @@ const pinball = (() => {
         how: { touch: 'Play the keys down the left side to work the left flipper and the right side for the right ones. You can also touch the table.', motion: 'Play the keys down the sides to flip; tilt the phone to lean on the table, flick it to nudge.' } }] };
   g.multi = true; g.jamAlways = () => G.gm === 2;
   /* the tables, picked like a game's worlds: on the start card, or along the bottom before the first ball is launched */
-  g.worlds = () => PINTABLES.map(t => t.short); g.world = () => cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1);
+  g.worlds = () => PINTABLES.map(t => t.short); g.worldNames = () => PINTABLES.map(t => t.n); g.worldKey = 'pin_table'; g.world = () => cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1);
   g.setWorld = i => { const was = RK; store.set('pin_table', cl(i | 0, 0, PINTABLES.length - 1)); if (st || was) { if (was && was.stop) was.stop(); g.start(G); } };
   g.canSwitch = () => !!st && !st.over && st.ball === 1 && st.sc === 0 && waiting();
   const MU = () => G.gm >= 1, JAM = () => G.gm === 2 && STAGE.active(), grv = () => (G.gm === 2 || !T ? store.get('mus_groove', 'funk') : T.def.groove);   /* Musical plays the table's own music; in Jam the band is yours */

@@ -1238,6 +1238,7 @@ function picsFor(t) { const two = id => ({ list: [`shots/${id}-1.jpg`, `shots/${
   if (t.kind === 'game' && t.game === 'grid') return { tri: true, list: [0, 1, 2, 3, 4, 5, 6].map(i => `shots/grid-kb${i}.jpg`) };   /* every keyboard, three at a time */
   if (t.kind === 'game' && t.game === 'race') return { tri: true, list: ['gp', 'hw', 'joy'].map(m => `shots/race-${m}.jpg`) };   /* Grand Prix, Highway, Joyride side by side */
   if (t.kind === 'game' && t.game) return two(t.game);
+  if (t.kind === 'gact' && t.act === 'world') return { list: [`shots/${t.game}-w${t.val}.jpg`], cap: t.n };   /* one version of a game: its picture, its name on it */
   if (t.id === 'fidget') return { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] };
   if (t.kind === 'band') return { tri: true, list: ['shots/band-1.jpg', 'shots/band-2.jpg', 'shots/band-3.jpg'] };
   if (t.kind === 'bandi') return { list: [`shots/band-${({ drums: 1, shaker: 2, melody: 3 })[t.inst] || 1}.jpg`] };
@@ -1245,7 +1246,7 @@ function picsFor(t) { const two = id => ({ list: [`shots/${id}-1.jpg`, `shots/${
   return null; }
 /* each picture is shrunk to fit the screen whole (the full game, not a close-up), over a soft blurred copy of itself; a set
    shows three side by side, then the next three */
-function picHTML(P) { const L = P.list || P; if (!P.tri) return `<div class="gshow">${L.map((u, i) => `<div class="pic${i ? '' : ' on'}"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt="" onerror="this.parentNode.remove()"></div>`).join('')}</div>`;
+function picHTML(P) { const L = P.list || P; if (!P.tri) return `<div class="gshow">${L.map((u, i) => `<div class="pic${i ? '' : ' on'}"><img class="bg" src="${u}" alt=""><img class="fg" src="${u}" alt="" onerror="this.parentNode.remove()"></div>`).join('')}${P.cap ? `<div class="gcap">${esc(P.cap)}</div>` : ''}</div>`;
   const n = L.length > 3 ? Math.ceil(L.length / 3) : 1, groups = [];
   for (let g = 0; g < n; g++) groups.push([0, 1, 2].map(j => L[(g * 3 + j) % L.length]).slice(0, Math.min(3, L.length)));
   return `<div class="gshow">${groups.map((G3, i) => `<div class="pic tri${i ? '' : ' on'}"><img class="bg" src="${G3[0]}" alt=""><div class="row">${G3.map(u => `<img src="${u}" alt="" onerror="this.remove()">`).join('')}</div></div>`).join('')}</div>`; }
