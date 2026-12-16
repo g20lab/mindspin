@@ -19,7 +19,7 @@ const PINPRO3D = (() => {
       black = mat({ color: '#121016', roughness: .5, metalness: .3 }), rubW = mat({ color: '#f4f4f4', roughness: .75 }), rubB = mat({ color: '#1b1b20', roughness: .8 });
     X.chrome = chrome; X.steel = steel; X.black = black;
     const sh = o => { o.castShadow = true; o.receiveShadow = true; return o; }, M = (g, m, cast) => { const o = new THREE.Mesh(g, m); if (cast) sh(o); else o.receiveShadow = true; scn.add(o); return o; };
-    K.R.shadowMap.enabled = true; K.R.shadowMap.type = THREE.PCFSoftShadowMap;
+    K.R.shadowMap.enabled = true; K.R.shadowMap.type = THREE.PCFShadowMap;
     X.hemi = new THREE.HemisphereLight(LK.sky || '#8a7aff', LK.ground || '#200810', .45); scn.add(X.hemi);
     X.key = new THREE.DirectionalLight(LK.key || '#ffeedd', 1.35); X.key.position.set(-2.5, 9, 5); X.key.castShadow = true; X.key.shadow.mapSize.set(2048, 2048); X.key.shadow.radius = 3; X.key.shadow.normalBias = .015; Object.assign(X.key.shadow.camera, { left: -3, right: 3, top: 5.5, bottom: -5.5, near: 2, far: 20 }); X.key.shadow.bias = -.0005; scn.add(X.key);
     X.rim = new THREE.DirectionalLight(LK.rim || TD.pal[0], .5); X.rim.position.set(2, 3, -8); scn.add(X.rim);
