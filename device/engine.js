@@ -1654,10 +1654,12 @@ function boot() {
   const b = $('boot'), fl = $('bootFlash'); let done = false;
   const finish = () => { if (done) return; done = true; b.classList.add('off'); setTimeout(() => b.remove(), 600); };
   b.onclick = finish;
-  RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (14 + i * 5); r.lastDet = Math.round(r.pos); animateTo(i, tp, 2.4 + i * .5); });
-  const picks = PORTALS.slice(1).concat(PORTALS[0]); let i = 0;   // ends on FidgetSpin, where the wheel lands
+  RG.forEach((r, i) => { const tp = r.pos; r.pos = tp - (14 + i * 5); r.lastDet = Math.round(r.pos); animateTo(i, tp, 5 + i); });   /* a quick spin-in: the wheel is yours within a second */
+  /* the home wheel's sections by their Spin names (Dec 2026; it used to flick through the old content portals), ending on FidgetSpin, where the wheel lands */
+  const SEC = [['SoundSpin', '#2fa3a0'], ['ArcadeSpin', '#7c8cff'], ['CarnivalSpin', '#ff7ac8'], ['SportsSpin', '#ff8a3d'], ['RideSpin', '#ff4d4d'], ['OutdoorSpin', '#4fb3a9'], ['FidgetSpin', (PORTALS[0] || {}).hue || '#5b8def']];
+  const picks = SEC.map(([n, hue]) => ({ n, hue })); let i = 0;
   setTimeout(function flick() { if (done) return; if (i >= picks.length) return setTimeout(finish, 380);
-    const p = picks[i++]; b.style.setProperty('--h', p.hue); fl.textContent = p.n; fl.style.opacity = 1; setTimeout(flick, 70 + i * 9); }, 250);
+    const p = picks[i++]; b.style.setProperty('--h', p.hue); fl.textContent = p.n; fl.style.opacity = 1; setTimeout(flick, 110 + i * 12); }, 150);
 }
 
 /* ================= wiring ================= */
