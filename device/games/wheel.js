@@ -174,8 +174,10 @@ const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchsta
 /* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
 if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2', true); }
 /* the level prompt (Pinball, from its table on the wheel): the table's name and three big buttons; tapping one starts it */
-function levelAsk() { const g = G.cur, wn = g.worldNames ? g.worldNames()[g.world()] : g.n;
-  panel(`<div class="gxcard">${icon(MD(g))}<h2>${esc(wn)}</h2><div class="gxdiff gxlvl" role="group" aria-label="Level">${DIFFN.map((n, i) => `<button data-lvl="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div><div class="gxbtns"><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
+function levelAsk() { const g = G.cur, wi = g.world ? g.world() : 0, wn = g.worldNames ? g.worldNames()[wi] : g.n, LV = [['Easy', 'gsprout', '#6ee7a8'], ['Normal', 'leaf', '#ffd166'], ['Hard', 'gflame', '#ff6b7d']];
+  panel(`<div class="gxcard gxlv"><div class="shot" style="background-image:url('shots/${g.id}-w${wi}.jpg')"><h2>${esc(wn)}</h2></div>
+    <div class="lv" role="group" aria-label="Level">${LV.map(([n, ic, c], i) => `<button data-lvl="${i}" class="${i === G.diff ? 'on' : ''}" style="--c:${c}"><span class="i">${svgI(ic)}</span><span class="n">${n}</span></button>`).join('')}</div>
+    <button data-go="exit" class="back">Back to the wheel</button></div>`); }
 function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${jamRow(g0)}${modeRow(g0)}${worldRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${mOK() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }

@@ -722,4 +722,16 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 #msp .msprec[data-st=rec],#msp .msprec[data-st=dub]{background:#ff5a5a;border-color:#ff5a5a}#msp .msprec[data-st=armed]{border-color:#ffd166}#msp .msprec[data-st=play]{border-color:#5fd08a}
 .packs .pk.fMspin{display:flex;align-items:center;gap:6px;color:#1a1406;background:linear-gradient(180deg,#f2d39a,#e8c07d);border-color:#e8c07d;font-weight:800}.packs .pk.fMspin svg{width:18px;height:18px;flex:none}
 
-#gx .gxlvl{flex-direction:column;gap:10px;margin:14px 0}#gx .gxlvl button{padding:16px;font-size:19px;border-radius:16px}
+
+/* the level prompt (Pinball): the table's picture with its name, three level tiles, a quiet way back */
+#gx .gxcard.gxlv{padding:0;overflow:hidden;width:min(340px,88vw)}
+#gx .gxlv .shot{position:relative;height:210px;background:#0b0c0e center 28%/cover no-repeat}
+#gx .gxlv .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,25,29,0) 40%,rgba(23,25,29,.85) 82%,#1b1d22 100%)}
+#gx .gxlv .shot h2{position:absolute;left:16px;right:16px;bottom:10px;margin:0;z-index:1;font:800 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#gx .gxlv .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 16px 6px}
+#gx .gxlv .lv button{appearance:none;-webkit-appearance:none;margin:0;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;border-radius:18px;padding:14px 4px 12px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:700 15px/1.1 Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+#gx .gxlv .lv button .i{width:28px;height:28px;color:var(--c);display:block}
+#gx .gxlv .lv button .i svg{width:100%;height:100%;display:block}
+#gx .gxlv .lv button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+#gx .gxlv .lv button:active{transform:scale(.96)}
+#gx .gxlv .back{appearance:none;-webkit-appearance:none;border:0;background:none;color:rgba(255,255,255,.6);font:600 14px Inter,system-ui,sans-serif;padding:12px 16px 16px;width:100%;cursor:pointer}
