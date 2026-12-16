@@ -9,13 +9,14 @@
    (wormholes) · gravity wells · speed-boost lanes · toggling gates · moving targets · rotors (rings of targets or blades) ·
    an upper level (lv 1) with its own walls, pegs and flippers · outlane kickbacks · a centre post saver. */
 const PINPRO = (() => {
-  const TABLES = {}, W0 = 500, H0 = 1000, REST = .6, UP = -.48, MINI = { REST: .5, UP: -.55 };
+  const TABLES = {}, W0 = 500, H0 = 1000, UP = -.48, MINI = { REST: .5, UP: -.55 };
   const DEV = () => { try { return /[?&#]fps\b/.test(location.search + location.hash) || !!store.get('dev_fps', false); } catch (e) { return false; } };
   const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!store.get('pin_calm', false); } catch (e) { return false; } };   /* reduced motion / effects */
   let TD = null, T = null, st = null;
   const BR = () => (store.get('pin_ball', 0) ? 18 : 14);
   const MU = () => G.gm >= 1, JAM = () => G.gm === 2 && STAGE.active(), grv = () => (G.gm === 2 ? store.get('mus_groove', TD.groove) : TD.groove);
-  const D = () => [{ g: .95, save: 22, flip: 1.15, tilt: 3.4 }, { g: 1.1, save: 14, flip: 1, tilt: 2.6 }, { g: 1.28, save: 6, flip: .94, tilt: 2 }][G.diff | 0];
+  let REST = .6;   /* the flippers' resting angle: gentler on Easy, so a ball on a resting flipper rolls slower and you have time */
+  const D = () => [{ g: .95, save: 30, flip: 1.15, tilt: 3.4 }, { g: 1.1, save: 14, flip: 1, tilt: 2.6 }, { g: 1.28, save: 6, flip: .94, tilt: 2 }][G.diff | 0];
   const along = (P, s) => PINKIT.along(P, s), plen = P => PINKIT.plen(P), hitSeg = (b, s, r) => PINKIT.hitSeg(b, s, r);
   const arc = (cx, cy, r, a0, a1, n) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; };
 
@@ -32,7 +33,7 @@ const PINPRO = (() => {
       bumper(x, y, r = 22, o = {}) { const q = Object.assign({ x, y, r, i: T.bump.length, lv: 0, fl: 0, ring: 0, kick: .8, hits: 0 }, o); T.bump.push(q); return q; },
       sling(a, b, c, side, o = {}) { T.segs.push({ a, b, e: 1.05, kick: H0 * (o.kick || .55), sling: T.slings.length }); K.wall([a, c, b], { e: .35, k: 'sling' }); const s = Object.assign({ a, b, c, i: T.slings.length, side, fl: 0, style: 'tri' }, o); T.slings.push(s); return s; },
       flipper(x, y, s, len, o = {}) { const f = Object.assign({ x, y, s, side: s > 0 ? 0 : 1, len, lv: 0, mini: false, a: o.mini ? MINI.REST : REST, w: 0, held: false, i: T.fl.length }, o); f.a = f.mini ? MINI.REST : REST; T.fl.push(f); return f; },
-      mainFlippers(xl = 150, xr = 325, y = 890) { const gap = 2 * br + [11, 16, 24][G.diff | 0], len = (xr - xl - gap) / (2 * Math.cos(REST)); return [K.flipper(xl, y, 1, len), K.flipper(xr, y, -1, len)]; },
+      mainFlippers(xl = 150, xr = 325, y = 890) { const gap = 2 * br + 12 + [6, 8, 12][G.diff | 0],   /* tip to tip: the ball, both flipper tips' rubber (6 each), then room to spare: 6 / 8 / 12. (It was 11 / 16 / 24 without the tips: on Easy the ball wedged between them) */ len = (xr - xl - gap) / (2 * Math.cos(REST)); return [K.flipper(xl, y, 1, len), K.flipper(xr, y, -1, len)]; },
       inlanes(lx, rx, fl, ty = 745) { const ca = Math.cos(REST), sa = Math.sin(REST), on = (f, k) => [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6]; K.wall([[lx, ty], on(fl[0], 1)], { e: .25, k: 'guide' }); K.wall([[rx, ty], on(fl[1], -1)], { e: .25, k: 'guide' }); },
       /* one lower side: the inlane guide, a narrow outlane running beside it down to the drain, and the whole corner outside the outlane filled
          solid (no open space for the ball to fall through). top: the table's own shape of the side wall above the lanes, from high up down to the
@@ -64,14 +65,14 @@ const PINPRO = (() => {
       rotor(id, x, y, R, n, o = {}) { const ro = Object.assign({ id, x, y, R, n, a: 0, w: .6, kind: 'targets', r: 13, fl: [], lit: [], hit: [], i: T.rotors.length, blade: 60 }, o); for (let k = 0; k < n; k++) { ro.fl.push(0); ro.lit.push(false); ro.hit.push(0); } T.rotors.push(ro); return ro; },
       zone(o) { T.zone = Object.assign({ walls: [], exits: [], fl: [], pegs: [], slots: [] }, o); return T.zone; },
       kickback(side, x, o = {}) { const k = Object.assign({ side, x, y: 935, lit: true, fl: 0 }, o); T.kicks.push(k); return k; },
-      centrePost(o = {}) { T.cpost = Object.assign({ x: 237.5, y: 962, r: 7, h: 0 }, o); return T.cpost; },
+      centrePost() { return null; },   /* retired (Dec 2026): a post between the flippers held the ball still instead of saving it */
       lamp(key, x, y, r, col, sh = 'circle', rot = 0, lv = 0) { T.lampsAt.push({ key, x, y, r, col, sh, rot, lv }); },
       T };
     return K; }
 
   /* ---------- state ---------- */
   function start() { const id = (PINTABLES[cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1)] || {}).id; TD = TABLES[id] || TABLES[Object.keys(TABLES)[0]];
-    const K = kit(BR()); TD.build(K); T = K.T; T.td = TD;
+    REST = [.48, .6, .6][G.diff | 0]; const K = kit(BR()); TD.build(K); T = K.T; T.td = TD;
     st = { sc: 0, dsc: 0, ball: 1, balls: [], ptr: {}, keyHold: [0, 0], nud: 0, tilted: false, saveT: 0, t: 0, over: false, ban: null, pops: [], parts: [], later: [], launchT: 0,
       mi: 0, mp: {}, mb: null, locks: 0, combo: { n: 0, t: -9, last: null }, mult: 1, bonus: 0, layers: 0, jm: 0, prize: 0, tk: false, waves: [], arcs: [], found: {}, x: {}, attract: true,
       stats: { jackpots: 0, bestCombo: 0, bigJack: 0, ramps: 0 }, fx: { all: 0, strobe: 0, shake: 0, gi: 1, dark: 0, flash: [0, 0, 0, 0], laser: 0, pulse: 0, rampRun: [], energy: .3 }, L: {}, dmd: { cur: null }, box: null, energy: .3 };
@@ -238,7 +239,7 @@ const PINPRO = (() => {
     for (const bo of T.boosts) { bo.cool = Math.max(0, bo.cool - 1 / 600); if (bo.cool <= 0 && inRect(b, bo.rect) && (b.vx * bo.dir[0] + b.vy * bo.dir[1]) > 200) { bo.cool = .5; bo.fl = 1; const k = Math.min(bo.k, H0 * 2.6 / Math.max(1, sp)); b.vx *= k; b.vy *= k; snd('boost'); spark(b.x, b.y, '#7dffff', 10, 200); if (TD.on) TD.on('boost', bo, b, E); } }
     for (const l of T.lanes) if (l.lv === 0) laneCheck(l, b);
     for (const s of T.spins) { const c = crossed(s, px, py, b.x, b.y); if (c) { s.w += Math.min(40, sp * .025) * c; s.fl = 1; if (TD.on) TD.on('spinPass', s, b, E); } }
-    for (const k of T.kicks) if (k.lit && Math.abs(b.x - k.x) < 22 && b.y > k.y - 50 && b.vy > 0) { k.lit = false; k.fl = 1; b.vy = -H0 * 2.15; b.vx = k.vx != null ? k.vx * H0 * 2.15 : (k.side ? -40 : 25); b.src = 'kickback'; snd('kick'); say(k.name || 'KICKBACK', '#ff5d73'); st.fx.shake = .3; wave(b.x, b.y, '#ff5d73', 24); if (TD.on) TD.on('kick', k, b, E); } }
+    for (const k of T.kicks) if (k.lit && Math.abs(b.x - k.x) < 22 && b.y > k.y - 50 && b.vy > 0) { k.lit = false; k.fl = 1; if (k.relaunch) { const [lx, ly] = T.launch; b.x = lx; b.y = ly; b.vx = b.vy = 0; b.inLane = true; b.trail.length = 0; later(.9, () => launchBall(b, .8)); } else { b.vy = -H0 * 2.15; b.vx = k.vx != null ? k.vx * H0 * 2.15 : (k.side ? -40 : 25); }   /* relaunch: where the lane can't fire the ball back into play, the save returns it to the plunger and fires it */ b.src = 'kickback'; snd('kick'); say(k.name || 'KICKBACK', '#ff5d73'); st.fx.shake = .3; wave(b.x, b.y, '#ff5d73', 24); if (TD.on) TD.on('kick', k, b, E); } }
   function dropHit(t, bk, b) { t.down = true; t.fl = 1; b.src = 'drop:' + bk.id; snd('drop', t.i); pts(bk.pts || 2500, b.x, b.y, bk.col); spark(b.x, b.y, bk.col, 10, 200, 14); wave(b.x, b.y, bk.col, 14); hapt(10); if (TD.on) TD.on('drop', bk, b, E);
     if (bk.tg.every(q => q.down)) { bk.done++; snd('bank'); pts(bk.bonus || 15000, (bk.a[0] + bk.b[0]) / 2, (bk.a[1] + bk.b[1]) / 2, '#ffffff'); bandUp(); if (TD.on) TD.on('bank', bk, b, E); later(bk.reset || 4, () => bk.tg.forEach(q => { q.down = false; q.fl = .6; })); } }
   function rotorHit(ro, b) { if (ro.kind === 'blades') { for (let k = 0; k < ro.n; k++) { const a = ro.a + k * TAU / ro.n, s = { a: [ro.x + Math.cos(a) * ro.r0, ro.y + Math.sin(a) * ro.r0], b: [ro.x + Math.cos(a) * ro.R, ro.y + Math.sin(a) * ro.R], e: .55 }, hh = hitSeg(b, s, T.br);
@@ -270,7 +271,7 @@ const PINPRO = (() => {
       st.balls = st.balls.filter(b => !gone.includes(b)); const live = liveBalls();
       if (!live.length && !st.balls.length) drain(); else if (!live.length) { const [x, y] = T.launch; st.balls.push(mkBall(x, y, 0, 0, { inLane: true })); if (T.gate) T.gate.off = true; st.auto = G.gm === 2 ? 1.5 : 0; } else if (live.length <= 1 && st.mb) endMulti(); }
     const dec = (q, k) => { q.fl = Math.max(0, (q.fl || 0) - dt * k); };
-    T.wells.forEach(w => { if (w.cd > 0) w.cd -= dt; }); T.bump.forEach(q => { dec(q, 3.5); q.ring = Math.max(0, q.ring - dt * 8); }); [...T.lanes, ...T.stands, ...T.ramps, ...T.holes, ...T.tele, ...T.mags, ...T.wells, ...T.boosts, ...T.gates, ...T.movers, ...T.kicks, ...T.spins].forEach(q => dec(q, 2.5)); T.slings.forEach(q => dec(q, 6));
+    T.wells.forEach(w => { if (w.cd > 0) w.cd -= dt; }); if ((G.diff | 0) === 0) { T.kicks.forEach(k => { if (k.lit) k.re = 0; else if ((k.re = (k.re || 0) + dt) > 3) { k.lit = true; k.re = 0; } }); T.mags.forEach(m => { if (/^save/.test(m.id || '')) { if (m.lit) m.re = 0; else if ((m.re = (m.re || 0) + dt) > 3) { m.lit = true; m.re = 0; } } }); }   /* Easy: the outlane saves light again a few seconds after each save */ T.bump.forEach(q => { dec(q, 3.5); q.ring = Math.max(0, q.ring - dt * 8); }); [...T.lanes, ...T.stands, ...T.ramps, ...T.holes, ...T.tele, ...T.mags, ...T.wells, ...T.boosts, ...T.gates, ...T.movers, ...T.kicks, ...T.spins].forEach(q => dec(q, 2.5)); T.slings.forEach(q => dec(q, 6));
     T.banks.forEach(bk => bk.tg.forEach(q => { dec(q, 2); q.dz = lerp(q.dz, q.down ? 1 : 0, Math.min(1, dt * 18)); })); T.rotors.forEach(ro => { for (let k = 0; k < ro.n; k++) ro.fl[k] = Math.max(0, ro.fl[k] - dt * 3); });
     T.ramps.forEach(R => { R.run = Math.max(0, (R.run || 0) - dt * .9); });
     st.parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 900 * dt; p.vx *= .97; p.vy *= .97; }); st.parts = st.parts.filter(p => p.t < p.life); st.pops.forEach(q => { q.t += dt; }); st.pops = st.pops.filter(q => q.t < .9);

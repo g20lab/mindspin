@@ -8,18 +8,19 @@
    Arena table is picked, so the other tables are untouched. Table units: 500 across, 1000 down; ball radius 14 or 18. */
 const PINROCK = (() => {
   const DEV = () => { try { return /[?&#]fps\b/.test(location.search + location.hash) || !!store.get('dev_fps', false); } catch (e) { return false; } };   /* the fps counter: developer mode only (add ?fps to the link) */
-  const W0 = 500, H0 = 1000, REST = .6, UP = -.48, mini = { REST: .5, UP: -.55 };
+  const W0 = 500, H0 = 1000, UP = -.48, mini = { REST: .5, UP: -.55 };
   let T = null, st = null;
   const BR = () => (store.get('pin_ball', 0) ? 18 : 14);
   const MU = () => G.gm >= 1, JAM = () => G.gm === 2 && STAGE.active(), grv = () => (G.gm === 2 ? store.get('mus_groove', 'rock') : 'rock');
-  const D = () => [{ g: .95, save: 22, flip: 1.15, tilt: 3.4, door: .55, hurry: 35 }, { g: 1.1, save: 14, flip: 1, tilt: 2.6, door: .4, hurry: 26 }, { g: 1.28, save: 6, flip: .94, tilt: 2, door: .3, hurry: 18 }][G.diff | 0];
+  let REST = .6;   /* gentler on Easy (see PINPRO) */
+  const D = () => [{ g: .95, save: 30, flip: 1.15, tilt: 3.4, door: .55, hurry: 35 }, { g: 1.1, save: 14, flip: 1, tilt: 2.6, door: .4, hurry: 26 }, { g: 1.28, save: 6, flip: .94, tilt: 2, door: .3, hurry: 18 }][G.diff | 0];
   const STAGES = [['SOUNDCHECK', 'Spell R-O-C-K and hit the 3 amps'], ['OPENING ACT', '4 ramp shots'], ['DRUM SOLO', 'On the riser: 20 drum hits and crash the cymbals'], ['GUITAR SOLO', 'Climb all 26 frets on the Guitar Neck'],
     ['BATTLE OF THE BANDS', 'Alternate left and right shots'], ['HEADLINER', 'Lock 3 balls on the stage'], ['ENCORE', 'Hit the Spotlight before the crowd stops'], ['STADIUM TAKEOVER', 'Every shot is a jackpot']];
   const SCOL = ['#3ef3ff', '#7dffb0', '#ffd23e', '#ff9f43', '#ff5d73', '#ff5df0', '#b48cff', '#ffffff'];
 
   /* ---------- the table ---------- */
   function arc(cx, cy, r, a0, a1, n) { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; }
-  function build() { const br = BR(), segs = [], rseg = [], walls = [];
+  function build() { REST = [.48, .6, .6][G.diff | 0]; const br = BR(), segs = [], rseg = [], walls = [];
     const wall = (pts, o = {}, L = segs) => { for (let i = 1; i < pts.length; i++) L.push(Object.assign({ a: pts[i - 1], b: pts[i], e: .45 }, o)); walls.push({ pts, k: o.k || 'rail', lv: L === rseg ? 1 : 0 }); return pts; };
     const outer = wall([[10, 995], [10, 90], ...arc(90, 90, 80, Math.PI, Math.PI * 1.5, 10).slice(1), [446, 10], ...arc(446, 60, 50, -Math.PI / 2, 0, 8).slice(1), [496, 995]], { k: 'outer' });
     wall([[458, 995], [458, 100]], { k: 'lane' }); const gate = { a: [458, 100], b: [496, 84], e: .3, gate: true }; segs.push(gate);
@@ -36,7 +37,7 @@ const PINROCK = (() => {
     const cym = [[115, 135], [140, 160], [165, 185]].map(([x0, x1], i) => { const t = { a: [x0, 60], b: [x1, 60], i, fl: 0, hit: false }; rseg.push({ a: t.a, b: t.b, e: .7, cym: t }); return t; });
     const drums = [[130, 218, 19, 'kick'], [88, 150, 12, 'snare'], [172, 150, 12, 'tom']].map(([x, y, r, n], i) => ({ x, y, r, n, i, fl: 0, lv: 1 }));
     /* main flippers, upper right, riser minis */
-    const FLEN = (175 - (2 * br + [11, 16, 24][G.diff | 0])) / (2 * Math.cos(REST));   /* gap at rest = ball + 11 / 16 / 24 (Easy / Normal / Hard) */
+    const FLEN = (175 - (2 * br + 12 + [6, 8, 12][G.diff | 0])) / (2 * Math.cos(REST));   /* gap at rest = ball + 11 / 16 / 24 (Easy / Normal / Hard) */
     const F = (x, y, s, side, len, lv, m) => ({ x, y, s, side, len, lv, mini: !!m, a: m ? mini.REST : REST, w: 0, held: false });
     const fl = [F(150, 890, 1, 0, FLEN, 0), F(325, 890, -1, 1, FLEN, 0), F(446, 578, -1, 1, 64, 0), F(80, 292, 1, 0, 30, 1, 1), F(180, 292, -1, 1, 30, 1, 1)];
     const ca = Math.cos(REST), sa = Math.sin(REST), onF = (f, k) => [f.x + k * (ca * br * 1.4 + sa * 6), f.y + sa * br * 1.4 - ca * 6];
@@ -75,7 +76,7 @@ const PINROCK = (() => {
     if (G.mode === 'motion') recenter(); if (typeof PIN3D !== 'undefined') PIN3D.load(); }
   let hapL = 0; function hapt(ms) { const t = performance.now(); if (t - hapL < 70) return; hapL = t; buzz(ms); }
   const later = (s, f) => st.later.push({ t: st.t + s, f });
-  function newBall(quiet) { const [x, y] = T.launch; st.balls = [mkBall(x, y, 0, 0, { inLane: true })]; st.saveT = D().save; st.mic = [1e9, 20, 0][G.diff | 0]; if ((G.diff | 0) < 2) st.encoreLit = true; st.tilted = false; st.nud = 0; T.gate.off = true; st.fx.dark = 0; st.ballSpins = 0;
+  function newBall(quiet) { const [x, y] = T.launch; st.balls = [mkBall(x, y, 0, 0, { inLane: true })]; st.saveT = D().save; st.mic = 0;   /* the mic-stand post is retired: it held the ball between the flippers */ if ((G.diff | 0) < 2) st.encoreLit = true; st.tilted = false; st.nud = 0; T.gate.off = true; st.fx.dark = 0; st.ballSpins = 0;
     st.skill = (Math.random() * 4) | 0; st.skillOn = true; st.auto = G.gm === 2 ? 2.4 : 0; st.plunger = null; if (!quiet) say(st.ball === 3 ? 'LAST BALL' : 'BALL ' + st.ball, '#ffe14d', 0, 'BALL'); }
   const mkBall = (x, y, vx, vy, o) => Object.assign({ x, y, vx, vy, lv: 0, inLane: false, trail: [], z: 0, ramp: null, hold: null, still: 0 }, o || {});
   const locked = b => !!(b.hold && b.hold.kind === 'stage' && b.hold.t > 1e8), liveBalls = () => st.balls.filter(b => !locked(b));

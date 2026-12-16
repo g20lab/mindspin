@@ -35,7 +35,7 @@ PINPRO.def((() => {
       
       /* the lower half: straight chamfered sides filled solid, rubber post arcs instead of slingshots, a guard flipper on the right wall, a launch tube on the left */
       const fl = K.mainFlippers(150, 325, 888); K.flipper(448, 640, -1, 54);
-      K.lowerSide(0, { f: fl[0], lx: 76, ty: 760, top: [[10, 660], [38, 740]], col: '#2a2e34', kick: { name: 'LAUNCH TUBE' } }); K.lowerSide(1, { f: fl[1], lx: 399, ty: 760, top: [[458, 620], [455, 652], [440, 740]], col: '#2a2e34' });
+      K.lowerSide(0, { f: fl[0], lx: 76, ty: 760, top: [[10, 650], [12, 742]], col: '#2a2e34', kick: { name: 'LAUNCH TUBE', relaunch: true } }); K.lowerSide(1, { f: fl[1], lx: 399, ty: 760, top: [[458, 620], [455, 652], [440, 740]], col: '#2a2e34' });
       [[[120, 636], [130, 690], [146, 740]], [[355, 636], [345, 690], [329, 740]]].forEach(ps => { ps.forEach(([x, y]) => K.post(x, y, 9, { e: .9 })); K.wall(ps, { e: .95, k: 'rubber' }); }); K.centrePost();
       RANKS.forEach((r, i) => K.lamp('rank' + i, 160 + i * 34, 690, 8, i < 5 ? '#ffd23e' : '#ffffff', i === 5 ? 'star' : 'circle'));
       [0, 1].forEach(i => K.lamp('lock' + i, 392 + i * 22, 372, 7, '#2ad1c9')); K.lamp('emerg', 245, 560, 13, '#e8413c', 'star'); },

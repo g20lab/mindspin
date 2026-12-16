@@ -40,7 +40,7 @@ PINPRO.def((() => {
       const fl = K.mainFlippers(155, 320, 895);
       const sl = K.lowerSide(0, { f: fl[0], lx: 80, ty: 770, top: [[10, 590], [16, 680], [30, 740]], col: '#22272e' }), sr = K.lowerSide(1, { f: fl[1], lx: 395, ty: 770, top: [[458, 590], [452, 680], [440, 740]], col: '#22272e' });
       K.sling([104, 604], [142, 716], [104, 716], 0, { style: 'bar', col: '#36c6ff', kick: .55 }); K.sling([371, 604], [333, 716], [371, 716], 1, { style: 'bar', col: '#36c6ff', kick: .55 });
-      [[sl, 'saveL'], [sr, 'saveR']].forEach(([q, id]) => K.magnet(id, (q.S0[0] + q.O0[0]) / 2 + (q.S1[0] - q.S0[0]) * .45, (q.S0[1] + q.O0[1]) / 2 + (q.S1[1] - q.S0[1]) * .45, 24, { lit: true, fling: [q.dir[0] * 1550, q.dir[1] * 1550], name: 'CONTAINMENT SAVE' })); K.centrePost();
+      [[sl, 'saveL'], [sr, 'saveR']].forEach(([q, id]) => K.magnet(id, (q.S0[0] + q.O0[0]) / 2 + (q.S1[0] - q.S0[0]) * .45, (q.S0[1] + q.O0[1]) / 2 + (q.S1[1] - q.S0[1]) * .45, 32, { lit: true, fling: [q.dir[0] * 1550, q.dir[1] * 1550], name: 'CONTAINMENT SAVE' })); K.centrePost();
       for (let i = 0; i < 10; i++) K.lamp('ch' + i, 160 + i * 20, 640, 6, i < 6 ? '#36c6ff' : i < 9 ? '#ffb020' : '#ff4b3e', i === 9 ? 'star' : 'circle');
       K.lamp('div', 270, 560, 9, '#7dff6a', 'arrow', -.3); },
     on(ev, o, b, E) { const st = E.st, T = E.T, mi = st.mi, core = T.holes[0], ch = n => { if (core.lit) return; const was = Math.floor(st.x.ch / 25); st.x.ch = Math.min(100, st.x.ch + n); const now = Math.floor(st.x.ch / 25); if (now > was) { E.bandUp(); E.say(now >= 4 ? 'CORE CRITICAL · SHOOT THE CORE' : 'REACTOR ' + now * 25 + '%', now >= 4 ? '#ff4b3e' : '#36c6ff', now >= 4 ? 30 : 0); E.snd('boost'); } if (st.x.ch >= 100) core.lit = true; };

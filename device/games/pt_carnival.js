@@ -38,8 +38,7 @@ PINPRO.def((() => {
       
       
       /* the lower half: tent-pole sides filled solid, balloon bumpers guarding both corners, striped trampolines for slingshots, kickbacks in both outlanes */
-      K.bumper(28, 572, 15, { col: '#e63946', pts: 400, balloon: true }); K.bumper(443, 572, 13, { col: '#2a9df4', pts: 400, balloon: true });
-      const fl = K.mainFlippers(145, 330, 885);
+            const fl = K.mainFlippers(145, 330, 885);
       K.lowerSide(0, { f: fl[0], lx: 84, ty: 775, top: [[10, 610], [14, 700], [36, 750]], col: '#5a1018', kick: true }); K.lowerSide(1, { f: fl[1], lx: 391, ty: 775, top: [[458, 610], [454, 700], [436, 750]], col: '#5a1018', kick: true });
       K.sling([102, 660], [152, 732], [102, 732], 0, { style: 'bar', col: '#f1c40f', kick: .65 }); K.sling([373, 660], [323, 732], [373, 732], 1, { style: 'bar', col: '#f1c40f', kick: .65 }); K.centrePost();
       K.lamp('finale', 250, 690, 14, '#f1c40f', 'star'); [0, 1, 2, 3].forEach(i => K.lamp('duck' + i, 214 + i * 24, 650, 6, '#2ec27e')); },

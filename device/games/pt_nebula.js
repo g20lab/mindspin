@@ -38,7 +38,7 @@ PINPRO.def((() => {
       K.ramp('comet', [100, 498, 152, 558], [[126, 530], [116, 400], [108, 284], [132, 172], [200, 104], [300, 96], [380, 136], [436, 236], [440, 380], [440, 520], [418, 640], [363, 784]], 140, { style: 'acrylic', col: '#3ef3ff', pts: 10000 });
       /* the lower half: rounded porthole sides filled solid, narrow outlanes beside the inlanes, the upper flipper on the left and a moon on the right for slingshots, escape pods in both outlanes */
       const fl = K.mainFlippers(160, 315, 892); K.flipper(62, 604, 1, 58);
-      K.lowerSide(0, { f: fl[0], lx: 62, ty: 770, top: [[10, 650], [13, 700], [17, 750]], col: '#14123a', kick: { name: 'ESCAPE POD' } }); K.lowerSide(1, { f: fl[1], lx: 393, ty: 770, top: [[458, 630], [452, 690], [440, 745]], col: '#14123a', kick: { name: 'ESCAPE POD' } });
+      K.lowerSide(0, { f: fl[0], lx: 62, ty: 770, top: [[10, 650], [13, 700], [17, 750]], col: '#14123a', kick: { name: 'ESCAPE POD', relaunch: true } }); K.lowerSide(1, { f: fl[1], lx: 393, ty: 770, top: [[458, 630], [452, 690], [440, 745]], col: '#14123a', kick: { name: 'ESCAPE POD' } });
       K.bumper(357, 646, 16, { col: '#ffd8a0', pts: 500, moon: true }); K.centrePost();
       K.lamp('nova', 250, 470, 12, '#ffffff', 'star'); [0, 1, 2].forEach(k => K.lamp('planet' + k, 214 + k * 36, 505, 7, ['#ff9f43', '#3ef3ff', '#b6ff6a'][k])); [0, 1, 2].forEach(k => K.lamp('bh' + k, 228 + k * 22, 450, 6, '#b48cff'));
       T.x = { BH }; },
