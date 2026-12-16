@@ -1172,6 +1172,7 @@ function doSelect() {
   const t0 = tgt(it); if (t0 && typeof BAND !== 'undefined' && BAND.has(t0)) return BAND.act(t0); if (t0 && t0.kind === 'cart') return hasKids(t0) ? enter(t0) : cartToggle(t0);   /* the rule: whatever you Select moves to the outer ring, and its contents fill the rings inside */ if (t0 && t0.kind === 'note') return toast(t0.n + ' · coming with ' + NODES[t0.parent].n + '.'); if (t0 && t0.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.act(t0); if (t0 && typeof KIDS !== 'undefined' && KIDS.has(t0) && KIDS.act(t0)) return; if (t0 && (t0.kind === 'badpart' || t0.kind === 'bado') && typeof BAD !== 'undefined') return BAD.act(t0);   /* inside a game: Play, How to play, difficulty, modes, scores */
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
+  if (S.focus === 0 && t.kind === 'game' && t.game === 'pinball' && hasKids(t)) { setFocus(1); commitView(true); return; }   /* Pinball: the outer ring stays on the games, the inner ring (its tables) takes the turn */
   if (hasKids(t)) return enter(t);
   openArticle(t.id);
 }

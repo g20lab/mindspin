@@ -68,6 +68,8 @@ function dom() {
     if (G.mode === 'motion') { recenter(); return; }
     motionAsk(ok => { if (ok) { G.mode = 'motion'; recenter(); chip(); toast('Motion on. Hold the phone how you like; that’s straight ahead.', 2400); } else G.motionHelp(); }); };
   d.querySelector('#gxp').addEventListener('click', e => { const jm = e.target.closest('[data-jam]'); if (jm) { store.set('jam_' + G.cur.id, jm.dataset.jam === '1'); hap(); return intro(); } const wv = e.target.closest('[data-world]'); if (wv) { G.cur.setWorld(+wv.dataset.world); hap(); worldBar(); return intro(); } const gm = e.target.closest('[data-gm]'); if (gm) { G.gm = +gm.dataset.gm; store.set('gmode_' + G.cur.id, G.gm); if (G.el.querySelector('#gxp [data-go=again]')) { G.el.querySelectorAll('#gxp [data-gm]').forEach(x => x.classList.toggle('on', x === gm)); } else intro(); return; }
+    const lv = e.target.closest('[data-lvl]'); if (lv) { G.diff = +lv.dataset.lvl; store.set('gdiff_' + G.cur.id, G.diff); hap();
+      if (mOK()) return motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); }); G.mode = 'touch'; return begin(); }
     const dv = e.target.closest('[data-diff]'); if (dv) { G.diff = +dv.dataset.diff; store.set('gdiff_' + G.cur.id, G.diff); G.el.querySelectorAll('#gxp [data-diff]').forEach(x => x.classList.toggle('on', x === dv)); const bt = G.el.querySelector('#gxp .gxbest'); if (bt) bt.textContent = bestTxt(G.cur); return; }
     const b = e.target.closest('[data-go]'); if (!b) return; const go = b.dataset.go;
     if (go === 'exit') return close(); if (go === 'touch') { G.mode = 'touch'; return begin(); }
@@ -130,7 +132,7 @@ function kids(n) {
     /* a game that comes in versions (Pinball's tables, Bowling's worlds): the inner ring starts with the versions; landing on one shows
        its picture and name above, Select starts that version. The ring opens on the version last played. */
     if (g.worlds && !KM()) { const W = g.worlds(), full = g.worldNames ? g.worldNames() : W; W.forEach((wn, i) => out.push(node(base + 'w' + i, 'gact', { act: 'world', val: i, game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue, n: full[i] })));
-      if (S.mem[n.id] == null) S.mem[n.id] = g.world ? g.world() : 0; }
+      if (S.mem[n.id] == null) S.mem[n.id] = g.world ? g.world() : 0; if (g.id === 'pinball') return out; }   /* Pinball: the inner ring is the tables, nothing else */
     out.push(node(base + 'play', 'gact', { act: 'play', game: g.id, parent: n.id, ic: 'i:' + g.ic, hue: g.hue }, () => 'Play ' + (g.modes ? g.modes[store.get('gmode_' + g.id, 0) || 0].n + ' · ' : '') + DIFFN[gd(g.id)]),
       node(base + 'how', 'gact', { act: 'how', game: g.id, parent: n.id, ic: 'i:ginfo', hue: g.hue, n: 'How to play' }));
     if (!KM()) DIFFN.forEach((dn, i) => out.push(node(base + 'd' + i, 'gact', { act: 'diff', val: i, game: g.id, parent: n.id, ic: 'i:' + ['gsprout', 'leaf', 'gflame'][i], hue: g.hue }, () => dn + (gd(g.id) === i ? '  ✓' : ''))));
@@ -144,7 +146,7 @@ function kids(n) {
 function rewheel() { try { fillRings(0, RG.map(r => Math.round(r.pos))); refreshImages(); } catch (e) {} }
 function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'play') return open(g.id, { direct: true });
-  if (t.act === 'world') { if (g.worldKey) store.set(g.worldKey, t.val); else if (g.setWorld) g.setWorld(t.val); S.mem[t.parent] = t.val; return open(g.id, { direct: true }); }   /* start that version */
+  if (t.act === 'world') { if (g.worldKey) store.set(g.worldKey, t.val); else if (g.setWorld) g.setWorld(t.val); S.mem[t.parent] = t.val; return open(g.id, g.id === 'pinball' ? { level: true } : { direct: true }); }   /* start that version */
   if (t.act === 'how') return open(g.id);
   if (t.act === 'diff') { store.set('gdiff_' + g.id, t.val); hap(); toast(g.n + ': ' + DIFFN[t.val] + '. Select Play to start.', 2200); return rewheel(); }
   if (t.act === 'mode') { store.set('gmode_' + g.id, t.val); hap(); toast(g.n + ': ' + g.modes[t.val].n, 1400); return open(g.id, { direct: true }); }   /* picking a mode starts it */
@@ -171,6 +173,9 @@ const icon = g => `<div class="gxic" style="--h:${g.hue}">${svgI(g.ic)}</div>`;
 const canMotion = () => typeof DeviceMotionEvent !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 /* motion became the default; anyone who last played by touch starts on motion once, after that we remember their choice again */
 if (!store.get('gpm_v2', false)) { store.set('gpm', 'motion'); store.set('gpm_v2', true); }
+/* the level prompt (Pinball, from its table on the wheel): the table's name and three big buttons; tapping one starts it */
+function levelAsk() { const g = G.cur, wn = g.worldNames ? g.worldNames()[g.world()] : g.n;
+  panel(`<div class="gxcard">${icon(MD(g))}<h2>${esc(wn)}</h2><div class="gxdiff gxlvl" role="group" aria-label="Level">${DIFFN.map((n, i) => `<button data-lvl="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div><div class="gxbtns"><button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
 function intro() { const g0 = G.cur, g = MD(g0); panel(`<div class="gxcard">${icon(g)}<h2>${esc(g.n === g0.n ? g.n : g0.n)}</h2>${jamRow(g0)}${modeRow(g0)}${worldRow(g0)}<p class="gxtag">${esc(g.tag)}</p>
   <div class="gxhow"><div><b>With motion</b>${esc(g.how.motion)}</div><div><b>With touch</b>${esc(g.how.touch)}</div></div>${diffRow()}<p class="gxbest">${esc(bestTxt(g0))}</p>
   <div class="gxbtns">${mOK() ? '<button data-go="motion" class="pri">Play with motion</button><button data-go="touch">Play with touch</button>' : '<button data-go="touch" class="pri">Play</button>'}<button data-go="exit" class="ghost">Back to the wheel</button></div></div>`); }
@@ -199,6 +204,7 @@ function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.class
   MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
   MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); STAGE.step(dt); SESS.tick(dt); } { const kb = G.el && G.el.querySelector('#gxks'); if (kb) { const show = !!(G.on && STAGE.active() && STAGE.isFrame()); if (kb.hidden === show) kb.hidden = !show; kb.classList.toggle('on', STAGE.away()); } } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); STAGE.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); MUS.ui(); worldBar(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  if (opt && opt.level) return levelAsk();
   if (!(opt && opt.direct)) return intro();
   if (mOK()) motionAsk(ok => { G.mode = ok ? 'motion' : 'touch'; if (ok) recenter(); begin(); if (!ok) G.motionHelp(); });   /* always motion first */ else { G.mode = 'touch'; begin(); } }   /* Play from the wheel: straight in, the way you last played */
 /* iPhone shows "Undo Typing" when you shake the phone after typing in a box. Motion games are all shaking, so a text box is

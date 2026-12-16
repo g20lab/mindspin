@@ -175,7 +175,7 @@ const PINROCK = (() => {
     const side = st.ptr[id]; delete st.ptr[id]; if (side != null && !Object.values(st.ptr).includes(side) && !st.keyHold[side]) flip(side, false); }
   function launchBall(b, k) { if (b && b.inLane && b.vy === 0) { b.vy = -H0 * (1.45 + 1.15 * k); T.gate.off = true; } }
   function launch(k) { const b = liveBalls()[0]; st.plunger = null; if (!b || !b.inLane) return; T.gate.off = true; b.vy = -H0 * (1.45 + 1.15 * k); st.launchT = st.t; st.superSkill = st.superSkill || (T.fl[0].held && k > .7); st.fx.shake = .15; SFX.whoosh(); hapt(12); }
-  function onKey(k) { if (!st || st.tk || G.gm !== 2 || k.t !== 'fr' || k.kind === 'skin') return; jamHit(); if (k.zone !== 'left' && k.zone !== 'right') return; if (waiting()) return launch(.75);
+  function onKey(k) { if (!st || st.tk || G.gm !== 2 || k.t !== 'fr' || k.kind === 'skin') return; jamHit(); if (k.zone !== 'left' && k.zone !== 'right') return; if (waiting()) { if (st.ball === 1 && st.sc === 0) return; return launch(.75); }   /* the keys play but don't launch while you're choosing a table */
     const side = k.zone === 'left' ? 0 : 1; flip(side, true); st.keyHold[side] = Math.max(st.keyHold[side], .16); }
   function flick() { if (!st) return; st.balls.forEach(b => { if (b.lv === 0 && !b.inLane && !b.ramp && !b.hold) { b.vy -= H0 * .25; b.vx += rnd(-1, 1) * 100; } }); st.nud += 1; st.fx.shake = .35; hapt(25);
     if (st.nud > D().tilt && !st.tilted) { st.tilted = true; T.fl.forEach(f => { f.held = false; }); st.fx.dark = 1; say('TILT', '#ff5d73', 46, 'BIG'); } }
@@ -275,7 +275,7 @@ const PINROCK = (() => {
   function step(dt) { if (!st || !T) return; if (st.later.length) { const due = st.later.filter(q => q.t <= st.t + dt); st.later = st.later.filter(q => q.t > st.t + dt); due.forEach(q => q.f()); } if (st.over) { st.t += dt; return; }
     if (st.jam !== STAGE.active()) lay(); stepBanner(st, dt); st.t += dt; st.nud = Math.max(0, st.nud - dt * .55); if (!waiting()) st.saveT = Math.max(0, st.saveT - dt); st.doorT = Math.max(0, st.doorT - dt); if (!waiting()) st.mic = Math.max(0, (st.mic || 0) - dt); T.micH = lerp(T.micH || 0, st.mic > 0 ? 1 : 0, Math.min(1, dt * 10));
     if (G.gm === 2) { const Hd = STAGE.held(); [0, 1].forEach(s => { st.keyHold[s] = Math.max(0, st.keyHold[s] - dt); if (Hd.some(id => id.startsWith(s ? 'frr' : 'frl'))) st.keyHold[s] = Math.max(st.keyHold[s], .05); if (!st.keyHold[s] && T.fl.some(f => f.side === s && f.held) && !Object.values(st.ptr).includes(s)) flip(s, false); }); }
-    if (st.auto > 0 && waiting()) { st.auto -= dt; if (st.auto <= 0) launch(.7); }
+    if (st.auto > 0 && waiting() && !(st.ball === 1 && st.sc === 0)) { st.auto -= dt; if (st.auto <= 0) launch(.7); }   /* never on the first ball, while the table row is up: you're still choosing */
     if (st.skillOn && !waiting() && st.t - st.launchT > 3.5) st.skillOn = false;
     const FL = 30 * D().flip; T.fl.forEach(f => { f.a0 = f.a; const want = f.held && !st.tilted ? (f.mini ? mini.UP : UP) : (f.mini ? mini.REST : REST), prev = f.a, sp = f.held ? FL * (f.mini ? 1.2 : 1) : 10; f.a += cl(want - f.a, -sp * dt, sp * dt); f.w = (f.a - prev) / Math.max(dt, 1e-4); f.a1 = f.a; f.a = f.a0; });
     const L = T.stage; if (st.doorT > 0 || st.stage === 5) { const want = Math.PI / 2, da = ((want - L.a) % TAU + TAU * 1.5) % TAU - Math.PI; L.a += cl(da, -2 * dt, 2 * dt); } else L.a += L.w * dt * (st.mb ? 2.5 : 1);   /* the stage turns; when the door is lit it swings round to face you */
