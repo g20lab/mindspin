@@ -65,6 +65,8 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/games/pintables.js` | Pinball's five tables as data (`PINTABLES`): walls, flippers, bumpers, toys, ramps, words, music, look. A new table is a new entry here |
 | `device/games/pinball3d.js` | Pinball's 3D picture (`PIN3D`): three.js scene, materials, lights, bloom, camera, quality that follows the phone. Presentation only; the table, rules and physics stay in `pinball.js` |
 | `device/games/pinrock.js`, `pinrock3d.js` | Rock Arena, the flagship table: its own engine (levels, riser, rotating stage, 8-stage concert) and its own 3D scene on PIN3D's renderer. `pinball.js` delegates to it when `PINTABLES[i].engine === 'rock'` |
+| `device/games/pinpro.js`, `pinpro3d.js` | The Pinball Collection engine (`PINPRO`) and its 3D builder (`PINPRO3D`): one physics/rules/music/DMD engine and a component kit (bumpers, banks, standups, spinners, ramps, saucers, wormholes, gravity wells, magnets, boost strips, one-way gates, moving targets, rotors, a raised level with pegs and slots). `pinball.js` delegates to it when `PINTABLES[i].engine === 'pro'`. Rock Arena keeps its own engine |
+| `device/games/pt_<id>.js` | One Collection table each: `nebula`, `neon` (Neon Overdrive), `space` (Space Command), `reactor` (Orbital Reactor), `midnight` (Midnight Arcade), `carnival` (Carnival of Sound): geometry, missions, rules, sounds, playfield art and its own 3D set pieces. A new table = a new `pt_` file + a `PINTABLES` entry + its line in `ORDER.txt` |
 | `docs/preview/lib/three.module.min.js` | three.js r187 (MIT) + the add-ons Pinball uses, one ES module, loaded only when Pinball opens. How to rebuild it: `tools/three/README.md` |
 | `device/style2.css` | Preview styles |
 | `tests/preview/` | Smoke tests (below) |
@@ -91,6 +93,7 @@ python3 tests/preview/studio_smoke.py         # instruments in tune, Studio impo
 python3 tests/preview/spinner_smoke.py        # Master Spinner: every layout, multi-touch, loop, save
 python3 tests/preview/pinball_sim.py 600     # Pinball physics: a flipper bot plays 10 minutes fast; reports every toy reached, stuck balls, missions
 python3 tests/preview/rock_sim.py 600 0 0 1 0   # Rock Arena: secs, mode, ball (0 std, 1 large), difficulty, start stage; every toy, level, stage, stuck ball
+python3 tests/preview/pro_sim.py neon 600       # a Collection table: table id, secs, mode, ball (0/1), difficulty, mission; every event, drains by route, stuck/escaped balls
 python3 tests/preview/rock_toggle.py          # Rock Arena: keyboard hidden/shown and screen rotated mid-ball with a recorded loop; nothing resets or stops
 python3 tests/preview/loop_meter.py           # Pinball Jam: each of the 16 loop circles alone must be clearly heard on the app's output
 ```

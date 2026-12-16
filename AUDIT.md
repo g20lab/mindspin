@@ -35,3 +35,15 @@ Pong, Breakout, Cycling (Tour Stage), Downhill Skate, Surfing, Darts, Balloon Da
 6. Personal library + project format (Add.15), then Studio phase 1 (Add.7).
 7. Master fidget spinner (Add.11).
 8. New games only after the above: Chutes & Grooves, CoasterSpin, Tag/Keep-Away.
+
+
+## Pinball Collection (15 Dec 2026, trial 129, branch `pinball-collection`)
+
+Built: Nebula (rebuilt), Neon Overdrive, Space Command, Orbital Reactor, Midnight Arcade, Carnival of Sound on the shared PINPRO engine. Rock Arena untouched.
+Tested here (WebKit): pro_sim on every table (normal, large ball + Easy, Jam + Hard, music + Easy): no stuck or escaped balls; games_smoke 31/31, band_smoke, rock_toggle, loop_meter (one flaky FAIL then PASS on rerun), rock_sim. Draw calls 142 to 241 (Rock 246).
+Still open:
+- Founder's iPhone: frame rate, feel of each table, Jam on the phone, the Calm switch.
+- The bottom third (flippers, slings, inlanes) is the same tuned geometry on every table; the upper two thirds differ. Varying it per table is possible but needs fresh drain tuning.
+- Bumper counts: Nebula 5, Neon 5 (with the Core), Space 3, Reactor 4, Midnight 3, Carnival 5; the brief asked 6 to 10 where suitable.
+- Missions that the test bot rarely finishes (aimed shots): Neon Circuit Sequence, Reactor Turbine, Space Docking, Midnight Madness. Fine for players, but worth a look on the phone.
+- Ocean, Dragon and Neon City (old engine) are still in the table list; keep, retire or rebuild is the founder's call.
