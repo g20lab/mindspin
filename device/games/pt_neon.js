@@ -33,7 +33,7 @@ PINPRO.def((() => {
       K.sling([95, 650], [135, 778], [95, 738], 0); K.sling([380, 650], [340, 778], [380, 738], 1);
       SEQ.forEach(([x, y], i) => { const a = Math.atan2(y - 300, x - 250) + Math.PI / 2, dx = Math.cos(a) * 15, dy = Math.sin(a) * 15; K.stand('seq', [x - dx, y - dy], [x + dx, y + dy], { col: ['#ff2bd6', '#9b5cff', '#16f4ff', '#3dff8a', '#ffe14d'][i], pts: 3000, lamp: [-(x - 250) * .18, -(y - 300) * .18] }); });
       [[112, 300], [142, 356], [178, 406], [218, 452]].forEach(([x, y], i) => K.bumper(x, y, 18, { col: ['#ff2bd6', '#9b5cff', '#16f4ff', '#3dff8a'][i], pts: 900 }));   /* the cascade */
-      K.rotor('prism', 300, 340, 34, 3, { r: 13, w: -.9, cols: ['#ff2bd6', '#16f4ff', '#3dff8a'], hub: 16, pts: 2500, geo: (THREE, r) => new THREE.OctahedronGeometry(r * 1.15) });
+      K.rotor('prism', 300, 340, 30, 3, { r: 13, w: -.9, cols: ['#ff2bd6', '#16f4ff', '#3dff8a'], hub: 16, pts: 2500, geo: (THREE, r) => new THREE.OctahedronGeometry(r * 1.15) });
       K.mover('shutter', [175, 600], [300, 600], 40, .35, { col: '#16f4ff', pts: 2000 });
       /* the raised Energy Core */
       const Z = K.zone({ floor: [[170, 44], [330, 44], [340, 172], [160, 172]], bottom: 186, fall: [300, 190], col: '#0c0a18', glow: '#3a0a5a',
@@ -68,7 +68,7 @@ PINPRO.def((() => {
       c.globalAlpha = .4; trace('#16f4ff', 12); trace('#ff2bd6', 10); trace('#9b5cff', 8); trace('#3dff8a', 6); c.globalAlpha = 1;
       c.strokeStyle = 'rgba(22,244,255,.7)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.arc(250, 300, 128, Math.PI * 1.13, Math.PI * 1.87); c.stroke(); c.setLineDash([]);
       [[34, 280, 440, '#16f4ff'], [431, 280, 440, '#ff2bd6']].forEach(([x, y0, y1, col]) => { for (let y = y0; y < y1; y += 26) { c.strokeStyle = col; c.globalAlpha = .45; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 12, y + 10); c.lineTo(x, y); c.lineTo(x + 12, y + 10); c.stroke(); } c.globalAlpha = 1; });
-      c.save(); c.translate(250, 830); c.font = 'italic 900 40px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff2bd6'; c.shadowBlur = 18; c.fillStyle = '#ff9bf0'; c.fillText('OVERDRIVE', 0, 0); c.shadowColor = '#16f4ff'; c.font = '800 13px Inter, system-ui, sans-serif'; c.fillStyle = '#b8fbff'; c.fillText('N E O N', 0, -30); c.restore();
+      c.save(); c.translate(250, 800); c.font = 'italic 900 38px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff2bd6'; c.shadowBlur = 18; c.fillStyle = '#ff9bf0'; c.fillText('OVERDRIVE', 0, 0); c.shadowColor = '#16f4ff'; c.font = '800 13px Inter, system-ui, sans-serif'; c.fillStyle = '#b8fbff'; c.fillText('N E O N', 0, -30); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = col; c.globalAlpha = .85; c.fillText(s, 0, 0); c.restore(); };
       lab('SPEEDWAY', 34, 380, '#16f4ff', -Math.PI / 2); lab('SPEEDWAY', 431, 380, '#ff2bd6', Math.PI / 2); lab('OVERDRIVE', 358, 545, '#ff9bf0'); lab('CIRCUIT', 120, 635, '#9ff8ff'); lab('ENERGY', 250, 690, '#ffffff'); lab('KICKBACK', 32, 905, '#f99'); lab('SHOOT AGAIN', 237, 950, '#9fc'); },
     surface(c) { c.strokeStyle = '#a0a0a0'; c.lineWidth = 2; for (let i = -10; i <= 10; i++) { c.beginPath(); c.moveTo(250 + i * 12, 640); c.lineTo(250 + i * 60, 1000); c.stroke(); } },

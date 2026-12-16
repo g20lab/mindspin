@@ -41,6 +41,7 @@ pt_neon.js
 pt_space.js
 pt_reactor.js
 pt_midnight.js
+pt_carnival.js
 pinball.js
 road.js
 race.js

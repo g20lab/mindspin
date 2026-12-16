@@ -33,7 +33,7 @@ PINPRO.def((() => {
       ['N', 'I', 'T', 'E'].forEach((n, i) => K.lane('nite', 270 + i * 44, 92, { name: n, col: '#2de2e6' })); [248, 292, 336, 380, 424].forEach(x => K.wall([[x, 74], [x, 112]], { k: 'post' }));
       [[270, 162], [334, 152], [304, 218]].forEach(([x, y], i) => K.bumper(x, y, 19, { col: ['#ff4fa3', '#9d4edd', '#2de2e6'][i], pts: 800 }));
       K.hole('wheel', 418, 228, 20, { col: '#f9c80e', hold: 2.2, eject: [-260, 360], lamp: [-30, 34], lampRot: -.7 });
-      K.rotor('disco', DX, DY, 56, 6, { r: 11, w: .7, cols: ['#ff4fa3', '#2de2e6', '#f9c80e', '#9d4edd', '#ff4fa3', '#2de2e6'], hub: 18, pts: 2000 });
+      K.rotor('disco', DX, DY, 62, 6, { r: 11, w: .7, cols: ['#ff4fa3', '#2de2e6', '#f9c80e', '#9d4edd', '#ff4fa3', '#2de2e6'], hub: 18, pts: 2000 });
       [[358, 300], [370, 344], [382, 388], [394, 432]].forEach(([x, y], i) => K.stand('cascade', [x - 4, y - 15], [x + 4, y + 15], { col: ['#f9c80e', '#ff4fa3', '#9d4edd', '#2de2e6'][i], pts: 2500, lamp: [-18, 0] }));
       /* the mid flippers and their guide rails */
       K.wall([[10, 470], [110, 548]], { k: 'guide', e: .25 }); K.wall([[458, 460], [390, 548]], { k: 'guide', e: .25 });

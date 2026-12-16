@@ -11,7 +11,7 @@ const PINPRO3D = (() => {
     T.holes.forEach(h => L.push({ key: 'hole:' + h.id, x: h.x + (h.lamp ? h.lamp[0] : 0), y: h.y + (h.lamp ? h.lamp[1] : 36), r: 10, col: h.col, sh: 'arrow', rot: h.lampRot || 0 }));
     T.ramps.forEach(R => { if (R.mouth) L.push({ key: 'ramp:' + R.id, x: (R.mouth[0] + R.mouth[2]) / 2, y: R.mouth[3] + 26, r: 13, col: R.col, sh: 'arrow', rot: R.lampRot || 0 }); });
     T.tele.forEach(t => L.push({ key: 'tele:' + t.id, x: t.from.x, y: t.from.y + 34, r: 9, col: '#b48cff', sh: 'star' })); T.mags.forEach(m => L.push({ key: 'mag:' + m.id, x: m.x, y: m.y + 30, r: 9, col: '#7dffb0', sh: 'circle' }));
-    TD.missions.forEach((m, k) => { const n = TD.missions.length, a = Math.PI * (1.18 + k * (.64 / Math.max(1, n - 1))); L.push({ key: 'mi' + k, x: 237.5 + Math.cos(a) * 78, y: 862 + Math.sin(a) * 78, r: 9, col: TD.pal[k % TD.pal.length], sh: k === n - 1 ? 'star' : 'circle' }); });
+    TD.missions.forEach((m, k) => { const n = TD.missions.length, a = Math.PI * (1.18 + k * (.64 / Math.max(1, n - 1))); L.push({ key: 'mi' + k, x: 237.5 + Math.cos(a) * 50, y: 908 + Math.sin(a) * 50, r: 7, col: TD.pal[k % TD.pal.length], sh: k === n - 1 ? 'star' : 'circle' }); });
     T._lamps = L; T.lampsAt = L; return L; }
   function build(K, T, neon) { const { THREE, scn, mat, tube, canvasTex, radial, wallGeo, merge, wx, wz, v3, lay, insertGeo, offset, shapeFrom, S } = K, X = K.E.pro = {}, TD = T.td, LK = TD.look || {};
     const phys = o => new THREE.MeshPhysicalMaterial(o);
