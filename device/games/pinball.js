@@ -27,7 +27,7 @@ const pinball = (() => {
   g.multi = true; g.jamAlways = () => G.gm === 2;
   /* the tables, picked like a game's worlds: on the start card, or along the bottom before the first ball is launched */
   g.worlds = () => PINTABLES.map(t => t.short); g.world = () => cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1);
-  g.setWorld = i => { const was = RK; store.set('pin_table', cl(i | 0, 0, PINTABLES.length - 1)); if (st || was) { if (was) PINROCK.stop(); g.start(G); } };
+  g.setWorld = i => { const was = RK; store.set('pin_table', cl(i | 0, 0, PINTABLES.length - 1)); if (st || was) { if (was && was.stop) was.stop(); g.start(G); } };
   g.canSwitch = () => !!st && !st.over && st.ball === 1 && st.sc === 0 && waiting();
   const MU = () => G.gm >= 1, JAM = () => G.gm === 2 && STAGE.active(), grv = () => (G.gm === 2 || !T ? store.get('mus_groove', 'funk') : T.def.groove);   /* Musical plays the table's own music; in Jam the band is yours */
   const D = () => [{ g: .95, save: 10, flip: 1.15, tilt: 3.4 }, { g: 1.12, save: 6, flip: 1, tilt: 2.6 }, { g: 1.3, save: 3, flip: .94, tilt: 2 }][KM() ? 0 : G.diff];
@@ -346,8 +346,8 @@ const pinball = (() => {
     c.globalCompositeOperation = 'lighter'; st.parts.forEach(p => { c.globalAlpha = 1 - p.t / p.life; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 3, 0, TAU); c.fill(); }); c.restore(); }
   /* Rock Arena runs its own table engine (pinrock.js): while that table is picked, every call goes to it; the other tables are untouched */
   let RK = false; Object.assign(PINKIT, { hitSeg, along, plen, box });
-  const base = {}; ['start', 'step', 'draw', 'down', 'up', 'down2', 'up2', 'onKey', 'flick', 'stop', 'lay', 'canSwitch'].forEach(k => { base[k] = g[k]; g[k] = (...a) => (RK ? (PINROCK[k] ? PINROCK[k](...a) : undefined) : base[k] && base[k](...a)); });
-  g.start = (...a) => { TI = cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1); RK = PINTABLES[TI].engine === 'rock'; if (RK) { st = null; T = null; return PINROCK.start(); } return base.start(...a); };
-  g.test = { get rock() { return RK ? PINROCK.test : null; }, get st() { return st; }, get T() { return T; }, press, release, flip, launch, startMulti, waiting, box: () => st && st.box, get v3() { return typeof PIN3D !== 'undefined' ? PIN3D : null; } };
+  const base = {}; ['start', 'step', 'draw', 'down', 'up', 'down2', 'up2', 'onKey', 'flick', 'stop', 'lay', 'canSwitch'].forEach(k => { base[k] = g[k]; g[k] = (...a) => (RK ? (RK[k] ? RK[k](...a) : undefined) : base[k] && base[k](...a)); });
+  g.start = (...a) => { TI = cl(store.get('pin_table', 0) | 0, 0, PINTABLES.length - 1); const en = PINTABLES[TI].engine; RK = en === 'rock' ? PINROCK : en === 'pro' ? PINPRO : null; if (RK) { st = null; T = null; return RK.start(); } return base.start(...a); };   /* Rock Arena and the Collection tables run their own engines */
+  g.test = { get rock() { return RK === PINROCK ? PINROCK.test : null; }, get pro() { return RK === PINPRO ? PINPRO.test : null; }, get st() { return st; }, get T() { return T; }, press, release, flip, launch, startMulti, waiting, box: () => st && st.box, get v3() { return typeof PIN3D !== 'undefined' ? PIN3D : null; } };
   return g;
 })();

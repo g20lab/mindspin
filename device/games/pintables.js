@@ -7,7 +7,7 @@
    Flippers: [u, v, s (+1 points right, -1 points left), side (0 left buttons, 1 right buttons), length]. */
 const PINKIT = {};   /* physics and layout helpers pinball.js shares with table engines (Rock Arena) */
 const PINTABLES = [
-  { id: 'nebula', n: 'Nebula', short: 'Nebula', groove: 'funk',
+  { id: 'nebula', n: 'Nebula', engine: 'pro', short: 'Nebula', groove: 'funk',
     words: { title: 'NEBULA', missions: ['RAMP RUN', 'METEOR SHOWER', 'LIGHT THE LANES', 'CATCH THE COMET', 'BLACK HOLE LOCK'], ramps: ['NEBULA RAMP', 'COMET RAMP'], rampLab: ['RAMP', 'COMET RAMP'],
       scoop: 'BLACK HOLE', comet: 'COMET', moon: 'MOON', bank5: 'METEOR SHOWER', bank3: 'STARS', supernova: 'SUPERNOVA!', orbit: 'ORBIT', toy: 'PLANET' },
     voices: { bump: 'strings', ramp: 'harp', tgt: 'marim', low: 'upright', solo: 'sax' },
@@ -41,6 +41,12 @@ const PINTABLES = [
       sling: '#ff2e2e', slingN: '#ff2e9a', bumpC: '#d4202a', bumpCN: '#ff2e9a', glow: '#ffd23e', glowN: '#ff5df0', wire: '#ffd23e', plastic: '#ff2e2e', plasticTint: '#ff7a7a',
       domes: ['#ff2a2a', '#ffd23e', '#2a7bff', '#ffffff'], domesN: ['#ff2e9a', '#ffd23e', '#7d5dff', '#ffffff'], gi: '#ffc36a', trail: '#ffd23e', apron: '#1a0a0a', apronN: '#2a0624', title: '#ffd23e', titleN: '#ff8ad8' } },
 
+  /* The Premium Collection (Dec 2026): each table is its own module on the shared Collection engine (pinpro.js, pt_<id>.js) */
+  { id: 'neon', n: 'Neon Overdrive', short: 'Overdrive', groove: 'house', engine: 'pro' },
+  { id: 'space', n: 'Space Command', short: 'Space Cmd', groove: 'chiptune', engine: 'pro' },
+  { id: 'reactor', n: 'Orbital Reactor', short: 'Reactor', groove: 'techno', engine: 'pro' },
+  { id: 'midnight', n: 'Midnight Arcade', short: 'Midnight', groove: 'synthwave', engine: 'pro' },
+  { id: 'carnival', n: 'Carnival of Sound', short: 'Carnival', groove: 'funk', engine: 'pro' },
   { id: 'ocean', n: 'Deep Ocean', short: 'Ocean', groove: 'bossa',
     words: { title: 'DEEP OCEAN', missions: ['RIDE THE CURRENT', 'RAISE THE TREASURE', 'LIGHT THE REEF', 'CATCH THE MANTA', 'SHIPWRECK LOCK'], ramps: ['THE CURRENT', 'WHIRLPOOL'], rampLab: ['CURRENT', 'WHIRLPOOL'],
       scoop: 'SHIPWRECK', comet: 'MANTA RAY', moon: 'BOTTLE', bank5: 'TREASURE RAISED', bank3: 'CORAL', supernova: 'KRAKEN!', orbit: 'RIPTIDE', toy: 'THE PEARL' },

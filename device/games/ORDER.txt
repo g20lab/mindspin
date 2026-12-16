@@ -34,6 +34,9 @@ pintables.js
 pinball3d.js
 pinrock3d.js
 pinrock.js
+pinpro3d.js
+pinpro.js
+pt_nebula.js
 pinball.js
 road.js
 race.js

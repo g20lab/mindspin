@@ -99,7 +99,7 @@ function worldBar() { let w = G.el.querySelector('#gxwd'); if (!w) { w = documen
     ['pointerdown', 'pointerup', 'touchstart'].forEach(ev => w.addEventListener(ev, e => e.stopPropagation()));
     w.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-w]'); if (!b || !G.cur.canSwitch || !G.cur.canSwitch()) return; G.cur.setWorld(+b.dataset.w); hap(); worldBar(); }); }
   const g = G.cur; if (!g || !g.worlds) { w.hidden = true; return; } w.hidden = false;
-  w.innerHTML = g.worlds().map((n, i) => `<button data-w="${i}" class="${i === g.world() ? 'on' : ''}">${esc(n)}</button>`).join(''); }
+  w.innerHTML = g.worlds().map((n, i) => `<button data-w="${i}" class="${i === g.world() ? 'on' : ''}">${esc(n)}</button>`).join(''); const on = w.querySelector('.on'); if (on && w.scrollWidth > w.clientWidth) w.scrollLeft = on.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }
 const worldRow = g => g.worlds ? `<div class="gxdiff gxworld" role="group" aria-label="World">${g.worlds().map((n, i) => `<button data-world="${i}" class="${i === g.world() ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
 const diffRow = () => KM() ? '' : `<div class="gxdiff" role="group" aria-label="Difficulty">${DIFFN.map((n, i) => `<button data-diff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 /* ---------- scores: every finished game goes into your history; good ones go on a Top 10 with initials ---------- */

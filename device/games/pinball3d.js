@@ -264,8 +264,8 @@ const PIN3D = (() => {
     built = true; }
   /* the kit a table with its own 3D scene (Rock Arena) builds with: the scene, camera, bloom and the builders above */
   function kit() { if (!C1) C1 = new THREE.Color(); if (!tmpV) tmpV = tv(); return { THREE, scn, cam, R, bloom, E, S, mat, tube, canvasTex, radial, wallGeo, merge, wx, wz, v3, lay, insertGeo, offset, shapeFrom, C1 }; }
-  function buildRock(T, neon) { scn.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { ['map', 'emissiveMap'].forEach(k => x[k] && x[k].dispose()); x.dispose(); }); }); scn.clear();
-    E = { neon, key: 'rock' + neon + T.br }; PINROCK3D.build(kit(), T, neon); built = true; }
+  function buildRock(T, neon, key, M3) { scn.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { ['map', 'emissiveMap'].forEach(k => x[k] && x[k].dispose()); x.dispose(); }); }); scn.clear();
+    E = { neon, key: key || 'rock' + neon + T.br }; (M3 || PINROCK3D).build(kit(), T, neon); built = true; }
   function ballMesh(i) { while (E.balls.length <= i) { const m = new THREE.Mesh(E.ballG, E.ballM), mir = new THREE.Mesh(E.ballG, E.mirM), sh = new THREE.Mesh(lay(new THREE.PlaneGeometry(1, 1)), E.shadowM); sh.renderOrder = 2; scn.add(m); scn.add(mir); scn.add(sh); E.balls.push({ m, mir, sh }); } return E.balls[i]; }
 
   /* ---------- the camera: low and tilted like a real cabinet, fitted to the box, leaning a little toward the ball ---------- */
@@ -289,7 +289,7 @@ const PIN3D = (() => {
   const col = (THREEc, hex, k) => THREEc.set(hex).multiplyScalar(k);
   let C1 = null;
   function frame(T, st, box, o) { if (!ok()) return false;
-    try { const neon = !!o.mu, k3 = o.rock ? 'rock' + neon + T.br : T.def.id + neon; if (!built || E.key !== k3) { if (o.rock) buildRock(T, neon); else build(T, neon); size = ''; } if (!tmpV) { tmpV = tv(); C1 = new THREE.Color(); }
+    try { const neon = !!o.mu, k3 = o.rock ? 'rock' + neon + T.br : o.pro ? 'pro' + T.td.id + neon + T.br : T.def.id + neon; if (!built || E.key !== k3) { if (o.rock) buildRock(T, neon); else if (o.pro) buildRock(T, neon, k3, PINPRO3D); else build(T, neon); size = ''; } if (!tmpV) { tmpV = tv(); C1 = new THREE.Color(); }
       if (!cv.parentNode && G.el) G.el.insertBefore(cv, G.cv); cv.style.display = 'block'; if (!watch) watch = setInterval(watcher, 300);
       const now = performance.now(), ft = E.lastT ? now - E.lastT : 16; E.lastT = now; adapt(ft); const dpr = Math.min(Q.max, G.dpr || 1) * Q.k, key = [box.x, box.y, box.w, box.h, dpr].map(Math.round).join(',');
       if (key !== size) { size = key; cv.style.left = 'calc(50% - ' + (G.W / 2) + 'px + ' + box.x + 'px)'; cv.style.top = box.y + 'px'; cv.style.width = box.w + 'px'; cv.style.height = box.h + 'px'; R.setPixelRatio(dpr); R.setSize(box.w, box.h, false); comp.setPixelRatio(dpr); comp.setSize(box.w, box.h); bloom.resolution.set(box.w * dpr / 2, box.h * dpr / 2); fit(T, box.w / box.h); }
@@ -298,7 +298,7 @@ const PIN3D = (() => {
       const lb = st.balls.filter(b => !b.hold).sort((a, b) => b.y - a.y)[0], fy = lb ? cl((lb.y - 620) / 600, -.4, .35) : 0, fxx = lb ? cl((lb.x - 250) / 900, -.12, .12) : 0;
       E.camY = lerp(E.camY || 0, fy, .05); E.camX = lerp(E.camX || 0, fxx, .05); const sk = fx.shake * .045;
       const tg = look.tgt.clone(); tg.z += E.camY * .55; tg.x += E.camX; cam.position.copy(tg).addScaledVector(look.dir, look.d * (1 - Math.max(0, E.camY) * .05)); cam.position.x += (Math.random() - .5) * sk; cam.position.y += (Math.random() - .5) * sk; cam.lookAt(tg); cam.updateMatrixWorld();
-      if (o.rock) { PINROCK3D.update(kit(), T, st, o); R.info.reset(); comp.render(); return true; }   /* Rock Arena draws its own table on the shared renderer */
+      if (o.rock || o.pro) { (o.pro ? PINPRO3D : PINROCK3D).update(kit(), T, st, o); R.info.reset(); comp.render(); return true; }   /* Rock Arena and the Collection tables draw their own scenes on the shared renderer */   /* Rock Arena draws its own table on the shared renderer */
       /* general illumination: dims on a drain or tilt, breathes with the beat in Musical and Jam */
       E.hemi.intensity = .55 * gi; E.key.intensity = 1.6 * (.55 + .45 * gi); E.pfm.emissiveIntensity = .5 * gi + fx.all * .25; E.rim.intensity = .7 * gi;
       for (let i = 0; i < E.giN; i++) { const p = E.giP[i], wave = neon ? .5 + .5 * Math.sin(t * 3 - p[1] / 120) : 1; E.gi.setColorAt(i, C1.set(neon ? (i % 3 ? E.th.domesN[0] : E.th.domesN[1]) : E.th.gi).multiplyScalar((.6 + 1.6 * wave) * gi + fx.all * 2)); } E.gi.instanceColor.needsUpdate = true;
