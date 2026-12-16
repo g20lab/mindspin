@@ -22,7 +22,7 @@ PINPRO.def((() => {
     build(K) { const T = K.T;
       K.cabinet([[10, 995], [10, 120], [90, 30], [410, 30], [496, 110], [496, 995]]);
       K.shooter(458, 140); T.gate.a = [458, 140]; T.gate.b = [496, 124];
-      [225, 275, 325, 375].forEach(x => K.wall([[x, 64], [x, 104]], { k: 'post' })); ['F', 'U', 'E'].forEach((n, i) => K.lane('fuel', 250 + i * 50, 86, { name: n, col: '#ff8a1f' }));
+      [225, 275, 325, 375].forEach(x => K.wall([[x, 72], [x, 110]], { k: 'post' })); ['F', 'U', 'E'].forEach((n, i) => K.lane('fuel', 250 + i * 50, 92, { name: n, col: '#ff8a1f' }));
       [[255, 170], [320, 160], [290, 228]].forEach(([x, y], i) => K.bumper(x, y, 20, { col: ['#e8413c', '#ff8a1f', '#ffd23e'][i], pts: 800 }));
       K.wall([[48, 128], [48, 380]]); ['NAV', 'COMMS', 'WEAPONS'].forEach((n, i) => K.stand('select', [58, 232 + i * 50], [58, 264 + i * 50], { name: n, col: ['#2ad1c9', '#ffd23e', '#e8413c'][i], pts: 2000, lamp: [18, 0] }));
       K.bank('bank3', [66, 398], [74, 486], 3, { col: '#2ad1c9', bonus: 15000 });
@@ -67,7 +67,7 @@ PINPRO.def((() => {
       c.save(); c.translate(250, 818); c.font = '900 22px "Courier New", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#151515'; c.fillRect(-112, -18, 224, 36); c.strokeStyle = '#ffd23e'; c.lineWidth = 3; c.strokeRect(-112, -18, 224, 36); c.fillStyle = '#ffd23e'; c.fillText('SPACE COMMAND', 0, 2); c.restore();
       const lab = (s, x, y, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.font = '800 9px "Courier New", monospace'; c.textAlign = 'center'; c.fillStyle = '#151515'; const w = c.measureText(s).width + 8; c.fillRect(-w / 2, -9, w, 12); c.fillStyle = col; c.fillText(s, 0, 0); c.restore(); };
       lab('HYPERSPACE', 144, 548, '#2ad1c9'); lab('RADAR', 245, 460, '#3cff8c'); lab('DOCKING', 412, 365, '#2ad1c9'); lab('SHIELDS', 360, 618, '#ff8a1f', -.9); lab('SHIELDS', 90, 448, '#2ad1c9', -Math.PI / 2); lab('NAV', 82, 252, '#2ad1c9'); lab('COMMS', 86, 302, '#ffd23e'); lab('WPN', 82, 352, '#e8413c'); lab('FUEL', 300, 124, '#ff8a1f'); lab('KICKBACK', 32, 905, '#e8413c'); lab('SHOOT AGAIN', 237, 950, '#3cff8c');
-      ['F', 'U', 'E'].forEach((l, i) => { c.font = '900 13px "Courier New", monospace'; c.fillStyle = '#ffd23e'; c.textAlign = 'center'; c.fillText(l, 250 + i * 50, 70); }); },
+      ['F', 'U', 'E'].forEach((l, i) => { c.font = '900 13px "Courier New", monospace'; c.fillStyle = '#ffd23e'; c.textAlign = 'center'; c.fillText(l, 250 + i * 50, 66); }); },
     surface(c) { for (let y = 0; y < 1000; y += 100) for (let x = 0; x < 500; x += 125) { c.strokeStyle = '#303030'; c.lineWidth = 3; c.strokeRect(x + 2, y + 2, 121, 96); c.fillStyle = '#d0d0d0'; [[6, 6], [117, 6], [6, 92], [117, 92]].forEach(([a, b]) => { c.beginPath(); c.arc(x + a, y + b, 2.5, 0, TAU); c.fill(); }); } },
     three: {
       build(K, T, X) { const { THREE, scn, mat, v3, radial, canvasTex } = K;
