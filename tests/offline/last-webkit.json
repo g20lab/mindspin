@@ -1,0 +1,131 @@
+{
+ "engine": "webkit",
+ "results": [
+  [
+   "1  Install MindSpin while connected",
+   true,
+   "first visit downloaded 6.53 MB (console page 3.74 MB, core files 0.89 MB)"
+  ],
+  [
+   "2  Download selected games and their assets",
+   true,
+   "starter + Pinball: 10.18 MB, 40 packages ready"
+  ],
+  [
+   "3  Enable airplane mode",
+   true,
+   "browser offline and the server shut down"
+  ],
+  [
+   "4  Completely close MindSpin",
+   true,
+   "browser process closed, profile kept"
+  ],
+  [
+   "5  Reopen MindSpin while still offline",
+   true,
+   "opened build 20261216155041 with 0 network requests"
+  ],
+  [
+   "6  Navigate the console",
+   true,
+   "home \u2192 sh-g-sports \u2192 home \u2192 home"
+  ],
+  [
+   "7  Launch and play installed games",
+   true,
+   "bowl, archery, brick, pinball \u00b7 3D library from storage: True"
+  ],
+  [
+   "8  Motion controls",
+   true,
+   "tilts and flicks reach the game offline (feel: phone only)"
+  ],
+  [
+   "9  Audio, instruments, effects and Jam",
+   true,
+   "piano recordings decoded from storage: [True, True, False]"
+  ],
+  [
+   "10 Record and save music",
+   true,
+   "saved project pmxqluzm0oipe6 to My Library while offline"
+  ],
+  [
+   "11 Close and reopen the application",
+   true,
+   "reopened offline again"
+  ],
+  [
+   "12 Retrieve and play saved recordings",
+   true,
+   "found \u201cAirplane loop\u201d"
+  ],
+  [
+   "13 Scores and preferences persist",
+   true,
+   ""
+  ],
+  [
+   "14 Unavailable online features handled gracefully",
+   true,
+   "storage screen says \u201cConsole ready offline \u2713\u201d; update check waits quietly"
+  ],
+  [
+   "15 Reconnect to the internet",
+   true,
+   ""
+  ],
+  [
+   "16 Install an individual game/instrument update",
+   true,
+   "new console staged then applied on tap; updates offered: [['snd:tuba', 42676]]"
+  ],
+  [
+   "17 Unrelated assets not downloaded again",
+   true,
+   "update cost 3.85 MB: assets.json, current.json, index.html, sw.js, watch.json + the one changed file (0.04 MB)"
+  ],
+  [
+   "18 Existing user data intact",
+   true,
+   ""
+  ],
+  [
+   "19 Simulate an interrupted update",
+   true,
+   "console page cut off: rejected, version 1 kept running; instrument file cut off: rejected, the old recording still plays"
+  ],
+  [
+   "20 Recovery without breaking the installed experience",
+   true,
+   "after the cut: version 2 staged and applied whole; the retry fetched only the missing file (0.04 MB)"
+  ],
+  [
+   "21 Remove and reinstall individual games",
+   true,
+   "freed 1.52 MB; after removal ['none', 'none']; scores and music kept; back: ['ready', 'ready']"
+  ],
+  [
+   "+  Backup and restore of everything the player made",
+   true,
+   "zip with 4 entries; 1 project(s) restored"
+  ],
+  [
+   "+  A version that never starts rolls back by itself",
+   true,
+   "20990101000002 marked as failing to start three times \u2192 reopened 20990101000001"
+  ],
+  [
+   "+  Dev channel: a new deploy opens on the next launch",
+   true,
+   "opened 20990101000004 straight away; launch check 0.00 MB; pictures fetched: ['golf-1.jpg']"
+  ],
+  [
+   "22 Offline subscription entitlement",
+   true,
+   "{'open': 'open', 'key': True, 'none': 'free', 'set': True, 'active': 'active', 'forged': False, 'forgedState': 'free', 'grace': 'grace', 'expired': 'expired', 'rollback': 'expired'} \u00b7 no key: everything open; valid pass: active (offline too); forged pass refused; 3 days late: grace; 30 days late: expired; clock set back: still expired"
+  ]
+ ],
+ "when": "2026-12-16 15:51"
+}

@@ -1,0 +1,6 @@
+{
+  "publicKey": null,
+  "endpoint": null,
+  "limits": {},
+  "_note": "Subscription pass settings (platform/offline/entitlement.md). publicKey: the server's ECDSA P-256 PUBLIC key as a JWK, never the private key. endpoint: the HTTPS URL that renews a pass. limits: free-tier uses per day by feature name. While publicKey is null everything stays open, as today."
+}

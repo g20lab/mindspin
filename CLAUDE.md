@@ -17,6 +17,16 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
   (`device/kids.js` is dormant, its buttons removed). Never build Kids versions or Kids worlds, and don't raise it again as a question.
 - The founder works from an **iPhone**. It must be a phone app; on a computer the site is just a pointer to the phone.
 
+## Offline-first platform (since 16 Dec 2026, branch `offline-first`)
+
+MindSpin works with no connection once installed. The standard, for every game and every future contribution, is in
+`platform/offline/` (start with its README). In short: a service worker (`device/offline/sw.js`) serves the console page and
+every file listed in the hashed manifest (`assets.json`, written by `device/offline/make.py` at build time); `MSOFF`
+(`device/offline/offline.js`) installs/removes/updates packages (games, instruments, shared libraries); `MSSTORE` is the
+Storage screen (Settings › Storage & downloads); `MSENT` is the offline subscription pass. Rules: games load files by URL and
+never manage caches; nothing from other sites at runtime (fonts are self-hosted); user data (`ms_*`, the `mindspin` database)
+is never touched by the platform. Test: `python3 tests/offline/acceptance.py chromium` and `… webkit`.
+
 ## Founder's standing rules
 
 1. **Preview first.** All work goes to `/preview` (themindspin.com/preview). The live site (`docs/index.html`) is never changed
@@ -40,6 +50,7 @@ iPod-style wheel, for every age (kids, adults, seniors). One fair price, no ads,
 
 ```bash
 python3 device/build.py --web --preview      # builds docs/preview/index.html (also writes docs/index.html: undo that next)
+python3 device/build.py --web --preview --trial   # a trial: docs/preview/next/ (+ its sw.js, assets.json), sharing /preview/'s files
 git checkout docs/index.html                  # never ship a change to the live site by accident
 cd docs && python3 -m http.server 8766        # then http://localhost:8766/preview/
 ```

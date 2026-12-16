@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Build the MindSpin device (master wheel + ArtSpin) into dist/mindspin/index.html. If images/manifest.json exists (from tools/fetch_met_images.py),
 real Met images are referenced as files beside the page (publish them together)."""
-import json, sys
+import json, re, sys
 from pathlib import Path
 WEB = '--web' in sys.argv   # hosted website: images load straight from the museums; no bundles
 here = Path(__file__).parent
 out = here.parent / 'dist' / 'mindspin'; out.mkdir(parents=True, exist_ok=True)
 css = (here / 'style.css').read_text() + '\n' + (here / 'style2.css').read_text()
+PREVIEW = '--preview' in sys.argv
+TRIAL = '--trial' in sys.argv          # a trial build: the page goes to docs/preview/next/ (themindspin.com/preview/next/), sharing /preview/'s files
+CHANNEL = 'prod' if '--prod' in sys.argv else 'dev'   # preview and trial builds are the founder's: console page from the network first
+FONTS = '''@font-face{font-family:Inter;font-style:normal;font-weight:%s;font-display:swap;src:url(fonts/inter-latin-%s-normal.woff2) format('woff2')}'''
+if PREVIEW:   # the offline platform (platform/offline/): self-hosted fonts instead of Google Fonts, the storage screen's styles
+    css = ''.join(FONTS % (w, w) for w in (400, 500, 600, 700)) + "@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4-latin-opsz-normal.woff2) format('woff2')}\n" + css + '\n' + (here / 'offline' / 'storage.css').read_text()
 manifest = here.parent / 'artspin' / 'images' / 'manifest.json'
 imgs = json.loads(manifest.read_text()) if manifest.exists() else {}
 # Images ship as ~15 bundle files (p/NN.jpg = JPEGs back to back) grouped by period/movement, because one artifact may hold
@@ -83,14 +89,26 @@ k = eng.index('\n{\n') + 3   # the engine is one block; the groove library goes 
 eng = eng[:k] + (here / 'beats.js').read_text() + '\n' + eng[k:]
 if '--preview' in sys.argv:   # DogSpin (preview): its module goes in just before the wheel is built; its skeleton is baked in, its fact sheets ship beside the page
     mark = 'buildWheel(); setScr(S.scr, true);'; j = eng.index(mark)
-    eng = eng[:j] + samples_js() + '\n' + (here / 'dogspin.js').read_text() + '\n' + games_js() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'stories.js').read_text() + '\n' + (here / 'band.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + (here / 'orchestra.js').read_text() + '\n' + (here / 'library.js').read_text() + '\n' + (here / 'studio.js').read_text() + '\n' + (here / 'spinner.js').read_text() + '\n' + eng[j:]   # and the Play shelf's motion games
+    eng = eng[:j] + samples_js() + '\n' + (here / 'dogspin.js').read_text() + '\n' + games_js() + '\n' + (here / 'sound2.js').read_text() + '\n' + (here / 'spins.js').read_text() + '\n' + (here / 'buildadog.js').read_text() + '\n' + (here / 'watch.js').read_text() + '\n' + (here / 'stories.js').read_text() + '\n' + (here / 'band.js').read_text() + '\n' + (here / 'kids.js').read_text() + '\n' + (here / 'orchestra.js').read_text() + '\n' + (here / 'library.js').read_text() + '\n' + (here / 'studio.js').read_text() + '\n' + (here / 'spinner.js').read_text() + '\n' + ''.join((here / 'offline' / f).read_text() + '\n' for f in ('offline.js', 'entitle.js', 'storage.js')) + '\n' + eng[j:]   # and the Play shelf's motion games
     dsk = here.parent / 'dogspin' / 'build'
     js = 'window.DOG_SKEL=' + (dsk / 'skeleton.json').read_text() + ';\n' + js
     (out / 'dogs').mkdir(parents=True, exist_ok=True); (out / 'dogs' / 'breeds.json').write_text((dsk / 'breeds.json').read_text())
-    import time; bid = time.strftime('%Y%m%d%H%M%S'); js = 'window.BUILD_ID=' + json.dumps(bid) + ';\n' + js; (out / 'version.txt').write_text(bid)
+    import time; bid = time.strftime('%Y%m%d%H%M%S'); js = 'window.BUILD_ID=' + json.dumps(bid) + ';\n' + js; vdir = out / 'next' if TRIAL else out; vdir.mkdir(exist_ok=True); (vdir / 'version.txt').write_text(bid)
+    ent = json.loads((here / 'offline' / 'entitlement.json').read_text())   # subscription pass: the server's PUBLIC key only (platform/offline/entitlement.md)
+    js = ''.join(f'window.{k}=' + json.dumps(ent.get(f)) + ';\n' for k, f in (('MS_ENT_KEY', 'publicKey'), ('MS_ENT_URL', 'endpoint'), ('MS_ENT_LIMITS', 'limits'))) + js
     (out / 'watch.json').write_text((here / 'watch.json').read_text())
     import shutil; shutil.copytree(here / 'stories', out / 'stories', dirs_exist_ok=True)   # Stories: public-domain book pictures   # Kids Mode's Watch batches: updated here, picked up by every phone without a new build
 js += '\n'.join((here / f).read_text() for f in ('content.js', 'portals.js', 'study.js')) + '\n' + eng
 html = (here / 'shell.html').read_text().replace('/*@@CSS@@*/', css).replace('/*@@JS@@*/', js).replace('\\u00b7', '·')
-(out / 'index.html').write_text(html)
+if PREVIEW:   # installable app + no third-party font requests (the page must open with no connection)
+    html = re.sub(r'<link rel="preconnect"[^>]*>\s*', '', html)
+    html = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>', '', html)
+    app = 'next/' if TRIAL else ''
+    html = html.replace('<link rel="icon" href="data:,">', f'<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="{app}manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MindSpin">', 1)
+    if TRIAL: html = html.replace('<head>', '<head>\n<base href="../">', 1)
+page = (out / 'next' if PREVIEW and TRIAL else out); page.mkdir(exist_ok=True)
+(page / 'index.html').write_text(html)
+if PREVIEW:
+    sys.path.insert(0, str(here / 'offline')); import make as _offline
+    _offline.build(out, 'next' if TRIAL else '', bid, CHANNEL)
 print('dist/mindspin/index.html', len(html), 'bytes;', len(imgs), 'real images in', len(packs), 'bundles')

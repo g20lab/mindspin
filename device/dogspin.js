@@ -118,7 +118,7 @@ document.addEventListener('click', e => {
 /* New-version check (preview): an open tab keeps running the page it loaded. When a newer build is published, say so, one tap reloads. */
 (function updateCheck() {
   const mine = window.BUILD_ID; if (!mine) return; let shown = false;
-  const look = () => fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
+  const look = () => (window.MSOFF && MSOFF.handlesUpdates()) ? null : fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = v.trim(); if (!v || v === mine || shown) return; shown = true;
     const b = document.createElement('button'); b.id = 'updBar'; b.textContent = 'Update'; b.setAttribute('aria-label', 'A new version is ready. Tap to update.'); b.onclick = e => { e.stopPropagation(); location.reload(); };
     const g = document.getElementById('setBtn'); if (g) g.parentNode.insertBefore(b, document.getElementById('bKids') || g); else document.body.appendChild(b); }).catch(() => {});
