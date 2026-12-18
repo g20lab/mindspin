@@ -13,7 +13,7 @@
      deploy is fetched (only what changed), checked and opened at once. Channel 'prod': the stored page opens instantly, and an
      update waits, staged, for the next launch or a tap on Update.
    - Anything else (museum pictures, Wikipedia, YouTube) is left to the network and simply fails quietly offline. */
-const BUILD = "20261218054303", CHANNEL = "dev", MANIFEST = "0c567c8873cceebc";
+const BUILD = "20261218072934", CHANNEL = "dev", MANIFEST = "984d73e2b4d9ae91";
 const SCOPE = self.registration.scope;                       /* e.g. https://themindspin.com/preview/next/ */
 const ASSETS = 'ms-assets-v1', SHELLS = 'ms-shell-v1';
 const K = n => SCOPE + '|' + n;                              /* state keys are per install location (preview, next…) */
@@ -69,20 +69,23 @@ async function stage() {
   if (!(await digest(body)).startsWith(MANIFEST)) throw new Error('manifest is from another build (deploy still spreading?)');
   const man = JSON.parse(new TextDecoder().decode(body)), root = new URL(man.root, SCOPE).href;
   const shells = await caches.open(SHELLS), assets = await caches.open(ASSETS);
-  if (!(await shells.match(shellKey(man.shell.h)))) await shells.put(shellKey(man.shell.h), await fetchChecked(SCOPE + 'index.html', man.shell.h, SCOPE));
+  /* plan first, so the Storage screen can show how much this update is and how far along it is */
+  const needShell = !(await shells.match(shellKey(man.shell.h))), todo = [];
+  for (const f of man.packages.core.files) { const have = await assets.match(root + f); if (!(have && have.headers.get('x-ms-h') === man.files[f][0])) todo.push(f); }
+  const total = (needShell ? man.shell.s : 0) + todo.reduce((a, f) => a + man.files[f][1], 0); let done = 0;
+  const say = () => tell({ t: 'stage', build: man.build, done, total });
+  say();
+  if (needShell) { await shells.put(shellKey(man.shell.h), await fetchChecked(SCOPE + 'index.html', man.shell.h, SCOPE)); done += man.shell.s; say(); }
   let bytes = 0;
-  for (const f of man.packages.core.files) {
-    const url = root + f, h = man.files[f][0], have = await assets.match(url);
-    if (have && have.headers.get('x-ms-h') === h) continue;
-    await assets.put(url, await fetchChecked(url, h)); bytes += man.files[f][1];
-  }
-  count('dl', bytes + man.shell.s);
+  for (const f of todo) { await assets.put(root + f, await fetchChecked(root + f, man.files[f][0])); bytes += man.files[f][1]; done += man.files[f][1]; say(); }
+  count('dl', bytes + (needShell ? man.shell.s : 0));
   const st = { build: man.build, man, at: Date.now() };
   const act = await kv(K('active')).catch(() => null);
   if (!act) await kv(K('active'), Object.assign(st, { boots: 0 }));         /* first install: this is the console */
   else if (act.build !== man.build) await kv(K('staged'), st);              /* an update: waits for the next launch or a tap */
-  MAN = null; await load();
+  MAN = null; await load(); tell({ t: 'staged', build: man.build, total });
 }
+async function tell(m) { try { (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage(m)); } catch (e) {} }
 self.addEventListener('install', e => { e.waitUntil(stage().then(() => self.skipWaiting())); });
 
 async function promote(why) {                                  /* staged → active; the old active is kept as previous */
