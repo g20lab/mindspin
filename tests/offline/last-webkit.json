@@ -4,12 +4,12 @@
   [
    "1  Install MindSpin while connected",
    true,
-   "first visit downloaded 6.53 MB (console page 3.74 MB, core files 0.89 MB)"
+   "first visit downloaded 5.91 MB (console page 3.89 MB, core files 1.05 MB)"
   ],
   [
    "2  Download selected games and their assets",
    true,
-   "starter + Pinball: 10.18 MB, 40 packages ready"
+   "starter + Pinball: 10.84 MB, 40 packages ready"
   ],
   [
    "3  Enable airplane mode",
@@ -24,7 +24,7 @@
   [
    "5  Reopen MindSpin while still offline",
    true,
-   "opened build 20261216155041 with 0 network requests"
+   "opened build 20261218071521 with 0 network requests"
   ],
   [
    "6  Navigate the console",
@@ -49,7 +49,7 @@
   [
    "10 Record and save music",
    true,
-   "saved project pmxqluzm0oipe6 to My Library while offline"
+   "saved project pmxsybzsnsxyp0 to My Library while offline"
   ],
   [
    "11 Close and reopen the application",
@@ -84,7 +84,7 @@
   [
    "17 Unrelated assets not downloaded again",
    true,
-   "update cost 3.85 MB: assets.json, current.json, index.html, sw.js, watch.json + the one changed file (0.04 MB)"
+   "update cost 4.01 MB: assets.json, current.json, index.html, sw.js, watch.json + the one changed file (0.04 MB)"
   ],
   [
    "18 Existing user data intact",
@@ -127,5 +127,5 @@
    "{'open': 'open', 'key': True, 'none': 'free', 'set': True, 'active': 'active', 'forged': False, 'forgedState': 'free', 'grace': 'grace', 'expired': 'expired', 'rollback': 'expired'} \u00b7 no key: everything open; valid pass: active (offline too); forged pass refused; 3 days late: grace; 30 days late: expired; clock set back: still expired"
   ]
  ],
- "when": "2026-12-16 15:51"
+ "when": "2026-12-18 07:16"
 }

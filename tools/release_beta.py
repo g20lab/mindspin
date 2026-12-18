@@ -47,7 +47,8 @@ def sha(p, n=16):
 
 
 if not NOTE: sys.exit('Say what this release brings: python3 tools/release_beta.py "…"')
-if sh('git', 'status', '--porcelain', '--', *SRC): sys.exit('✗ Commit the source first (git status shows uncommitted changes).')
+if [l for l in sh('git', 'status', '--porcelain', '--', *SRC).splitlines() if '/last-' not in l]:   # test result files are written by the tests
+    sys.exit('✗ Commit the source first (git status shows uncommitted changes).')
 branch = sh('git', 'rev-parse', '--abbrev-ref', 'HEAD')
 
 step(1, f'Cumulative check: is every branch\'s work in {branch}?')
