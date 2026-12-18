@@ -40,7 +40,12 @@ const SFX = {
 };
 
 /* ---------- motion: tilt from deviceorientation, flicks and swings from the gyroscope's rotation rate ---------- */
-function onOri(e) { if (e.beta == null) return; MO.seen = true; MO.b = e.beta; MO.g = e.gamma; if (MO.reAfter) { MO.reAfter = false; MO.b0 = e.beta; MO.g0 = e.gamma; } }   /* straight ahead is set from the first real reading if motion went on before it arrived */
+function onOri(e) { if (e.beta == null) return; MO.seen = true; MO.b = e.beta; MO.g = e.gamma;
+  /* lat: the true sideways tilt, from the direction of gravity (degrees). Unlike gamma it stays linear and symmetric however
+     upright the phone is held: gamma swells as the phone stands up (an 8° tilt reads 27° at 75°, 58° at 85°) and flips sign past
+     vertical. The flight worlds steer with this; other games keep gamma (18 Dec 2026) */
+  MO.lat = Math.asin(Math.max(-1, Math.min(1, Math.cos(e.beta * Math.PI / 180) * Math.sin(e.gamma * Math.PI / 180)))) * 180 / Math.PI;
+  if (MO.reAfter) { MO.reAfter = false; MO.b0 = e.beta; MO.g0 = e.gamma; MO.lat0 = MO.lat; } }   /* straight ahead is set from the first real reading if motion went on before it arrived */
 function onMot(e) {
   const r = e.rotationRate; if (!r || r.alpha == null) return; MO.seen = true;
   const a = r.alpha || 0, b = r.beta || 0, g = r.gamma || 0, m = Math.hypot(a, b, g), t = performance.now();
@@ -69,7 +74,7 @@ function motionAsk(cb) {
   Promise.all(ps.map(p => p.catch(e => 'error: ' + ((e && (e.name || e.message)) || e)))).then(r => { MO.why = r.join(', ') || 'no question asked'; if (r.some(x => x !== 'granted')) { MO.denied = true; return cb(false); } listen(); if (MO.seen || ps.length) return cb(true);
     let n = 0; const iv = setInterval(() => { if (MO.seen || ++n > 15) { clearInterval(iv); cb(MO.seen); } }, 100); });
 }
-const recenter = () => { if (!MO.seen) MO.reAfter = true; MO.b0 = MO.b; MO.g0 = MO.g; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
+const recenter = () => { if (!MO.seen) MO.reAfter = true; MO.b0 = MO.b; MO.g0 = MO.g; MO.lat0 = MO.lat || 0; MO.ltx = 0; MO.tx = 0; MO.ty = 0; MO.px = 0; MO.py = 0; MO.yaw = 0; };
 /* where the phone was pointing just before a swing (the swing itself twists it) */
 const yawBefore = ms => { const t = performance.now() - ms; let y = MO.yaw || 0; for (let i = MO.yh.length - 1; i >= 0; i--) if (MO.yh[i][0] <= t) { y = MO.yh[i][1]; break; } return cl(y / 28, -1, 1); };
 const aimBefore = ms => tiltBefore(ms);   /* the pointer just before a swing (the swing itself twists the phone) */

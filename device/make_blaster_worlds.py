@@ -13,10 +13,10 @@ with sync_playwright() as pw:
     for w in range(6):
         J(f"localStorage.setItem('ms_blast_world','{w}'); localStorage.setItem('ms_gmode_blaster','2'); localStorage.setItem('ms_gpm','touch')"); J("__gx.open('blaster',{direct:true})"); pg.wait_for_timeout(3200 if w else 4200)
         if w:   # a few objects answering a touch, so the picture shows the world playing
-            J("(()=>{const t=__gx.G.cur.test.flight; t.F.objs.filter(o=>o.z>3&&o.z<9).slice(0,3).forEach(o=>t.playObj(o,'tap',1))})()"); pg.wait_for_timeout(250)
+            J("(()=>{const t=__gx.G.cur.test.flight; t.F.ban=null; t.F.objs.filter(o=>o.z>3&&o.z<9).slice(0,3).forEach(o=>t.playObj(o,'tap',1))})()"); pg.wait_for_timeout(250)
         else:
             J("(()=>{const t=__gx.G.cur.test; t.st.pieces.filter(p=>!p.dead).slice(3,5).forEach(p=>t.tapPiece(p))})()"); pg.wait_for_timeout(150)
         J("document.querySelector('#gx .gxbar').style.visibility='hidden'; [...document.querySelectorAll('button')].filter(x=>x.textContent.trim()==='Later').forEach(x=>x.click()); document.querySelectorAll('#msstw').forEach(e=>e.remove())"); pg.wait_for_timeout(350)
-        pg.screenshot(path=os.path.join(out, f'blaster-w{w}.jpg'), type='jpeg', quality=84, clip={'x': 0, 'y': 28, 'width': 390, 'height': 788}); print('blaster-w%d.jpg' % w)
+        pg.screenshot(path=os.path.join(out, f'blaster-w{w}.jpg'), type='jpeg', quality=84, clip={'x': 0, 'y': 56 if w else 28, 'width': 390, 'height': 788}); print('blaster-w%d.jpg' % w)
         J("document.querySelector('#gx .gxbar').style.visibility=''"); J("__gx.close()"); pg.wait_for_timeout(300)
     b.close()
