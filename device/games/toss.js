@@ -23,12 +23,12 @@ const toss = (() => {
     st.sw = p; };
   g.move = p => { if (!st.drag) return; const sy = Math.max(hor + 6, p.y), d = f * Y0 / (sy - hor); st.dist = cl(d + Z0, 1.5, 5.5); st.bx = cl((p.x - cxs) * d / f, -1.3, 1.3); st.binMoved = true; };
   g.up = (p, sw) => { if (st.drag) { st.drag = false; SFX.thud(.3); return; } if (!st.sw || G.mode !== 'touch' || sw.dy > -30 || sw.vy > -200) return; st.sw = null; launch(calib('toss_t', -sw.vy / G.H, 2.4), Math.atan2(sw.vx, -sw.vy) * .55); };
-  g.flick = pk => { const a = aimFor(st, pk); launch(calib('toss_m', pk.m, 480), (a ? a[0] : MO.px) * .5); };   /* the aim from just before the flick began */
+  g.flick = pk => { const a = aimFor(st, pk); launch(calib('toss_m', pk.m, 480), (a ? a[0] / (G.W * .5) : MO.px) * .5); };   /* the aim from just before the flick began */
   function done(ok) { st.balls = []; if (ok) { st.made++; SFX.cheer(.55); buzz(25); st.ban = mkBanner(['Nice!', 'In!', 'Swish!', 'Perfect!'][st.made % 4], '#ffd166', { d: 1, z: 40, sub: st.made + ' in' }); newRound(); }
     else { st.miss++; SFX.groan(); st.ban = mkBanner('Missed', '#ff9a9a', { d: 1, z: 36, sub: (3 - st.miss) + ' miss' + (3 - st.miss === 1 ? '' : 'es') + ' left' });
       if (st.miss >= 3) { st.over = true; setTimeout(() => G.end({ head: st.made + ' in the bin', sub: st.made >= 10 ? 'Office champion.' : 'The fan wins this time.', score: st.made }), 1100); } else st.ready = READY(); } }
   g.step = dt => {
-    if (!st) return; stepBanner(st, dt); CARN.fx.step(dt); st.wob = Math.max(0, (st.wob || 0) - dt * 1.6); if (G.mode === 'motion') aimLog(st, [MO.px, MO.py]); const z = st.dist;
+    if (!st) return; stepBanner(st, dt); CARN.fx.step(dt); st.wob = Math.max(0, (st.wob || 0) - dt * 1.6); if (G.mode === 'motion') aimLog(st, [MO.px * G.W * .5, MO.py * G.H * .3]); const z = st.dist;
     if (Math.random() < Math.abs(st.wind) * dt * 3) st.parts.push({ x: st.wind > 0 ? -1.6 : 1.6, y: rnd(.4, 2), z: rnd(.6, z + .5), t: 0 });
     st.parts = st.parts.filter(q => { q.x += st.wind * dt * .7; q.t += dt; return q.t < 3 && Math.abs(q.x) < 1.8; });
     const n = 4, h = dt / n;
@@ -108,7 +108,7 @@ const toss = (() => {
     bin(c, false); st.balls.filter(b => b.in).forEach(b => paper(c, b)); bin(c, true); st.balls.filter(b => !b.in).sort((p, q) => q.z - p.z).forEach(b => paper(c, b)); if (st.ready) paper(c, Object.assign(st.ready, { ra: G.t * .4, rb: G.t * .25 }));
     CARN.fx.draw(c);
     const wl = st.wind ? (st.wind > 0 ? 'Wind →  ' : 'Wind ←  ') + Math.abs(st.wind).toFixed(1) : 'No wind'; txt(c, wl, G.W / 2, 108, { s: 15, w: 800, c: st.wind ? '#9fd3ff' : 'rgba(255,255,255,.7)', sh: 1 });
-    if (st.ready && G.mode === 'motion') { const ax = (aimHeld(st) || [MO.px])[0], a = P3(Math.sin(ax * .5) * 1.2, .02, st.ready.z + Math.cos(ax * .5) * 1.2), b = P3(0, .02, .4); c.strokeStyle = 'rgba(255,209,102,.7)'; c.setLineDash([4, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(a[0], a[1]); c.stroke(); c.setLineDash([]); }
+    if (st.ready && G.mode === 'motion') { const ax = aimHeld(st) ? aimHeld(st)[0] / (G.W * .5) : MO.px, a = P3(Math.sin(ax * .5) * 1.2, .02, st.ready.z + Math.cos(ax * .5) * 1.2), b = P3(0, .02, .4); c.strokeStyle = 'rgba(255,209,102,.7)'; c.setLineDash([4, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(a[0], a[1]); c.stroke(); c.setLineDash([]); }
     scoreHud(c, ['IN THE BIN', st.made, '#ffd166'], ['MISSES', st.miss + ' / 3', st.miss === 2 ? '#ff8a8a' : '#fff']); banner(c, st.ban); };
   g.test = { get st() { return st; }, launch };
   return g;

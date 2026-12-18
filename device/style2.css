@@ -780,3 +780,4 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 /* Star Blaster's flight worlds: the shader backdrop sits under the game canvas */
 #flgl{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;z-index:0;touch-action:none}
 #gx.fl #gxc{z-index:1}#gx.fl .gxbar{z-index:3}#gx.fl #gxp{z-index:5}#gx.fl #gxms{z-index:6}
+#gx #gxx{flex:none}#gx #gxt{padding-left:10px}   /* the game title starts clear of the Home wheel (founder, 18 Dec 2026) */

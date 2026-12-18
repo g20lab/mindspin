@@ -125,7 +125,7 @@ const CARN = (() => {
      back wall, table and targets that never move; o.floor: [z0, z1, y] with o.cam; o.side: props on the sides ('auto'). Returns { bg, A } where
      A holds the lights and motes that CARN.ambient animates. */
   function scene(wi, o) { const th = TH(wi), W = G.W, H = G.H, A = { th, bulbs: [], lanterns: [], motes: [], beams: [], t0: Math.random() * 10 };
-    const sh = 44, sy = TOP + 48, ay = sy + sh + 8, ah = 30, open = o.top || ay + ah;
+    const sh = o.slim ? 0 : 44, sy = TOP + 48, ay = o.slim ? TOP + 46 : sy + sh + 8, ah = o.slim ? 18 : 30, open = o.top || ay + ah;
     const bg = off(c => {
       sky(c, th, H * .62);
       if (o.floor && o.cam) floor(c, th, o.cam, o.floor[0], o.floor[1], o.floor[2] || 0, o.floor[3] || 3);
@@ -141,7 +141,7 @@ const CARN = (() => {
         else { [pw + 16, W - pw - 16].forEach(x => { let g = c.createLinearGradient(0, open, 0, H * .9); g.addColorStop(0, 'rgba(125,255,234,.0)'); g.addColorStop(.5, 'rgba(125,255,234,.18)'); g.addColorStop(1, 'rgba(125,255,234,0)'); c.fillStyle = g; c.fillRect(x - 6, open, 12, H * .9 - open); A.beams.push([x, open, H * .9]); }); }
       }
       posts(c, th, sy - 10, H, A);
-      header(c, th, o.name, sy, sh);
+      if (!o.slim) header(c, th, o.name, sy, sh);
       awning(c, th, ay, ah, A);
       let g = c.createRadialGradient(W / 2, H * .5, H * .3, W / 2, H * .5, H * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, th.id === 'board' ? 'rgba(30,10,0,.4)' : 'rgba(0,0,0,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H);   /* vignette */
     });
@@ -202,8 +202,19 @@ function carnNote(i, v = 1) { const f = 196 * Math.pow(2, CNOTE[cl(i | 0, 0, 9)]
 /* ---------- motion aiming kept apart from the throw (founder, 18 Dec 2026). The sight the player sees is logged every frame;
    a flick throws at where the sight was just before the gesture began (pk.t0, less a little for the wind-up), never where the
    swing itself pushed it. The sight then shows that aim for a moment, and normal aiming resumes. ---------- */
-function aimLog(st, a) { if (!a || !st) return; const t = performance.now(), L = st.aimH || (st.aimH = []); L.push([t, a[0], a[1]]); while (L.length > 2 && t - L[0][0] > 1500) L.shift(); }
-function aimFor(st, pk) { const L = (st && st.aimH) || [], t = ((pk && pk.t0) || performance.now() - 200) - 110; let q = null; for (let i = L.length - 1; i >= 0; i--) if (L[i][0] <= t) { q = L[i]; break; } if (!q && L.length) q = L[0]; if (!q) return null; const a = [q[1], q[2]]; st.hold = { a, until: performance.now() + 320 }; return a; }
+function aimLog(st, a) { if (!a || !st) return; const t = performance.now();
+  /* the moment a gesture starts (the gyroscope passes the flick threshold), freeze the sight on the last steady aim, so nothing
+     the swing does can move it; the throw then uses exactly that */
+  if (MO.pk && !(st.hold && st.hold.g === MO.pk)) { st.hold = { a: stableAim(st, MO.pk.t0), until: t + 700, g: MO.pk }; return; }
+  if (aimHeld(st)) return; const L = st.aimH || (st.aimH = []); L.push([t, a[0], a[1]]); while (L.length > 2 && t - L[0][0] > 1500) L.shift(); }
+/* the last steady aim before time t: walk back until the sight was barely moving for ~80 ms (the wind-up before a flick already
+   tilts the phone, so "just before" is not enough; steady is what the player meant) */
+function stableAim(st, t) { const L = (st && st.aimH) || []; if (!L.length) return null; let k = L.length - 1; while (k > 0 && L[k][0] > t) k--;
+  /* the latest moment, within the 0.8 s before the gesture, where the sight had stayed within 7 px for the 150 ms before it */
+  for (let i = k; i >= 0 && L[k][0] - L[i][0] < 800; i--) { let ok = L[i][0] - L[0][0] >= 150; for (let j = i; j >= 0 && L[i][0] - L[j][0] <= 150; j--) if (Math.hypot(L[j][1] - L[i][1], L[j][2] - L[i][2]) > 7) { ok = false; break; } if (ok) return [L[i][1], L[i][2]]; }
+  let i = k; while (i > 0 && L[k][0] - L[i - 1][0] < 800) i--; return [L[i][1], L[i][2]]; }
+function aimFor(st, pk) { const t = performance.now(); if (!st || t - (st.lastFire || 0) < 650) return null;   /* one gesture, one shot */
+  let a = aimHeld(st); if (!a) a = stableAim(st, (pk && pk.t0) || t - 200); if (!a) return null; st.lastFire = t; st.hold = { a, until: t + 350, g: st.hold && st.hold.g }; return a; }
 function aimHeld(st) { return st && st.hold && performance.now() < st.hold.until ? st.hold.a : null; }
 /* worlds for a carnival game: stored per game (ms_carn_<id>); changing it restarts the game in the new world */
 function carnWorlds(g, tags) { const key = 'carn_' + g.id;
