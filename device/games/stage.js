@@ -442,7 +442,7 @@ const STAGE = (() => {
     if (G.cur && G.cur.partsWithKeys) { const e = Number.isFinite(S.sl) ? S.sl : (away() ? 1 : 0); if (e > .999) return; if (e > .001) { c.save(); c.globalAlpha = 1 - e; c.translate(0, -60 * e); drawPartsNow(c); c.restore(); return; } }   /* slides up and away with the keys */
     drawPartsNow(c); }
   function drawPartsNow(c) { const W = G.W;
-    c.save(); c.fillStyle = 'rgba(12,10,24,.88)'; c.fillRect(0, S.stripY - 4, W, 42); c.restore();
+    c.save(); c.fillStyle = 'rgba(12,10,24,.88)'; c.fillRect(0, S.stripY - 4, G.cur && G.cur.frameOpt && G.cur.frameOpt.partsOnly ? S.stripX : W, 42); c.restore();   /* partsOnly (Star Blaster): the band ends after the parts, so the game's score and lives stay in view */
     S.top.forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), fl = MUS.flash('jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); });
     JAM.draw(c, S.stripY - 2, { x0: S.stripX, w: W - S.stripX - 8 }); }

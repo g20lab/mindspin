@@ -27,7 +27,7 @@ const blaster = (() => {
   const D = () => [{ dive: 3.2, speed: .8, shots: 0, form: 4 }, { dive: 2.1, speed: 1, shots: .25, form: 5 }, { dive: 1.4, speed: 1.2, shots: .5, form: 5 }][KM() ? 0 : G.diff];
   const packs = () => grid.packs(), sndI = () => cl(store.get('blast_snd', 3) | 0, 0, packs().length - 1), voice = () => { const p = packs()[sndI()]; return KIT[p.v] ? p.v : 'lead'; };
   const grv = () => store.get('mus_groove', 'funk');
-  const g = { music: 'always', recentre: true, id: 'blaster', n: 'Star Blaster', hue: '#3ef3ff', ic: 'gblast', line: 'Break the glowing pieces swooping down: every hit plays a note.',
+  const g = { music: 'always', recentre: true, partsWithKeys: true, frameOpt: { noScore: true, partsOnly: true }, id: 'blaster', n: 'Star Blaster', hue: '#3ef3ff', ic: 'gblast', line: 'Break the glowing pieces swooping down: every hit plays a note.',
     tag: 'Waves of glowing pieces swoop in and dive at your ship. Tap to fire, or hold a finger down to fire on the beat; every piece you break plays its note, so clearing a wave plays a melody. Loops, chords and triple shots hide among them.',
     how: { touch: 'Drag a finger to fly: left, right, forward and back. Tap to fire; keep a finger down and it fires on the beat.', motion: 'Tilt the phone left and right to steer, away from you to fly forward and back to come down. Tap to fire; keep a finger down and it fires on the beat.' },
     best: { fmt: b => 'Best: ' + b.toLocaleString('en-US') + ' points', better: (a, b) => a > b },
