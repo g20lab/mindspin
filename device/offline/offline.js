@@ -51,12 +51,14 @@ const uniq = a => [...new Set(a)];
 
 /* what is on the phone: url → hash, read from the file store (the service worker also adds files as they're played) */
 let scanning = null;
+const fresh = new Map();
 function scan() {   /* one at a time; the new picture replaces the old one only when complete */
   if (scanning) return scanning;
+  fresh.clear();   /* files stored while the scan runs are kept: the scan's older picture must not erase them */
   scanning = (async () => { const m = new Map(); if (!('caches' in window)) return (Z.have = m);
     const c = await caches.open(ASSETS);
     for (const q of await c.keys()) { try { const r = await c.match(q); m.set(q.url, r ? r.headers.get('x-ms-h') : null); } catch (e) {} }
-    Z.have = m; return m; })().finally(() => { scanning = null; });
+    fresh.forEach((h, u) => h === undefined ? m.delete(u) : m.set(u, h)); fresh.clear(); Z.have = m; return m; })().finally(() => { scanning = null; });
   return scanning;
 }
 /* a package's state: 'ready' (all files current), 'update' (all there, some older than this version), 'partial', 'none' */
@@ -89,7 +91,7 @@ async function getFile(f, sig) {
   const buf = await r.arrayBuffer();
   if (!hex(await crypto.subtle.digest('SHA-256', buf)).startsWith(h)) throw new Error('damaged in transit');
   await (await caches.open(ASSETS)).put(url, new Response(buf, { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream', 'x-ms-h': h, 'content-length': String(s) } }));
-  Z.have.set(url, h); return s;
+  Z.have.set(url, h); if (scanning) fresh.set(url, h); return s;
 }
 async function netCount(n) { try { const c = (await kv('net')) || { dl: 0, rt: 0, since: Date.now() }; c.dl += n; await kv('net', c); } catch (e) {} }
 /* install (or update) packages. Resumable: files already here and current are skipped. */
@@ -127,7 +129,7 @@ async function remove(pid) {
   libs.forEach(d => w.delete(d)); saveWant(w); await removed([pid, ...libs]);
   const keep = new Set([...w, 'core'].filter(x => Z.man.packages[x]).flatMap(x => pkgFiles(x)));
   const c = await caches.open(ASSETS); let freed = 0;
-  for (const f of uniq([pid, ...libs].flatMap(x => pkgFiles(x)))) { if (keep.has(f)) continue; const u = urlOf(f); if (await c.delete(u)) { freed += Z.man.files[f][1]; Z.have.delete(u); } }
+  for (const f of uniq([pid, ...libs].flatMap(x => pkgFiles(x)))) { if (keep.has(f)) continue; const u = urlOf(f); if (await c.delete(u)) { freed += Z.man.files[f][1]; Z.have.delete(u); if (scanning) fresh.set(u, undefined); } }
   emit('change'); return { ok: true, freed };
 }
 /* updates: wanted packages whose files changed in this version */

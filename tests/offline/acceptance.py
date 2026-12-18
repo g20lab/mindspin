@@ -191,6 +191,7 @@ with sync_playwright() as pw:
           'console page cut off: rejected, version 1 kept running; instrument file cut off: rejected, the old recording still plays')
     FAIL['cut'] = []
     r = J("MSOFF.install(['snd:tuba'])")
+    print('   step 20:', J('BUILD_ID'), r, J("MSOFF.status('snd:tuba').st"), errs[:3], flush=True)
     check('20 Recovery without breaking the installed experience', J("BUILD_ID") == '20990101000002' and r['ok'] and J("MSOFF.status('snd:tuba').st") == 'ready' and not errs,
           f'after the cut: version 2 staged and applied whole; the retry fetched only the missing file ({mb(r["bytes"])})')
 
