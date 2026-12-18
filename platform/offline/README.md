@@ -9,6 +9,7 @@ This folder is the permanent standard. Every current and future game, instrument
 | Document | What it covers |
 | --- | --- |
 | [architecture.md](architecture.md) | How the pieces fit: service worker, versioned manifest, file store, state, update flow, channels |
+| [releases.md](releases.md) | **Publishing a beta**: the one-command release, the ten permanent requirements, the upgrade test |
 | [packages.md](packages.md) | Content installation and asset management: packages, the starter library, shared files, sizes |
 | [updates.md](updates.md) | Update and caching strategy, integrity, rollback, Wi-Fi rule, the founder's development workflow |
 | [user-data.md](user-data.md) | Local storage of everything the player makes, and how it is protected, backed up and restored |

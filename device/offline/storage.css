@@ -85,3 +85,10 @@
 #msstw button{flex:1;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font:700 14px Inter,system-ui,sans-serif}
 #msstw button[data-w=go]{background:#0a84ff;border-color:#0a84ff}
 #msstw button:disabled{opacity:.5}
+/* This version (Storage › More) */
+#msst .ms-vers{display:flex;flex-direction:column;gap:2px;margin:0 0 14px}
+#msst .ms-vr{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+#msst .ms-vr>span{flex:0 0 86px;font-size:12.5px;opacity:.6;padding-top:2px}
+#msst .ms-vr>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#msst .ms-vr b{font-size:14.5px}#msst .ms-vr small{font-size:12px;opacity:.7}
+#msst .ms-prog{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}#msst .ms-prog i{display:block;height:100%;background:#5b8def;border-radius:3px;transition:width .3s}
+#msst .ms-vers .ms-two{margin-top:10px}

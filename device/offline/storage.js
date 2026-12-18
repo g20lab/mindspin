@@ -100,13 +100,40 @@ function body() {
   const arcs = Object.keys(M.packages).filter(p => p.startsWith('arc:')), libs = Object.keys(M.packages).filter(p => p.startsWith('lib:'));
   const wo = MSOFF.pref.get('wifi', false), c = MSOFF.conn(), up = MSOFF.updates(), ub = up.reduce((a, s) => a + s.upd + s.need, 0);
   const ios = /iPhone|iPad/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  return `${!standalone ? `<div class="ms-tip"><b>Put MindSpin on your Home Screen</b><span>${ios ? 'In Safari tap Share, then “Add to Home Screen”. Open it from there: it starts like an app, works with no signal, and its storage is kept safer. (The Home Screen app keeps its own downloads, so download there.)' : 'In Chrome open the ⋮ menu, then “Install app” or “Add to Home screen”.'}</span></div>` : ''}
+  return `${version()}${!standalone ? `<div class="ms-tip"><b>Put MindSpin on your Home Screen</b><span>${ios ? 'In Safari tap Share, then “Add to Home Screen”. Open it from there: it starts like an app, works with no signal, and its storage is kept safer. (The Home Screen app keeps its own downloads, so download there.)' : 'In Chrome open the ⋮ menu, then “Install app” or “Add to Home screen”.'}</span></div>` : ''}
     <h4>Updates</h4><div class="ms-set"><div><b>${up.length ? `Updates for ${up.length} item${up.length > 1 ? 's' : ''} · ${mb(ub)}` : 'Everything you downloaded is up to date'}</b><small>You can keep playing what you have; nothing updates in the middle of a game or a recording.</small></div>${up.length ? `<button class="ms-act up" data-a="getall" data-p="${up.map(s => s.pid).join(',')}">Update</button>` : `<button class="ms-act" data-a="check">Check</button>`}</div>
     <h4>Big downloads</h4><div class="ms-set"><div><b>Only on Wi-Fi</b><small>${c.wifi === null ? 'This phone doesn’t tell websites which network it’s on, so MindSpin will ask before anything over 1.5 MB.' : c.wifi ? 'You’re on Wi-Fi now.' : 'You’re on mobile data now: big downloads will wait.'}</small></div><button class="ms-tog${wo ? ' on' : ''}" data-a="wifi" role="switch" aria-checked="${wo}"><i></i></button></div>
     <h4>Shared parts</h4>${libs.map(row).join('')}
     <h4>Archived learning wheels</h4>${arcs.map(row).join('')}
     <p class="ms-n">The console page itself (${mb(M.shell.s)}) is always kept, with the version before it, so a bad update can never leave MindSpin unable to open.</p>
-    ${MSOFF.dev ? dev() : `<button class="ms-ver" data-a="devtap">Version ${E(window.BUILD_ID || M.build)}</button>`}`;
+    ${MSOFF.dev ? dev() : `<button class="ms-ver" data-a="devtap">Build ${E(window.BUILD_ID || M.build)}</button>`}`;
+}
+/* This version (18 Dec 2026): what's installed, what's newest, when it last updated, how big an update is and how far along,
+   and whether everything is on this phone for offline play. One small check (about 60 bytes) when this opens online. */
+const bdate = b => { const m = String(b || '').match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/); if (!m) return String(b || '–'); const M2 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1]; return `${+m[3]} ${M2} ${m[1]} · ${m[4]}:${m[5]}`; };
+const when = t => { if (!t) return '–'; const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
+function version() {
+  const M = MSOFF.man, here = window.BUILD_ID || (M && M.build), L = MSOFF.latest, st = MSOFF._z.state || {}, staged = st.staged && st.active && st.staged.build !== st.active.build ? st.staged.build : null, g = MSOFF.stg;
+  if (!V.vchk && navigator.onLine) { V.vchk = true; MSOFF.check().then(() => MSOFF.refreshUpd()).then(() => MSOFF.updateSize()).then(b => { V.usz = b; render(); }); }
+  let latest, act = `<button class="ms-act" data-a="check">Check for updates</button>`;
+  if (g && g.total && g.done < g.total) latest = `<b>${E(bdate(g.build))}</b><small>Downloading the update · ${mb(g.done)} of ${mb(g.total)}</small><div class="ms-prog"><i style="width:${Math.round(100 * g.done / g.total)}%"></i></div>`;
+  else if (staged) { latest = `<b>${E(bdate(staged))}</b><small>Downloaded and checked · opens the next time you open MindSpin${MSOFF.busy() ? ', or after you finish what’s playing' : ''}</small>`; act = `<button class="ms-act up" data-a="apply">Update now</button>`; }
+  else if (!navigator.onLine) latest = `<b>Can’t check with no connection</b><small>Your installed version keeps playing offline.</small>`;
+  else if (!L) latest = `<b>Checking…</b><small>&nbsp;</small>`;
+  else if (L.build === here) latest = `<b>You have the latest ✓</b><small>Checked ${E(when(Date.now()))}</small>`;
+  else latest = `<b>${E(bdate(L.build))}</b><small>Newer version · ${V.usz == null ? 'working out the size…' : V.usz ? mb(V.usz) + ' to download (only what changed)' : 'nothing new to download'}</small>`;
+  const up = MSOFF.updated, seen = MSOFF.seen;
+  const last = up ? `<b>${E(when(up.at))}</b><small>from ${E(bdate(up.from))} to ${E(bdate(up.build))}</small>` : `<b>None yet</b><small>${seen ? 'Installed here ' + E(when(seen.first || seen.at)) : '&nbsp;'}</small>`;
+  /* is everything on this phone? */
+  const pids = M ? Object.keys(M.packages).filter(p => !p.startsWith('arc:')) : [], S = pids.map(p => MSOFF.status(p)), core = MSOFF.status('core'), miss = S.filter(s => s.st !== 'ready'), missB = miss.reduce((a, s) => a + s.need + s.upd, 0);
+  const off = !M ? `<b>–</b>` : core.st !== 'ready' ? `<b>Getting the console ready…</b>` : !miss.length ? `<b>Everything in MindSpin is on this phone ✓</b><small>All games, pictures and instruments play with no connection.</small>`
+    : `<b>The console and every game play offline ✓</b><small>${miss.length} extra${miss.length > 1 ? 's' : ''} not on this phone yet (pictures, instruments) · ${mb(missB)}</small>`;
+  return `<h4>This version</h4><div class="ms-vers">
+    <div class="ms-vr"><span>Installed</span><div><b>${E(bdate(here))}</b><small>build ${E(here || '–')}</small></div></div>
+    <div class="ms-vr"><span>Latest</span><div>${latest}</div></div>
+    <div class="ms-vr"><span>Last update</span><div>${last}</div></div>
+    <div class="ms-vr"><span>Offline</span><div>${off}</div></div>
+    <div class="ms-two">${act}${miss.length && core.st === 'ready' ? `<button class="ms-act get" data-a="getall" data-p="${miss.map(s => s.pid).join(',')}">Get everything <small>${mb(missB)}</small></button>` : ''}</div></div>`;
 }
 function dev() {
   const d = V.diag; if (!d) { diagLoad(); return '<h4>Developer</h4><p class="ms-n">Reading…</p>'; }
@@ -151,7 +178,8 @@ async function act(a, p, b) {
   if (a === 'ask') { V.sure = V.sure === p ? null : p; return render(); }
   if (a === 'rm') { V.sure = null; const r = await MSOFF.remove(p); if (r.ok) say(`Removed ${nameOf(p)} · ${mb(r.freed)} freed. Get it again any time.`); else if (r.why === 'used') say(`${nameOf(p)} is used by ${r.by.map(nameOf).join(', ')}.`); return refresh(); }
   if (a === 'wifi') { MSOFF.pref.set('wifi', !MSOFF.pref.get('wifi', false)); return render(); }
-  if (a === 'check') { if (!navigator.onLine) return say('No connection right now.'); say('Checking…'); const l = await MSOFF.check(); await MSOFF.refreshUpd(); V.diag = null; say(l && window.BUILD_ID && l.build !== window.BUILD_ID ? 'A new version is on its way: the Update button appears when it’s ready.' : 'You have the latest version.'); return render(); }
+  if (a === 'apply') { const ok = await MSOFF.apply(); if (ok === false) render(); return; }
+  if (a === 'check') { if (!navigator.onLine) return say('No connection right now.'); say('Checking…'); const l = await MSOFF.check(); await MSOFF.refreshUpd(); V.diag = null; V.usz = await MSOFF.updateSize(); say(l && window.BUILD_ID && l.build !== window.BUILD_ID ? 'A new version is on its way: the Update button appears when it’s ready.' : 'You have the latest version.'); return render(); }
   if (a === 'lib') { close(); return MSLIB.open(); }
   if (a === 'backup') { say('Packing your backup…'); try { const r = await MSOFF.backup(); const name = 'MindSpin backup ' + new Date().toISOString().slice(0, 10) + '.zip'; share(r.blob, name); say(`Backup ready: ${r.projects} projects, ${r.songs} songs, settings and scores.`); } catch (e) { say('The backup couldn’t be made: ' + e.message); } return; }
   if (a === 'restore') { const i = document.createElement('input'); i.type = 'file'; i.accept = '.zip,application/zip'; i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return;
@@ -168,7 +196,7 @@ function dom() { if (V.el) return; V.el = document.createElement('div'); V.el.id
   V.el.addEventListener('click', e => { if (e.target === V.el) return close(); const t = e.target.closest('[data-t]'); if (t) { V.tab = t.dataset.t; V.sure = null; return render(); }
     const b = e.target.closest('[data-a]'); if (b) { e.stopPropagation(); if (typeof hap === 'function') try { hap(); } catch (x) {} act(b.dataset.a, b.dataset.p, b); } }); }
 async function refresh() { if (MSOFF.ok) { await MSOFF.manifest(); await MSOFF.scan(); } V.est = await MSOFF.estimate(); V.ud = await MSOFF.userData(); render(); }
-function open(tab) { dom(); V.open = true; if (tab) V.tab = tab; V.el.classList.add('on'); render(); refresh(); }
+function open(tab) { dom(); V.open = true; V.vchk = false; V.usz = undefined; if (tab) V.tab = tab; V.el.classList.add('on'); render(); refresh(); }
 function close() { V.open = false; V.sure = null; if (V.el) V.el.classList.remove('on'); if (V.ask) { V.ask.res(false); V.ask = null; } }
 let rt = 0; const soon = () => { if (!V.open) return; cancelAnimationFrame(rt); rt = requestAnimationFrame(render); };
 MSOFF.on('change', soon); MSOFF.on('progress', soon); MSOFF.on('net', soon);

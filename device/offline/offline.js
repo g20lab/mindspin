@@ -216,12 +216,29 @@ async function check() {   /* look for a newer version: the browser fetches sw.j
   try { const r = await fetch(new URL('current.json', Z.scope).href + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) Z.latest = await r.json(); } catch (e) {}   /* under 100 bytes */
   return Z.latest;
 }
-async function apply() { const ok = await swMsg({ t: 'apply' }); location.reload(); return ok; }
+/* is anything being played or recorded right now? an update never reloads the console under it (18 Dec 2026) */
+function busy() { try {
+  if (typeof GAMES !== 'undefined' && GAMES.G && GAMES.G.on) return 'game';
+  if (typeof SPIN !== 'undefined' && SPIN.Z && SPIN.Z.on) return 'spinner';
+  if (typeof BAND !== 'undefined' && BAND.M && (BAND.M.on || BAND.M.rec || BAND.M.play)) return 'band';
+  if (typeof STUDIO !== 'undefined' && STUDIO.Z && (STUDIO.Z.play || STUDIO.Z.rec || (STUDIO.Z.el && STUDIO.Z.el.isConnected && getComputedStyle(STUDIO.Z.el).display !== 'none'))) return 'studio';
+  if (typeof L !== 'undefined' && L && /^(rec|play|dub|count)/.test(L.st || '')) return 'loop';
+} catch (e) {} return null; }
+async function apply() { if (busy()) { toast(busy() === 'game' ? 'Finish your game first: the update waits for you.' : 'Finish your music first: the update waits for you.', 2600); return false; } const ok = await swMsg({ t: 'apply' }); location.reload(); return ok; }
+/* how much a newer version costs this phone: the console page if it changed, plus the changed files of the core and of
+   everything downloaded here. Reads the new manifest (about 13 KB as sent). */
+async function updateSize() { const L2 = Z.latest; if (!L2 || !L2.manifest || !Z.man || L2.build === (window.BUILD_ID || Z.man.build)) return 0;
+  if (Z.usz && Z.usz.m === L2.manifest) return Z.usz.b;
+  try { const r = await fetch(new URL('assets.json?v=' + L2.manifest, Z.scope).href, { cache: 'no-store' }); if (!r.ok) return null; const nm = await r.json();
+    const files = new Set(), add = (pid, seen = new Set()) => { const p = nm.packages[pid]; if (!p || seen.has(pid)) return; seen.add(pid); (p.files || []).forEach(f => files.add(f)); (p.deps || []).forEach(d => add(d, seen)); };
+    ['core', ...wantSet()].forEach(p => add(p)); let b = nm.shell.h !== Z.man.shell.h ? nm.shell.s : 0;
+    files.forEach(f => { const o = Z.man.files[f], n = nm.files[f]; if (n && (!o || o[0] !== n[0])) b += n[1]; });
+    Z.usz = { m: L2.manifest, b }; return b; } catch (e) { return null; } }
 /* the Update button: the same one the preview always had (top bar), shown when a verified new version is waiting */
 function updBar(on) { let b = document.getElementById('updBar');
   if (!on) { if (b) b.remove(); return; } if (b) return;
   b = document.createElement('button'); b.id = 'updBar'; b.textContent = 'Update'; b.setAttribute('aria-label', 'A new version is ready. Tap to update.');
-  b.onclick = e => { e.stopPropagation(); if (typeof GAMES !== 'undefined' && GAMES.G && GAMES.G.on) { toast('Finish your game first: the update waits for you.', 2600); return; } apply(); };
+  b.onclick = e => { e.stopPropagation(); apply(); };   /* apply() waits while a game or music is going */
   const g = document.getElementById('setBtn'); if (g) g.parentNode.insertBefore(b, g); else document.body.appendChild(b); }
 async function refreshUpd() { const s = await swState(); if (!s) return; updBar(!!(s.staged && s.active && s.staged.build !== s.active.build)); emit('change'); }
 
@@ -235,6 +252,11 @@ async function init() {
     if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 4000); });
     await manifest(); Z.dev = Z.man ? Z.man.channel === 'dev' : false;
     swMsg({ t: 'booted', build: window.BUILD_ID || '' });
+    try { const b = window.BUILD_ID || '', seen = await kv(K('seen')).catch(() => null);   /* this version started: if it's new here, that was a successful update */
+      if (b && (!seen || seen.build !== b)) { const pv = seen ? null : await kv(K('prev')).catch(() => null);   /* a version from before this record existed: the service worker's kept PREVIOUS says what it was */
+        const from = seen && seen.build || pv && pv.build !== b && pv.build; if (from) await kv(K('updated'), { build: b, from, at: Date.now() }); await kv(K('seen'), { build: b, at: Date.now(), first: seen ? seen.first || seen.at : Date.now() }); }
+      Z.seen = await kv(K('seen')).catch(() => null); Z.updated = await kv(K('updated')).catch(() => null); } catch (e) {}
+    navigator.serviceWorker.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'stage') { Z.stg = m; emit('change'); } else if (m.t === 'staged') { Z.stg = null; refreshUpd(); } });
     await scan(); Z.ready = true; emit('change');
     setTimeout(() => scan().then(() => emit('change')), 2500);   /* the worker may still be tidying up after an update: look again */
     refreshUpd(); setInterval(refreshUpd, 60000);
@@ -267,7 +289,7 @@ async function diag() {
 async function clearFiles() { await caches.delete(ASSETS); Z.have.clear(); emit('change'); }   /* developer mode only: never user data */
 async function rollback() { const ok = await swMsg({ t: 'rollback' }); if (ok) location.reload(); return ok; }
 
-return { init, manifest, scan, status, install, pause, cancel, remove, users, updates, autoUpdate, check, apply, refreshUpd, persist, estimate, userData,
+return { busy, updateSize, get stg() { return Z.stg; }, get latest() { return Z.latest; }, get seen() { return Z.seen; }, get updated() { return Z.updated; }, init, manifest, scan, status, install, pause, cancel, remove, users, updates, autoUpdate, check, apply, refreshUpd, persist, estimate, userData,
   backup, restore, zip, unzip, conn, allowed, pref, wantSet, diag, clearFiles, rollback, handlesUpdates, can, on: (t, f) => ev.addEventListener(t, e => f(e.detail)),
   get ok() { return Z.ok; }, get ready() { return !!Z.ready; }, get man() { return Z.man; }, get dev() { return Z.dev || params.has('dev'); }, get online() { return navigator.onLine; }, get persisted() { return persisted; },
   LARGE, _z: Z };

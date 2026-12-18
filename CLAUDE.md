@@ -27,6 +27,23 @@ Storage screen (Settings › Storage & downloads); `MSENT` is the offline subscr
 never manage caches; nothing from other sites at runtime (fonts are self-hosted); user data (`ms_*`, the `mindspin` database)
 is never touched by the platform. Test: `python3 tests/offline/acceptance.py chromium` and `… webkit`.
 
+## Publishing a beta (permanent release requirement, founder 18 Dec 2026)
+
+Every beta goes to https://themindspin.com/preview/next/ (never another URL) with **one command**, from the newest approved
+branch, after its work is committed:
+
+```bash
+python3 tools/release_beta.py "What this release brings, in plain words"
+```
+
+It checks the build is cumulative (no approved branch's work missing), builds with fresh manifest, fingerprints and
+service-worker version, runs the offline acceptance test, the **beta upgrade test** (`tests/offline/upgrade_beta.py`: the live beta
+upgraded in place, user data kept, then the upgraded games played offline, a mid-game deploy that must wait, a broken deploy
+that must be rejected) and the games smoke test, publishes trial N + its archive copy, and confirms the live build by hash.
+Never publish by hand, never skip a failing test. The ten requirements and how each is met: `platform/offline/releases.md`.
+Settings › Storage & downloads › More › "This version" is what testers see. Report the exact build, its contents and the
+test results to the founder. Private/public repository separation is **not in place yet** (founder's GitHub step; see releases.md).
+
 ## No instructions, no score lists (founder, 16 Dec 2026, firm)
 
 MindSpin is a fidget spinner: it doesn't come with instructions. You learn by exploring. So: **no "How to play", no
@@ -115,6 +132,7 @@ python3 tests/preview/pinball_sim.py 600     # Pinball physics: a flipper bot pl
 python3 tests/preview/rock_sim.py 600 0 0 1 0   # Rock Arena: secs, mode, ball (0 std, 1 large), difficulty, start stage; every toy, level, stage, stuck ball
 python3 tests/preview/pro_sim.py neon 600       # a Collection table: table id, secs, mode, ball (0/1), difficulty, mission; every event, drains by route, stuck/escaped balls
 python3 tests/preview/rock_toggle.py          # Rock Arena: keyboard hidden/shown and screen rotated mid-ball with a recorded loop; nothing resets or stops
+python3 tests/offline/upgrade_beta.py webkit   # the live beta upgraded in place to this build, then played offline (part of every release)
 python3 tests/preview/loop_meter.py           # Pinball Jam: each of the 16 loop circles alone must be clearly heard on the app's output
 ```
 
