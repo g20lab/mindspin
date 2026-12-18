@@ -376,7 +376,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
 
   /* ---------------- the game object the host runs ---------------- */
   const g = { id: 'kscope', n: 'Kaleidoscope', hue: '#c9a7ff', ic: 'gkscope', line: 'The whole screen is a kaleidoscope you play: touch, drag, circle and flick. Six looks.', tag: 'A kaleidoscope you play with your fingers.',
-    how: { touch: '', motion: '' }, best: { fmt: () => '', better: () => false }, touchOnly: true, wide: true, offWheel: true, music: 'always', multi: true, lazyAudio: true, bare: true, frameOpt: { noScore: true },
+    how: { touch: '', motion: '' }, best: { fmt: () => '', better: () => false }, touchOnly: true, wide: true, offWheel: true, music: 'always', multi: true, partsWithKeys: true, lazyAudio: true, bare: true, frameOpt: { noScore: true },
     looks: VARS, look: vi, setLook: setVar };
   g.sounds = () => SOUNDS().map(p => p.n); g.sound = sndI; g.setSound = i => { store.set(sndKey(), i | 0); preload(); };
   g.preview = () => { if (!live()) MUS.setOn(true); const vc = voices(); MUS.rise(0, 0, vc.mel, [0, 1, 2, 4, 3, 5], def(), 'pv'); setTimeout(() => { try { MUS.chord(0, def(), vc.ch, null, true, -1); } catch (e) {} }, 700); };

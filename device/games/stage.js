@@ -359,7 +359,8 @@ const STAGE = (() => {
   const hit = p => { const K = S.own ? (S.own.dash ? S.own.keys() : S.own.keys().concat(S.keys)) : S.keys; for (let i = K.length - 1; i >= 0; i--) if (inPoly(p.x, p.y, K[i].pts)) return K[i];
     if (S.frame) { let best = null, bd = 14; for (const k of K) { const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - Math.max(Math.min(...xs), Math.min(p.x, Math.max(...xs))), p.y - Math.max(Math.min(...ys), Math.min(p.y, Math.max(...ys)))); if (d < bd) { bd = d; best = k; } } return best; }   /* the frame: a near miss still plays the key */
     if (!(S.own && S.own.moving !== undefined)) return null; let best = null, bd = 22; for (const k of K) { if (k.still) continue; const xs = k.pts.map(q => q[0]), ys = k.pts.map(q => q[1]), d = Math.hypot(p.x - (Math.min(...xs) + Math.max(...xs)) / 2, p.y - (Math.min(...ys) + Math.max(...ys)) / 2); if (d < bd) { bd = d; best = k; } } return best; };   /* small moving keys: the nearest one within reach */
-  const topHit = p => S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
+  const partsOff = () => !!(G.cur && G.cur.partsWithKeys && away());   /* a game can let the beat-parts strip go with the keyboard (the Kaleidoscope): no band, no touches, the space back to the game */
+  const topHit = p => partsOff() ? null : S.top.find(t => p.x >= t.x - 3 && p.x <= t.x + t.w + 3 && p.y >= t.y - 3 && p.y <= t.y + t.h + 3);
   /* touches: a panel plays at once; sliding on plays each panel crossed; holding one still for 0.75 s keeps it going (tap again to stop) */
   function down(p, id) { if (!active()) return false; if (isFrame() && (away() || (S.sl || 0) > .3)) return false; if (S.own && ((S.own.modal && S.own.modal()) || (S.own.mine && S.own.mine(p)))) return false;   /* the game has a screen of its own up (Car Racing's clear-up) */ if (JAM.touch(p)) { S.ptr[id] = { none: true }; return true; }
     if (S.emb && S.emb.hit(p)) { S.emb.down(p, id); S.ptr[id] = { emb: true }; return true; }
@@ -438,6 +439,9 @@ const STAGE = (() => {
     c.globalAlpha = .85; c.fillStyle = lit || fl > .1 ? k.col : 'rgba(38,33,74,.75)'; c.beginPath(); c.arc(cx, cy, r * .56, 0, TAU); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.col; c.lineWidth = 2; c.stroke();
     fxIcon(c, k.fx.f, cx, cy, r * .26, lit || fl > .1 ? '#14101f' : '#fff'); c.restore(); }   /* the effect's picture in the middle of the knob */
   function drawParts(c) { const W = G.W;   /* along the top, over the game's score line: the beat parts, then the Jam strip */
+    if (G.cur && G.cur.partsWithKeys) { const e = Number.isFinite(S.sl) ? S.sl : (away() ? 1 : 0); if (e > .999) return; if (e > .001) { c.save(); c.globalAlpha = 1 - e; c.translate(0, -60 * e); drawPartsNow(c); c.restore(); return; } }   /* slides up and away with the keys */
+    drawPartsNow(c); }
+  function drawPartsNow(c) { const W = G.W;
     c.save(); c.fillStyle = 'rgba(12,10,24,.88)'; c.fillRect(0, S.stripY - 4, W, 42); c.restore();
     S.top.forEach(t => { const on = MUS.live() && MUS.layerOn(t.i), fl = MUS.flash('jl' + t.i); c.save(); c.fillStyle = on ? t.col : 'rgba(30,24,50,.9)'; c.shadowColor = t.col; c.shadowBlur = on ? 12 : fl * 12; rr(c, t.x, t.y, t.w, t.h, t.h / 2); c.fill(); c.shadowBlur = 0;
       c.strokeStyle = on ? '#fff' : t.col; c.lineWidth = on ? 2 : 1.3; c.stroke(); topIcon(c, t.i, t.x + t.w / 2, t.y + t.h / 2, 8, on ? '#14101f' : t.col); c.restore(); });
