@@ -1,5 +1,9 @@
 # MindSpin: working notes for Claude
 
+> **Current source: branch `beta-release`** (this `main` branch only carries published trials; its device/ code is older).
+> Check it out first. To publish a beta: `python3 tools/release_beta.py "…"` there, following `platform/offline/releases.md`
+> (permanent release requirement, 18 Dec 2026). Last published: trial 144, build 20261218072934.
+
 Read this first in every session. It holds the founder's standing rules, how the project is built and tested, and the quality bar.
 The plan we work from is the "MindSpin: Version 1 Plan" doc (https://claude.ai/artifact/7jerxxGNgMUdzgTm1xp8Lj).
 
