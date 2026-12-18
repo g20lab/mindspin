@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     # 2. download selected games and the starter library
     i1 = len(LOG); r = J("MSOFF.install([...MSOFF.man.starter, 'game:pinball', 'snd:tuba'])")
     st = J("[...MSOFF.man.starter,'game:pinball','lib:three'].map(p=>MSOFF.status(p).st)")
-    check('2  Download selected games and their assets', r['ok'] and all(s == 'ready' for s in st), f'starter + Pinball: {mb(bytes_since(i1))}, {len(st)} packages ready')
+    check('2  Download selected games and their assets', r['ok'] and all(s == 'ready' for s in st), f'starter + Pinball: {mb(bytes_since(i1))}, {len(st)} packages ready' + ('' if r['ok'] and all(s == 'ready' for s in st) else f' · NOT READY: {[p for p, s in zip(J("[...MSOFF.man.starter,\'game:pinball\',\'lib:three\']"), st) if s != "ready"]} {r}'))
     # prepare: a saved recording, a score, a setting (made online, checked offline)
     J("localStorage.setItem('ms_test_best', JSON.stringify(4242)); localStorage.setItem('ms_nav', '2')")
     ctx.close()
