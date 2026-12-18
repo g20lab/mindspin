@@ -777,3 +777,6 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 .fid .prow .rtg[data-rt] svg{width:30px;height:30px;flex:none}.fid .prow .rtg[data-rt] circle{fill:none;stroke:rgba(255,255,255,.25);stroke-width:2.4}.fid .prow .rtg[data-rt] circle.on{stroke:#8fc6ff;filter:drop-shadow(0 0 2px #4ea1ff)}
 .fid .prow .rtg[data-rt]:active{transform:scale(.96)}
 #wheel g.act .icn > circle.po,#wheel g .icn > circle.po{fill:none}#wheel g.act .icn > circle.po{stroke:var(--h);stroke-width:2.6;stroke-opacity:1}   /* a picture icon (the Kaleidoscopes) keeps its picture when chosen */
+/* Star Blaster's flight worlds: the shader backdrop sits under the game canvas */
+#flgl{position:absolute;top:0;left:50%;transform:translateX(-50%);display:block;z-index:0;touch-action:none}
+#gx.fl #gxc{z-index:1}#gx.fl .gxbar{z-index:3}#gx.fl #gxp{z-index:5}#gx.fl #gxms{z-index:6}

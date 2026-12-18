@@ -25,6 +25,7 @@ archery.js
 brick.js
 pong.js
 rocket.js
+flight.js
 blaster.js
 bubble.js
 meteor.js

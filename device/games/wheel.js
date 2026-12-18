@@ -198,7 +198,7 @@ function choices(g) {
   const go = mOK() ? ['motion', 'touch'].map(k => `<button data-go="${k}" class="${k === 'motion' ? 'pri' : ''}">${sv(k)}Play with ${k}</button>`).join('') : `<button data-go="touch" class="pri">${sv('play')}Play</button>`;
   return jam + modes + worlds + lv + `<div class="gxgo">${go}</div>`;
 }
-const shotOf = g => g.worlds && g.world && g.id === 'bowl' ? `shots/${g.id}-w${g.world()}.jpg` : `shots/${g.id}-1.jpg`;
+const shotOf = g => g.worlds && g.world && (g.id === 'bowl' || g.id === 'blaster') ? `shots/${g.id}-w${g.world()}.jpg` : `shots/${g.id}-1.jpg`;
 function intro() { const g = G.cur; G.pk = 'intro';
   panel(`<div class="gxcard gxst"><div class="shot" style="--h:${g.hue}"><div class="gl">${svgI(g.ic)}</div><img src="${shotOf(g)}" alt="" onerror="this.remove()"><h2>${esc(g.n)}</h2></div><div class="ch">${choices(g)}</div></div>`); }
 /* ---------- free-play sessions (a proposal being tested; off unless a length is set) ----------
