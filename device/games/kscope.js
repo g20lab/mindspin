@@ -10,7 +10,8 @@
    the shared music engine (MUS): in key, on the beat when a beat is running, recorded by the loop pedal, saved to My
    Library. The Jam keyboard skins can be laid over the top and slid away again.
    It runs inside the games host (wheel.js) so Home, the loop pedal, the music panel and the Jam frame are the same as
-   everywhere else; it opens from the Kaleidoscope chip in FidgetSpin and is not on the home wheel's game shelves. */
+   everywhere else. Each look is picked on the MindSpin wheel (FidgetSpin › Kaleidoscopes › look, device/spinnav.js) and
+   Home goes straight back there; it is not on the home wheel's game shelves. */
 const kscope = (() => {
   const VARS = [
     { id: 'crystal', n: 'Crystalline', seg: 6, hue: '#7fd3ff', snd: 'Harp', disp: .07, inf: 0, zs: 0 },
@@ -181,7 +182,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
   /* ---------------- state ---------------- */
   const K = { gl: null, cv: null, prog: {}, cur: null, buf: null, heat: null, hc: null, htex: 0, prev: 0, prevW: 0, prevH: 0, W: 0, H: 0, q: .8, fts: [], t: 0, mt: 0,
     rot: 0, rv: .05, z: 0, zv: 0, energy: 0, taps: [], pts: {}, pinch: null, mix: 0, pend: -1, idle: 0, bare: false, audio: 0, an: null, anBuf: null, lastDraw: 0, skip: 0, lost: false, flat: false,
-    zones: 0, zflash: {}, icons: null, dial: null, pmOn: null, open: false, kbOn: false };
+    zones: 0, zflash: {}, pmOn: null, open: false, kbOn: false };
   const cl = (v, a, b) => v < a ? a : v > b ? b : v;
   const SOUNDS = () => grid.packs();
   const sndKey = () => 'ks_snd_' + V().id;
@@ -261,7 +262,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
   const T = () => performance.now();
   function reveal() { K.idle = 0; K.act = T(); setBare(false); }
   function setBare(v) { if (K.bare === v) return; K.bare = v; G.el.classList.toggle('ksidle', v); }
-  function pdown(p, id) { if (K.dial) return; const top = 56 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
+  function pdown(p, id) { const top = 56 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
     if (K.bare && p.y < top + 18) { reveal(); K.pts[id] = { ign: true }; return; }
     K.idle = 0; K.act = T(); if (live()) audioInit();
     const z = zoneAt(p.x, p.y), P = { id, x: p.x, y: p.y, x0: p.x, y0: p.y, hx: p.x, hy: p.y, t0: T(), lt: T(), vx: 0, vy: 0, z, nt: T(), held: false, moved: 0, a: angTo(p) };
@@ -297,31 +298,16 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
       else { P.riff = 'ksh' + P.id; if (MUS.riffOn(P.riff)) MUS.riff(P.riff, def()); MUS.riff(P.riff, def(), holdSpec(z)); } }); }
   function addTap(x, y, s) { K.taps.push({ x: (x - K.W / 2) / Math.min(K.W, K.H), y: (K.H / 2 - y) / Math.min(K.W, K.H), t: 0, s }); if (K.taps.length > 8) K.taps.shift(); K.energy = Math.min(1.5, K.energy + s * .12); }
 
-  /* ---------------- the variation dial: a ring of the six looks, turned like the MindSpin wheel ---------------- */
-  function iconsMake() { if (K.icons) return K.icons; const out = []; const gl = K.gl;
-    if (!gl) { K.icons = VARS.map(() => ''); return K.icons; }
-    const S = 120, fb = gl.createFramebuffer(), tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); texParams(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  /* ---------------- the looks' miniatures (on the MindSpin wheel: device/make_kscope_icons.py saves them as pictures) ---------------- */
+  function iconsMake(size) { const out = []; const gl = K.gl;
+    if (!gl) return VARS.map(() => '');
+    const S = size || 120, fb = gl.createFramebuffer(), tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); texParams(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
     const px = new Uint8Array(S * S * 4), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S);
     VARS.forEach((v, i) => { const pr = program(v.id); if (!pr) { out.push(''); return; } gl.viewport(0, 0, S, S); use(pr, { W: S, H: S, t: 40 + i * 7, mt: 40 + i * 7, rot: .4, z: v.inf ? .3 : .15, seg: v.seg, mix: 1, energy: .3, disp: 0, taps: [], heatOff: true });
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
       for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); out.push(c.toDataURL('image/jpeg', .85)); });
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); K.icons = out; return out; }
-  function dialOpen() { if (K.dial) return dialClose(); reveal(); const ic = iconsMake(), d = document.createElement('div'); d.id = 'ksdial'; K.dial = { el: d, a: -vi() * 60, drag: null, foc: vi() };
-    d.innerHTML = `<div class="ksring">${VARS.map((v, i) => `<button data-v="${i}" style="--h:${v.hue}" aria-label="${esc(v.n)}">${ic[i] ? `<img src="${ic[i]}" alt="">` : `<i>${esc(v.n[0])}</i>`}</button>`).join('')}<div class="kshub"><b></b></div></div>`;
-    G.el.appendChild(d); dialLay(); requestAnimationFrame(() => d.classList.add('on'));
-    const ring = d.querySelector('.ksring'), ctr = () => { const r = ring.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-    d.addEventListener('pointerdown', e => { e.stopPropagation(); const c = ctr(), r = Math.hypot(e.clientX - c.x, e.clientY - c.y); if (r > 175) { K.dial.out = true; return; } K.dial.drag = { a0: Math.atan2(e.clientY - c.y, e.clientX - c.x), d0: K.dial.a, moved: 0, b: e.target.closest('[data-v]') }; try { d.setPointerCapture(e.pointerId); } catch (er) {} });
-    d.addEventListener('pointermove', e => { const D = K.dial && K.dial.drag; if (!D) return; const c = ctr(); let da = Math.atan2(e.clientY - c.y, e.clientX - c.x) - D.a0; da = ((da + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-      D.moved = Math.max(D.moved, Math.abs(da)); K.dial.a = D.d0 + da * 180 / Math.PI; dialLay(); const f = ((Math.round(-K.dial.a / 60) % 6) + 6) % 6; if (f !== K.dial.foc) { K.dial.foc = f; try { click(1); } catch (er) {} try { hap(); } catch (er) {} } });
-    const end = e => { if (!K.dial) return; const D = K.dial.drag; K.dial.drag = null;
-      if (K.dial.out && !D) { K.dial.out = false; return dialClose(); }
-      if (D && D.moved < .05) { if (D.b) { setVar(+D.b.dataset.v); return dialClose(); } if (e.target.closest('.kshub')) return dialClose(); }
-      K.dial.a = -K.dial.foc * 60; dialLay(); setVar(K.dial.foc); };
-    d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end); }
-  function dialLay() { const D = K.dial; if (!D) return; D.el.querySelectorAll('[data-v]').forEach((b, i) => { const a = (D.a + i * 60 - 90) * Math.PI / 180; b.style.transform = `translate(${Math.cos(a) * 118}px,${Math.sin(a) * 118}px)`; b.classList.toggle('on', i === D.foc); });
-    const hb = D.el.querySelector('.kshub b'); if (hb) hb.textContent = VARS[D.foc].n; }
-  function dialClose() { const D = K.dial; if (!D) return; K.dial = null; D.el.classList.remove('on'); setTimeout(() => D.el.remove(), 260); K.idle = 0; K.act = T(); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); return out; }
   function setVar(i) { i = cl(i | 0, 0, VARS.length - 1); if (i === vi() && K.pend < 0) return; store.set('ks_var', i); K.pend = i; preload(); try { MUS.ui(); } catch (e) {} }
   function preload() { try { const vc = voices(); [vc.mel, vc.bass, vc.ch].forEach(n => { if (SAMPLES.has(n)) SAMPLES.load(n); }); } catch (e) {} }
 
@@ -360,13 +346,12 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
   function audioLevel() { if (!K.an) { if (AC && live()) audioTap(); return 0; } K.an.getByteFrequencyData(K.anBuf); let s = 0; for (let i = 1; i < 12; i++) s += K.anBuf[i]; return s / (11 * 255); }
 
   /* ---------------- the top bar: Home stays as a faint mini wheel; the rest fades away while you play ---------------- */
-  function barButtons() { const mw = G.el.querySelector('#gxmw'); if (!mw || mw.querySelector('#ksv')) return;
-    const b = document.createElement('button'); b.id = 'ksv'; b.setAttribute('aria-label', 'Kaleidoscope looks'); b.innerHTML = '<i></i>'; b.onclick = e => { e.stopPropagation(); dialOpen(); };
+  function barButtons() { const mw = G.el.querySelector('#gxmw'); if (!mw || mw.querySelector('#ksst')) return;
     const k = document.createElement('button'); k.id = 'kskb'; k.setAttribute('aria-label', 'Lay a keyboard over the picture'); k.innerHTML = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>'; k.onclick = e => { e.stopPropagation(); keyboard(true); };
     const s = document.createElement('button'); s.id = 'ksst'; s.setAttribute('aria-label', 'Sounds and settings'); s.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2.4"/><circle cx="12" cy="15" r="2.4"/><circle cx="19" cy="7" r="2.4"/></svg>'; s.onclick = e => { e.stopPropagation(); reveal(); MUS.sheet(); };
-    mw.insertBefore(k, mw.firstChild); mw.appendChild(s); mw.appendChild(b); barSync(); }
-  function barRemove() { ['ksv', 'kskb', 'ksst'].forEach(id => { const x = G.el && G.el.querySelector('#' + id); if (x) x.remove(); }); }
-  function barSync() { const v = G.el && G.el.querySelector('#ksv'); if (v) v.style.setProperty('--h', V().hue); const k = G.el && G.el.querySelector('#kskb'); if (k) k.hidden = !!(STAGE.active()); }
+    mw.insertBefore(k, mw.firstChild); mw.appendChild(s); barSync(); }
+  function barRemove() { ['kskb', 'ksst'].forEach(id => { const x = G.el && G.el.querySelector('#' + id); if (x) x.remove(); }); }
+  function barSync() { const k = G.el && G.el.querySelector('#kskb'); if (k) k.hidden = !!(STAGE.active()); }
   function keyboard(on) { reveal(); store.set('ks_kb', !!on); if (on) { store.set('jam_slide', false); store.set('jam_kscope', true); if (!STAGE.active()) STAGE.start(g); } else { store.set('jam_kscope', false); STAGE.stop(); G.jamStage = null; } barSync(); MUS.ui(); }
 
   /* ---------------- the music panel's rows: the hidden notes are set up here, then the panel closes and nothing shows ---------------- */
@@ -402,10 +387,10 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
     K.shown = vi(); Object.assign(K, { t: 20 + Math.random() * 60, mt: 0, rot: 0, rv: .06, z: 0, zv: 0, energy: .4, act: performance.now(), taps: [], pts: {}, pinch: null, mix: 0, pend: -1, idle: 0, bare: false, audio: 0, fts: [], q: K.q || .8 });
     if (K.gl) { const pr = program(V().id); if (!pr) { K.flat = true; } } barButtons(); preload();
     if (store.get('ks_kb', false)) setTimeout(() => { if (K.open && !STAGE.active()) { store.set('jam_kscope', true); STAGE.start(g); barSync(); MUS.ui(); } }, 0); else store.set('jam_kscope', false); };
-  g.stop = () => { if (!K.open) return; K.open = false; dialClose(); stopLatched(); Object.values(K.pts).forEach(P => P && P.riff && MUS.riff(P.riff, def())); K.pts = {};
+  g.stop = () => { if (!K.open) return; K.open = false; stopLatched(); Object.values(K.pts).forEach(P => P && P.riff && MUS.riff(P.riff, def())); K.pts = {};
     store.set('ks_on', MUS.M.on); MUS.M.on = K.pmOn == null ? MUS.M.on : K.pmOn; store.set('mus_on', MUS.M.on);
     try { if (K.an) { OUT.disconnect(K.an); } } catch (e) {} K.an = null; ambient(false); window.MS_AMBIENT = false;
-    barRemove(); glFree(); K.icons = null; G.el.classList.remove('ks', 'ksidle'); K.bare = false; store.set('jam_kscope', false); };
+    barRemove(); glFree(); G.el.classList.remove('ks', 'ksidle'); K.bare = false; store.set('jam_kscope', false); };
   g.lay = () => { resize(); };
   g.down = p => { K.prim = G.ptr; pdown(p, K.prim); }; g.move = p => pmove(p, K.prim); g.up = p => pup(p, K.prim);
   g.down2 = (p, id) => pdown(p, id); g.move2 = (p, id) => pmove(p, id); g.up2 = (p, id) => pup(p, id);
@@ -420,7 +405,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
     if (K.mix < 1) K.mix = Math.min(1, K.mix + dt / 1.1);
     const lv = live() ? audioLevel() : 0; K.audio += (lv - K.audio) * .25;
     K.tilt = opt('tilt', 0) && MO.seen ? [MO.tx * .6, -MO.ty * .6] : null; if (K.tilt) K.rv += MO.tx * dt * .25;
-    if (anyTouch || K.dial || MUS.M.sheet) { K.idle = 0; K.act = T(); if (MUS.M.sheet) setBare(false); } else { K.idle = (T() - (K.act || T())) / 1000; if (K.idle > 3.2) setBare(true); }   /* by the clock, not by frames, so a busy phone fades on time */
+    if (anyTouch || MUS.M.sheet) { K.idle = 0; K.act = T(); if (MUS.M.sheet) setBare(false); } else { K.idle = (T() - (K.act || T())) / 1000; if (K.idle > 3.2) setBare(true); }   /* by the clock, not by frames, so a busy phone fades on time */
     Object.keys(K.zflash).forEach(k => { K.zflash[k] -= dt * 3; if (K.zflash[k] <= 0) delete K.zflash[k]; }); barSync(); };
   g.draw = c => { if (!K.cv) return; const now = performance.now(), dt = K.lastDraw ? Math.min(.05, (now - K.lastDraw) / 1000) : .016; K.lastDraw = now;
     /* battery: full rate while it's being played or moving; a calm picture left alone draws every other frame */
@@ -431,6 +416,6 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
   /* quality follows the phone: if frames run slow the picture renders at a lower resolution, and climbs back when there is room */
   function adapt(dt) { const f = K.fts; f.push(dt); if (f.length < 45) return; const avg = f.reduce((a, b) => a + b, 0) / f.length; K.fts = [];
     if (avg > .024 && K.q > .42) { K.q = Math.max(.42, K.q * .84); resize(); } else if (avg < .0175 && K.q < 1) { K.q = Math.min(1, K.q * 1.08); resize(); } }
-  g.test = { grab: () => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < 24; y++) for (let x = 0; x < 12; x++) { gl.readPixels(Math.floor((x + .5) / 12 * w), Math.floor((y + .5) / 24 * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, dialOpen, dialClose, keyboard, iconsMake, rows: () => g.panelRows() };
+  g.test = { icons: size => iconsMake(size), grab: () => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < 24; y++) for (let x = 0; x < 12; x++) { gl.readPixels(Math.floor((x + .5) / 12 * w), Math.floor((y + .5) / 24 * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
   return g;
 })();

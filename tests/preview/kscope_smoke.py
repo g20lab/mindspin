@@ -1,4 +1,4 @@
-"""Kaleidoscope (FidgetSpin): opens from FidgetSpin's chip, every look renders full screen with WebGL and keeps changing, touch makes
+"""Kaleidoscope (FidgetSpin): opens from the wheel (FidgetSpin › Kaleidoscopes), every look renders full screen with WebGL and keeps changing, touch makes
 a local reaction, drags and flicks keep it turning, the hidden notes play through the music engine (and are silent when Sound is
 off), the Jam keyboard lays over the picture and slides away, the music panel holds the settings, Home goes back.
 Saves a phone-size picture of each look in /tmp/kscope/. Usage: python3 tests/preview/kscope_smoke.py [webkit|chromium]"""
@@ -15,10 +15,8 @@ with sync_playwright() as pw:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'warning' and 'kscope' in m.text and errs.append(m.text[:400]))
     pg.route(lambda u: 'localhost' not in u, lambda r: r.abort())
     pg.goto(URL); pg.wait_for_timeout(1500); pg.mouse.click(195, 700); pg.wait_for_timeout(800); J = pg.evaluate
-    J("__as.jumpTo('fidget', true)"); pg.wait_for_timeout(600); J("__as.doSelect && __as.doSelect()"); pg.wait_for_timeout(800)
-    chip = J("!!document.querySelector('[data-fx=kscope]')"); check(chip, 'Kaleidoscope chip in FidgetSpin')
-    if chip: J("document.querySelector('[data-fx=kscope]').click()")
-    else: J("__gx.open('kscope',{direct:true})")
+    J("(()=>{__as.S.frame='sh-spin'; __as.fillRings(0,[2,0,0]); __as.setFocus(1); __as.commitView(true)})()"); pg.wait_for_timeout(400)
+    J("__as.doSelect()")   # FidgetSpin › Kaleidoscopes › Crystalline, from the wheel
     pg.wait_for_timeout(1500)
     T = "__gx.G.cur && __gx.G.cur.test"
     check(J(f"!!({T}) && __gx.G.on && __gx.G.cur.id==='kscope'"), 'opens straight into the picture (no start screen)')
@@ -56,8 +54,6 @@ with sync_playwright() as pw:
     J("document.querySelector('#ksst').click()"); pg.wait_for_timeout(500); rows = J("Array.from(document.querySelectorAll('#gxms .gxmss')).map(h=>h.textContent)"); check(any('Hidden notes' in r for r in rows) and any('Sound' == r for r in rows), f'settings in the music panel: {rows[:9]}'); shot('7-panel')
     check(not any('Kaleidoscope' in r for r in rows), 'the looks are not among the sound settings')
     J("document.querySelector('#gxms [data-gx]').click()"); pg.wait_for_timeout(4200); check(J("document.getElementById('gx').classList.contains('ksidle')"), 'controls fade away while playing (Home stays faint)')
-    J(f"{T}.dialOpen()"); pg.wait_for_timeout(600); check(J("document.querySelectorAll('#ksdial [data-v] img').length")==6, 'the looks dial: six miniature kaleidoscopes'); shot('8-dial')
-    J("document.querySelector('#ksdial [data-v=\"1\"]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:0,clientY:0}))") ; J(f"{T}.dialClose()")
     J("__gx.close()"); pg.wait_for_timeout(500); check(J("!document.getElementById('gx').classList.contains('on') && !document.getElementById('ksgl')"), 'Home closes it and frees the WebGL picture')
     check(not errs, f'no errors {errs[:3]}')
     b.close()

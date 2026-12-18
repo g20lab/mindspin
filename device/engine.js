@@ -220,6 +220,7 @@ const RI = () => [0, 1, 2];
 function kidsOfNode(n) {
   if (!n) return [];
   if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home' || (n.kind === 'note' && String(n.id).startsWith('cart-'))) return kidsRaw(n);
+  if (n.kind === 'spinx' || n.kind === 'mspin') return [];   /* a spinner is played, not opened up: nothing under it */
   if (n.kind === 'gact' && S.frame !== n.id) return otherGames(n);   /* inside a game the next ring is always the other games, whichever action is on top */
   const k = kidsRaw(n); return k && k.length ? k : fallbackKids(n);
 }
@@ -535,12 +536,13 @@ const P = {
   dot: '<circle cx="12" cy="12" r="3"/>', big: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', small: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' };
 const svgI = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[n] || ''}</svg>`;
 let clipN = 0;
-function specOf(it) { const t = tgt(it); if (!t) return 'i:book'; if (t.bimg && IMG[t.id]) return 'img:' + t.id;
+function specOf(it) { const t = tgt(it); if (!t) return 'i:book'; if (t.ic && t.ic.startsWith('pic:')) return t.ic; if (t.bimg && IMG[t.id]) return 'img:' + t.id;
   if (((t.kind === 'cart' || t.kind === 'group') && !t.ic) || t.kind === 'note') return 'tx:' + t.n.replace('Spin', '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
   if (t.kind === 'breed' && IMG[t.id]) return 'img:' + t.id;   /* each breed shows its own face on the wheel */
   if (t.kind === 'work') return 'img:' + t.id; if (t.kind === 'wiki') { if (IMG[t.id]) return 'img:' + t.id; const w = (t.title || t.n).replace(/^The (work|artist|time|place) · /, '').replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '··').slice(0, 2)).toUpperCase()); } if (t.kind === 'sec' || t.kind === 'pick') { const w = t.n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean); return 'tx:' + (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); } if (t.kind === 'era') return 'i:' + t.ic; if (t.kind === 'move') return 'tx:' + t.abbr; if (t.kind === 'artist') return 'tx:' + t.ini; return t.ic || 'i:book'; }
 function iconSVG(spec, r, rc) {
   const ix = spec.indexOf(':'), kind = spec.slice(0, ix), rest = spec.slice(ix + 1);
+  if (kind === 'pic') { const id = 'ic' + (++clipN); return `<clipPath id="${id}"><circle r="${r}"/></clipPath><image href="${rest}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><circle class="po" r="${r}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>`; }   /* a picture file (the Kaleidoscope's miniatures) */
   if (kind === 'img') {
     const w = NODES[rest], id = 'ic' + (++clipN), fp = w && window.FOCAL && FOCAL[w.kb || w.bk2 || w.id];
     if (fp) {   /* a photo with a known face: zoom in on it so the wheel shows the dog's head, not its middle */
@@ -1156,7 +1158,7 @@ function settleNow() {
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
 function focusItem() { let f = S.focus; while (f > 0 && !sel(f)) f--; return sel(f) || NODES[S.frame]; }
-function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (t.kind === 'band' || t.kind === 'bandi') return 'Play'; if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.verb(t); if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
+function verbFor(it) { const t = tgt(it); if (!t) return '—'; if (t.kind === 'spinx' || t.kind === 'mspin') return 'Play'; if (t.fam) return 'Choose'; if (DIRMODE && it.ref && t.kind === 'portal') return 'Enter'; if (t.kind === 'cart') return (t.c || []).some(x => x.kind !== 'note') ? 'Enter' : 'Soon'; if (t.kind === 'note') return '—'; if (t.kind === 'game') return 'Open'; if (t.kind === 'band' || t.kind === 'bandi') return 'Play'; if (typeof KIDS !== 'undefined' && KIDS.has(t)) return KIDS.verb(t); if (t.kind === 'gact' && typeof GAMES !== 'undefined') return GAMES.verb(t); if (/^bad/.test(t.kind || '') && typeof BAD !== 'undefined') return BAD.verb(t); if (inFidget()) return B.on ? 'Next beat' : 'Beat'; if (t.soon && !hasKids(t)) return 'Soon'; if (it.ref) return 'Go to'; if (hasKids(t)) return 'Enter'; return 'Open'; }
 function updateVerb() { const it = sel(S.focus); $('cverb').textContent = it ? verbFor(it) : '—'; }
 function selFlash() {   // pressing Select: the chosen icon swells and flashes in its colour, and so does the button
   const r = RG[S.focus]; if (!r || !r.els.length) return; const el = r.els.find(e => e._act) || r.els.find(e => e._lit); const c = $('cbtn');
@@ -1173,6 +1175,7 @@ function doSelect() {
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (S.focus === 0 && t.kind === 'game' && t.game === 'pinball' && hasKids(t)) { setFocus(1); commitView(true); return; }   /* Pinball: the outer ring stays on the games, the inner ring (its tables) takes the turn */
+  if (S.focus === 0 && t.fam && hasKids(t)) { setFocus(1); commitView(true); return; }   /* a spinner family: the outer ring stays on the families, the inner ring (its spinners) takes the turn */
   if (hasKids(t)) return enter(t);
   openArticle(t.id);
 }
@@ -1221,7 +1224,8 @@ function back() {
   if (S.list) return setList(false);
   settleNow(); if (S.hist.length) { clunk(); restore(S.hist.pop()); } else if (S.frame !== 'home') goHome(); else toast('You’re home.');
 }
-function goHome() { settleNow(); closeSheet(); setList(false); hideArticle(); const was = S.frame; S.hist = []; clunk(); flashBtn('bHome');
+function goHome() { settleNow(); closeSheet(); setList(false); hideArticle(); const was = S.frame, back = S.hist[S.hist.length - 1]; S.hist = []; clunk(); flashBtn('bHome');
+  if (was === 'fidget' && back && /^(sh-spin|spf-)/.test(back.frame)) return door(null, false, () => { S.frame = back.frame; S.shuffle = false; fillRings(0, back.p); setFocus(back.focus); commitView(true); });   /* FidgetSpin launched from the spinners on the wheel: Home goes back to that spot */
   const fin = () => { S.frame = 'home'; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); };
   if (was === 'home') return fin(); door(null, false, fin); }
 function step(d) { const i = S.focus, r = RG[i]; if (!r.list.length) return; setFocus(i); S.shuffle = false;
@@ -1235,7 +1239,7 @@ function imgNote(w) { const mt = (window.ART_META || {})[w.id] || {}; return IMG
    of it being played; a shelf: one picture of each of its games, one after another; Motion Band: its three instruments;
    FidgetSpin: the spinner. The pictures are made by device/make_shots.py (docs/preview/shots). No words: the name is in
    the bar under the screen. */
-function picsFor(t) { const two = id => ({ list: [`shots/${id}-1.jpg`, `shots/${id}-2.jpg`] });
+function picsFor(t) { const two = id => ({ list: [`shots/${id}-1.jpg`, `shots/${id}-2.jpg`] }); if (t.pics) return t.pics;   /* a node can carry its own pictures (the spinners) */
   if (t.kind === 'game' && t.game === 'grid') return { tri: true, list: [0, 1, 2, 3, 4, 5, 6].map(i => `shots/grid-kb${i}.jpg`) };   /* every keyboard, three at a time */
   if (t.kind === 'game' && t.game === 'race') return { tri: true, list: ['gp', 'hw', 'joy'].map(m => `shots/race-${m}.jpg`) };   /* Grand Prix, Highway, Joyride side by side */
   if (t.kind === 'game' && t.game) return two(t.game);
@@ -1327,13 +1331,11 @@ function fidgetHTML() {
   return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><span class="fchips2">${SIMPLE ? '<button class="fchip fMix" data-fx="mix"><small>Volume</small>Mix</button>' : ''}<button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></span></div>
     <div class="floop" data-st="${L.st}"><div class="lpad${SIMPLE ? ' lpad5' : ''}">${SIMPLE ? '<button class="lb lLib" data-lp="lib" aria-label="My Sounds">♪<small>Mine</small></button>' : ''}<button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button>${SIMPLE ? '<button class="lb lSave" data-lp="save" aria-label="Save this loop">♥<small>Save</small></button>' : ''}</div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
-    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${typeof SPIN !== 'undefined' ? '<button class="pk fMspin" data-fx="mspin" aria-label="Master Spinner">' + svgI('gmspin') + 'Master Spinner</button>' : ''}${typeof GAMES !== 'undefined' && GAMES.has && GAMES.has('kscope') ? '<button class="pk fKscope" data-fx="kscope" aria-label="Kaleidoscope">' + svgI('gkscope') + 'Kaleidoscope</button>' : ''}${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
+    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
     ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><button class="rtg btempo"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
     <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
-  if (k === 'mspin') { if (L.st === 'play' || L.st === 'dub') { L.st = 'stopped'; loopHalt(); loopUI(); } return typeof SPIN !== 'undefined' && SPIN.open(); }   /* the Master Spinner opens from inside FidgetSpin (a playing FidgetSpin loop pauses, as it does when you leave) */
-  if (k === 'kscope') { if (L.st === 'play' || L.st === 'dub') { L.st = 'stopped'; loopHalt(); loopUI(); } return typeof GAMES !== 'undefined' && GAMES.open('kscope', { direct: true }); }   /* the Kaleidoscope opens from inside FidgetSpin, like the Master Spinner */
   if (k === 'mix') return mixSheet();
   if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); if (B.on) beatSay(); else fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
     ['dLt', 'dUp', 'dRt', 'dDn'].forEach(id => { const el = $(id); el.lastChild.textContent = KITS[S.kit].p[id][1]; });
@@ -1344,7 +1346,8 @@ function fidgetSet(k) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fx]'); if (b) { e.stopPropagation(); fidgetSet(b.dataset.fx); } });
 function packUI() {
-  document.querySelectorAll('[data-rt]').forEach(b => { b.innerHTML = '<small>Ring</small>' + RTG[S.rtgt]; b.dataset.t = S.rtgt; });
+  document.querySelectorAll('[data-rt]').forEach(b => { const on = k => !S.rtgt || S.rtgt - 1 === k;   /* a little picture of the three rings: the ones the sounds go to are lit */
+    b.innerHTML = `<svg viewBox="0 0 30 30" aria-hidden="true">${[13, 9.2, 5.4].map((r, k) => `<circle cx="15" cy="15" r="${r}" class="${on(k) ? 'on' : ''}"/>`).join('')}</svg><span><small>Ring</small>${RTG[S.rtgt]}</span>`; b.dataset.t = S.rtgt; b.setAttribute('aria-label', 'Sounds go to: ' + RTG[S.rtgt]); });
   document.querySelectorAll('.pk').forEach(x => { const i = +x.dataset.pk, use = [0, 1, 2].map(r => rp(r) === i);
     x.classList.toggle('on', S.rtgt ? rp(S.rtgt - 1) === i : use.every(Boolean)); x.classList.toggle('some', use.some(Boolean));
     x.querySelectorAll('.rd i').forEach((d, r) => d.classList.toggle('on', use[r])); });

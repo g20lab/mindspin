@@ -239,7 +239,7 @@ function card(t) { const g = LIST.find(x => x.id === t.game);
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="gshot" style="--h:${g.hue};--fy:${({ race: 70, tour: 70, skate: 60, surf: 55 })[g.id] || 38}%"><img src="shots/${g.id}-1.jpg" alt="" onerror="this.remove()"><img src="shots/${g.id}-2.jpg" alt="" onerror="this.remove()"></div><div class="card gcard"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div></div>`; }
 (function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.filter(g => !g.offWheel).map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { has: id => LIST.some(g => g.id === id), open, close, card, kids, act, actCard, verb, list: LIST.filter(g => !g.offWheel), G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };
+return { has: id => LIST.some(g => g.id === id), kscope: () => kscope, open, close, card, kids, act, actCard, verb, list: LIST.filter(g => !g.offWheel), G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };
 })();
 window.__gx = GAMES;   /* for the test scripts */
 /* a link can open one game straight away, e.g. …/preview/?play=grid (it opens on the game's start screen, whose tap lets the phone's motion in) */

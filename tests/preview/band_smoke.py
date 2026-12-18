@@ -18,6 +18,7 @@ with sync_playwright() as pw:
     all(float(e.split('@')[1]).is_integer() for e in ev) or fails.append('hits not snapped to the grid')
     J("document.querySelector('#mb .mbx').click()"); pg.wait_for_timeout(300)
     J("__as.S.mem.home=0; __as.goHome()"); pg.wait_for_timeout(1000); J("__as.doSelect()"); pg.wait_for_timeout(800)
+    J("__as.doSelect()"); pg.wait_for_timeout(300); J("__as.doSelect()"); pg.wait_for_timeout(800)   # FidgetSpin › Classic spinners › FidgetSpin
     J("document.querySelector('[data-fx=mix]').click()"); pg.wait_for_timeout(400)
     J("(()=>{const e=document.querySelector('[data-mix=beat]'); e.value=8; e.dispatchEvent(new Event('input'))})()")
     (json.loads(J("localStorage.getItem('ms_fmix')") or '{}').get('beat') == 8) or fails.append('mixer did not save')

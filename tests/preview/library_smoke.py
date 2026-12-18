@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     J("document.querySelector('#mb .mbx').click()"); pg.wait_for_timeout(300)
     # 3. a loop in FidgetSpin, then inside a game's music
     J("__as.S.mem.home=0; __as.goHome()"); pg.wait_for_timeout(900); J("__as.doSelect()"); pg.wait_for_timeout(700)
+    J("__as.doSelect()"); pg.wait_for_timeout(300); J("__as.doSelect()"); pg.wait_for_timeout(700)   # FidgetSpin › Classic spinners › FidgetSpin
     check(J("__lib.ctx()") == 'fidget', 'FidgetSpin is recognised as the place to load loops')
     J("__lib.open('loop')"); pg.wait_for_timeout(500); J("document.querySelector('#msl [data-use=\"loop-111\"]').click()"); pg.wait_for_timeout(500)
     check('FidgetSpin' in (J("document.getElementById('msltoast').textContent") or ''), 'loop plays in FidgetSpin')

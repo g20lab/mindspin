@@ -189,7 +189,7 @@ const ENT = (() => {
     ['sports', 'Sports', 'ghoop', '#ff8a3d', 'Shoot, swing, bowl and putt.', ['hoops', 'derby', 'pens', 'bowl', 'golf', 'hockey', 'archery', 'darts']],
     ['ride', 'Ride', 'gcar', '#ff4d4d', 'Race and ride. The phone is your wheel or your handlebars.', ['race', 'tour']],   /* Skating and Surfing are off the wheel for now (Dec 2026); their code stays, to come back if wanted */
     ['outdoors', 'Outdoors', 'gfish', '#4fb3a9', 'Fishing, the rodeo and horseshoes.', ['fish', 'rodeo', 'shoes']]];
-  const OLD = ROOT.c.slice(), play = NODES['sh-play'], fid = NODES.fidget;
+  const OLD = ROOT.c.slice(), play = NODES['sh-play'], fid = NODES.fidget; let SPC = null;   /* SPC: the spinners category (device/spinnav.js), which takes FidgetSpin's place on the home ring */
   const cats = CATS.map(([id, n, ic, hue, line, ids]) => { const sh = { id: 'sh-g-' + id, kind: 'shelf', n, ic: 'i:' + ic, hue, line, parent: 'home', c: [] }; NODES[sh.id] = sh;
     ids.forEach(gid => { const gn = NODES['gm-' + gid]; if (gn) { gn.parent = sh.id; sh.c.push(gn); } }); return sh; });
   const placed = new Set(cats.flatMap(s => s.c.map(x => x.id)));
@@ -199,11 +199,11 @@ const ENT = (() => {
   ((play && play.c) || []).filter(x => x.kind === 'game' && !placed.has(x.id)).forEach(gn => { gn.parent = cats[0].id; cats[0].c.push(gn); });   /* any new game lands in Arcade until it's given a section */
   function apply() { if (!DIRMODE) return; const on = !classic();
     if (fid) fid.parent = on ? 'home' : (play ? play.id : 'home'); cats.forEach(sh => sh.c.forEach(gn => { gn.parent = sh.id; }));
-    ROOT.c.length = 0; [fid, NODES['sh-sound'], ...cats].filter(Boolean).forEach(x => ROOT.c.push(x));
+    ROOT.c.length = 0; [SPC || fid, NODES['sh-sound'], ...cats].filter(Boolean).forEach(x => ROOT.c.push(x));
     if (!on) OLD.filter(x => x && x.id !== 'sh-play' && x.id !== 'sh-sound').forEach(x => ROOT.c.push(x)); }
   apply();
   function shuffle() { const L = GAMES.list.filter(g => NODES['gm-' + g.id]), cur = ((NODES[S.frame] || {}).game) || null; let g = L[(Math.random() * L.length) | 0];
     for (let i = 0; i < 8 && g.id === cur; i++) g = L[(Math.random() * L.length) | 0]; jumpTo('gm-' + g.id, true); toast('Shuffle: ' + g.n, 1500); }
   function setClassic(v) { store.set('classic', !!v); apply(); try { goHome(); } catch (e) { fillRings(0); } }
-  return { on: () => DIRMODE && !classic(), apply, shuffle, classic, setClassic, cats };
+  return { setSpin: n => { SPC = n; apply(); }, on: () => DIRMODE && !classic(), apply, shuffle, classic, setClassic, cats };
 })();
