@@ -1,4 +1,5 @@
 core.js
+carnival.js
 music.js
 jam.js
 frame.js

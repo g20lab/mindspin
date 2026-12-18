@@ -97,7 +97,7 @@ function size() { const vw = innerWidth, vh = innerHeight, w = G.cur && G.cur.wi
   G.cv.width = Math.round(w * G.dpr); G.cv.height = Math.round(vh * G.dpr); G.cv.style.width = w + 'px'; G.cv.style.height = vh + 'px'; G.cur.lay && G.cur.lay(); STAGE.lay(); }
 const mOK = () => canMotion() && !(G.cur && G.cur.touchOnly);   /* a game can be touch-only (Pinball, founder 15 Dec) */
 function chip() { const m = G.el.querySelector('#gxm'); m.style.display = G.cur && G.cur.touchOnly ? 'none' : ''; m.classList.toggle('mo', G.mode === 'motion'); m.classList.toggle('nomo', !mOK()); m.querySelectorAll('[data-in]').forEach(b => b.classList.toggle('on', b.dataset.in === G.mode)); }
-const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
+const DIFFN = ['Easy', 'Normal', 'Hard'], bkey = g => 'gb_' + g.id + (g.modes && G.gm ? '_m' + G.gm : '') + (g.perWorldBest && g.world() ? '_w' + g.world() : '') + (G.diff === 1 ? '' : '_d' + G.diff), MD = g => g.modes ? Object.assign({}, g, g.modes[G.gm] || g.modes[0]) : g;   /* best scores are kept per difficulty */
 const bestTxt = g => { const b = store.get(bkey(g), null); return (g.modes ? MD(g).n + ' · ' : '') + (G.diff === 1 ? '' : DIFFN[G.diff] + ' · ') + (b == null ? 'No score yet. Set the first one.' : MD(g).best.fmt(b)); };
 /* games with a Jam mode get a Play | Jam switch on their start screen */
 const jamRow = g => STAGE.has(g) && !KM() ? `<div class="gxdiff gxmode" role="group" aria-label="Jam"><button data-jam="0" class="${store.get('jam_' + g.id, false) ? '' : 'on'}">Play</button><button data-jam="1" class="${store.get('jam_' + g.id, false) ? 'on' : ''}">Jam</button></div>` : '';
@@ -156,7 +156,7 @@ function act(t) { const g = LIST.find(x => x.id === t.game); if (!g) return;
   if (t.act === 'row' || t.act === 'trow') return toast(t.n, 2400); }
 function actCard(t) { const g = LIST.find(x => x.id === t.game), d = gd(g.id), m = store.get('gmode_' + g.id, 0) || 0; const dd = G.diff, mm = G.gm; G.diff = d; G.gm = m; const M = MD(g);
   let k = 'Play · ' + g.n, h = t.n, s = '', hint = '', extra = '';
-  if (t.act === 'world') { k = g.n; s = M.tag; hint = 'Press Select to play this one.'; }
+  if (t.act === 'world') { k = g.n; s = g.worldTags ? g.worldTags()[t.val] : M.tag; hint = 'Press Select to play this one.'; }
   else if (t.act === 'play') { s = M.tag; hint = 'Press Select to play.'; }
   else if (t.act === 'how') { s = M.tag; extra = '<b>With motion:</b> ' + esc(M.how.motion) + '<br><b>With touch:</b> ' + esc(M.how.touch); hint = 'Press Select to open the start screen.'; }
   else if (t.act === 'diff') { s = ['Gentler and more forgiving: made to be won.', 'The standard game.', 'For when Normal gets easy.'][t.val] + ' Best scores are kept separately for each level.'; hint = d === t.val ? 'This is the current level.' : 'Press Select to switch to ' + DIFFN[t.val] + '.'; }
@@ -198,7 +198,7 @@ function choices(g) {
   const go = mOK() ? ['motion', 'touch'].map(k => `<button data-go="${k}" class="${k === 'motion' ? 'pri' : ''}">${sv(k)}Play with ${k}</button>`).join('') : `<button data-go="touch" class="pri">${sv('play')}Play</button>`;
   return jam + modes + worlds + lv + `<div class="gxgo">${go}</div>`;
 }
-const shotOf = g => g.worlds && g.world && (g.id === 'bowl' || g.id === 'blaster') ? `shots/${g.id}-w${g.world()}.jpg` : `shots/${g.id}-1.jpg`;
+const shotOf = g => g.worlds && g.world && (g.id === 'bowl' || g.id === 'blaster' || g.wshots) ? `shots/${g.id}-w${g.world()}.jpg` : `shots/${g.id}-1.jpg`;
 function intro() { const g = G.cur; G.pk = 'intro';
   panel(`<div class="gxcard gxst"><div class="shot" style="--h:${g.hue}"><div class="gl">${svgI(g.ic)}</div><img src="${shotOf(g)}" alt="" onerror="this.remove()"><h2>${esc(g.n)}</h2></div><div class="ch">${choices(g)}</div></div>`); }
 /* ---------- free-play sessions (a proposal being tested; off unless a length is set) ----------
