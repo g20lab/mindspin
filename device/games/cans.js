@@ -28,7 +28,7 @@ const cans = (() => {
   function pin(o) { return Object.assign({ st: 1, vx: 0, vy: 0, vz: 0, rot: 0, vr: 0, tip: 0, vt: 0, fl: 0, a: 1, rest: false }, o); }
   /* surfaces: where pins stand and land: { x0, x1, z0, z1, y, vx, plat } */
   function surf(p) { return st.surfs.find(s => p.x > s.x0 + (s.dx || 0) && p.x < s.x1 + (s.dx || 0) && p.z > s.z0 && p.z < s.z1 && p.y >= s.y + (s.dy || 0) - .08); }
-  function knock(p, vx, vy, vz, vr, src) { if (p.st !== 1) { p.vx += vx * .5; p.vy += vy * .5; p.vz += vz * .5; return; } p.st = 2; p.vx = vx; p.vy = vy; p.vz = vz; p.vr = vr; p.vt = vz * 2.2 + rnd(-1, 1); p.fl = 1; st.down++;
+  function knock(p, vx, vy, vz, vr, src) { if (p.st !== 1) { p.vx += vx * .5; p.vy += vy * .5; p.vz += vz * .5; return; } p.st = 2; p.vx = vx; p.vy = vy; p.vz = vz; p.vr = vr; p.vt = vz * 2.2 + rnd(-1, 1); p.fl = 1; st.down++; carnNote(st.down + 1, .7);
     const [sx, sy] = C.P(p.x, p.y + p.h / 2, p.z); W_[WI()].hitFx(p, sx, sy, src); }
   function physics(dt) {
     st.pins.forEach(p => { if (p.st !== 1) return; const s = p.on; if (s && s.plat) { p.x = p.x0 + (s.dx || 0); p.y = p.y0 + (s.dy || 0); } });
@@ -144,7 +144,7 @@ const cans = (() => {
   g.start = () => { st = { sc: 0, set: 0, down: 0, ban: null, fly: null, aim: null, sm: null, over: false, pins: [], surfs: [], streak: 0, best: 0, balls: 0, cleared: 0, t: 0 }; CARN.fx.clear(); g.lay(); W_[WI()].setup(); S = null; };
   function scene() { if (S && S.bg) S.bg.width = 0; const wi = WI(); return CARN.scene(wi, { name: W_[wi].name, cam: C, floor: [[.2, 4, 0, 3], [.2, 4, 0, 3], [-.3, 14, 0, 4], [0, 14, -1.5, 8]][wi], side: wi !== 3, back: (c, th) => W_[wi].back(c, th) }); }
   function rawAim() { if (G.mode === 'motion') return [G.W / 2 + MO.px * G.W * .5, G.H * .5 - MO.py * G.H * .3]; return st.aim; }
-  function aimNow() { const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); return st.sm; }
+  function aimNow() { const h = aimHeld(st); if (h) return h; const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); return st.sm; }
   function ballsLeft() { const wi = WI(); return wi === 3 ? st.balls : (W_[wi].sets - st.set - 1) * W_[wi].per + st.left; }
   function throwAt(a, r) { if (!st || st.fly || st.over || st.wait || !a) return; const wi = WI(); if (wi === 3 ? st.balls <= 0 : st.left <= 0) return; r = cl(r, .3, 3);
     if (wi === 3) st.balls--; else st.left--; st.down = 0; st.lastHit = null;
@@ -157,7 +157,7 @@ const cans = (() => {
   g.down = p => { if (G.mode === 'touch' && st) st.aim = [p.x, p.y - 80]; };
   g.move = p => { if (G.mode === 'touch' && st && st.aim) st.aim = [p.x, p.y - 80]; };
   g.up = (p, sw) => { if (G.mode !== 'touch' || !st || !st.aim) return; const a = st.aim; st.aim = null; st.sm = null; if (sw.dy > -30) return; throwAt(a, calib('kd_t' + WI(), -sw.vy / G.H, 2.2)); };
-  g.flick = pk => { if (st) throwAt(aimNow(), calib('kd_m' + WI(), pk.m, 480)); };
+  g.flick = pk => { if (st) throwAt(aimFor(st, pk), calib('kd_m' + WI(), pk.m, 480)); };
   function settled() { return st.pins.every(p => p.st !== 2 || (Math.hypot(p.vx, p.vy, p.vz) < .15 && p.y > -1) || p.y < -1.5); }
   function after() { const wi = WI(), m = W_[wi], [cx, cy] = C.P(0, 1.3, ZT[wi] + (wi === 2 ? st.zAim - ZT[2] : 0)), n = st.down;
     if (wi === 2) { const hit = n > 0, b = st.lastHit; if (hit) { st.streak++; const dev = b ? b.dev : 1, tier = dev < .25 ? 3 : dev < .6 ? 2 : 1, dist = 1 + (st.zAim - 4) / 3, pts = Math.round(tier * 10 * dist) * Math.min(5, st.streak); st.sc += pts; st.best = Math.max(st.best, st.streak);
@@ -177,7 +177,7 @@ const cans = (() => {
     st.wait = true; setTimeout(() => { if (st !== tk || st.over || WI() !== wi) return; st.set++; m.setup(); st.wait = false; if (wi === 1) st.ban = mkBanner(st.form.n, '#3ef3ff', { z: 30, d: 1.1, y: G.H * .3 }); }, cleared ? 1500 : 1000); }
   function finish() { if (!st || st.over) return; st.over = true; const wi = WI(); G.end({ head: st.sc + ' points', sub: wi === 2 ? 'Longest streak ' + st.best : wi === 3 ? st.cleared + ' wave' + (st.cleared === 1 ? '' : 's') + ' cleared' : st.cleared + ' of ' + W_[wi].sets + ' cleared' + (st.cleared >= W_[wi].sets / 2 ? ' · Prize winner!' : ''), score: st.sc }); }
   g.step = dt => { if (!st) return; stepBanner(st, dt); CARN.fx.step(dt); st.t = (st.t || 0) + dt;
-    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; }
+    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; aimLog(st, st.sm); }
     st.surfs.forEach(s => { if (s.plat) { s.dx = s.mx * Math.sin(st.t * s.f + s.ph); s.dy = s.my * Math.sin(st.t * s.f * 1.3 + s.ph); } });
     for (let i = 0; i < 4; i++) { physics(dt / 4);
       if (st.fly) { const b = st.fly, h0 = b.hits.size; if (ballStep(b, dt / 4)) { st.flyDone = b; st.fly = null; } else if (WI() === 2 && b.hits.size > h0) { const p = st.pins[0], rel = (b.y - (p.y + p.h / 2)) / (p.h / 2 + BR), relx = (b.x - p.x) / (p.w / 2 + BR); st.lastHit = { dev: Math.hypot(rel, relx) }; } } }

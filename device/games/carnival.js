@@ -196,6 +196,15 @@ const CARN = (() => {
     names: () => T.map(t => t.n), shorts: () => T.map(t => t.short) };
 })();
 
+/* a hit plays a note: a major pentatonic in the middle-low register, climbing with each hit in a row (soft, round, in key) */
+const CNOTE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+function carnNote(i, v = 1) { const f = 196 * Math.pow(2, CNOTE[cl(i | 0, 0, 9)] / 12); gsnd(() => { tone('triangle', f, null, .5, .16 * v); tone('sine', f / 2, null, .6, .12 * v); tone('sine', f * 1.5, null, .3, .04 * v, .02); }); }
+/* ---------- motion aiming kept apart from the throw (founder, 18 Dec 2026). The sight the player sees is logged every frame;
+   a flick throws at where the sight was just before the gesture began (pk.t0, less a little for the wind-up), never where the
+   swing itself pushed it. The sight then shows that aim for a moment, and normal aiming resumes. ---------- */
+function aimLog(st, a) { if (!a || !st) return; const t = performance.now(), L = st.aimH || (st.aimH = []); L.push([t, a[0], a[1]]); while (L.length > 2 && t - L[0][0] > 1500) L.shift(); }
+function aimFor(st, pk) { const L = (st && st.aimH) || [], t = ((pk && pk.t0) || performance.now() - 200) - 110; let q = null; for (let i = L.length - 1; i >= 0; i--) if (L[i][0] <= t) { q = L[i]; break; } if (!q && L.length) q = L[0]; if (!q) return null; const a = [q[1], q[2]]; st.hold = { a, until: performance.now() + 320 }; return a; }
+function aimHeld(st) { return st && st.hold && performance.now() < st.hold.until ? st.hold.a : null; }
 /* worlds for a carnival game: stored per game (ms_carn_<id>); changing it restarts the game in the new world */
 function carnWorlds(g, tags) { const key = 'carn_' + g.id;
   g.worlds = () => CARN.shorts(); g.worldNames = () => CARN.names(); g.world = () => cl(store.get(key, 0) | 0, 0, 3); g.worldKey = key; g.worldTags = () => tags; g.wshots = true; g.perWorldBest = true;

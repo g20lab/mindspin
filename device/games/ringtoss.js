@@ -24,7 +24,7 @@ const ringtoss = (() => {
   const HAND = () => [.12, C.Y0 - .45, C.Z0 + .55];
   /* ---------- the sight: smoothed so motion doesn't jitter ---------- */
   function rawAim() { if (G.mode === 'motion') return [G.W / 2 + MO.px * G.W * .5, G.H * .52 - MO.py * G.H * .3]; return st.aim; }
-  function aimNow() { const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); return st.sm; }
+  function aimNow() { const h = aimHeld(st); if (h) return h; const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); return st.sm; }
   /* ---------- drawing a ring: plastic, neon tube, rope or energy ---------- */
   const RCOL = [['#ff5d73', '#ffd166', '#5bc0eb', '#9bc53d'], ['#ff3df0', '#3ef3ff', '#ffe14d', '#7dff6a'], ['#c9a46a', '#b8915a', '#d4b07a', '#a8824e'], ['#7dffea', '#b48cff', '#ff7ad9', '#ffe14d']];
   function ringShape(c, x, y, R, sq, rot, col, w, style, a = 1) { if (R < .6) return; c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(rot); const ry = Math.max(.6, R * sq);
@@ -215,12 +215,12 @@ const ringtoss = (() => {
   g.down = p => { if (G.mode === 'touch' && st) st.aim = [p.x, p.y - 70]; };
   g.move = p => { if (G.mode === 'touch' && st && st.aim) st.aim = [p.x, p.y - 70]; };
   g.up = (p, sw) => { if (G.mode !== 'touch' || !st || !st.aim) return; const a = st.aim; st.aim = null; st.sm = null; if (sw.dy > -30) return; toss(a, calib('rt_t' + WI(), -sw.vy / G.H, 2.2)); };
-  g.flick = pk => { if (st) toss(aimNow(), calib('rt_m' + WI(), pk.m, 460)); };
+  g.flick = pk => { if (st) toss(aimFor(st, pk), calib('rt_m' + WI(), pk.m, 460)); };
   g.step = dt => { if (!st) return; st.t += dt; stepBanner(st, dt); CARN.fx.step(dt); const m = M(); if (m.step) m.step(dt);
-    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; }
+    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; aimLog(st, st.sm); }
     if (st.bot) st.bot.forEach(b => { b.wob = Math.max(0, b.wob - dt * .8); if (b.ring && b.ring.t < 1) b.ring.t = Math.min(1, b.ring.t + dt * 3); });
     if (st.fly) { const r = st.fly; let res = null; for (let i = 0; i < 6 && !res; i++) { r.t += dt / 6; res = m.sim(r, dt / 6); }
-      if (res) { st.fly = null; m.land(res, r); if (st.rings <= 0 && !st.over) { st.over = true; const tk = st; setTimeout(() => st === tk && G.end({ head: st.sc + ' points', sub: st.made + (WI() === 3 ? ' catch' + (st.made === 1 ? '' : 'es') : ' ringer' + (st.made === 1 ? '' : 's')) + (st.made >= 3 ? ' · Prize winner!' : ''), score: st.sc }), 1200); } } } };
+      if (res) { st.fly = null; const m0 = st.made; m.land(res, r); if (st.made > m0) carnNote(st.made + 2); if (st.rings <= 0 && !st.over) { st.over = true; const tk = st; setTimeout(() => st === tk && G.end({ head: st.sc + ' points', sub: st.made + (WI() === 3 ? ' catch' + (st.made === 1 ? '' : 'es') : ' ringer' + (st.made === 1 ? '' : 's')) + (st.made >= 3 ? ' · Prize winner!' : ''), score: st.sc }), 1200); } } } };
   g.draw = c => { if (!st) return; if (!S || !S.bg.width) S = scene(); c.drawImage(S.bg, 0, 0, G.W, G.H); CARN.ambient(c, S.A, G.t); const m = M(); m.draw(c);
     const a = !st.fly && !st.over && WI() !== 2 ? aimNow() : null;
     if (a) { const wi = WI(), col = ['#7dffb0', '#3ef3ff', '#ffd28a', '#7dffea'][wi]; c.strokeStyle = col; c.lineWidth = 2;

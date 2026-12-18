@@ -24,7 +24,7 @@ const gallery = (() => {
   const GD = () => [{ sp: .7, sway: 0, ammo: 1.3, up: 1.5 }, { sp: 1, sway: .5, ammo: 1, up: 1 }, { sp: 1.3, sway: 1, ammo: .85, up: .72 }][DI()];
   const AMMO = [30, 14, 26, 32];
   function rawAim() { if (G.mode === 'motion') return [G.W / 2 + MO.px * G.W * .5, G.H * .48 - MO.py * G.H * .3]; return st.aim; }
-  function sight() { const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); const k = GD().sway, w = [(Math.sin(G.t * 1.9) * 7 + Math.sin(G.t * 3.3) * 4) * k, (Math.sin(G.t * 1.4 + 1) * 6 + Math.sin(G.t * 2.9) * 3) * k]; return [st.sm[0] + w[0], st.sm[1] + w[1]]; }
+  function sight() { const h = aimHeld(st); if (h) return h; const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); const k = GD().sway, w = [(Math.sin(G.t * 1.9) * 7 + Math.sin(G.t * 3.3) * 4) * k, (Math.sin(G.t * 1.4 + 1) * 6 + Math.sin(G.t * 2.9) * 3) * k]; return [st.sm[0] + w[0], st.sm[1] + w[1]]; }
   const Y = f => G.H * f, X = f => G.W * f;
 
   /* ======== Classic Boardwalk ======== */
@@ -129,16 +129,16 @@ const gallery = (() => {
     CARN.fx.burst(G.W / 2, G.H * .93, { n: 5, kind: 'smoke', cols: [wi === 3 ? '#7dffea' : 'rgba(230,230,230,1)'], v0: 20, v1: 60, g: -30, s0: 3, s1: 6 });
     if (wi === 3) st.beam = { x, y, t: .12 };
     const T = W_[wi].targets(), hit = T.find(t => Math.hypot(x - t.x, y - t.y) < t.r * [1.25, 1.08, 1][DI()] + 3);
-    if (hit) { const pts = W_[wi].hit(hit.o, hit.x, hit.y); st.sc = Math.max(0, st.sc + pts); if (pts > 0) st.hits++; CARN.fx.text(hit.x, hit.y - 30, (pts > 0 ? '+' : '') + pts, pts < 0 ? '#ff9a9a' : '#fff', 22); }
+    if (hit) { const pts = W_[wi].hit(hit.o, hit.x, hit.y); if (pts > 0) carnNote(st.hits % 10); st.sc = Math.max(0, st.sc + pts); if (pts > 0) st.hits++; CARN.fx.text(hit.x, hit.y - 30, (pts > 0 ? '+' : '') + pts, pts < 0 ? '#ff9a9a' : '#fff', 22); }
     else { if (W_[wi].miss) W_[wi].miss(); if (wi === 2 || wi === 0) { st.holes.push([x, y]); if (st.holes.length > 30) st.holes.shift(); } CARN.fx.burst(x, y, { n: 4, cols: ['rgba(255,255,255,.7)'], v0: 30, v1: 90, g: 200 }); }
     if (st.ammo <= 0) { const tk = st; setTimeout(() => st === tk && finish('Out of corks'), 700); } }
   function finish(why) { if (!st || st.over) return; st.over = true; SFX.buzzer(); G.end({ head: st.sc + ' points', sub: why + ' · ' + st.hits + ' hits from ' + st.shots + ' shots' + (st.shots ? ' (' + Math.round(st.hits / st.shots * 100) + '%)' : ''), score: st.sc }); }
   g.down = p => { if (G.mode === 'touch' && st) { st.aim = [p.x, p.y]; st.p0 = p; st.moved = false; } };
   g.move = p => { if (G.mode === 'touch' && st && st.p0) { if (Math.hypot(p.x - st.p0.x, p.y - st.p0.y) > 10) st.moved = true; st.aim = [p.x, p.y - (st.moved ? 70 : 0)]; } };
   g.up = () => { if (G.mode !== 'touch' || !st || !st.aim) return; const s2 = sight(); fire(s2[0], s2[1]); st.aim = null; st.p0 = null; st.sm = null; };
-  g.flick = () => { if (!st) return; const s2 = sight(); if (s2) fire(s2[0], s2[1]); };
+  g.flick = pk => { if (!st) return; const s2 = aimFor(st, pk); if (s2) fire(s2[0], s2[1]); };
   g.step = dt => { if (!st) return; stepBanner(st, dt); CARN.fx.step(dt); st.rec = Math.max(0, st.rec - dt * 6); if (st.beam) { st.beam.t -= dt; if (st.beam.t <= 0) st.beam = null; }
-    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 14); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; }
+    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 14); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; aimLog(st, sight()); }
     if (!st.over) { st.left -= dt; if (st.left <= 0) { st.left = 0; finish('Time'); } } W_[WI()].step(dt); };
   function gun(c, wi, gx, gy) { const ang = Math.atan2(gy - G.H * 1.02, gx - G.W * .5); c.save(); c.translate(G.W * .5, G.H * 1.02 + st.rec * 14); c.rotate(ang + Math.PI / 2); const L = G.H * .2;
     if (wi === 1 || wi === 3) { const col = wi === 1 ? '#ff3df0' : '#7dffea'; c.fillStyle = '#1a1430'; rr(c, -14, -40, 28, 130, 10); c.fill(); c.fillStyle = '#2a2448'; rr(c, -7, -L, 14, L - 30, 5); c.fill(); CARN.lamp(c, 0, -L, col, 16 + st.rec * 20, .9); c.fillStyle = col; c.fillRect(-2, -L + 4, 4, L - 40); }

@@ -27,7 +27,7 @@ const balloons = (() => {
   function aimNow() { const a = rawAim(); if (!a) { st.sm = null; return null; } if (!st.sm || G.mode !== 'motion') st.sm = a.slice(); return st.sm; }
   /* the sight wobbles a little on Normal and Hard, like a real arm */
   const sway = () => { const k = [0, .6, 1.1][DI()]; return [(Math.sin(G.t * 1.7) * 6 + Math.sin(G.t * 3.1 + 1) * 4) * k, (Math.sin(G.t * 1.3 + 2) * 6 + Math.sin(G.t * 2.7) * 3) * k]; };
-  function sight() { const a = aimNow(); if (!a) return null; const w = sway(); return [a[0] + w[0], a[1] + w[1]]; }
+  function sight() { const h = aimHeld(st); if (h) return h; const a = aimNow(); if (!a) return null; const w = sway(); return [a[0] + w[0], a[1] + w[1]]; }
 
   /* ---------- balloons ---------- */
   function bal(o) { return Object.assign({ pop: 0, ph: rnd(0, TAU), x0: o.x, y0: o.y, z0: o.z }, o); }
@@ -36,7 +36,7 @@ const balloons = (() => {
       c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1; c.beginPath(); c.ellipse(x, y, r * 1.35, r * .35, b.ph + G.t * .7, 0, TAU); c.stroke();
       if (b.kind === 'nova') { c.strokeStyle = '#ffe14d'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + G.t; c.beginPath(); c.moveTo(x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1); c.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); c.stroke(); } }
       if (sh) { c.strokeStyle = 'rgba(180,220,255,.9)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 6 * TAU; c.lineTo(x + Math.cos(a) * r * 1.35, y + Math.sin(a) * r * 1.35); } c.stroke(); c.fillStyle = 'rgba(160,200,255,.18)'; c.fill(); }
-      if (b.pts > 20) txt(c, String(b.pts), x, y + 1, { s: Math.max(9, r * .7), w: 800, c: '#fff' }); return; }
+      if (b.pts >= 60) txt(c, String(b.pts), x, y + 1, { s: Math.max(9, r * .6), w: 800, c: '#fff' }); return; }
     if (wi !== 0) { c.strokeStyle = wi === 1 ? CARN.hexA(b.col, .5) : 'rgba(240,230,210,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + r); c.quadraticCurveTo(x + 3, y + r + 10, x + (b.tie ? 0 : 1), b.tie ? C.P(b.x, b.tie, b.z)[1] : y + r + 16); c.stroke(); }
     else { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + r); c.quadraticCurveTo(x + 4, y + r + 8, x, y + r + 12); c.stroke(); CARN.shadow(c, x + r * .3, y + r * .2, r * 1.05, r * 1.1, .28); }
     if (wi === 1) CARN.lamp(c, x, y, b.col, r * 2.6, .5 + .2 * Math.sin(G.t * 5 + b.ph));
@@ -50,7 +50,7 @@ const balloons = (() => {
     if (wi === 0) { CARN.fx.burst(sx, sy, { n: 14, kind: 'shred', cols: [b.col, CARN.shade(b.col, -.3)], v0: 80, v1: 260, up: 80, s0: r * .2, s1: r * .45, g: 500 }); CARN.fx.ring(sx, sy, 'rgba(255,255,255,.8)', r * 2, .25, 2); }
     else if (wi === 1) { CARN.fx.burst(sx, sy, { n: 18, cols: [b.col, '#fff'], v0: 120, v1: 340, g: 60 }); CARN.fx.ring(sx, sy, b.col, r * 3, .4, 3); }
     else if (wi === 2) { CARN.fx.burst(sx, sy, { n: 10, kind: 'shred', cols: [b.col], v0: 60, v1: 200, s0: 2, s1: 4, g: 500 }); CARN.fx.burst(sx, sy, { n: 6, kind: 'dust', cols: ['#e8d0a8'], v0: 20, v1: 60, g: -20, s0: 2, s1: 4 }); }
-    else { CARN.fx.burst(sx, sy, { n: 16, kind: 'glow', cols: [b.col, '#fff'], v0: 60, v1: 220, g: 0, s0: 1.5, s1: 3.5 }); CARN.fx.ring(sx, sy, b.col, r * 3.5, .5, 2.5); } }
+    else { CARN.fx.burst(sx, sy, { n: 26, kind: 'glow', cols: [b.col, '#fff'], v0: 60, v1: 300, g: 0, s0: 1.5, s1: 4 }); CARN.fx.burst(sx, sy, { n: 10, cols: ['#fff', b.col], v0: 200, v1: 420, g: 0, s0: 1.5, s1: 3 }); CARN.fx.ring(sx, sy, b.col, r * 4, .55, 3); CARN.fx.ring(sx, sy, '#fff', r * 2.2, .3, 2); } }
 
   /* ======== the four layouts ======== */
   function wallLayout() { st.b = []; const cols = 5, rows = 6, sx = .29, sy = .27, x0 = -(cols - 1) / 2 * sx, y0 = .55;
@@ -64,9 +64,10 @@ const balloons = (() => {
   function preciseLayout() { st.b = []; const sp = [.6, 1, 1.4][DI()];
     [[-.6, 1.1, 2.6], [.45, .9, 3], [-.15, 1.5, 3.6], [.65, 1.35, 4.1], [-.75, .85, 4.6], [.1, 1.15, 5.2], [-.4, 1.7, 5.8], [.5, .75, 6.4]].forEach(([x, y, z], i) => {
       st.b.push(bal({ x, y, z, r: [.11, .09, .075][DI()], col: PALS[2][i % 5], kind: i % 3 === 2 ? 'line' : 'post', tie: i % 3 === 2 ? null : y - .25, sway: .04 * sp, pts: Math.round(10 + (z - 2.4) * 10) })); }); }
-  function floatLayout() { st.b = []; const sp = [.6, .85, 1.1][DI()] * (1 + st.wave * .1), P = PALS[3], n = 9 + st.wave * 2;
-    for (let i = 0; i < n; i++) { const z = 3.5 + (i / n) * 7 + rnd(-.4, .4), kind = i % 5 === 4 ? 'nova' : st.wave && i % 4 === 1 ? 'shield' : 'n';
-      st.b.push(bal({ x: rnd(-1.5, 1.5) * (z / 6), y: rnd(.6, 2.4), z, r: .16 + (z - 3.5) * .01, col: kind === 'nova' ? '#ffe14d' : P[i % 3], kind, ax: rnd(.3, .8) * (z / 6), ay: rnd(.15, .4), fx: rnd(.25, .55) * sp, fy: rnd(.3, .6) * sp, rise: rnd(-.05, .08), pts: Math.round(10 + z * 4) * (kind === 'shield' ? 2 : 1) })); } }
+  function floatLayout() { st.b = []; const sp = [.35, .6, .9][DI()] * (1 + st.wave * .1), P = PALS[3], n = [22, 24, 26][DI()] + st.wave * 3, cols = ['#7dffea', '#b48cff', '#ff7ad9', '#ffe14d', '#3ef3ff', '#ff9a6b'];
+    for (let i = 0; i < n; i++) { const z = 2.6 + Math.pow(i / n, 1.3) * 8 + rnd(-.3, .3), big = Math.random(), kind = i % 7 === 6 ? 'nova' : st.wave && i % 5 === 2 ? 'shield' : 'n', pat = ['drift', 'rise', 'orbit', 'zig'][i % 4];
+      const r = (big < .2 ? .34 : big < .55 ? .24 : .17) * (1 + (z - 2.6) * .05);
+      st.b.push(bal({ x: rnd(-1.6, 1.6) * (.5 + z / 8), y: rnd(.4, 2.6), z, r, col: kind === 'nova' ? '#ffe14d' : cols[i % cols.length], kind, pat, ax: rnd(.25, .7) * (z / 6), ay: rnd(.12, .35), fx: rnd(.25, .5) * sp, fy: rnd(.3, .55) * sp, rise: rnd(-.05, .08), R: rnd(.3, .7), pts: Math.round((10 + z * 4) * (r < .2 ? 1.5 : 1)) * (kind === 'shield' ? 2 : 1) })); } }
   const shieldOpen = b => Math.sin(G.t * 1.6 + b.ph) > .35;
   function moveBalloons(dt) { const wi = WI(), t = st.t;
     st.b.forEach(b => { if (b.pop) return;
@@ -74,26 +75,29 @@ const balloons = (() => {
       else if (wi === 1) { if (b.kind === 'row') { b.x += b.v * dt; if (b.x > 1.4) b.x -= 2.8; if (b.x < -1.4) b.x += 2.8; b.y = b.y0 + Math.sin(t * 2 + b.ph) * .02; }
         else if (b.kind === 'bob') b.y = b.y0 + Math.sin(t * b.f + b.ph) * b.amp; else { const a = t * b.f + b.ph; b.x = Math.cos(a) * b.R; b.y = b.y0 + Math.sin(a) * b.R * .7; } }
       else if (wi === 2) { const w = Math.sin(t * .7) * .6 + Math.sin(t * 1.9 + b.ph) * .4; b.x = b.x0 + w * b.sway; b.y = b.y0 + Math.abs(w) * b.sway * .3; }
-      else { b.x = b.x0 + Math.sin(t * b.fx + b.ph) * b.ax; b.y = b.y0 + Math.sin(t * b.fy + b.ph * 1.3) * b.ay + b.rise * Math.sin(t * .2 + b.ph) * 4; b.z = b.z0 + Math.sin(t * b.fx * .7 + b.ph) * .6; } }); }
+      else { const p = b.pat; if (p === 'orbit') { const a = t * b.fx * 1.6 + b.ph; b.x = b.x0 + Math.cos(a) * b.R; b.y = b.y0 + Math.sin(a) * b.R * .6; b.z = b.z0 + Math.sin(a) * .4; }
+        else if (p === 'rise') { b.y = .3 + ((b.y0 + t * b.fy * .35) % 2.6); b.x = b.x0 + Math.sin(t * b.fx + b.ph) * b.ax * .5; }
+        else if (p === 'zig') { b.x = b.x0 + (Math.abs(((t * b.fx * .5 + b.ph) % 2) - 1) - .5) * b.ax * 2.4; b.y = b.y0 + Math.sin(t * b.fy * 2 + b.ph) * b.ay * .5; }
+        else { b.x = b.x0 + Math.sin(t * b.fx + b.ph) * b.ax; b.y = b.y0 + Math.sin(t * b.fy + b.ph * 1.3) * b.ay; b.z = b.z0 + Math.sin(t * b.fx * .7 + b.ph) * .5; } } }); }
 
   /* ---------- the dart ---------- */
   function throwAt(a, r) { if (!st || st.fly || st.over || st.darts <= 0 || !a) return; const wi = WI(); r = cl(r, .3, 3); st.darts--; st.thrown++;
     const h = [.18, C.Y0 - .35, C.Z0 + .5], d = (a[0] - C.cx) / C.f, e = (C.hor - a[1]) / C.f, len = Math.hypot(d, e, 1);
     let dart;
     if (wi === 2) { const v = 16 * cl(Math.sqrt(r), .8, 1.25); dart = { x: 0, y: C.Y0 - .05, z: C.Z0 + .4, vx: d / len * v, vy: e / len * v, vz: v / len, g: 6 }; }
-    else if (wi === 3) { const v = 9 * cl(Math.sqrt(r), .7, 1.45); dart = { x: 0, y: C.Y0 - .1, z: C.Z0 + .4, vx: d / len * v, vy: e / len * v, vz: v / len, g: 0 }; }
+    else if (wi === 3) { const v = 11 * cl(Math.sqrt(r), .8, 1.3); dart = { x: d / len * .3, y: C.Y0 + e / len * .3, z: C.Z0 + .3 / len, vx: d / len * v, vy: e / len * v, vz: v / len, g: 0 }; }   /* from the eye straight through the sight: what is under the sight is hit */
     else { const zT = BZ[wi] - .12, [tx, ty] = C.wall(a[0], a[1], zT), T = wi === 1 ? .32 : .26, err = [.05, .09, .13][DI()]; const yy = ty + cl((r - 1) * err * 2, -.3, .3);
       dart = { x: h[0], y: h[1], z: h[2], vx: (tx - h[0]) / T, vy: (yy - h[1] + 4.9 * T * T) / T, vz: (zT - h[2]) / T, g: 9.8 }; }
     Object.assign(dart, { t: 0, px: dart.x, py: dart.y, pz: dart.z }); st.fly = dart; SFX.whoosh(); buzz(8); }
   function dartStep(dt) { const d = st.fly; d.px = d.x; d.py = d.y; d.pz = d.z; d.vy -= d.g * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.t += dt;
     for (const b of st.b) { if (b.pop) continue; /* the closest point of this step's path to the balloon */
       const sx = d.x - d.px, sy = d.y - d.py, sz = d.z - d.pz, L2 = sx * sx + sy * sy + sz * sz || 1, u = cl(((b.x - d.px) * sx + (b.y - d.py) * sy + (b.z - d.pz) * sz) / L2, 0, 1), qx = d.px + sx * u, qy = d.py + sy * u, qz = d.pz + sz * u;
-      const hitR = b.r * ([1.12, 1, .9][DI()]); if (Math.hypot(qx - b.x, qy - b.y, qz - b.z) < hitR) { if (b.kind === 'shield' && !shieldOpen(b)) { d.vz = -Math.abs(d.vz) * .2; d.vx *= -.3; d.g = 9.8; SFX.clack(.5); continue; } return { b }; } }
+      const hitR = b.r * (WI() === 3 ? [1.7, 1.4, 1.12] : [1.12, 1, .9])[DI()]; if (Math.hypot(qx - b.x, qy - b.y, qz - b.z) < hitR) { if (b.kind === 'shield' && !shieldOpen(b)) { d.vz = -Math.abs(d.vz) * .2; d.vx *= -.3; d.g = 9.8; SFX.clack(.5); continue; } return { b }; } }
     const back = BZ[WI()]; if (d.z >= back - .05 && WI() < 2) return { stuck: [d.x, d.y, back - .05] }; if (WI() === 2 && (d.y <= 0 || d.z > back)) return { stuck: d.y <= 0 ? [d.x, .01, d.z] : null }; if (d.t > 2 || d.y < -1) return { gone: 1 }; return null; }
   function pop(b, chain) { b.pop = 1; const [sx, sy] = C.P(b.x, b.y, b.z), wi = WI(); let pts = b.pts;
     if (wi === 1) { st.combo++; pts *= Math.min(5, st.combo); } st.sc += pts; st.pops++; SFX.pop(); buzz(18); popFx(b, sx, sy); CARN.fx.text(sx, sy - 24, (wi === 1 && st.combo > 1 ? '×' + Math.min(5, st.combo) + ' ' : '') + '+' + pts, b.kind === 'star' || pts >= 50 ? '#ffd166' : '#fff', pts >= 50 ? 26 : 20);
     if (b.kind === 'nova') { st.ban = mkBanner('NOVA!', '#ffe14d', { z: 32, d: 1, y: G.H * .28 }); CARN.fx.ring(sx, sy, '#ffe14d', 160, .6, 4); setTimeout(() => { if (!st) return; st.b.filter(o => !o.pop && Math.hypot(o.x - b.x, o.y - b.y, o.z - b.z) < 1.3).forEach(o => pop(o, true)); refill(); }, 120); }
-    if (b.kind === 'star') SFX.cheer(.5); }
+    if (b.kind === 'star') SFX.cheer(.5); carnNote(st.pops % 10 + (wi === 3 ? 0 : 0), wi === 3 ? 1.1 : .8); }
   function refill() { const wi = WI(), tk = st; if (st.refill || !st.b.every(b => b.pop)) return; st.refill = true; st.wave++; const add = [5, 6, 0, 6][wi]; st.darts += add; SFX.cheer(1);
     st.ban = mkBanner(wi === 2 ? 'Every one popped!' : 'Cleared! +' + add + ' darts', CARN.TH(wi).acc, { z: 28, d: 1.5, y: G.H * .3 });
     if (wi === 2) { st.sc += st.darts * 30; st.darts = 0; return; } setTimeout(() => { if (st !== tk || st.over) return; LAY[wi](); st.refill = false; }, 700); }
@@ -112,7 +116,9 @@ const balloons = (() => {
       CARN.tube(c, [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]], '#ff3df0', 2, true); }
     else if (wi === 2) { [-2, 2].forEach(x => { for (let z = 3; z < 10; z += 1.4) { const p = P(x, 0, z), q = P(x, 1.2, z); c.fillStyle = '#5a3c20'; c.fillRect(p[0] - p[2] * .03, q[1], p[2] * .06, p[1] - q[1]); } });
       const a = P(-1.6, 2.4, 9), b = P(1.6, 0, 9); for (let i = 0; i < 12; i++) { const u = a[0] + (b[0] - a[0]) * i / 12; c.fillStyle = i % 2 ? '#7a5634' : '#6a4a2c'; c.fillRect(u, a[1], (b[0] - a[0]) / 12 + 1, b[1] - a[1]); } CARN.grain(c, a[0], a[1], b[0] - a[0], b[1] - a[1], '#2a1408', 1); }
-    else { for (let i = 0; i < 4; i++) { const p = P(rnd(-3, 3), rnd(.5, 3), rnd(10, 16)); CARN.lamp(c, p[0], p[1], ['#b48cff', '#7dffea', '#ff7ad9', '#3ef3ff'][i], p[2] * 1.4, .25); } } }
+    else { for (let i = 0; i < 9; i++) { const p = P(rnd(-4, 4), rnd(.2, 3.4), rnd(10, 16)); CARN.lamp(c, p[0], p[1], ['#b48cff', '#7dffea', '#ff7ad9', '#3ef3ff', '#6a5acd'][i % 5], p[2] * rnd(1.4, 2.6), .2); }
+      const gx = G.W * .3, gy = G.H * .3; for (let k = 0; k < 2; k++) for (let i = 0; i < 260; i++) { const a = i * .09 + k * Math.PI, r = 4 + i * .42; c.fillStyle = `rgba(${200 + (i % 50)},${190 + (i % 60)},255,${.5 - i / 600})`; c.fillRect(gx + Math.cos(a) * r, gy + Math.sin(a) * r * .38, 1.6, 1.6); } CARN.lamp(c, gx, gy, '#fff4d8', 30, .8);   /* a spiral galaxy */
+      CARN.stars(c, 0, G.H * .2, G.W, G.H * .5, 120, 13); for (let i = 0; i < 5; i++) { const x = rnd(0, G.W), y = rnd(G.H * .55, G.H * .8), r = rnd(4, 11); CARN.ball(c, x, y, r, '#5a5068', { hi: '#a89cb8' }); } } }
   /* the post or line a Wild West balloon is tied to */
   function tieArt(c, b) { if (b.kind === 'post') { const [px, py, k] = C.P(b.x0, 0, b.z), [, ty] = C.P(b.x0, b.tie, b.z), w = Math.max(2, .035 * k); CARN.shadow(c, px + w, py, w * 2.4, w * .6, .3); c.fillStyle = '#6a4a2a'; c.fillRect(px - w / 2, ty, w, py - ty); c.fillStyle = '#8a6440'; c.fillRect(px - w / 2, ty, w * .35, py - ty); }
     else { const a = C.P(b.x0 - .6, b.y0 + .35, b.z), q = C.P(b.x0 + .6, b.y0 + .35, b.z); c.strokeStyle = 'rgba(60,36,16,.9)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + q[0]) / 2, a[1] + 8, q[0], q[1]); c.stroke(); const [bx] = C.P(b.x, b.y, b.z); c.beginPath(); c.moveTo(bx, a[1] + 6); c.lineTo(bx, C.P(b.x, b.y + b.r, b.z)[1]); c.stroke(); } }
@@ -123,9 +129,9 @@ const balloons = (() => {
   g.down = p => { if (G.mode === 'touch' && st) st.aim = [p.x, p.y - 70]; };
   g.move = p => { if (G.mode === 'touch' && st && st.aim) st.aim = [p.x, p.y - 70]; };
   g.up = (p, sw) => { if (G.mode !== 'touch' || !st || !st.aim) return; const s2 = sight(); st.aim = null; st.sm = null; const r = sw && sw.dy < -30 ? calib('bal_t' + WI(), -sw.vy / G.H, 2) : 1; throwAt(s2, r); };   /* a plain lift throws at normal strength; an upward swipe throws softer or harder */
-  g.flick = pk => { if (st) throwAt(sight(), calib('bal_m' + WI(), pk.m, 500)); };
+  g.flick = pk => { if (st) throwAt(aimFor(st, pk), calib('bal_m' + WI(), pk.m, 500)); };
   g.step = dt => { if (!st) return; st.t += dt; stepBanner(st, dt); CARN.fx.step(dt); moveBalloons(dt);
-    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; }
+    const a = rawAim(); if (a && G.mode === 'motion') { if (!st.sm) st.sm = a.slice(); const k = 1 - Math.exp(-dt * 12); st.sm[0] += (a[0] - st.sm[0]) * k; st.sm[1] += (a[1] - st.sm[1]) * k; aimLog(st, sight()); }
     if (st.fly) { let res = null; for (let i = 0; i < 5 && !res; i++) res = dartStep(dt / 5);
       if (res) { const d = st.fly; st.fly = null;
         if (res.b) { pop(res.b); refill(); }
