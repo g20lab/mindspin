@@ -78,13 +78,16 @@ assert man['shell']['h'] == sha(nx / 'index.html'), 'console page fingerprint mi
 print(f'  build {cur["build"]} · manifest {cur["manifest"]} · {len(man["files"])} files fingerprinted')
 
 step(3, 'Tests')
+TOP = [f for f in sh('git', 'ls-files', 'docs/preview').split() if f.count('/') == 2]   # /preview/'s own page files (not next/, not shared folders)
+def restore(): sh('git', 'checkout', '--', 'docs/index.html', *TOP)
+sh(sys.executable, 'device/build.py', '--web', '--preview')   # the acceptance test runs on a fresh /preview/ build
 sh('git', '-C', str(MAIN), 'pull', '-q', '--ff-only', 'origin', 'main')
 for t in [['tests/offline/acceptance.py', 'webkit'], ['tests/offline/upgrade_beta.py', 'webkit', '--from', str(MAIN / 'docs')]] + ([] if flag('--fast') else [['tests/preview/games_smoke.py']]):
     r = subprocess.run([sys.executable, *t], cwd=ROOT, capture_output=True, text=True)
     last = [l for l in r.stdout.splitlines() if l.strip()][-1:] or ['']
     print(f'  {"✓" if not r.returncode else "✗"} {t[0]}: {last[0][:160]}')
-    if r.returncode: sys.exit(r.stdout[-3000:] + r.stderr[-1500:])
-    sh('git', 'checkout', '--', 'docs/index.html', 'docs/preview/index.html')
+    if r.returncode: restore(); sys.exit(r.stdout[-3000:] + r.stderr[-1500:])
+restore()
 if (json.loads((nx / 'current.json').read_text())['build']) != cur['build']: sys.exit('✗ a test rebuilt next/: rerun')
 
 step(4, 'Publish (main branch → GitHub Pages)')
