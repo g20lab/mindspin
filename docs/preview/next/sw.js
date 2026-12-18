@@ -13,7 +13,7 @@
      deploy is fetched (only what changed), checked and opened at once. Channel 'prod': the stored page opens instantly, and an
      update waits, staged, for the next launch or a tap on Update.
    - Anything else (museum pictures, Wikipedia, YouTube) is left to the network and simply fails quietly offline. */
-const BUILD = "20261218075527", CHANNEL = "dev", MANIFEST = "580cd9093e9ad2ea";
+const BUILD = "20261218101932", CHANNEL = "dev", MANIFEST = "df24981916e2abb6";
 const SCOPE = self.registration.scope;                       /* e.g. https://themindspin.com/preview/next/ */
 const ASSETS = 'ms-assets-v1', SHELLS = 'ms-shell-v1';
 const K = n => SCOPE + '|' + n;                              /* state keys are per install location (preview, next…) */
