@@ -4,12 +4,12 @@
   [
    "1  Install MindSpin while connected",
    true,
-   "first visit downloaded 5.88 MB (console page 4.00 MB, core files 1.05 MB)"
+   "first visit downloaded 6.95 MB (console page 4.00 MB, core files 1.05 MB)"
   ],
   [
    "2  Download selected games and their assets",
    true,
-   "starter + Pinball: 11.95 MB, 40 packages ready"
+   "starter + Pinball: 10.59 MB, 40 packages ready"
   ],
   [
    "3  Enable airplane mode",
@@ -24,7 +24,7 @@
   [
    "5  Reopen MindSpin while still offline",
    true,
-   "opened build 20261218100548 with 0 network requests"
+   "opened build 20261218101934 with 0 network requests"
   ],
   [
    "6  Navigate the console",
@@ -49,7 +49,7 @@
   [
    "10 Record and save music",
    true,
-   "saved project pmxt4fd61iwy0r to My Library while offline"
+   "saved project pmxt4x0x0y4nqm to My Library while offline"
   ],
   [
    "11 Close and reopen the application",
@@ -127,5 +127,5 @@
    "{'open': 'open', 'key': True, 'none': 'free', 'set': True, 'active': 'active', 'forged': False, 'forgedState': 'free', 'grace': 'grace', 'expired': 'expired', 'rollback': 'expired'} \u00b7 no key: everything open; valid pass: active (offline too); forged pass refused; 3 days late: grace; 30 days late: expired; clock set back: still expired"
   ]
  ],
- "when": "2026-12-18 10:07"
+ "when": "2026-12-18 10:20"
 }
