@@ -99,6 +99,9 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/library.js` | My Library (`MSLIB`): the one project format, IndexedDB `projects` + `audio` (imported songs, untouched) |
 | `device/studio.js` | Sound Studio (`STUDIO`, Sound shelf): songs, sections, pads, tracks, WAV export |
 | `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
+| `device/games/xp.js` | **FidgetSpin experiences kit** (`XP`, phase one 18 Dec 2026): the collection registry the wheel reads (Classic, Multi-mechanism, Kaleidoscopes visible; Instruments, Nature, Architecture, Sports, Cosmos hidden until they hold a ready experience), shared quality governor, motion profiles, touch → notes, photo layers, particles, springs. Guide: `platform/fidget/README.md` |
+| `device/spinnav.js` | FidgetSpin › collection › experience on the MindSpin wheel |
+| `docs/preview/xp/<collection>/` | a collection's pictures/sounds, each listed in `credits.json` (source, licence, use); see `platform/offline/collections.md` |
 | `device/games/pintables.js` | Pinball's five tables as data (`PINTABLES`): walls, flippers, bumpers, toys, ramps, words, music, look. A new table is a new entry here |
 | `device/games/pinball3d.js` | Pinball's 3D picture (`PIN3D`): three.js scene, materials, lights, bloom, camera, quality that follows the phone. Presentation only; the table, rules and physics stay in `pinball.js` |
 | `device/games/pinrock.js`, `pinrock3d.js` | Rock Arena, the flagship table: its own engine (levels, riser, rotating stage, 8-stage concert) and its own 3D scene on PIN3D's renderer. `pinball.js` delegates to it when `PINTABLES[i].engine === 'rock'` |
@@ -134,6 +137,8 @@ python3 tests/preview/pro_sim.py neon 600       # a Collection table: table id, 
 python3 tests/preview/rock_toggle.py          # Rock Arena: keyboard hidden/shown and screen rotated mid-ball with a recorded loop; nothing resets or stops
 python3 tests/offline/upgrade_beta.py webkit   # the live beta upgraded in place to this build, then played offline (part of every release)
 python3 tests/preview/loop_meter.py           # Pinball Jam: each of the 16 loop circles alone must be clearly heard on the app's output
+python3 tests/preview/fidget_foundation.py   # FidgetSpin: registry, all 18 kaleidoscopes one by one (sharp, never black, zoom-out worlds), quality, loop, latch, kit
+python3 tests/preview/kscope_smoke.py         # Kaleidoscope: touch, notes, keyboard, panel, Home
 ```
 
 `tests/preview/motion_mock.js` fakes the sensors: `__ori(beta, gamma)`, `__mot(alpha, beta, gamma)`, and tilt offsets

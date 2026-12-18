@@ -25,12 +25,14 @@ function nameOf(pid) {
   if (pid === 'core') return 'MindSpin console';
   if (pid.startsWith('game:')) { const g = gameOf(pid.slice(5)); return g ? g.n : pid.slice(5); }
   if (pid.startsWith('snd:')) { const n = pid.slice(4); return (typeof SAMPLES !== 'undefined' && SAMPLES.NAMES[n]) || n; }
+  if (pid.startsWith('col:')) { const c = typeof GAMES !== 'undefined' && GAMES.XP && GAMES.XP.get(pid.slice(4)); return c ? c.n : pid.slice(4); }   /* a FidgetSpin collection's pictures and sounds */
   if (pid === 'lib:three') return '3D engine (Pinball tables)';
   return ARC[pid] || pid;
 }
 function iconOf(pid) {
   if (pid.startsWith('game:')) { const g = gameOf(pid.slice(5)); return { h: g ? g.hue : '#7c8cff', s: g && typeof svgI === 'function' ? svgI(g.ic) : CUBE }; }
   if (pid.startsWith('snd:')) return { h: '#ff6b5b', s: NOTE };
+  if (pid.startsWith('col:')) { const c = typeof GAMES !== 'undefined' && GAMES.XP && GAMES.XP.get(pid.slice(4)); return { h: c && c.hue || '#c9a7ff', s: CUBE }; }
   if (pid.startsWith('arc:')) return { h: '#8a8f98', s: BOOK };
   return { h: '#5b8def', s: CUBE };
 }

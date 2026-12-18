@@ -18,6 +18,13 @@ const SPINNERS = (() => {
     { id: 'multi', n: 'Multi-mechanism spinners', full: 'Multi-mechanism spinners', ic: 'i:gmspin', hue: '#e8c07d', pics: ['shots/fidget-mspin.jpg'], node: 'snd-mspin' },
     KS && { id: 'kscope', n: 'Kaleidoscopes', full: 'Kaleidoscopes', ic: 'i:gkscope', hue: '#c9a7ff', tri: true, pics: KS.looks.map(v => kpic(v.id)),
       both: true, kids: KS.looks.map((v, i) => ({ id: 'k-' + v.id, n: v.n, ic: 'pic:' + kpic(v.id), hue: v.hue, pics: [kpic(v.id)], ring: v.ring ? 1 : 0, open: () => { KS.setLook(i); GAMES.open('kscope', { direct: true }); } })) }].filter(Boolean);
+  /* the collection registry (device/games/xp.js, 18 Dec 2026): the three families above are its first entries, in this order;
+     Instruments, Nature, Architecture, Sports and Cosmos are registered there, hidden, and join the wheel by themselves once
+     they hold a ready experience (a family of its own, one experience each on the wheel, opened by its open()). */
+  const XP = GAMES.XP;
+  if (XP) { FAMS.forEach((f, i) => XP.collection({ id: f.id, n: f.n, full: f.full, ic: f.ic, hue: f.hue, pics: f.pics, own: true, order: i }));
+    XP.visible().filter(c => !c.own).forEach(c => FAMS.push({ id: c.id, n: c.n, full: c.full || c.n, ic: c.ic, hue: c.hue, pics: c.pics || [],
+      kids: XP.items(c.id).map(e => ({ id: c.id + '-' + e.id, n: e.n, ic: e.ic, hue: e.hue || c.hue, pics: e.pics || [], open: e.open })) })); }
 
   const cat = { id: 'sh-spin', kind: 'shelf', n: fid.n || 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', line: fid.line || 'Spinners to play.', parent: 'home', c: [], pics: { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] } };
   NODES[cat.id] = cat;
@@ -39,5 +46,5 @@ const SPINNERS = (() => {
   BAND.act = t => t && t.kind === 'spinx' ? (t.open(), true) : oa(t);
   BAND.card = t => t && t.kind === 'spinx' ? '' : oc(t);
   ENT.setSpin(cat);   /* before the wheel is built: it fills its rings from ROOT itself */
-  return { cat, FAMS };
+  return { cat, FAMS, XP };
 })();

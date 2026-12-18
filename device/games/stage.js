@@ -462,4 +462,4 @@ const STAGE = (() => {
   const _meter = () => { audioInit(); const a = AC.createAnalyser(); a.fftSize = 2048; MUS._bus('riffs').connect(a); return a; }, _voices = () => Object.keys(KIT);
   return { _meter, _voices, _loop: k => frLoop(k), folded, isOn: isOnK, off: offK, latched: id => !!(S && S.latch[id]), held: () => (S ? Object.values(S.ptr).filter(P => P.k).map(P => P.k).concat(Object.keys(S.latch)) : []), panel: (c, k) => S && panel(c, k), play: k => S && (MUS.M.flash[k.id] = 1, play(k, false)), ON, has, enabled, active, start, stop, lay, down, move, up, owns, step, draw, endRound, keys: () => (S ? (isFrame() && away() ? [] : S.keys) : []), away, slide, isFrame, tops: () => (S ? S.top : []) };
 })();
-window.__aud = () => ({ AC, OUT: typeof OUT !== 'undefined' ? OUT : null });   /* test hook: the audio output, for the loop meter */
+window.__aud = () => ({ AC, OUT: typeof OUT !== 'undefined' ? OUT : null, KIT: typeof KIT !== 'undefined' ? KIT : null });   /* test hook: the audio output, for the loop meter */

@@ -94,6 +94,9 @@ const MUS = (() => {
     if (LP.st === 'rec') LP.ev.push({ ...e, t: at - LP.t0, l: LP.layer });
     else if (LP.st === 'dub') LP.ev.push({ ...e, t: ((at - LP.start) % LP.len + LP.len) % LP.len, l: LP.layer }); }
   function lpTick() { if (!AC || !LP.len || !M.on) return; const end = AC.currentTime + .12;
+    /* after a stall (screen dimmed, a call, Safari slowing timers in the background, a long frame) never play the missed
+       notes all at once: the loop picks up where it is now, in time */
+    if (LP.from < AC.currentTime - .06) LP.from = AC.currentTime;
     for (let k = Math.floor((LP.from - LP.start) / LP.len); LP.start + k * LP.len < end; k++) for (const e of LP.ev) { if (LP.mute[e.l]) continue; const at = LP.start + k * LP.len + e.t; if (at >= LP.from && at < end) try { AT0 = Math.max(0, at - AC.currentTime); DEST = bus('loop'); if (e.p) { if (PACKS[e.p]) PACKS[e.p].play(e.r, e.d, e.a, null, e.dir || 1); } else { GM = e.g * .9; KIT[e.v](e.m); } }   /* e.p: a FidgetSpin ring sound, from a loop brought in from My Library */ catch (er) {} finally { AT0 = 0; GM = 1; DEST = null; } }
     LP.from = end; }
   function lpRun(at) { clearInterval(LP.timer); LP.start = at; LP.from = Math.max(AC.currentTime, at); LP.timer = setInterval(lpTick, 25); lpTick(); }
@@ -129,6 +132,7 @@ const MUS = (() => {
      for chords 'x' is a stab. A riff needs the beat's clock, so the first one starts the groove with every part silent. */
   const RF = { on: {}, timer: 0, from: 0 }, PEN = { major: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21], minor: [0, 3, 5, 7, 10, 12, 15, 17, 19, 22] };
   function rfTick() { if (!AC || !B.on || !M.on) return; const g = GS(), d = 60 / B.bpm / (g.div || 4), end = AC.currentTime + .12, ids = Object.keys(RF.on); if (!ids.length) return;
+    if (RF.from < AC.currentTime - .06) RF.from = AC.currentTime;   /* held notes too: no pile-up of missed steps after a stall */
     for (let n = Math.ceil((RF.from - B.start) / d - 1e-6); B.start + n * d < end; n++) { const at = B.start + n * d; if (at < RF.from) continue;
       ids.forEach(id => { const r = RF.on[id], ch = r.pat[mod(n, r.pat.length)]; if (ch === '.' || ch === undefined) return;
         try { AT0 = Math.max(0, at - AC.currentTime); GM = (r.gain || .8) * nrm(r.v); DEST = bus('riffs');

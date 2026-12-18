@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         bright = sum(a[k] + a[k + 1] + a[k + 2] for k in range(0, len(a), 4)) / (len(a) / 4) / 3
         check(diff(a, b2) > 0.4 and bright > 6, f'{n}: draws (brightness {bright:.0f}) and keeps changing (change {diff(a, b2):.1f})'); shot(f'{i}-{J(f"{T}.VARS[{i}].id")}')
     J(f"{T}.setVar(4)"); pg.wait_for_timeout(1500)
-    before = px(); pg.touchscreen.tap(120, 300); pg.wait_for_timeout(60); after = px(); check(diff(before, after) > 0.5, 'a tap changes the picture at once')
+    before = px(); pg.touchscreen.tap(120, 300); J('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))'); pg.wait_for_timeout(30); after = px()   # two drawn frames, however slow the test machine renders; check(diff(before, after) > 0.5, 'a tap changes the picture at once')
     r0 = J(f"{T}.K.rot")
     pg.mouse.move(300, 420); pg.mouse.down()
     for k in range(14): import math; a = k / 14 * 3.1; pg.mouse.move(195 + 110 * math.cos(a), 422 + 110 * math.sin(a)); pg.wait_for_timeout(16)

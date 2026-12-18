@@ -94,6 +94,28 @@ def build(site, app='', build_id='dev', channel='prod', kill=False):
     add('arc:dogspin', [site / 'dogs' / 'breeds.json'], kind='archive', online='Breed photos load from Wikimedia when online')
     add('arc:stories', [p for p in (site / 'stories').rglob('*') if p.is_file()], kind='archive')
     add('arc:artspin', list((site / 'art').glob('*.json')), kind='archive', online='Artwork pictures load from the museums when online')
+    # FidgetSpin collections (phase one, 18 Dec 2026): xp/<collection>/ holds a collection's own pictures and sounds; xp/shared/
+    # what several collections use (stored once). Every file is listed in its folder's credits.json with where it came from,
+    # its licence and whether it is cleared for the paid app (use: "ok") or still to be checked ("review"); the build refuses an
+    # unlisted file, and a production build refuses one still under review. Never in the starter: a collection is downloaded
+    # when the player asks for it. Format and rules: platform/offline/collections.md
+    xp = site / 'xp'
+    for d in sorted(p for p in xp.iterdir() if p.is_dir()) if xp.exists() else []:
+        own = [p for p in d.rglob('*') if p.is_file() and p.name != 'credits.json' and not p.name.startswith('.')]
+        cf = d / 'credits.json'; cred = json.loads(cf.read_text()) if cf.exists() else {'assets': []}
+        listed = {a['file']: a for a in cred.get('assets', [])}
+        bad = [a.get('file') for a in listed.values() if not all(a.get(k) for k in ('file', 'source', 'licence', 'use'))]
+        missing = [p.relative_to(d).as_posix() for p in own if p.relative_to(d).as_posix() not in listed]
+        if missing or bad:
+            raise SystemExit(f'xp/{d.name}: every file needs a credits.json entry with file, source, licence and use. Missing: {missing[:5]} incomplete: {bad[:5]}')
+        review = sorted(f for f, a in listed.items() if a.get('use') != 'ok')
+        if review and channel == 'prod':
+            raise SystemExit(f'xp/{d.name}: not cleared for release yet (use is not "ok"): {review[:5]}')
+        if own:
+            add('col:' + d.name, own + [cf], kind='collection', col=d.name, review=len(review))
+    if 'col:shared' in pkgs:
+        for pid in [p for p in pkgs if p.startswith('col:') and p != 'col:shared']:
+            pkgs[pid]['deps'] = ['col:shared']
     for pid, deps in DEPS.items():
         if pid in pkgs:
             pkgs[pid]['deps'] = [d for d in deps if d in pkgs]

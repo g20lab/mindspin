@@ -19,16 +19,17 @@ const kscope = (() => {
     { id: 'cosmic', n: 'Cosmic', seg: 6, hue: '#9d8cff', snd: 'Orchestra', disp: -.1, inf: 1, zs: .045 },
     { id: 'neon', n: 'Infinite Neon', seg: 8, hue: '#3ef3ff', snd: 'Electric piano', disp: .05, inf: 1, zs: .09 },
     { id: 'mech', n: 'Mechanical', seg: 6, hue: '#e8c07d', snd: 'Marimba', disp: .025, inf: 1, zs: .035 },
-    { id: 'organic', n: 'Organic', seg: 8, hue: '#ff8fa3', snd: 'Nylon guitar', disp: .06, inf: 0, zs: 0, ring: 1 },
+    { id: 'organic', n: 'Organic', seg: 8, hue: '#ff8fa3', snd: 'Nylon guitar', disp: .06, inf: 0, zs: 0, ring: 1, zx: 2.6 },
     /* the collection (founder, 18 Dec 2026): always appended, never inserted, so saved picks keep pointing at the same look.
-       ring: 0 the bright ones (outer ring of the wheel), 1 the calm ones (inner ring) */
-    { id: 'bloom', n: 'Crystal Bloom', seg: 6, hue: '#bfe8ff', snd: 'Grand piano', disp: .12, inf: 0, zs: 0 },
-    { id: 'orrery', n: 'Orrery', seg: 6, hue: '#ffcf7a', snd: 'Brass', disp: .04, inf: 0, zs: 0, ring: 1 },
-    { id: 'sacred', n: 'Sacred Geometry', seg: 6, hue: '#ffc46b', snd: 'Organ', disp: .03, inf: 0, zs: 0, ring: 1 },
-    { id: 'lotus', n: 'Electric Lotus', seg: 8, hue: '#b98cff', snd: 'Koto', disp: .08, inf: 0, zs: 0, ring: 1 },
-    { id: 'aurora', n: 'Aurora', seg: 5, hue: '#5dffa8', snd: 'Strings', disp: .1, inf: 0, zs: 0, ring: 1 },
-    { id: 'glass', n: 'Cathedral Glass', seg: 8, hue: '#ff6a5c', snd: 'Choir', disp: .03, inf: 0, zs: 0 },
-    { id: 'abyss', n: 'Abyss', seg: 5, hue: '#3fe0ff', snd: 'Cello', disp: .1, inf: 0, zs: 0, ring: 1 },
+       ring: 0 the bright ones (outer ring of the wheel), 1 the calm ones (inner ring).
+       zx: how far out the look can be zoomed (default 1.6): the looks with a world around them (18 Dec 2026) go further */
+    { id: 'bloom', n: 'Crystal Bloom', seg: 6, hue: '#bfe8ff', snd: 'Grand piano', disp: .12, inf: 0, zs: 0, zx: 2.7 },
+    { id: 'orrery', n: 'Orrery', seg: 6, hue: '#ffcf7a', snd: 'Brass', disp: .04, inf: 0, zs: 0, ring: 1, zx: 2.6 },
+    { id: 'sacred', n: 'Sacred Geometry', seg: 6, hue: '#ffc46b', snd: 'Organ', disp: .03, inf: 0, zs: 0, ring: 1, zx: 2.3 },
+    { id: 'lotus', n: 'Electric Lotus', seg: 8, hue: '#b98cff', snd: 'Koto', disp: .08, inf: 0, zs: 0, ring: 1, zx: 2.2 },
+    { id: 'aurora', n: 'Aurora', seg: 5, hue: '#5dffa8', snd: 'Strings', disp: .1, inf: 0, zs: 0, ring: 1, zx: 2.4 },
+    { id: 'glass', n: 'Cathedral Glass', seg: 8, hue: '#ff6a5c', snd: 'Choir', disp: .03, inf: 0, zs: 0, zx: 2.6 },
+    { id: 'abyss', n: 'Abyss', seg: 5, hue: '#3fe0ff', snd: 'Cello', disp: .1, inf: 0, zs: 0, ring: 1, zx: 2.5 },
     { id: 'ocean', n: 'Ocean', seg: 6, hue: '#2fc6d8', snd: 'Acoustic guitar', disp: .15, inf: 0, zs: 0, ring: 1 },
     { id: 'fractal', n: 'Fractal Infinity', seg: 6, hue: '#ff9b5c', snd: 'Clarinet', disp: .05, inf: 1, zs: .05, ring: 1 },
     { id: 'tunnel', n: 'Prism Tunnel', seg: 6, hue: '#e0f4ff', snd: 'Desert oud', disp: .06, inf: 1, zs: .08 },
@@ -51,6 +52,22 @@ float fbm3(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*noise(p);p=rot(.6)*
 vec2 kfold(vec2 p,float n){float a=atan(p.y,p.x),r=length(p),s=TAU/n;a=mod(a,s);a=abs(a-s*.5);return vec2(cos(a),sin(a))*r;}
 vec3 pal(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(TAU*(c*t+d));}
 vec3 spec(float t){return pal(t,vec3(.5),vec3(.5),vec3(1.),vec3(0.,.33,.67));}
+/* ---- expanding worlds (founder, 18 Dec 2026): at the home zoom every look is exactly as it was; zooming out past it reveals
+   the world around it, in that look's own way. These helpers map a screen point to the piece of the world that owns it and
+   return the point folded by that piece's own mirrors, in the units the look already draws in. They also set gW (the point
+   in world units), gK (the piece's size, 1 = the original), gI (its id) and gD (0 = the original, more = further out). ---- */
+vec2 gW;vec2 gI;float gK;float gD;
+vec2 wf(vec2 L,float dir,float off){return kfold(rot(uRot*dir+off)*L,uSeg);}
+vec2 Whex(vec2 p,float zf,float D){gW=p*zf;vec2 s=vec2(D,D*1.7320508);vec2 a=floor(gW/s+.5)*s;vec2 b=floor((gW-s*.5)/s+.5)*s+s*.5;vec2 c=dot(gW-a,gW-a)<dot(gW-b,gW-b)?a:b;
+ gI=floor(vec2(c.x/(D*.5),c.y/(D*.8660254))+.5);gK=1.;gD=length(c)/D;if(gD<.5)return wf(gW,1.,0.);return wf(gW-c,mod(gI.y,2.)<.5?-1.:1.,h21(gI)*TAU);}
+vec2 Wfield(vec2 p,float zf,float D,float jit,float k0,float k1,float drift){gW=p*zf;vec2 b=floor(gW/D+.5);float best=1e9;vec2 bc=vec2(0.);float Lm=max(2.6,D*.85);gK=1.;gI=vec2(0.);
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 id=b+vec2(float(i),float(j));float home=step(dot(id,id),.5);
+  vec2 c=(id+(h22(id+.37)-.5)*jit)*D;c.y+=sin(uT*.05*drift+h21(id+1.7)*TAU)*drift*.16*D;float lc=length(c);if(lc<Lm)c*=Lm/max(lc,1e-3);c*=1.-home;
+  float k=mix(mix(k0,k1,h21(id+4.1)),1.,home);float d=length(gW-c)/k;if(d<best){best=d;bc=c;gK=k;gI=id;}}
+ gD=length(gI);if(gD<.5)return wf(gW,1.,0.);return wf((gW-bc)/gK,mod(gI.x+gI.y,2.)<.5?1.:-1.,h21(gI+2.3)*TAU);}
+vec2 Wrose(vec2 p,float zf,float R1,float n,float k1){gW=p*zf;float r=length(gW);gK=1.;gI=vec2(0.);gD=0.;if(r<R1*.62)return wf(gW,1.,0.);
+ float i=max(1.,floor(log2(r/R1)+.5)+1.);float Ri=R1*exp2(i-1.),N=n*exp2(i-1.);float a=atan(gW.y,gW.x),sc=TAU/N,off=mod(i+1.,2.)*sc*.5;float j=floor((a-off)/sc+.5);float ac=j*sc+off;
+ vec2 c=vec2(cos(ac),sin(ac))*Ri;gK=k1;gI=vec2(i,j);gD=i;return wf((gW-c)/gK,mod(i,2.)<.5?1.:-1.,i*.9);}
 `;
   const MAIN = `
 void main(){vec2 fc=gl_FragCoord.xy,uv=fc/uRes;float m=min(uRes.x,uRes.y);vec2 p=(fc-.5*uRes)/m;
@@ -173,7 +190,7 @@ vec4 petals(vec2 q,float R,float c,vec3 cA,vec3 cB,float open,float px){float r=
  float vein=1.-smoothstep(0.,.02,abs(fract(u*4.5+.5)-.5)*(1.-tip*.5));col=mix(col,cB*1.2+.05,vein*.25*tip);col+=vec3(1.)*pow(1.-abs(u),8.)*tip*.15;
  return vec4(col,al);}
 vec4 ov(vec4 d,vec4 s){return vec4(mix(d.rgb,s.rgb,s.a),max(d.a,s.a));}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=zf/(1.+h*.22);float px=uPx*zf;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q=Wfield(p,zf,2.3,.42,.4,.72,0.)/(1.+h*.22);float px=uPx*zf/gK;float vr=step(.5,gD)*h21(gI+9.1);
  float bloom=.86+.14*sin(t*.23)+uEnergy*.12;float w=PI/uSeg;
  vec3 bg=vec3(.02,.05,.035)+vec3(.05,.16,.08)*fbm3(p*2.+t*.02);
  for(int i=0;i<5;i++){vec2 c=vec2(h21(vec2(float(i),3.)),h21(vec2(float(i),9.)))*2.-1.;c.y*=1.6;float d=length(p-c+vec2(sin(t*.1+float(i)),cos(t*.07+float(i)))*.1);bg+=vec3(.25,.4,.2)*smoothstep(.32,.1,d)*.12;}
@@ -182,7 +199,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
  float rib=1.-smoothstep(0.,.012,abs(la-w)*lr);float side=1.-smoothstep(0.,.08,abs(fract(lr*9.-abs(lu)*2.)-.5));vec3 lc=mix(vec3(.05,.3,.1),vec3(.25,.55,.18),smoothstep(.6,1.2,lr))*(.8+.2*side)+rib*.12;
  o=ov(o,vec4(lc,leaf));
  vec2 ec=vec2(cos(w*.5),sin(w*.5))*.92*bloom;float ed=length(q-ec);float eye=smoothstep(.12,.11,ed);vec3 ecol=ed<.03?vec3(.02):ed<.06?vec3(.1,.35,.95):ed<.09?vec3(.02,.02,.05):vec3(1.,.55,.1);o=ov(o,vec4(ecol*(.8+.3*smoothstep(.12,0.,ed)),eye*smoothstep(.5,.8,lr)));
- vec3 P0=pal(t*.01,vec3(.6,.25,.4),vec3(.35,.2,.25),vec3(1.),vec3(.0,.1,.2));
+ vec3 P0=pal(t*.01+vr*.6,vec3(.6,.25,.4),vec3(.35,.2,.25),vec3(1.),vec3(.0,.1,.2));
  o=ov(o,petals(q,.95,0.,vec3(.45,.05,.25),vec3(.95,.35,.55)*P0*1.6,bloom,px));
  o=ov(o,petals(q,.74,w,vec3(.6,.12,.3),vec3(1.,.55,.45),bloom*(.95+.05*sin(t*.3)),px));
  o=ov(o,petals(q,.55,0.,vec3(.35,.08,.45),vec3(.85,.5,.95),bloom,px));
@@ -203,19 +220,20 @@ vec4 shard(vec2 x,vec2 p,float R,float off,float s,float px,float lay){float r=l
  float edge=min(abs(d),min(abs(u)*r*s,abs(r-sh*.55)));float eg=smoothstep(px*3.+.002,0.,edge);
  vec3 tint=mix(vec3(.75,.9,1.),spec(lay*.21+uT*.01),.3);
  vec3 col=g*tint*1.3+tint*.06+vec3(1.)*sp*1.3+spec(r*2.+lay*.3+uT*.05)*eg*.7+vec3(1.)*eg*.25;return vec4(col,al*.92);}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);float s=PI/uSeg;float px=uPx*zf;
- float open=.88+.1*sin(uT*.21)+uAudio*.12+h*.15;vec2 x=q*zf/open;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);float s=PI/uSeg;vec2 qw=Wrose(p,zf,2.6,6.,.5);float px=uPx*zf/gK;
+ float open=.88+.1*sin(uT*.21)+uAudio*.12+h*.15;vec2 x=qw/open;
  vec4 o=vec4(vec3(.006,.01,.025)+bgl(p*.7)*.18,0.);
  for(int i=0;i<4;i++){float fi=float(i);vec4 sd=shard(rot(sin(uT*.05+fi)*.04)*x,p,1.15-fi*.25,mod(fi,2.)*s,s,px,fi);o.rgb=mix(o.rgb*(1.-sd.a*.3),sd.rgb,sd.a);}
  vec3 col=o.rgb;float c=length(x);col+=spec(uT*.05+c*4.)*smoothstep(.12,0.,c)*1.2+vec3(1.)*exp(-c*30.)*.8;
+ float rr=length(gW);if(rr>1.61){float ri=2.6*exp2(floor(log2(rr/2.6)+.5));float dl=abs(rr-ri)/zf;col+=(spec(rr*.25+uT*.04)*exp(-dl*70.)*.35+vec3(1.)*smoothstep(uPx*1.5,0.,dl)*.18)*smoothstep(.2,.8,uZoom)*(1.-o.a*.8);}
  col+=spec(h*2.+uT*.1)*h*.9+spec(length(p)*3.-uT*.4)*rip*1.4;col*=1.+uEnergy*.25;return col;}`,
     /* Orrery: celestial geometry. Gold orbit rings with ticked dials, planets and moons that really go round a burning sun,
        tilted armillary rings and a field of stars that brighten under a finger; the music makes the orbits glow */
     orrery: `
 vec3 sphere(vec2 d,float R,vec3 c,vec2 sd){float r=length(d)/R;if(r>1.)return vec3(0.);float z=sqrt(1.-r*r);vec3 n=vec3(d/R,z);float l=max(0.,dot(n,normalize(vec3(sd,.35))));return c*(.05+l*1.3)+vec3(1.)*pow(l,30.)*.5;}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf*1.05;float r=length(x),a=atan(x.y,x.x);float px=uPx*zf;
- vec3 col=vec3(.008,.01,.028)+vec3(.06,.03,.1)*fbm3(p*1.6+t*.01)+vec3(.02,.05,.09)*fbm3(p*3.-t*.01);
- vec2 g=p*34.;vec2 c=floor(g);float hs=h21(c);vec2 o=h22(c)*.6+.2;float sd=length(fract(g)-o);col+=vec3(.75,.82,1.)*step(.93,hs)*exp(-sd*sd*500.)*(.5+.5*sin(t*2.+hs*50.))*(1.+h*4.);
+vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);vec2 x=Whex(p,zf,2.9)*1.05;float t=uT+step(.5,gD)*h21(gI+3.3)*60.;float r=length(x),a=atan(x.y,x.x);float px=uPx*zf;
+ vec3 col=vec3(.008,.01,.028)+vec3(.06,.03,.1)*fbm3(p*1.6+uT*.01)+vec3(.02,.05,.09)*fbm3(p*3.-uT*.01);
+ vec2 g=p*34.;vec2 c=floor(g);float hs=h21(c);vec2 o=h22(c)*.6+.2;float sd=length(fract(g)-o);col+=vec3(.75,.82,1.)*step(.93,hs)*exp(-sd*sd*500.)*(.5+.5*sin(uT*2.+hs*50.))*(1.+h*4.);
  vec3 gold=vec3(1.,.78,.42);
  for(int i=0;i<6;i++){float fi=float(i);float R=.17+fi*.155;float d=abs(r-R);
   col+=gold*(smoothstep(px*1.5,0.,d-.002)*.55+exp(-d*60.)*.05)*(1.+uAudio*.8);
@@ -226,6 +244,8 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
  for(int i=0;i<2;i++){float fi=float(i);vec2 y=rot(t*.03*(fi*2.-1.)+fi)*x;float tl=.35+.25*fi;float e=abs(length(vec2(y.x,y.y/tl))-(.62+fi*.3));col+=vec3(.6,.75,1.)*smoothstep(px*2.,0.,e*tl-.001)*.35;}
  vec3 sc=vec3(1.,.62,.22);col+=sc*exp(-r*9.)*(1.3+uEnergy*.8+uAudio)+vec3(1.,.9,.7)*smoothstep(.07,.05,r)*(1.+.3*fbm3(x*30.+t));
  col+=sc*pow(max(0.,sin(a*uSeg*4.+t*.5)),12.)*exp(-r*4.)*.4;
+ float zl=smoothstep(.25,.8,uZoom);if(zl>0.){float m=smoothstep(.95,1.3,r);for(int i=0;i<3;i++){float an=float(i)*PI/3.;vec2 dv=vec2(cos(an),sin(an));float spc=2.9*.8660254;float u2=dot(gW,vec2(-dv.y,dv.x))/spc;float dl=abs(fract(u2+.5)-.5)*spc/zf;
+  float al=dot(gW,dv)/2.9;float cm=pow(max(0.,sin((al-uT*.05+floor(u2+.5)*.37)*PI)),40.);col+=gold*(smoothstep(uPx*2.,0.,dl)*.35+exp(-dl*90.)*.12+exp(-dl*60.)*cm*1.2)*m*zl;}}
  col+=gold*h*.5+vec3(.7,.85,1.)*rip*1.3;col*=1.+uEnergy*.2;return col;}`,
     /* Sacred Geometry: the Flower of Life, Metatron's cube and a golden spiral, drawn in light that writes itself on and
        fades in turns; a touch gilds the lines, the music thickens them */
@@ -233,15 +253,17 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
 float ln(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float hh=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*hh);}
 vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=rot(t*.02)*q*zf*1.25;float r=length(x);float px=uPx*zf*1.25;
  vec3 col=vec3(.012,.01,.04)+vec3(.09,.04,.16)*smoothstep(1.5,0.,length(p))+vec3(.05,.02,.08)*fbm3(p*2.+t*.02);
- float R=.25;float dF=9.;
- for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float fi=float(i),fj=float(j);if(abs(fi+fj)>2.)continue;vec2 c=vec2(fi+fj*.5,fj*.866)*R;dF=min(dF,abs(length(x-c)-R));}
- float dO=min(abs(r-R*3.),abs(r-R*3.12));
+ float R=.25;float dF=9.;float th=px*1.3+.0015+uAudio*.003;float lim=min(18.,2.+max(0.,zf-1.19)*6.);float lFw=0.,gF=0.;
+ vec2 ax=vec2(x.x/R-x.y/(R*1.7320508),x.y/(R*.8660254));vec2 b0=floor(ax+.5);
+ for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 ij=b0+vec2(float(i),float(j));float n=max(max(abs(ij.x),abs(ij.y)),abs(ij.x+ij.y));float w=clamp(lim+1.-n,0.,1.);if(w<=0.)continue;
+  vec2 c=vec2(ij.x+ij.y*.5,ij.y*.866)*R;float d=abs(length(x-c)-R);dF=min(dF,d);lFw=max(lFw,smoothstep(th,0.,d)*w);gF=max(gF,exp(-d*70.)*w);}
+ float Ro=R*(1.+max(2.,lim));float dO=min(abs(r-Ro),abs(r-Ro-R*.12));
  float dM=9.;for(int i=0;i<6;i++){float ai=float(i)*PI/3.+PI/6.;vec2 A=vec2(cos(ai),sin(ai))*R*1.732;vec2 A2=A*2.;for(int k=0;k<6;k++){float ak=float(k)*PI/3.+PI/6.;dM=min(dM,ln(x,A,vec2(cos(ak),sin(ak))*R*3.464));}dM=min(dM,ln(x,vec2(0.),A2));}
  vec2 y=rot(t*.05)*x;float an=atan(y.y,y.x);float b=.3063;float k=(log(max(r,.001))/b-an)/TAU;float dS=abs(fract(k)-.5)*TAU*b*r;
- float rv1=.5+.5*sin(t*.11),rv2=.5+.5*sin(t*.11+2.1),rv3=.5+.5*sin(t*.11+4.2);float th=px*1.3+.0015+uAudio*.003;
- float lF=smoothstep(th,0.,dF)*(.35+.65*rv1),lM=smoothstep(th*.8,0.,dM)*rv2*step(r,R*3.5),lS=smoothstep(th,0.,dS)*rv3*smoothstep(1.6,.2,r);
+ float rv1=.5+.5*sin(t*.11),rv2=.5+.5*sin(t*.11+2.1),rv3=.5+.5*sin(t*.11+4.2);
+ float lF=lFw*(.35+.65*rv1),lM=smoothstep(th*.8,0.,dM)*rv2*step(r,R*3.5),lS=smoothstep(th,0.,dS)*rv3*smoothstep(1.6*max(1.,zf*.82),.2,r);
  vec3 gold=vec3(1.,.76,.36),rose=vec3(1.,.45,.55),cyan=vec3(.4,.85,1.);
- col+=gold*(lF*1.1+exp(-dF*70.)*(.35+.65*rv1)*.25)+rose*(lM*.9+exp(-dM*90.)*rv2*.2)+cyan*(lS*.9+exp(-dS*60.)*rv3*.25)+gold*smoothstep(th,0.,dO)*.8;
+ col+=gold*(lF*1.1+gF*(.35+.65*rv1)*.25)+rose*(lM*.9+exp(-dM*90.)*rv2*.2)+cyan*(lS*.9+exp(-dS*60.)*rv3*.25)+gold*smoothstep(th,0.,dO)*.8;
  float pts=0.;for(int i=0;i<6;i++){float ai=float(i)*PI/3.;vec2 dd=x-vec2(cos(ai),sin(ai))*R;pts+=exp(-dot(dd,dd)*3000.);}col+=vec3(1.,.95,.85)*pts*(.6+uAudio)+vec3(1.,.9,.7)*exp(-r*r*2500.);
  col+=gold*h*(lF+lM+lS+.15)*1.5+gold*rip*(.4+lF+lM);col*=1.+uEnergy*.25;return col;}`,
     /* Electric Lotus: a lotus of dark violet glass on night water, lightning running up every vein, pulses that climb out
@@ -251,21 +273,26 @@ vec4 lpet(vec2 x,float R,float off,float s,float px,float ph,out float vein){flo
  float sh=R*pow(max(0.,1.-u*u),.42)*(1.-.12*pow(abs(u),3.));float rr=r/(sh+1e-3);float al=smoothstep(px*2.,-px*2.,r-sh)*smoothstep(.0,.15,rr);
  vec3 c=mix(vec3(.08,.02,.18),vec3(.55,.2,.85),pow(rr,1.6));c+=vec3(.2,.7,1.)*smoothstep(.75,1.,rr)*.5;c*=.75+.35*(1.-abs(u));
  float jit=(noise(vec2(r*14.+ph,uT*5.))-.5)*.12*(1.+uAudio*2.);vein=abs(u+jit*(1.-abs(u)))*r*s;return vec4(c,al);}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);float s=PI/uSeg;float px=uPx*zf;
- float br=.9+.08*sin(t*.25)+uAudio*.1;vec2 x=q*zf/br;float r=length(x);
- vec3 col=vec3(.005,.01,.03)+vec3(.02,.05,.12)*(.5+.5*sin(r*28.-t*.9))*exp(-r*.8)*.6+vec3(.15,.05,.3)*exp(-r*1.5)*.3;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);float s=PI/uSeg;vec2 qw=Wfield(p,zf,2.2,.5,.38,.7,.35);float px=uPx*zf/gK;float dep=gD<.5?1.:.5+.5*gK;
+ float br=.9+.08*sin(t*.25)+uAudio*.1;vec2 x=qw/br;float r=length(x);float wr=r*gK*br;float edge=gD<.5?smoothstep(2.6,1.4,wr):smoothstep(1.35,.7,wr);
+ vec3 col=vec3(.005,.01,.03)+(vec3(.02,.05,.12)*(.5+.5*sin(r*28.-t*.9))*exp(-r*.8)*.6+vec3(.15,.05,.3)*exp(-r*1.5)*.3)*edge*dep;
  for(int i=0;i<4;i++){float fi=float(i);float vein;vec4 P=lpet(rot(sin(t*.3+fi)*.02)*x,1.12-fi*.24,mod(fi,2.)*s,s,px,fi*3.1,vein);
   col=mix(col*(1.-P.a*.5),P.rgb,P.a);
   float pulse=exp(-pow((fract(r*.9-t*.45-fi*.17)-.5)*6.,2.))*(.5+uAudio*1.5+uEnergy*.6);
   col+=mix(vec3(.35,.85,1.),vec3(.85,.5,1.),fi/3.)*(exp(-vein*vein*9000.)+exp(-vein*80.)*.15)*P.a*(.45+pulse*1.6);}
  col+=vec3(1.,.85,.4)*smoothstep(.11,.09,r)*(.7+.3*noise(x*60.+t))+vec3(.5,.85,1.)*exp(-r*12.)*(.6+uAudio);
  col+=vec3(.6,.9,1.)*pow(noise(p*80.+t*30.),10.)*(h*6.+uAudio*1.5);
+ col*=mix(1.,dep,smoothstep(1.2,.3,wr));
+ float zw=smoothstep(.35,1.1,uZoom);if(zw>0.){float sh=pow(.5+.5*sin(gW.y*7.+fbm3(gW*1.1+vec2(uT*.04,0.))*7.),3.);col+=(vec3(.05,.08,.2)*sh+vec3(.25,.2,.45)*pow(sh,12.)*noise(gW*14.+uT*.3))*zw*smoothstep(.5,1.4,wr);}   /* moonlight rippling on the open water between the flowers */
  col+=vec3(.5,.8,1.)*h*.6+vec3(.75,.6,1.)*rip*1.6;col*=1.+uEnergy*.3;return col;}`,
     /* Aurora: curtains of light round a polar night sky, swaying and folding, green into violet, over an icy horizon;
        the music makes them flare */
     aurora: `
 float curtain(float u,float v,float k,float t,float sp){float base=.45+.22*sin(u*k+t*sp)+.12*fbm3(vec2(u*k*.6,t*.05*sp+k));float d=v-base;
  float str=(.55+.45*noise(vec2(u*k*9.,t*.4)))*(.78+.22*sin(u*k*9.+t*.7));return str*smoothstep(-.015,.0,d)*exp(-max(d,0.)*(5.+k*.4));}
+vec3 aur(float u,float v,float t,float k){float c1=curtain(u,v,2.3,t,.35),c2=curtain(u+.7,v-.12,3.4,t,-.28),c3=curtain(u+2.1,v+.12,1.6,t,.22);
+ vec3 gA=vec3(.15,1.,.55),gB=vec3(.75,.25,1.),gC=vec3(.25,.6,1.);vec3 s0=gA;gA=mix(gA,gB,.35*mod(k,2.));gB=mix(gB,vec3(1.,.45,.55),.4);gC=mix(gC,s0,.3);
+ return mix(gA,gB,smoothstep(.45,.95,v))*c1*1.1+mix(gC,gA,smoothstep(.3,.8,v))*c2*.8+mix(gB,vec3(1.,.4,.5),.3)*c3*.6;}
 vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf;float r=length(x),a=atan(x.y,x.x);float u=a*uSeg/PI*3.;
  vec3 col=mix(vec3(.004,.01,.03),vec3(.02,.04,.09),smoothstep(1.3,0.,r));
  vec2 g=p*46.;vec2 c=floor(g);float hs=h21(c);col+=vec3(.8,.85,1.)*step(.96,hs)*exp(-length(fract(g)-.5-(h22(c)-.5)*.6)*30.)*(.5+.5*sin(t*1.5+hs*40.));
@@ -273,13 +300,15 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
  float c1=curtain(u,v,2.3,t,.35),c2=curtain(u+.7,v-.12,3.4,t,-.28),c3=curtain(u+2.1,v+.12,1.6,t,.22);
  vec3 gA=vec3(.15,1.,.55),gB=vec3(.75,.25,1.),gC=vec3(.25,.6,1.);
  col+=(mix(gA,gB,smoothstep(.45,.95,v))*c1*1.1+mix(gC,gA,smoothstep(.3,.8,v))*c2*.8+mix(gB,vec3(1.,.4,.5),.3)*c3*.6)*e;
+ float zl=smoothstep(.2,.7,uZoom);if(zl>0.&&r>.9){float f=2.3;float k=max(1.,floor(log(r/1.05)/log(f))+1.);
+  for(int i=0;i<2;i++){float kk=k-float(i);if(kk<1.)continue;float rl=r/pow(f,kk);float uu=u*(mod(kk,2.)<.5?1.:-1.)+kk*1.7;col+=aur(uu,rl*.9,t+kk*17.,kk)*e*zl*(.9/(1.+kk*.2));}}
  float hz=smoothstep(.16,.1,r);col=mix(col,vec3(.75,.82,.95)*(.15+.1*sin(a*uSeg*6.))+vec3(.15,.8,.5)*c1*.15,hz);
  col+=vec3(.3,1.,.6)*h*.5+vec3(.6,.4,1.)*h*h*.6+mix(gA,gB,.5)*rip*1.2;return col;}`,
     /* Cathedral Glass: a rose window, leaded panes of ruby, cobalt, emerald and gold in real tracery (a rosette, roundels
        with quatrefoils, lancet arches), sunlight moving across it and shafts of light in the air; the music lights the panes */
     glass: `
 vec3 gcol(float k){k=floor(k*6.);return k<1.?vec3(.75,.05,.08):k<2.?vec3(.05,.15,.8):k<3.?vec3(.05,.55,.22):k<4.?vec3(.95,.62,.08):k<5.?vec3(.45,.1,.65):vec3(.1,.55,.8);}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf*1.05;float r=length(x),a=atan(x.y,x.x);float s=PI/uSeg;float u=a/s;float px=uPx*zf;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=Whex(p,zf,2.6)*1.05;float r=length(x),a=atan(x.y,x.x);float s=PI/uSeg;float u=a/s;float px=uPx*zf;
  float lead=9.;vec2 cid=vec2(0.);float R0=.17,R1=.47,R2=.82,R3=1.02;
  if(r<R0){vec2 pc=vec2(R0*.55,0.);float dp=length(x-pc);lead=min(min(abs(r-R0*.5),abs(r-R0)),abs(dp-R0*.42));cid=vec2(step(R0*.5,r),step(dp,R0*.42));}
  else if(r<R1){vec2 cc=vec2(cos(s*.5),sin(s*.5))*(R0+R1)*.5;float rc=(R1-R0)*.42;float dc=length(x-cc);vec2 lc=(x-cc)/rc;float qa=atan(lc.y,lc.x);
@@ -292,13 +321,13 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   cid=vec2(10.+inside*2.+step(0.,lx.y),step(ac.x,lx.x));}
  else if(r<R3){lead=min(min(abs(r-R2),abs(r-R3)),min(u*r*s,abs(fract(u*2.)-.5)*r*s));cid=vec2(20.+floor(u*2.),0.);}
  else{lead=abs(r-R3);cid=vec2(30.,0.);}
- float hid=h21(cid+7.3);vec3 gc=gcol(hid);
+ float hid=h21(cid+7.3+gI*13.7);vec3 gc=gcol(hid);
  float mot=.75+.5*fbm3(x*9.+cid*3.)-.25*noise(x*40.);
  vec2 sd=vec2(cos(t*.07),sin(t*.07));float sun=.3+1.*smoothstep(-.7,1.,dot(p,sd)*.8+.2*sin(t*.05));
  float lit=step(hid,uAudio*1.1+.05);
  vec3 col=gc*mot*sun*(.95+lit*1.4+uEnergy*.35)*(.45+.75*smoothstep(0.,.07,lead));col+=gc*gc*pow(max(0.,1.-lead*20.),2.)*.25+vec3(1.,.95,.85)*pow(mot,6.)*sun*.08;
  float lw=.004+px*.8;float L=smoothstep(lw,lw+px*1.5+.002,lead);col=mix(vec3(.02,.018,.015)+vec3(.25,.2,.12)*smoothstep(lw,0.,abs(lead-lw*.5))*.35,col,L);
- if(r>R3)col=vec3(.02,.018,.03)+vec3(.05,.04,.035)*noise(p*30.)+gc*.04;
+ if(r>R3)col=vec3(.02,.018,.03)+vec3(.05,.04,.035)*noise(p*30.)+gcol(h21(vec2(37.3,7.3)))*.04;
  vec2 sp=p-vec2(-1.1,1.4);float ra=atan(sp.y,sp.x);float shaft=pow(noise(vec2(ra*26.,t*.05)),3.)*smoothstep(3.2,.5,length(sp));col+=vec3(1.,.9,.7)*shaft*.16;
  col+=vec3(1.,.95,.85)*pow(noise(p*55.+vec2(t*.3,-t*.2)),14.)*shaft*2.5;
  col+=gc*h*1.4+vec3(1.,.9,.75)*h*h*.6+gc*rip*1.6;return col;}`,
@@ -312,12 +341,12 @@ vec3 jelly(vec2 x,vec2 c,float R,float ph,vec3 col){vec2 dir=normalize(c);vec2 w
  for(int k=0;k<5;k++){float fk=float(k);float tx=(fk-2.)*.38*R;float yy=-d.y;float wav=sin(yy*18.-uT*2.+fk*1.3+ph)*.018*min(1.,yy*4.);float dd=abs(d.x-tx-wav);
   float ty=max(yy,0.);o+=col*exp(-dd*dd*30000./(1.+ty*6.))*step(0.,yy)*exp(-ty*4.5)*.45;}
  return o;}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf;float s=PI/uSeg;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);vec2 x=Wfield(p,zf,2.9,.35,.45,.85,1.);float t=uT+step(.5,gD)*h21(gI+5.)*30.;float s=PI/uSeg;float dep=gD<.5?1.:.3+.7*gK;
  vec3 col=mix(vec3(.0,.012,.03),vec3(.0,.05,.09),smoothstep(-1.,1.2,p.y));
- vec2 cp=p*3.;float cs=abs(sin(cp.x*1.3+fbm3(cp+t*.1)*3.)*sin(cp.y*1.1-fbm3(cp*1.3-t*.08)*3.));col+=vec3(.05,.3,.42)*pow(1.-cs,6.)*smoothstep(-.6,1.4,p.y)*.7+vec3(.0,.06,.1)*exp(-length(p)*1.2);
+ vec2 cp=p*3.;float cs=abs(sin(cp.x*1.3+fbm3(cp+uT*.1)*3.)*sin(cp.y*1.1-fbm3(cp*1.3-uT*.08)*3.));col+=vec3(.05,.3,.42)*pow(1.-cs,6.)*smoothstep(-.6,1.4,p.y)*.7+vec3(.0,.06,.1)*exp(-length(p)*1.2);
  for(int i=0;i<4;i++){float fi=float(i);float cyc=t*(.03+.012*fi)+fi*.25+.1;float rr=.12+fract(cyc)*1.3;float an=s*(.25+.5*h21(vec2(fi,floor(cyc))));vec2 c=vec2(cos(an),sin(an))*rr;
   float fade=smoothstep(0.,.12,fract(cyc))*smoothstep(1.,.8,fract(cyc));
-  vec3 jc=fi<1.?vec3(.25,.95,1.):fi<2.?vec3(.85,.4,1.):fi<3.?vec3(.3,1.,.7):vec3(1.,.5,.75);col+=jelly(x,c,.13+.04*mod(fi,2.)+rr*.05,fi*2.3,jc)*fade*1.3;}
+  vec3 jc=fi<1.?vec3(.25,.95,1.):fi<2.?vec3(.85,.4,1.):fi<3.?vec3(.3,1.,.7):vec3(1.,.5,.75);col+=jelly(x,c,.13+.04*mod(fi,2.)+rr*.05,fi*2.3,mix(vec3(.1,.35,.8),jc,dep))*fade*1.3*dep;}
  for(int l=0;l<2;l++){float fl=float(l);vec2 g=(x+vec2(0.,t*(.02+fl*.015)))*(22.+fl*14.);vec2 c=floor(g);float hs=h21(c+fl*9.);vec2 o=h22(c)*.7+.15;float d=length(fract(g)-o);
   col+=mix(vec3(.2,.9,1.),vec3(.4,1.,.7),hs)*step(.72,hs)*exp(-d*d*(70.+fl*50.))*(.35+h*5.+uAudio*.8)*(.6+.4*sin(t*3.+hs*30.));}
  col+=vec3(.15,.75,.9)*h*.35+vec3(.3,1.,.9)*rip*1.4;col*=1.+uEnergy*.2;return col;}`,
@@ -408,9 +437,11 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     const cv = document.createElement('canvas'); cv.id = 'ksgl'; K.cv = cv; G.el.insertBefore(cv, G.el.firstChild);
     let gl = null; try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); } catch (e) {}
     if (!gl) { K.flat = true; K.c2 = cv.getContext('2d'); return; }
-    K.gl = gl; K.flat = false;
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); K.lost = true; }, false);
-    cv.addEventListener('webglcontextrestored', () => { K.lost = false; K.prog = {}; glSetup(); }, false);
+    K.gl = gl; K.flat = false; K.lost = false;
+    /* only this canvas's own events count: closing a kaleidoscope throws its old context away, and that 'lost' event can
+       arrive after the next one has opened (it used to blank the new picture: the black screen on opening, 18 Dec 2026) */
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (K.cv === cv) K.lost = true; }, false);
+    cv.addEventListener('webglcontextrestored', () => { if (K.cv !== cv) return; K.lost = false; K.prog = {}; glSetup(); }, false);
     glSetup(); }
   function glSetup() { const gl = K.gl;
     K.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -430,7 +461,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   function glFree() { try { const gl = K.gl; if (gl) { Object.values(K.prog).forEach(o => o && gl.deleteProgram(o.p)); gl.deleteBuffer(K.buf); gl.deleteTexture(K.htex); gl.deleteTexture(K.prev);
       const lx = gl.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } } catch (e) {}
     if (K.cv) { K.cv.width = 1; K.cv.height = 1; K.cv.remove(); } Object.assign(K, { gl: null, cv: null, prog: {}, buf: null, htex: 0, prev: 0, prevW: 0, c2: null }); }
-  function resize() { if (!K.cv) return; const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1) * K.q; K.W = W; K.H = H;
+  function resize() { if (!K.cv) return; const W = innerWidth, H = innerHeight, d = K.qg ? K.qg.scale : Math.min(2, devicePixelRatio || 1) * K.q; K.W = W; K.H = H;
     const bw = Math.max(2, Math.round(W * d)), bh = Math.max(2, Math.round(H * d)); if (K.cv.width !== bw || K.cv.height !== bh) { K.cv.width = bw; K.cv.height = bh; K.prevW = 0; }
     K.cv.style.width = W + 'px'; K.cv.style.height = H + 'px'; heatSize(); }
 
@@ -475,7 +506,10 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (K.bare && p.y < top + 18) { reveal(); K.pts[id] = { ign: true }; return; }
     K.idle = 0; K.act = T(); if (live()) audioInit();
     const z = zoneAt(p.x, p.y), P = { id, x: p.x, y: p.y, x0: p.x, y0: p.y, hx: p.x, hy: p.y, t0: T(), lt: T(), vx: 0, vy: 0, z, nt: T(), held: false, moved: 0, a: angTo(p) };
-    K.pts[id] = P; addTap(p.x, p.y, .9); playZone(z, .85); try { hap(); } catch (e) {}
+    K.pts[id] = P; addTap(p.x, p.y, .9);
+    /* a note locked on by holding is let go by touching its spot again (18 Dec 2026): the same place that started it stops it */
+    const lid = 'ksl' + z.key; if (opt('latch', 0) && live() && MUS.riffOn(lid)) { MUS.riff(lid, def()); P.rel = true; K.zflash[z.key] = 1; } else playZone(z, .85);
+    try { hap(); } catch (e) {}
     const ids = Object.keys(K.pts).filter(k => !K.pts[k].ign); if (ids.length === 2) { const [A, B] = ids.map(k => K.pts[k]); K.pinch = { d: Math.hypot(A.x - B.x, A.y - B.y), a: Math.atan2(B.y - A.y, B.x - A.x) }; } }
   const angTo = p => Math.atan2(p.y - K.H / 2, p.x - K.W / 2);
   function pmove(p, id) { const P = K.pts[id]; if (!P || P.ign) return; const now = T(), dt = Math.max(.008, (now - P.lt) / 1000), dx = p.x - P.x, dy = p.y - P.y;
@@ -501,7 +535,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
       if (live()) MUS.rise(P.z.d || 0, P.z.oct || 0, voices().mel, [0, 1, 2, 3, 4], def(), 'ksr'); }
     else addTap(p.x, p.y, .35); }
   function holdCheck() { const now = T();
-    Object.values(K.pts).forEach(P => { if (P.ign || P.held || P.moved > 14 || now - P.t0 < 430) return; P.held = true; K.energy = Math.min(1.5, K.energy + .25);
+    Object.values(K.pts).forEach(P => { if (P.ign || P.rel || P.held || P.moved > 14 || now - P.t0 < 430) return; P.held = true; K.energy = Math.min(1.5, K.energy + .25);
       if (!live()) return; const z = P.z, lat = opt('latch', 0);
       if (lat) { const id = 'ksl' + z.key; MUS.riff(id, def(), holdSpec(z)); }
       else { P.riff = 'ksh' + P.id; if (MUS.riffOn(P.riff)) MUS.riff(P.riff, def()); MUS.riff(P.riff, def(), holdSpec(z)); } }); }
@@ -536,7 +570,8 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (K.pend >= 0) { /* a new look: keep this picture, and let the new one grow out of it from the middle */
       if (K.prevW !== K.cv.width || K.prevH !== K.cv.height) { gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, K.cv.width, K.cv.height, 0, gl.RGB, gl.UNSIGNED_BYTE, null); K.prevW = K.cv.width; K.prevH = K.cv.height; }
       gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, K.cv.width, K.cv.height);
-      K.shown = K.pend; K.pend = -1; K.mix = 0; if (!VARS[K.shown].inf) K.z = 0; program(VARS[K.shown].id); } }
+      K.shown = K.pend; K.pend = -1; K.mix = 0; if (!VARS[K.shown].inf) { K.z = 0; K.zu = 0; } program(VARS[K.shown].id);
+      const before = K.qg && K.qg.scale; qualityFor(K.shown); K.lastR = 0; if (K.qg.scale !== before) resize(); } }
   function flat(c) { /* no WebGL: a simpler mirrored picture drawn in 2D, so the toy still works */ const x = K.c2; if (!x) return; const W = K.cv.width, H = K.cv.height, v = V(), n = v.seg * 2;
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, 0, W, H); x.translate(W / 2, H / 2);
     for (let i = 0; i < n; i++) { x.save(); x.rotate(K.rot + i * Math.PI * 2 / n); if (i % 2) x.scale(1, -1);
@@ -580,6 +615,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (k === 'latch' && !i) stopLatched();
     if (k === 'mixo') ambient(!!i);
     if (k === 'tilt' && i) { try { motionAsk(okk => { if (okk) { recenter(); } else store.set('ks_tilt', 0); try { MUS.sheet(); } catch (e) {} }); } catch (e) {} } }
+  function latchedCount() { return ['C'].concat([...Array(7)].flatMap((_, k) => ['L' + k, 'R' + k]), [...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s])).filter(z => MUS.riffOn('ksl' + z)).length; }
   function stopLatched() { ['L', 'R'].forEach(s => { for (let k = 0; k < 7; k++) { const id = 'ksl' + s + k; if (MUS.riffOn(id)) MUS.riff(id, def()); } }); ['C'].concat([...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s])).forEach(z => { const id = 'ksl' + z; if (MUS.riffOn(id)) MUS.riff(id, def()); }); }
   function ambient(on) { window.MS_AMBIENT = !!on; try { if (navigator.audioSession) navigator.audioSession.type = on ? 'ambient' : 'playback'; } catch (e) {} }
 
@@ -595,7 +631,9 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   g.start = () => { if (K.open) return; K.open = true; G.el.classList.add('ks'); glInit(); resize();
     K.pmOn = MUS.M.on; MUS.M.on = store.get('ks_on', true) !== false;   /* the kaleidoscope keeps its own sound on/off, so silent play here never mutes the games */
     if (opt('mixo', 0)) ambient(true);
-    K.shown = vi(); Object.assign(K, { t: 20 + Math.random() * 60, mt: 0, rot: 0, rv: .06, z: 0, zv: 0, energy: .4, act: performance.now(), taps: [], pts: {}, pinch: null, mix: 0, pend: -1, idle: 0, bare: false, audio: 0, fts: [], q: K.q || .8 });
+    /* mix 1: the picture is there from the first frame (it used to grow out of black, which read as a black opening frame) */
+    K.shown = vi(); Object.assign(K, { t: 20 + Math.random() * 60, mt: 0, rot: 0, rv: .06, z: 0, zu: 0, zv: 0, energy: .4, act: performance.now(), taps: [], pts: {}, pinch: null, mix: 1, pend: -1, idle: 0, bare: false, audio: 0, fts: [], lastR: 0 });
+    qualityFor(K.shown); resize();
     if (K.gl) { const pr = program(V().id); if (!pr) { K.flat = true; } } barButtons(); preload();
     if (store.get('ks_kb', false)) setTimeout(() => { if (K.open && !STAGE.active()) { store.set('jam_kscope', true); STAGE.start(g); barSync(); MUS.ui(); } }, 0); else store.set('jam_kscope', false); };
   g.stop = () => { if (!K.open) return; K.open = false; stopLatched(); Object.values(K.pts).forEach(P => P && P.riff && MUS.riff(P.riff, def())); K.pts = {};
@@ -606,10 +644,12 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   g.down = p => { K.prim = G.ptr; pdown(p, K.prim); }; g.move = p => pmove(p, K.prim); g.up = p => pup(p, K.prim);
   g.down2 = (p, id) => pdown(p, id); g.move2 = (p, id) => pmove(p, id); g.up2 = (p, id) => pup(p, id);
   g.canSwitch = () => true;
+  g.stopHeld = () => { const n = latchedCount(); stopLatched(); return n; };   /* the loop button, held with no loop recorded: lets go of every locked note */
   g.step = dt => { K.t += dt; holdCheck();
     const v = V(), anyTouch = Object.values(K.pts).some(P => !P.ign);
     K.rot += K.rv * dt; const base = .045 * (v.id === 'mech' ? 0 : 1); K.rv += (base * Math.sign(K.rv || 1) - K.rv) * (1 - Math.exp(-dt * (anyTouch ? .2 : .55)));   /* flicks glide and slow down like a real bearing, settling to a slow drift */
-    if (v.inf) { K.z += (v.zs * (1 + K.energy * 1.5) + K.zv) * dt; } else { K.z += K.zv * dt; K.z += (.22 * Math.sin(K.t * .11) - K.z) * dt * .08; K.z = cl(K.z, -1.2, 1.6); }   /* the looks that go on forever keep travelling in; the others breathe */
+    if (v.inf) { K.z += (v.zs * (1 + K.energy * 1.5) + K.zv) * dt; } else { const zx = v.zx || 1.6; K.z += K.zv * dt; if (anyTouch || Math.abs(K.zv) > .04) K.zu = K.z;
+      K.zu = cl(K.zu || 0, -1.2, zx); K.z += (K.zu + .22 * Math.sin(K.t * .11) - K.z) * dt * .08; K.z = cl(K.z, -1.2, zx); }   /* the looks that go on forever keep travelling in; the others breathe round wherever you zoomed them (18 Dec 2026: they used to drift back to the start) */
     K.zv *= Math.exp(-dt * 1.6); K.energy += ((anyTouch ? .55 : .12) + Math.min(.6, Math.abs(K.rv) * .08) - K.energy) * (1 - Math.exp(-dt * 1.2));
     K.mt += dt * (.35 + K.energy * 2.4 + Math.abs(K.rv) * .25);   /* the watch movement: idles slowly, runs when you play with it */
     K.taps.forEach(t => { t.t += dt; }); K.taps = K.taps.filter(t => t.t < 2.6);
@@ -622,11 +662,14 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     /* battery: full rate while it's being played or moving; a calm picture left alone draws every other frame */
     const calm = K.idle > 8 && Math.abs(K.rv) < .2 && K.mix >= 1 && !Object.keys(K.pts).length; K.skip = calm ? (K.skip + 1) % 2 : 0;
     heatStep(dt);
-    if (!K.skip) { if (K.flat) flat(c); else render(); adapt(dt); }
+    if (!K.skip) { if (K.flat) flat(c); else render(); const fd = K.lastR ? (now - K.lastR) / 1000 : 0; K.lastR = now; if (!calm) adapt(dt, fd); else K.lastR = 0; }
     zonesDraw(c); };
   /* quality follows the phone: if frames run slow the picture renders at a lower resolution, and climbs back when there is room */
-  function adapt(dt) { const f = K.fts; f.push(dt); if (f.length < 45) return; const avg = f.reduce((a, b) => a + b, 0) / f.length; K.fts = [];
-    if (avg > .024 && K.q > .42) { K.q = Math.max(.42, K.q * .84); resize(); } else if (avg < .0175 && K.q < 1) { K.q = Math.min(1, K.q * 1.08); resize(); } }
+  /* (18 Dec 2026) each look has its own quality, starting at the phone's native resolution or at what this phone settled on
+     for that look last time; it steps down only when frames stay slow, and one heavy look no longer leaves the next one
+     soft. The governor is shared by every FidgetSpin experience (XP.quality, device/games/xp.js) */
+  function adapt(dt, frameDt) { if (!K.qg) return; if (K.qg.frame(frameDt)) resize(); }
+  function qualityFor(i) { K.qg = XP.quality('ks_' + VARS[i].id); K.q = K.qg.scale / Math.max(1, Math.min(3, devicePixelRatio || 1)); }
   g.test = { icons: size => iconsMake(size), grab: () => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < 24; y++) for (let x = 0; x < 12; x++) { gl.readPixels(Math.floor((x + .5) / 12 * w), Math.floor((y + .5) / 24 * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
   return g;
 })();

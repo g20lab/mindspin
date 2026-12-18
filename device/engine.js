@@ -793,6 +793,7 @@ function beatTick() {
 /* Preview: the groove engine. Every track of the style plays on its own grid; notes and chords follow the bar's chord. */
 function grooveTick() {
   if (!B.on || !live_()) return; const G = GS(), div = G.div || 4, spb = div * (G.bpb || 4), d = 60 / B.bpm / div, end = AC.currentTime + .12;
+  if (B.from < AC.currentTime - .06) B.from = AC.currentTime;   // after a stall, carry on in time instead of firing the missed steps at once
   buses(); if (!B.bus) { B.bus = AC.createGain(); B.bus.connect(BEATMIX); }
   const recOn = !!L.tail || L.st === 'armed' || L.st === 'rec' || L.st === 'dub';
   for (let n = Math.floor((B.from - B.start) / d) - 1; B.start + n * d < end; n++) {
@@ -900,6 +901,7 @@ function loopFire(e) {
 }
 function loopTick() {   // look-ahead scheduler: places every hit precisely on the audio clock
   if (!live_() || !L.len) return; const end = AC.currentTime + .12;
+  if (L.from < AC.currentTime - .06) L.from = AC.currentTime;   // after a stall, no burst of missed notes
   for (let k = Math.floor((L.from - L.start) / L.len); L.start + k * L.len < end; k++)
     for (const e of L.ev) { const at = L.start + k * L.len + e.t; if (at >= L.from && at < end) { AT0 = Math.max(0, at - AC.currentTime); loopFire(e); AT0 = 0; } }
   L.from = end;
