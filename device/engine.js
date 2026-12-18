@@ -558,7 +558,7 @@ let AC = null, NOISE = null, lastClick = 0, OUT = null, VOICES = 0, AT0 = 0;   /
 let DEST = null;   // when set, voices go to this bus instead (the backing beat has its own, so it can be cut at a loop's seam)
 const dest = () => DEST || OUT || AC.destination;
 function audioInit() { try {
-  if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  if (navigator.audioSession && !window.MS_AMBIENT && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
   if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); const n = Math.floor(AC.sampleRate * .03); NOISE = AC.createBuffer(1, n, AC.sampleRate);
     const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
     const s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0);
@@ -1327,12 +1327,13 @@ function fidgetHTML() {
   return `<div class="fid fid2"><div class="ftop"><span><b class="fCount">${F.clicks.toLocaleString('en-US')}</b> clicks · <span class="fSpeed">0</span>/s · best <span class="fBest">${F.best}</span></span><span class="fchips2">${SIMPLE ? '<button class="fchip fMix" data-fx="mix"><small>Volume</small>Mix</button>' : ''}<button class="fchip fRes" data-fx="res"><small>Resistance</small>${esc(RES[S.res].n)}</button></span></div>
     <div class="floop" data-st="${L.st}"><div class="lpad${SIMPLE ? ' lpad5' : ''}">${SIMPLE ? '<button class="lb lLib" data-lp="lib" aria-label="My Sounds">♪<small>Mine</small></button>' : ''}<button class="lb lUndo" data-lp="undo"></button><button class="lRec" data-lp="rec"></button><button class="lb lStop" data-lp="stop"></button>${SIMPLE ? '<button class="lb lSave" data-lp="save" aria-label="Save this loop">♥<small>Save</small></button>' : ''}</div>
       <div class="lanes"><canvas class="lcv"></canvas><span class="lhint"></span></div></div>
-    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${typeof SPIN !== 'undefined' ? '<button class="pk fMspin" data-fx="mspin" aria-label="Master Spinner">' + svgI('gmspin') + 'Master Spinner</button>' : ''}${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
+    <div class="prow"><button class="rtg" data-rt="1"></button><div class="packs">${typeof SPIN !== 'undefined' ? '<button class="pk fMspin" data-fx="mspin" aria-label="Master Spinner">' + svgI('gmspin') + 'Master Spinner</button>' : ''}${typeof GAMES !== 'undefined' && GAMES.has && GAMES.has('kscope') ? '<button class="pk fKscope" data-fx="kscope" aria-label="Kaleidoscope">' + svgI('gkscope') + 'Kaleidoscope</button>' : ''}${PACKS.map((p, i) => `<button class="pk fPack" data-pk="${i}" style="--c:${p.c}">${esc(p.n)}<span class="rd"><i></i><i></i><i></i></span></button>`).join('')}</div></div>
     ${SIMPLE ? `<div class="prow brow"><button class="rtg bnow"></button><button class="rtg btempo"></button><div class="packs beats">${STYLE_FAMS.map(f => `<span class="bfam">${esc(f)}</span>` + STYLES.map((s, i) => s.f === f ? `<button class="pk bt" data-bt="${i}">${esc(s.n)}</button>` : '').join('')).join('')}</div></div>` : ''}
     <div class="fMsg">Spin or drum to play. Select starts a beat; the cross centre changes the kit.</div></div>`;
 }
 function fidgetSet(k) {
   if (k === 'mspin') { if (L.st === 'play' || L.st === 'dub') { L.st = 'stopped'; loopHalt(); loopUI(); } return typeof SPIN !== 'undefined' && SPIN.open(); }   /* the Master Spinner opens from inside FidgetSpin (a playing FidgetSpin loop pauses, as it does when you leave) */
+  if (k === 'kscope') { if (L.st === 'play' || L.st === 'dub') { L.st = 'stopped'; loopHalt(); loopUI(); } return typeof GAMES !== 'undefined' && GAMES.open('kscope', { direct: true }); }   /* the Kaleidoscope opens from inside FidgetSpin, like the Master Spinner */
   if (k === 'mix') return mixSheet();
   if (k === 'kit') { S.kit = ((S.kit || 0) + 1) % KITS.length; store.set('kit', S.kit); if (B.on) beatSay(); else fmsg(KITS[S.kit].n + ' drum kit · ' + ['dDn', 'dLt', 'dRt', 'dUp'].map(id => KITS[S.kit].p[id][1]).join(', '));
     ['dLt', 'dUp', 'dRt', 'dDn'].forEach(id => { const el = $(id); el.lastChild.textContent = KITS[S.kit].p[id][1]; });

@@ -1,4 +1,4 @@
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes, pinball];   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes, pinball, kscope];   /* kscope (Kaleidoscope) lives in FidgetSpin, not on a game shelf: offWheel */   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
   gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
   gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
@@ -33,6 +33,7 @@ Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest
   gpad: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="5" y="10" width="3.5" height="3.5" rx=".6"/><rect x="9.5" y="10" width="3.5" height="3.5" rx=".6"/><rect x="14" y="10" width="3.5" height="3.5" rx=".6"/><rect x="5" y="15" width="3.5" height="3.5" rx=".6"/><rect x="9.5" y="15" width="3.5" height="3.5" rx=".6"/><rect x="14" y="15" width="3.5" height="3.5" rx=".6"/><circle cx="7" cy="7" r="1"/><circle cx="11" cy="7" r="1"/>',
   ggrid: '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/>',
   gpin: '<path d="M12 2.6c-1.5 0-2.2 1.2-2.2 2.5 0 1.4.9 2.2.9 3.2 0 1.3-3 3.7-3 7.8 0 2.7 1.6 5.3 4.3 5.3s4.3-2.6 4.3-5.3c0-4.1-3-6.5-3-7.8 0-1 .9-1.8.9-3.2 0-1.3-.7-2.5-2.2-2.5z"/><path d="M10.6 8.6h2.8"/>',
+  gkscope: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M12 7.5l3.9 2.25v4.5L12 16.5l-3.9-2.25v-4.5z"/>',
   gmaze: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7.5 3v8.5H12M16.5 7.5V17h-5M7.5 15.5V21M12 7.5h0"/><circle cx="15" cy="12.5" r="1.4"/>' });
 
 /* ---------- the overlay: canvas, top bar, start and finish panels ---------- */
@@ -210,7 +211,7 @@ const SESS = { t: 0, warned: false, len() { if (store.get('paid', false) || !G.c
   reset() { this.t = 0; this.warned = false; },
   tick(dt) { const L = this.len(); if (!L) return; this.t += dt; if (!this.warned && L - this.t <= 10) { this.warned = true; toast('10 seconds left in this free play', 2200); }
     if (this.t >= L) { this.reset(); const n = store.get('sess_n', 0) + 1; store.set('sess_n', n); close(); toast('Free play is ' + L + ' seconds a go. Play again any time.', 3000); } } };
-function begin() { hidePanel(); audioInit(); G.t = 0; SESS.reset(); size(); G.cur.start(G); G.cur.lay && G.cur.lay(); if (STAGE.enabled(G.cur)) STAGE.start(G.cur); else STAGE.stop(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
+function begin() { hidePanel(); if (!G.cur.lazyAudio) audioInit();   /* the Kaleidoscope starts sound only when there is something to hear, so music from other apps isn't stopped by just opening it */ G.t = 0; SESS.reset(); size(); G.cur.start(G); G.cur.lay && G.cur.lay(); if (STAGE.enabled(G.cur)) STAGE.start(G.cur); else STAGE.stop(); chip(); G.on = true; G.last = performance.now(); store.set('gpm', G.mode); titleBar(); }
 function titleBar() { G.el.querySelector('#gxt').innerHTML = esc(G.cur.n) + ' · <u>' + DIFFN[G.diff] + '</u> ▾'; }
 function pausePanel() { const g = G.cur; panel(`<div class="gxcard">${icon(g)}<h2>Paused</h2>
   ${KM() ? '' : `<div class="gxdiff" role="group" aria-label="Restart at">${DIFFN.map((n, i) => `<button data-rdiff="${i}" class="${i === G.diff ? 'on' : ''}">${n}</button>`).join('')}</div>`}
@@ -236,9 +237,9 @@ function card(t) { const g = LIST.find(x => x.id === t.game);
   /* the game itself, not words: two pictures of it being played, drifting slowly and fading one into the other (made by
      device/make_shots.py); the name sits over the bottom. If the pictures can't load, the old icon card shows through */
   return `<div class="stub" style="--h:${g.hue}"><div class="glyph">${svgI(g.ic)}</div></div><div class="gshot" style="--h:${g.hue};--fy:${({ race: 70, tour: 70, skate: 60, surf: 55 })[g.id] || 38}%"><img src="shots/${g.id}-1.jpg" alt="" onerror="this.remove()"><img src="shots/${g.id}-2.jpg" alt="" onerror="this.remove()"></div><div class="card gcard"><div class="k">Play · game</div><h2>${esc(g.n)}</h2><div class="s">${esc(g.line)}</div></div>`; }
-(function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
+(function mount() { const sh = NODES['sh-play']; if (!sh) return; const ns = LIST.filter(g => !g.offWheel).map(g => ({ id: 'gm-' + g.id, kind: 'game', game: g.id, n: g.n, ic: 'i:' + g.ic, hue: g.hue, line: g.line, parent: sh.id }));
   ns.forEach(n => { NODES[n.id] = n; }); const at = Math.max(0, sh.c.findIndex(x => x.id === 'fidget')) + 1; sh.c.splice(at, 0, ...ns); sh.c = sh.c.filter(x => !/^cart-(quiz|story)$/.test(x.id)); sh.line = LIST.length + ' games you play by moving the phone, carnival booths included, and FidgetSpin, the wheel as an instrument.'; })();
-return { open, close, card, kids, act, actCard, verb, list: LIST, G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };
+return { has: id => LIST.some(g => g.id === id), open, close, card, kids, act, actCard, verb, list: LIST.filter(g => !g.offWheel), G, MO, MUS, STAGE, SESS, session: n => store.set('sess_len', n | 0) };
 })();
 window.__gx = GAMES;   /* for the test scripts */
 /* a link can open one game straight away, e.g. …/preview/?play=grid (it opens on the game's start screen, whose tap lets the phone's motion in) */
