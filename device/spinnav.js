@@ -17,13 +17,21 @@ const SPINNERS = (() => {
       kids: [{ id: 'fidgetspin', n: 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', pics: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'], open: () => classic() }] },
     { id: 'multi', n: 'Multi-mechanism spinners', full: 'Multi-mechanism spinners', ic: 'i:gmspin', hue: '#e8c07d', pics: ['shots/fidget-mspin.jpg'], node: 'snd-mspin' },
     KS && { id: 'kscope', n: 'Kaleidoscopes', full: 'Kaleidoscopes', ic: 'i:gkscope', hue: '#c9a7ff', tri: true, pics: KS.looks.map(v => kpic(v.id)),
-      kids: KS.looks.map((v, i) => ({ id: 'k-' + v.id, n: v.n, ic: 'pic:' + kpic(v.id), hue: v.hue, pics: [kpic(v.id)], open: () => { KS.setLook(i); GAMES.open('kscope', { direct: true }); } })) }].filter(Boolean);
+      both: true, kids: KS.looks.map((v, i) => ({ id: 'k-' + v.id, n: v.n, ic: 'pic:' + kpic(v.id), hue: v.hue, pics: [kpic(v.id)], ring: v.ring ? 1 : 0, open: () => { KS.setLook(i); GAMES.open('kscope', { direct: true }); } })) }].filter(Boolean);
 
   const cat = { id: 'sh-spin', kind: 'shelf', n: fid.n || 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', line: fid.line || 'Spinners to play.', parent: 'home', c: [], pics: { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] } };
   NODES[cat.id] = cat;
   FAMS.forEach(f => { const fn = { id: 'spf-' + f.id, kind: 'shelf', fam: true, n: f.n, ic: f.ic, hue: f.hue, line: f.full, parent: cat.id, c: [], pics: { tri: !!f.tri && f.pics.length > 1, list: f.pics } }; NODES[fn.id] = fn; cat.c.push(fn);
     if (f.node && NODES[f.node]) { const m = NODES[f.node]; m.parent = fn.id; m.pics = { list: f.pics }; fn.c.push(m); }   /* the Master Spinner keeps its own node, card and opener */
-    (f.kids || []).forEach(k => { const xn = { id: 'spx-' + k.id, kind: 'spinx', n: k.n, ic: k.ic, hue: k.hue, parent: fn.id, pics: { list: k.pics }, open: k.open }; NODES[xn.id] = xn; fn.c.push(xn); }); });
+    (f.kids || []).forEach(k => { const xn = { id: 'spx-' + k.id, kind: 'spinx', n: k.n, ic: k.ic, hue: k.hue, parent: fn.id, pics: { list: k.pics }, open: k.open, ring: k.ring }; NODES[xn.id] = xn; fn.c.push(xn); });
+    if (f.both) both(fn); });
+  /* Kaleidoscopes (founder, 18 Dec 2026): Select opens the family and BOTH rings fill with kaleidoscopes, the bright ones on
+     the outer ring, the calm ones on the inner ring. The two rings turn on their own: the inner ring is one shared list
+     (spk-<family>), not the contents of whatever the outer ring is on, so turning the outer ring never moves it.
+     Select plays the highlighted look of the ring you turned last. Every other family keeps its usual one-ring behaviour. */
+  function both(fn) { const outer = fn.c.filter(x => !x.ring), inner = fn.c.filter(x => x.ring);
+    const pn = { id: 'spk-' + fn.id, kind: 'shelf', n: fn.n, ic: fn.ic, hue: fn.hue, parent: fn.id, c: inner, pics: fn.pics }; NODES[pn.id] = pn;
+    fn.both = true; fn.outer = outer; outer.forEach(x => { x.pair = pn.id; }); }
   /* the original FidgetSpin: the wheel itself becomes the spinner, as before; Home brings you back to this spot on the wheel */
   function classic() { pushHist(); clunk(); S.frame = 'fidget'; S.shuffle = false; fillRings(0); setFocus(0); commitView(true); }
   const oh = BAND.has, oa = BAND.act, oc = BAND.card;

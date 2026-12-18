@@ -19,7 +19,21 @@ const kscope = (() => {
     { id: 'cosmic', n: 'Cosmic', seg: 6, hue: '#9d8cff', snd: 'Orchestra', disp: -.1, inf: 1, zs: .045 },
     { id: 'neon', n: 'Infinite Neon', seg: 8, hue: '#3ef3ff', snd: 'Electric piano', disp: .05, inf: 1, zs: .09 },
     { id: 'mech', n: 'Mechanical', seg: 6, hue: '#e8c07d', snd: 'Marimba', disp: .025, inf: 1, zs: .035 },
-    { id: 'organic', n: 'Organic', seg: 8, hue: '#ff8fa3', snd: 'Nylon guitar', disp: .06, inf: 0, zs: 0 }];
+    { id: 'organic', n: 'Organic', seg: 8, hue: '#ff8fa3', snd: 'Nylon guitar', disp: .06, inf: 0, zs: 0, ring: 1 },
+    /* the collection (founder, 18 Dec 2026): always appended, never inserted, so saved picks keep pointing at the same look.
+       ring: 0 the bright ones (outer ring of the wheel), 1 the calm ones (inner ring) */
+    { id: 'bloom', n: 'Crystal Bloom', seg: 6, hue: '#bfe8ff', snd: 'Grand piano', disp: .12, inf: 0, zs: 0 },
+    { id: 'orrery', n: 'Orrery', seg: 6, hue: '#ffcf7a', snd: 'Brass', disp: .04, inf: 0, zs: 0, ring: 1 },
+    { id: 'sacred', n: 'Sacred Geometry', seg: 6, hue: '#ffc46b', snd: 'Organ', disp: .03, inf: 0, zs: 0, ring: 1 },
+    { id: 'lotus', n: 'Electric Lotus', seg: 8, hue: '#b98cff', snd: 'Koto', disp: .08, inf: 0, zs: 0, ring: 1 },
+    { id: 'aurora', n: 'Aurora', seg: 5, hue: '#5dffa8', snd: 'Strings', disp: .1, inf: 0, zs: 0, ring: 1 },
+    { id: 'glass', n: 'Cathedral Glass', seg: 8, hue: '#ff6a5c', snd: 'Choir', disp: .03, inf: 0, zs: 0 },
+    { id: 'abyss', n: 'Abyss', seg: 5, hue: '#3fe0ff', snd: 'Cello', disp: .1, inf: 0, zs: 0, ring: 1 },
+    { id: 'ocean', n: 'Ocean', seg: 6, hue: '#2fc6d8', snd: 'Acoustic guitar', disp: .15, inf: 0, zs: 0, ring: 1 },
+    { id: 'fractal', n: 'Fractal Infinity', seg: 6, hue: '#ff9b5c', snd: 'Clarinet', disp: .05, inf: 1, zs: .05, ring: 1 },
+    { id: 'tunnel', n: 'Prism Tunnel', seg: 6, hue: '#e0f4ff', snd: 'Desert oud', disp: .06, inf: 1, zs: .08 },
+    { id: 'velvet', n: 'Velvet Waves', seg: 6, hue: '#e6a0d8', snd: 'Saxophone', disp: .2, inf: 0, zs: 0, ring: 1 },
+    { id: 'symphony', n: 'Chromatic Symphony', seg: 8, hue: '#ff7ae0', snd: 'Orchestra', disp: .07, inf: 0, zs: 0 }];
   const vi = () => Math.max(0, Math.min(VARS.length - 1, store.get('ks_var', 0) | 0)), V = () => VARS[vi()];
 
   /* ---------------- the shaders: one shared frame (fold, touch field, ripples, transitions), one scene per look ---------------- */
@@ -176,7 +190,202 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
  float cr=length(q);vec2 sg=vec2(cr*40.,atan(q.y,q.x)*6.);float st=smoothstep(.35,.0,length(fract(sg)-.5))*step(cr,.15);
  o=ov(o,vec4(mix(vec3(.75,.45,.05),vec3(1.,.85,.3),st),smoothstep(.16,.15,cr)));
  vec3 col=o.rgb;col*=.8+.35*smoothstep(1.4,0.,length(p))+uEnergy*.2;
- col+=vec3(1.,.82,.4)*pow(noise(p*60.+t*2.),10.)*h*5.+vec3(1.,.7,.75)*h*.45+vec3(1.,.9,.95)*rip*1.1;return col;}`
+ col+=vec3(1.,.82,.4)*pow(noise(p*60.+t*2.),10.)*h*5.+vec3(1.,.7,.75)*h*.45+vec3(1.,.9,.95)*rip*1.1;return col;}`,
+    /* Crystal Bloom: layered flowers of cut glass; the light behind them splits into its colours through every facet; the music opens the flower */
+    bloom: `
+vec3 bgl(vec2 p){float t=uT;vec3 c=spec(dot(p,vec2(.55,.35))*.9+sin(p.y*2.6+t*.13)*.35+t*.025)*.3;
+ c+=vec3(1.,.96,.9)*pow(max(0.,sin(p.x*2.3-p.y*1.7+t*.21)),18.)*.9;c+=vec3(.8,.9,1.)*pow(max(0.,sin(-p.x*1.6+p.y*3.1-t*.17+1.)),24.)*.6;return c;}
+vec4 shard(vec2 x,vec2 p,float R,float off,float s,float px,float lay){float r=length(x),a=atan(x.y,x.x);float u=(a-off)/s;if(abs(u)>1.)return vec4(0.);
+ float sh=R*(1.-abs(u)*.82);float d=r-sh;float al=smoothstep(px*2.,-px*2.,d)*smoothstep(R*.08,R*.2,r);if(al<=0.)return vec4(0.);
+ float hi=step(.55,r/sh);vec2 nn=vec2(sign(u)*(.45+.25*hi),(hi-.5)*.9);vec3 n=normalize(vec3(rot(a)*nn,1.));
+ float k=.06+.05*lay;vec3 g=vec3(bgl(p+n.xy*k).r,bgl(p+n.xy*k*1.35).g,bgl(p+n.xy*k*1.7).b);
+ vec3 L=normalize(vec3(cos(uT*.23),sin(uT*.19),.8));float sp=pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),40.);
+ float edge=min(abs(d),min(abs(u)*r*s,abs(r-sh*.55)));float eg=smoothstep(px*3.+.002,0.,edge);
+ vec3 tint=mix(vec3(.75,.9,1.),spec(lay*.21+uT*.01),.3);
+ vec3 col=g*tint*1.3+tint*.06+vec3(1.)*sp*1.3+spec(r*2.+lay*.3+uT*.05)*eg*.7+vec3(1.)*eg*.25;return vec4(col,al*.92);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);float s=PI/uSeg;float px=uPx*zf;
+ float open=.88+.1*sin(uT*.21)+uAudio*.12+h*.15;vec2 x=q*zf/open;
+ vec4 o=vec4(vec3(.006,.01,.025)+bgl(p*.7)*.18,0.);
+ for(int i=0;i<4;i++){float fi=float(i);vec4 sd=shard(rot(sin(uT*.05+fi)*.04)*x,p,1.15-fi*.25,mod(fi,2.)*s,s,px,fi);o.rgb=mix(o.rgb*(1.-sd.a*.3),sd.rgb,sd.a);}
+ vec3 col=o.rgb;float c=length(x);col+=spec(uT*.05+c*4.)*smoothstep(.12,0.,c)*1.2+vec3(1.)*exp(-c*30.)*.8;
+ col+=spec(h*2.+uT*.1)*h*.9+spec(length(p)*3.-uT*.4)*rip*1.4;col*=1.+uEnergy*.25;return col;}`,
+    /* Orrery: celestial geometry. Gold orbit rings with ticked dials, planets and moons that really go round a burning sun,
+       tilted armillary rings and a field of stars that brighten under a finger; the music makes the orbits glow */
+    orrery: `
+vec3 sphere(vec2 d,float R,vec3 c,vec2 sd){float r=length(d)/R;if(r>1.)return vec3(0.);float z=sqrt(1.-r*r);vec3 n=vec3(d/R,z);float l=max(0.,dot(n,normalize(vec3(sd,.35))));return c*(.05+l*1.3)+vec3(1.)*pow(l,30.)*.5;}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf*1.05;float r=length(x),a=atan(x.y,x.x);float px=uPx*zf;
+ vec3 col=vec3(.008,.01,.028)+vec3(.06,.03,.1)*fbm3(p*1.6+t*.01)+vec3(.02,.05,.09)*fbm3(p*3.-t*.01);
+ vec2 g=p*34.;vec2 c=floor(g);float hs=h21(c);vec2 o=h22(c)*.6+.2;float sd=length(fract(g)-o);col+=vec3(.75,.82,1.)*step(.93,hs)*exp(-sd*sd*500.)*(.5+.5*sin(t*2.+hs*50.))*(1.+h*4.);
+ vec3 gold=vec3(1.,.78,.42);
+ for(int i=0;i<6;i++){float fi=float(i);float R=.17+fi*.155;float d=abs(r-R);
+  col+=gold*(smoothstep(px*1.5,0.,d-.002)*.55+exp(-d*60.)*.05)*(1.+uAudio*.8);
+  float n=8.+fi*4.;float tk=abs(fract(a/(PI/uSeg)*n*.5)-.5)*2.;col+=gold*smoothstep(.14,.0,tk)*smoothstep(.016,.008,abs(r-R-.012))*.45;
+  float sp=.55/(1.+fi*.9);float pa=t*sp+fi*1.9;vec2 pp=kfold(vec2(cos(pa),sin(pa))*R,uSeg);vec2 sdir=-normalize(pp);
+  vec3 pc=spec(fi*.17+.05)*.8+.2;col+=sphere(x-pp,.024+.01*fi*(1.-fi*.12),pc,sdir)+pc*exp(-length(x-pp)*18.)*.3;
+  if(i==2||i==4){vec2 mp=pp+vec2(cos(t*1.7+fi),sin(t*1.7+fi))*.055;col+=sphere(x-mp,.009,vec3(.85),sdir);col+=gold*smoothstep(px*1.2,0.,abs(length(x-pp)-.055)-.001)*.25;}}
+ for(int i=0;i<2;i++){float fi=float(i);vec2 y=rot(t*.03*(fi*2.-1.)+fi)*x;float tl=.35+.25*fi;float e=abs(length(vec2(y.x,y.y/tl))-(.62+fi*.3));col+=vec3(.6,.75,1.)*smoothstep(px*2.,0.,e*tl-.001)*.35;}
+ vec3 sc=vec3(1.,.62,.22);col+=sc*exp(-r*9.)*(1.3+uEnergy*.8+uAudio)+vec3(1.,.9,.7)*smoothstep(.07,.05,r)*(1.+.3*fbm3(x*30.+t));
+ col+=sc*pow(max(0.,sin(a*uSeg*4.+t*.5)),12.)*exp(-r*4.)*.4;
+ col+=gold*h*.5+vec3(.7,.85,1.)*rip*1.3;col*=1.+uEnergy*.2;return col;}`,
+    /* Sacred Geometry: the Flower of Life, Metatron's cube and a golden spiral, drawn in light that writes itself on and
+       fades in turns; a touch gilds the lines, the music thickens them */
+    sacred: `
+float ln(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float hh=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*hh);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=rot(t*.02)*q*zf*1.25;float r=length(x);float px=uPx*zf*1.25;
+ vec3 col=vec3(.012,.01,.04)+vec3(.09,.04,.16)*smoothstep(1.5,0.,length(p))+vec3(.05,.02,.08)*fbm3(p*2.+t*.02);
+ float R=.25;float dF=9.;
+ for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float fi=float(i),fj=float(j);if(abs(fi+fj)>2.)continue;vec2 c=vec2(fi+fj*.5,fj*.866)*R;dF=min(dF,abs(length(x-c)-R));}
+ float dO=min(abs(r-R*3.),abs(r-R*3.12));
+ float dM=9.;for(int i=0;i<6;i++){float ai=float(i)*PI/3.+PI/6.;vec2 A=vec2(cos(ai),sin(ai))*R*1.732;vec2 A2=A*2.;for(int k=0;k<6;k++){float ak=float(k)*PI/3.+PI/6.;dM=min(dM,ln(x,A,vec2(cos(ak),sin(ak))*R*3.464));}dM=min(dM,ln(x,vec2(0.),A2));}
+ vec2 y=rot(t*.05)*x;float an=atan(y.y,y.x);float b=.3063;float k=(log(max(r,.001))/b-an)/TAU;float dS=abs(fract(k)-.5)*TAU*b*r;
+ float rv1=.5+.5*sin(t*.11),rv2=.5+.5*sin(t*.11+2.1),rv3=.5+.5*sin(t*.11+4.2);float th=px*1.3+.0015+uAudio*.003;
+ float lF=smoothstep(th,0.,dF)*(.35+.65*rv1),lM=smoothstep(th*.8,0.,dM)*rv2*step(r,R*3.5),lS=smoothstep(th,0.,dS)*rv3*smoothstep(1.6,.2,r);
+ vec3 gold=vec3(1.,.76,.36),rose=vec3(1.,.45,.55),cyan=vec3(.4,.85,1.);
+ col+=gold*(lF*1.1+exp(-dF*70.)*(.35+.65*rv1)*.25)+rose*(lM*.9+exp(-dM*90.)*rv2*.2)+cyan*(lS*.9+exp(-dS*60.)*rv3*.25)+gold*smoothstep(th,0.,dO)*.8;
+ float pts=0.;for(int i=0;i<6;i++){float ai=float(i)*PI/3.;vec2 dd=x-vec2(cos(ai),sin(ai))*R;pts+=exp(-dot(dd,dd)*3000.);}col+=vec3(1.,.95,.85)*pts*(.6+uAudio)+vec3(1.,.9,.7)*exp(-r*r*2500.);
+ col+=gold*h*(lF+lM+lS+.15)*1.5+gold*rip*(.4+lF+lM);col*=1.+uEnergy*.25;return col;}`,
+    /* Electric Lotus: a lotus of dark violet glass on night water, lightning running up every vein, pulses that climb out
+       with the music; a touch sparks it */
+    lotus: `
+vec4 lpet(vec2 x,float R,float off,float s,float px,float ph,out float vein){float r=length(x),a=atan(x.y,x.x);float u=(a-off)/s;vein=9.;if(abs(u)>1.)return vec4(0.);
+ float sh=R*pow(max(0.,1.-u*u),.42)*(1.-.12*pow(abs(u),3.));float rr=r/(sh+1e-3);float al=smoothstep(px*2.,-px*2.,r-sh)*smoothstep(.0,.15,rr);
+ vec3 c=mix(vec3(.08,.02,.18),vec3(.55,.2,.85),pow(rr,1.6));c+=vec3(.2,.7,1.)*smoothstep(.75,1.,rr)*.5;c*=.75+.35*(1.-abs(u));
+ float jit=(noise(vec2(r*14.+ph,uT*5.))-.5)*.12*(1.+uAudio*2.);vein=abs(u+jit*(1.-abs(u)))*r*s;return vec4(c,al);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);float s=PI/uSeg;float px=uPx*zf;
+ float br=.9+.08*sin(t*.25)+uAudio*.1;vec2 x=q*zf/br;float r=length(x);
+ vec3 col=vec3(.005,.01,.03)+vec3(.02,.05,.12)*(.5+.5*sin(r*28.-t*.9))*exp(-r*.8)*.6+vec3(.15,.05,.3)*exp(-r*1.5)*.3;
+ for(int i=0;i<4;i++){float fi=float(i);float vein;vec4 P=lpet(rot(sin(t*.3+fi)*.02)*x,1.12-fi*.24,mod(fi,2.)*s,s,px,fi*3.1,vein);
+  col=mix(col*(1.-P.a*.5),P.rgb,P.a);
+  float pulse=exp(-pow((fract(r*.9-t*.45-fi*.17)-.5)*6.,2.))*(.5+uAudio*1.5+uEnergy*.6);
+  col+=mix(vec3(.35,.85,1.),vec3(.85,.5,1.),fi/3.)*(exp(-vein*vein*9000.)+exp(-vein*80.)*.15)*P.a*(.45+pulse*1.6);}
+ col+=vec3(1.,.85,.4)*smoothstep(.11,.09,r)*(.7+.3*noise(x*60.+t))+vec3(.5,.85,1.)*exp(-r*12.)*(.6+uAudio);
+ col+=vec3(.6,.9,1.)*pow(noise(p*80.+t*30.),10.)*(h*6.+uAudio*1.5);
+ col+=vec3(.5,.8,1.)*h*.6+vec3(.75,.6,1.)*rip*1.6;col*=1.+uEnergy*.3;return col;}`,
+    /* Aurora: curtains of light round a polar night sky, swaying and folding, green into violet, over an icy horizon;
+       the music makes them flare */
+    aurora: `
+float curtain(float u,float v,float k,float t,float sp){float base=.45+.22*sin(u*k+t*sp)+.12*fbm3(vec2(u*k*.6,t*.05*sp+k));float d=v-base;
+ float str=(.55+.45*noise(vec2(u*k*9.,t*.4)))*(.78+.22*sin(u*k*9.+t*.7));return str*smoothstep(-.015,.0,d)*exp(-max(d,0.)*(5.+k*.4));}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf;float r=length(x),a=atan(x.y,x.x);float u=a*uSeg/PI*3.;
+ vec3 col=mix(vec3(.004,.01,.03),vec3(.02,.04,.09),smoothstep(1.3,0.,r));
+ vec2 g=p*46.;vec2 c=floor(g);float hs=h21(c);col+=vec3(.8,.85,1.)*step(.96,hs)*exp(-length(fract(g)-.5-(h22(c)-.5)*.6)*30.)*(.5+.5*sin(t*1.5+hs*40.));
+ float v=r*.9;float e=1.+uAudio*.9+uEnergy*.4;
+ float c1=curtain(u,v,2.3,t,.35),c2=curtain(u+.7,v-.12,3.4,t,-.28),c3=curtain(u+2.1,v+.12,1.6,t,.22);
+ vec3 gA=vec3(.15,1.,.55),gB=vec3(.75,.25,1.),gC=vec3(.25,.6,1.);
+ col+=(mix(gA,gB,smoothstep(.45,.95,v))*c1*1.1+mix(gC,gA,smoothstep(.3,.8,v))*c2*.8+mix(gB,vec3(1.,.4,.5),.3)*c3*.6)*e;
+ float hz=smoothstep(.16,.1,r);col=mix(col,vec3(.75,.82,.95)*(.15+.1*sin(a*uSeg*6.))+vec3(.15,.8,.5)*c1*.15,hz);
+ col+=vec3(.3,1.,.6)*h*.5+vec3(.6,.4,1.)*h*h*.6+mix(gA,gB,.5)*rip*1.2;return col;}`,
+    /* Cathedral Glass: a rose window, leaded panes of ruby, cobalt, emerald and gold in real tracery (a rosette, roundels
+       with quatrefoils, lancet arches), sunlight moving across it and shafts of light in the air; the music lights the panes */
+    glass: `
+vec3 gcol(float k){k=floor(k*6.);return k<1.?vec3(.75,.05,.08):k<2.?vec3(.05,.15,.8):k<3.?vec3(.05,.55,.22):k<4.?vec3(.95,.62,.08):k<5.?vec3(.45,.1,.65):vec3(.1,.55,.8);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf*1.05;float r=length(x),a=atan(x.y,x.x);float s=PI/uSeg;float u=a/s;float px=uPx*zf;
+ float lead=9.;vec2 cid=vec2(0.);float R0=.17,R1=.47,R2=.82,R3=1.02;
+ if(r<R0){vec2 pc=vec2(R0*.55,0.);float dp=length(x-pc);lead=min(min(abs(r-R0*.5),abs(r-R0)),abs(dp-R0*.42));cid=vec2(step(R0*.5,r),step(dp,R0*.42));}
+ else if(r<R1){vec2 cc=vec2(cos(s*.5),sin(s*.5))*(R0+R1)*.5;float rc=(R1-R0)*.42;float dc=length(x-cc);vec2 lc=(x-cc)/rc;float qa=atan(lc.y,lc.x);
+  lead=min(min(abs(r-R0),abs(r-R1)),min(abs(dc-rc),u*r*s));lead=min(lead,abs(dc-rc*.5));for(int k=0;k<4;k++){float ak=float(k)*PI*.5+PI*.25;lead=min(lead,abs(dot(x-cc,vec2(-sin(ak),cos(ak))))+step(rc*.5,dc)*9.+step(dot(x-cc,vec2(cos(ak),sin(ak))),0.)*9.);}
+  cid=vec2(2.+step(dc,rc)+step(dc,rc*.5)+floor(qa/(PI*.5)+2.)*step(dc,rc*.5),0.);}
+ else if(r<R2){float cu=s*.5;vec2 ax=vec2(cos(cu),sin(cu));vec2 lx=vec2(dot(x,ax),dot(x,vec2(-ax.y,ax.x)));float hw=lx.x*s*.36;float tp=R2-.05;
+  vec2 ac=vec2(tp-hw*1.6,0.);float arch=max(length(vec2(lx.x-ac.x,abs(lx.y)+hw*.8))-hw*1.8,ac.x-lx.x);float inside=step(abs(lx.y),hw)*step(R1+.035,lx.x)*step(min(arch,0.)+step(ac.x,lx.x)*arch,0.);
+  float side=abs(abs(lx.y)-hw)+step(ac.x,lx.x)*9.;float top=abs(arch)+step(lx.x,ac.x)*9.;
+  lead=min(min(abs(r-R1),abs(r-R2)),u*r*s);lead=min(lead,min(side,top)+step(lx.x,R1+.035)*9.);lead=min(lead,abs(lx.x-R1-.035)+step(hw,abs(lx.y))*9.);lead=min(lead,abs(lx.y)+(1.-inside)*9.);
+  cid=vec2(10.+inside*2.+step(0.,lx.y),step(ac.x,lx.x));}
+ else if(r<R3){lead=min(min(abs(r-R2),abs(r-R3)),min(u*r*s,abs(fract(u*2.)-.5)*r*s));cid=vec2(20.+floor(u*2.),0.);}
+ else{lead=abs(r-R3);cid=vec2(30.,0.);}
+ float hid=h21(cid+7.3);vec3 gc=gcol(hid);
+ float mot=.75+.5*fbm3(x*9.+cid*3.)-.25*noise(x*40.);
+ vec2 sd=vec2(cos(t*.07),sin(t*.07));float sun=.3+1.*smoothstep(-.7,1.,dot(p,sd)*.8+.2*sin(t*.05));
+ float lit=step(hid,uAudio*1.1+.05);
+ vec3 col=gc*mot*sun*(.95+lit*1.4+uEnergy*.35)*(.45+.75*smoothstep(0.,.07,lead));col+=gc*gc*pow(max(0.,1.-lead*20.),2.)*.25+vec3(1.,.95,.85)*pow(mot,6.)*sun*.08;
+ float lw=.004+px*.8;float L=smoothstep(lw,lw+px*1.5+.002,lead);col=mix(vec3(.02,.018,.015)+vec3(.25,.2,.12)*smoothstep(lw,0.,abs(lead-lw*.5))*.35,col,L);
+ if(r>R3)col=vec3(.02,.018,.03)+vec3(.05,.04,.035)*noise(p*30.)+gc*.04;
+ vec2 sp=p-vec2(-1.1,1.4);float ra=atan(sp.y,sp.x);float shaft=pow(noise(vec2(ra*26.,t*.05)),3.)*smoothstep(3.2,.5,length(sp));col+=vec3(1.,.9,.7)*shaft*.16;
+ col+=vec3(1.,.95,.85)*pow(noise(p*55.+vec2(t*.3,-t*.2)),14.)*shaft*2.5;
+ col+=gc*h*1.4+vec3(1.,.9,.75)*h*h*.6+gc*rip*1.6;return col;}`,
+    /* Abyss: the deep sea at night. Jellyfish pulse out from the middle trailing their tentacles, plankton glows wherever a
+       finger passes, faint light ripples far above; the music sets the jellies pulsing */
+    abyss: `
+vec3 jelly(vec2 x,vec2 c,float R,float ph,vec3 col){vec2 dir=normalize(c);vec2 w=x-c;vec2 d=vec2(dot(w,vec2(-dir.y,dir.x)),dot(w,dir));
+ float pu=.85+.15*sin(uT*1.6+ph)+uAudio*.12;vec2 e=vec2(d.x/(R*pu),d.y/(R*(1.15-.15*pu)));float le=length(e);float bell=step(0.,e.y)*(1.-smoothstep(.92,1.,le));
+ float rim=exp(-pow((le-.95)*9.,2.))*step(-.05,e.y);float inner=exp(-pow(length(e-vec2(0.,.35))*2.2,2.));
+ vec3 o=col*(bell*(.18+.25*pow(le,3.))+rim*.9+inner*.35*bell);
+ for(int k=0;k<5;k++){float fk=float(k);float tx=(fk-2.)*.38*R;float yy=-d.y;float wav=sin(yy*18.-uT*2.+fk*1.3+ph)*.018*min(1.,yy*4.);float dd=abs(d.x-tx-wav);
+  float ty=max(yy,0.);o+=col*exp(-dd*dd*30000./(1.+ty*6.))*step(0.,yy)*exp(-ty*4.5)*.45;}
+ return o;}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf;float s=PI/uSeg;
+ vec3 col=mix(vec3(.0,.012,.03),vec3(.0,.05,.09),smoothstep(-1.,1.2,p.y));
+ vec2 cp=p*3.;float cs=abs(sin(cp.x*1.3+fbm3(cp+t*.1)*3.)*sin(cp.y*1.1-fbm3(cp*1.3-t*.08)*3.));col+=vec3(.05,.3,.42)*pow(1.-cs,6.)*smoothstep(-.6,1.4,p.y)*.7+vec3(.0,.06,.1)*exp(-length(p)*1.2);
+ for(int i=0;i<4;i++){float fi=float(i);float cyc=t*(.03+.012*fi)+fi*.25+.1;float rr=.12+fract(cyc)*1.3;float an=s*(.25+.5*h21(vec2(fi,floor(cyc))));vec2 c=vec2(cos(an),sin(an))*rr;
+  float fade=smoothstep(0.,.12,fract(cyc))*smoothstep(1.,.8,fract(cyc));
+  vec3 jc=fi<1.?vec3(.25,.95,1.):fi<2.?vec3(.85,.4,1.):fi<3.?vec3(.3,1.,.7):vec3(1.,.5,.75);col+=jelly(x,c,.13+.04*mod(fi,2.)+rr*.05,fi*2.3,jc)*fade*1.3;}
+ for(int l=0;l<2;l++){float fl=float(l);vec2 g=(x+vec2(0.,t*(.02+fl*.015)))*(22.+fl*14.);vec2 c=floor(g);float hs=h21(c+fl*9.);vec2 o=h22(c)*.7+.15;float d=length(fract(g)-o);
+  col+=mix(vec3(.2,.9,1.),vec3(.4,1.,.7),hs)*step(.72,hs)*exp(-d*d*(70.+fl*50.))*(.35+h*5.+uAudio*.8)*(.6+.4*sin(t*3.+hs*30.));}
+ col+=vec3(.15,.75,.9)*h*.35+vec3(.3,1.,.9)*rip*1.4;col*=1.+uEnergy*.2;return col;}`,
+    /* Ocean: the open sea from above. Rolling swells, sun glitter, foam on the crests and light rippling over the sand
+       below; a tap splashes, a drag cuts a white wake, and the swell rises with the music */
+    ocean: `
+float wh(vec2 x,float A,out vec2 gr){float t=uT;float hh=0.;gr=vec2(0.);
+ for(int i=0;i<6;i++){float fi=float(i);float an=fi*1.7+.4;vec2 d=vec2(cos(an),sin(an));float k=3.+fi*2.3;float w=sqrt(9.8*k)*.18;float am=A/(1.+fi*.9);float ph=dot(x,d)*k-t*w+fi*1.3;
+  float e=exp(sin(ph)-1.);hh+=am*e;gr+=am*e*cos(ph)*k*d;}
+ return hh;}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf*1.2+vec2(t*.02,0.);
+ float A=.05*(1.+uEnergy*.7+uAudio*.9);vec2 gr;float hh=wh(x,A,gr);
+ vec2 ng=gr*.8+vec2(fbm3(x*12.+t*.3)-.5,fbm3(x*12.-t*.25+4.)-.5)*.3;vec3 n=normalize(vec3(-ng,1.));
+ vec3 V=vec3(0.,0.,1.);vec3 L=normalize(vec3(.35*cos(t*.02),.5,.8));float fr=.04+.96*pow(1.-max(0.,dot(n,V)),5.);
+ vec2 cx=x*5.+n.xy*.6;float cau=pow(abs(sin(cx.x+fbm3(cx+t*.15)*2.5)*sin(cx.y-fbm3(cx*1.1-t*.12)*2.5)),.35);
+ vec3 water=mix(vec3(.0,.05,.12),vec3(.0,.3,.38),clamp(.25+hh*3.+.2*(1.-cau),0.,1.))+vec3(.5,.9,.85)*pow(1.-cau,8.)*.3;
+ vec3 col=mix(water,vec3(.5,.7,.88),fr*.55);
+ float sp=pow(max(0.,dot(reflect(-L,n),V)),220.);col+=vec3(1.,.95,.85)*(sp*3.+sp*step(.6,noise(x*90.+t*3.))*6.);
+ float foam=smoothstep(.62,.95,hh/A*.3+fbm3(x*18.-t*.4)*.75)*.9+smoothstep(.4,1.,h*1.6)*(.6+.4*noise(x*40.+t*2.))+rip*.9*noise(x*60.);
+ col=mix(col,vec3(.92,.97,1.),clamp(foam,0.,1.)*.85);
+ col*=.85+.25*smoothstep(1.4,0.,length(p))+uEnergy*.15;return col;}`,
+    /* Fractal Infinity: a pattern made of smaller copies of itself, folding inwards for ever (two depths of the same
+       fractal cross-fade, so the zoom never jumps); a touch and the music make its edges burn */
+    fractal: `
+vec3 kifs(vec2 x){float t=uT;const float S=1.75;float ang=.42+.06*sin(t*.07);vec2 off=vec2(.82,.36+.05*sin(t*.05));float sc=1.;float dm=9.,dl=9.,tr=9.,ki=0.;
+ for(int i=0;i<10;i++){x=abs(x);if(x.y>x.x)x=x.yx;x=rot(ang)*x;x=x*S-off*(S-1.);sc*=S;float d=(length(x)-.35)/sc;if(d<dm){dm=d;ki=float(i);}dl=min(dl,abs(x.y)/sc);tr=min(tr,length(x-off*.5)/sc);}
+ vec3 c1=spec(ki*.13+t*.01),c2=spec(ki*.13+.35+t*.01);
+ vec3 col=c1*exp(-abs(dm)*90.)*.9+c2*exp(-dl*180.)*.55+c1*smoothstep(.004,0.,abs(dm))*.6+mix(c1,c2,.5)*exp(-tr*40.)*.25+vec3(1.)*exp(-abs(dm)*600.)*(.3+uAudio*.8);
+ col+=c2*.06*smoothstep(0.,-.03,dm);return col;}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float fz=fract(uZoom);const float S=1.75;
+ vec3 A=kifs(q*1.6*pow(S,-fz)),B=kifs(q*1.6*pow(S,1.-fz));float w=smoothstep(0.,1.,fz);
+ vec3 col=vec3(.01,.008,.025)+mix(A,B,w);
+ col+=spec(uT*.03+length(q))*h*.9+vec3(1.)*h*h*.5+spec(uT*.03+.5)*rip*1.3;col*=1.+uEnergy*.3;return col;}`,
+    /* Prism Tunnel: flying down an endless six-sided tunnel of cut glass, each pane splitting light into its colours,
+       bright seams between the panes and white light at the far end; the music speeds the panes past and lights the seams */
+    tunnel: `
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float sa=TAU/uSeg;float a=atan(q.y,q.x);float r=length(q)+1e-3;float rp=r*cos(a);
+ float z=.32/rp+uZoom*1.25;float u=a/(sa*.5);
+ vec2 cell=vec2(floor(u*2.),mod(floor(z*2.),40.));vec2 f=vec2(fract(u*2.),fract(z*2.));float hs=h21(cell);vec3 tint=spec(hs*.6+t*.02);
+ vec2 bv=min(f,1.-f);float edge=min(bv.x,bv.y*.6);
+ vec3 n=normalize(vec3((f-.5)*vec2(.9,.6)*step(.08,edge),1.));float disp=dot(n.xy,vec2(.7));vec3 rainbow=spec(f.x*.8+f.y*.5+disp*1.5+t*.05);
+ vec3 col=mix(tint*.35,rainbow,.55)*(.35+.9*pow(max(0.,n.z*.5+.5+disp*.5),3.));
+ col+=vec3(1.)*smoothstep(.06,.0,edge)*(.8+uAudio*1.2)+spec(z*.3+t*.1)*smoothstep(.12,.0,edge)*.6;
+ col*=1.-exp(-rp*5.);col=mix(vec3(1.,.97,.92)*1.6,col,smoothstep(.0,.22,rp))+vec3(1.,.95,.9)*exp(-rp*14.)*(.6+uEnergy);
+ col+=tint*h*1.2+vec3(1.)*rip*1.2*smoothstep(.1,0.,edge+.02);return col;}`,
+    /* Velvet Waves: slow velvet bands of colour folding over one another like silk under water, soft and dreamy, made for
+       long relaxed sessions; the music makes them breathe */
+    velvet: `
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT*.6;float zf=exp2(uZoom);vec2 x=q*zf*1.6;
+ for(int i=1;i<5;i++){float fi=float(i);x+=vec2(sin(x.y*fi*.9+t*.3+fi)*.32/fi,cos(x.x*fi*.8-t*.25+fi*1.7)*.32/fi)*(1.+uAudio*.35);}
+ float v=sin(x.x*2.1+x.y*1.3+t*.2)*.5+.5,w=sin(length(x)*3.2-t*.35)*.5+.5;
+ vec3 a=pal(v*.6+w*.25+t*.015,vec3(.55,.45,.6),vec3(.4,.35,.35),vec3(1.),vec3(.0,.15,.35));
+ vec3 b=pal(w*.5+t*.02+.4,vec3(.5,.4,.55),vec3(.35,.3,.4),vec3(1.),vec3(.6,.25,.1));
+ vec3 col=mix(a,b,smoothstep(.3,.7,sin(x.x*1.3-x.y*1.7+t*.1)*.5+.5));
+ col+=vec3(1.,.95,.98)*pow(sin(v*PI*6.)*.5+.5,8.)*.18;col*=.55+.45*smoothstep(0.,.25,abs(fract(v*3.)-.5));
+ col*=.75+.3*smoothstep(1.4,0.,length(p));col+=spec(t*.05)*h*.6+vec3(1.)*rip*.6;return col*.85;}`,
+    /* Chromatic Symphony: three layers playing together. Slow deep rings for the bass, turning star polygons for the
+       harmony, bright threads of melody racing over them, each in its own colours travelling round the colour wheel */
+    symphony: `
+float poly(vec2 x,float n,float R){float a=atan(x.y,x.x);float s=TAU/n;float am=mod(a,s)-s*.5;return length(x)*cos(am)-R*cos(s*.5);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2 x=q*zf;float r=length(x);float px=uPx*zf;
+ vec3 col=vec3(.012,.01,.03);float hb=t*.02;vec3 cB=spec(hb),cH=spec(hb+.33),cM=spec(hb+.66);
+ float bass=pow(sin(r*9.-t*.8)*.5+.5,3.)*(.35+uAudio*1.2+uEnergy*.4)*exp(-r*.9);col+=cB*bass*.9+cB*.05;
+ for(int i=0;i<4;i++){float fi=float(i);vec2 y=rot(t*(.07+fi*.035)*(mod(fi,2.)*2.-1.))*x;float n=3.+fi;float R=.22+fi*.19+uAudio*.03;float d=abs(poly(y,n,R));float d2=abs(poly(rot(PI/n)*y,n,R));
+  vec3 hc=mix(cH,cM,fi/6.);col+=hc*(smoothstep(px*2.,0.,d-.002)*.9+exp(-d*40.)*.12+smoothstep(px*2.,0.,d2-.0015)*.45);}
+ for(int i=0;i<5;i++){float fi=float(i);float ph=t*(.5+fi*.13)+fi*1.3;float yy=x.y-(.08+.12*fi)*sin(x.x*(2.+fi)*PI+ph)*(.6+uAudio)-fi*.045;float d=abs(yy-.15);
+  float trav=pow(fract(x.x*.6-t*(.15+fi*.03)+fi*.27),6.);col+=cM*exp(-d*d*9000.)*(.25+trav*2.2)+vec3(1.)*exp(-d*d*40000.)*trav*.8;}
+ col+=mix(cB,cM,.5)*h*1.1+vec3(1.)*rip*1.3;col*=1.+uEnergy*.25;return col;}`
   };
 
   /* ---------------- state ---------------- */
@@ -375,10 +584,12 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);q*=z
   function ambient(on) { window.MS_AMBIENT = !!on; try { if (navigator.audioSession) navigator.audioSession.type = on ? 'ambient' : 'playback'; } catch (e) {} }
 
   /* ---------------- the game object the host runs ---------------- */
-  const g = { id: 'kscope', n: 'Kaleidoscope', hue: '#c9a7ff', ic: 'gkscope', line: 'The whole screen is a kaleidoscope you play: touch, drag, circle and flick. Six looks.', tag: 'A kaleidoscope you play with your fingers.',
+  const g = { id: 'kscope', n: 'Kaleidoscope', hue: '#c9a7ff', ic: 'gkscope', line: 'The whole screen is a kaleidoscope you play: touch, drag, circle and flick. Eighteen looks.', tag: 'A kaleidoscope you play with your fingers.',
     how: { touch: '', motion: '' }, best: { fmt: () => '', better: () => false }, touchOnly: true, wide: true, offWheel: true, music: 'always', multi: true, partsWithKeys: true, lazyAudio: true, bare: true, frameOpt: { noScore: true },
     looks: VARS, look: vi, setLook: setVar };
   g.sounds = () => SOUNDS().map(p => p.n); g.sound = sndI; g.setSound = i => { store.set(sndKey(), i | 0); preload(); };
+  /* the look's own instrument can always come back: one button at the top of the Sound list (music.js), shown only here */
+  g.soundDef = () => ({ on: store.get(sndKey(), -1) < 0, n: V().snd }); g.resetSound = () => { store.set(sndKey(), -1); preload(); };
   g.preview = () => { if (!live()) MUS.setOn(true); const vc = voices(); MUS.rise(0, 0, vc.mel, [0, 1, 2, 4, 3, 5], def(), 'pv'); setTimeout(() => { try { MUS.chord(0, def(), vc.ch, null, true, -1); } catch (e) {} }, 700); };
   g.panelRows = () => ROWS.map(r => ({ title: r.title, items: r.items, sel: rowSel(r.k), set: i => rowSet(r.k, i) }));
   g.start = () => { if (K.open) return; K.open = true; G.el.classList.add('ks'); glInit(); resize();

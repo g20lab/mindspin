@@ -220,6 +220,7 @@ const RI = () => [0, 1, 2];
 function kidsOfNode(n) {
   if (!n) return [];
   if (n.kind === 'bead' || n.id === 'fidget' || n.kind === 'home' || (n.kind === 'note' && String(n.id).startsWith('cart-'))) return kidsRaw(n);
+  if (n.both && S.frame === n.id) return n.outer;   /* Kaleidoscopes opened: the outer ring holds the bright looks (device/spinnav.js) */
   if (n.kind === 'spinx' || n.kind === 'mspin') return [];   /* a spinner is played, not opened up: nothing under it */
   if (n.kind === 'gact' && S.frame !== n.id) return otherGames(n);   /* inside a game the next ring is always the other games, whichever action is on top */
   const k = kidsRaw(n); return k && k.length ? k : fallbackKids(n);
@@ -1061,7 +1062,8 @@ function setTwo(two) { if (two === TWO) return; TWO = two;
 function fillRings(from, positions) {
   if (DIRMODE) { const ch = TWO !== !inFidget(); setTwo(!inFidget()); if (ch) from = 0; }   /* the dial was rebuilt: fill every ring again */
   for (let i = from; i <= 2; i++) {
-    const r = RG[i], par = i === 0 ? NODES[S.frame] : DIRMODE ? tgt(sel(i - 1)) : sel(i - 1);
+    const r = RG[i]; let par = i === 0 ? NODES[S.frame] : DIRMODE ? tgt(sel(i - 1)) : sel(i - 1);
+    if (par && par.pair && NODES[par.pair] && S.frame === NODES[par.pair].parent) par = NODES[par.pair];   /* Kaleidoscopes: the inner ring is its own list */
     r.list = par ? kidsOfNode(par) : []; r.key = par ? par.id : null; ringM(r);
     let p = positions && positions[i] != null ? positions[i] : (S.mem[r.key] || 0);
     if (PIN[r.key] != null) { p = PIN[r.key]; delete PIN[r.key]; }   // a list just grew: stay on the same artist
@@ -1153,7 +1155,7 @@ function settle(i) { const r = RG[i]; if (r.mode !== 'idle') return; renderRing(
   commitView(); liveOffSoon(); }
 function settleNow() {
   RG.forEach((r, i) => { if (r.mode !== 'idle') { r.pos = r.mode === 'snap' ? r.target : Math.round(r.pos); r.mode = 'idle'; r.lastDet = Math.round(r.pos); renderRing(i, true); } clearTimeout(r.st); });
-  RG.forEach((r, i) => { const s = sel(i); if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length); const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget()) fillRings(i + 1); } }); }
+  RG.forEach((r, i) => { const s = sel(i); if (r.list.length && r.key) S.mem[r.key] = mod(Math.round(r.pos), r.list.length); const id = s ? s.id : null; if (id !== r.committed) { r.committed = id; if (i < 2 && !inFidget() && !(s && s.pair && RG[i + 1] && RG[i + 1].key === s.pair)) fillRings(i + 1); } }); }   /* a ring with its own list stays put */
 
 /* ================= navigation ================= */
 function setFocus(i) { if (ONE && !inFidget()) i = 0; const was = S.focus; S.focus = i; if (was !== i) RG.forEach((r, k) => renderRing(k, true)); RG.forEach((r, k) => { r.g.classList.toggle('focus', k === i); r.g.classList.toggle('dim', S.variant === 'B' && k !== i); }); updateVerb(); }
@@ -1175,6 +1177,7 @@ function doSelect() {
   const t = tgt(it); if (t.soon && !hasKids(t)) return toast(t.n + ' · ' + (t.pt || t).n + ' content opens soon.', 3200);
   if (it.ref) { const R = NODES[it.ref]; if (DIRMODE && R && R.kind === 'portal' && placement(it.ref)) { jumpTo(it.ref, false); return enter(R); } return jumpTo(it.ref, true); }
   if (S.focus === 0 && t.kind === 'game' && t.game === 'pinball' && hasKids(t)) { setFocus(1); commitView(true); return; }   /* Pinball: the outer ring stays on the games, the inner ring (its tables) takes the turn */
+  if (S.focus === 0 && t.both && hasKids(t)) return enter(t);   /* Kaleidoscopes: both rings fill with kaleidoscopes */
   if (S.focus === 0 && t.fam && hasKids(t)) { setFocus(1); commitView(true); return; }   /* a spinner family: the outer ring stays on the families, the inner ring (its spinners) takes the turn */
   if (hasKids(t)) return enter(t);
   openArticle(t.id);
