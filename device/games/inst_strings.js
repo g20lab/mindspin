@@ -11,7 +11,7 @@
     els: () => [...Array(N)].map((_, i) => { const y = -.82 + i * (1.66 / (N - 1)); return { y, seg: [X0, y, X1, y], w: .03, deg: i, th: .011 - i * .0009, gx: 0 }; }),
     pack: e => [e.y, e.th, e.gx || 0, e.act], packX: e => [e.amp, e.ph, e.disp, e.grab ? 1 : 0],
     scene: `
-vec3 board(vec2 w,vec2 l){float g=fbm(vec2(w.x*1.5,w.y*14.));vec3 c=mix(vec3(.006,.004,.003),vec3(.03,.017,.01),g)*(.8+.4*noise(vec2(w.x*3.,w.y*90.)));
+vec3 board(vec2 w,vec2 l){float g=fbm(vec2(w.x*1.2,w.y*55.));vec3 c=mix(vec3(.003,.0018,.0012),vec3(.016,.009,.005),g)*(.75+.5*noise(vec2(w.x*2.,w.y*240.)));c+=vec3(.02,.012,.006)*exp(-dot(l,l)*1.2);
  float r=length(l-vec2(0.,.02));float ros=line(r-.24,.004)+line(r-.27,.002)+line(r-.205,.002);float tile=step(.5,fract(atan(l.y-.02,l.x)/TAU*48.))*step(.212,r)*step(r,.232);
  vec3 pearl=pal(atan(l.y,l.x)*.3+r*4.,vec3(.55,.6,.62),vec3(.25,.2,.25),vec3(1.),vec3(0.,.25,.5))*.5;c=mix(c,pearl,clamp(ros+tile*.8,0.,1.)*.8);c=mix(c,vec3(.001),smoothstep(.2,.19,r));
  c+=vec3(.06,.05,.05)*exp(-pow((r-.24)*30.,2.))*.4;return c;}
@@ -28,7 +28,7 @@ vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){vec3 col=board(w,l);vec3 Ld=n
   vec3 metal=fi<4.?vec3(.62,.42,.22):vec3(.78,.8,.82);float wind=fi<4.?.75+.25*sin(l.x*900.+u*2.):1.;
   vec3 sc=metal*(.08+.9*dif)*wind+vec3(1.)*sp*.9;sc+=vec3(1.,.75,.4)*e.w*1.2;
   col=mix(col,col*.6+metal*.15+vec3(1.,.7,.35)*e.w*.3,blur*.5);col=mix(col,sc,core);
-  col+=vec3(1.,.65,.3)*exp(-d*d/(th*th*60.))*inx*(e.w*.35+abs(x4.x)*.6);
+  col+=vec3(1.,.65,.3)*exp(-d*d/(th*th*25.))*inx*(e.w*.22+abs(x4.x)*.45);
   for(int k=0;k<2;k++){float px=k==0?(${X0.toFixed(2)}):(${X1.toFixed(2)});vec2 pp=l-vec2(px,e.x);float pd=length(pp);vec3 pn=normalize(vec3(pp/.014,.6));col=mix(col,vec3(.7,.5,.22)*(.2+max(dot(pn,Ld),0.))+pow(max(dot(reflect(-Ld,pn),vec3(0.,0.,1.)),0.),30.)*.7,fill(pd-.013));}}
  col*=1.-.3*smoothstep(.7,1.5,length(p*vec2(1.,.55)));return col;}` });
 })();
@@ -40,11 +40,11 @@ vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){vec3 col=board(w,l);vec3 Ld=n
 (() => {
   const XS = [-.15, -.05, .05, .15], Y0 = -.58, Y1 = 1.02;
   INST.add({ id: 'resonance', n: 'Resonance', fam: 'Strings', hue: '#ff9a5c', voice: 'cello', sounds: ['cello', 'viola', 'violin', 'cbass', 'strings'], also: ['viola', 'violin'],
-    groove: 'waltz', scale: 'pent', oct: -1, mech: 'bow', gain: .8, slack: .02, motion: 'tilt', rep: { k: 'rect', D: [1.45, 2.45] }, zx: 2,
+    groove: 'waltz', scale: 'pent', oct: -1, mech: 'bow', gain: .8, slack: .02, motion: 'tilt', rep: { k: 'rect', D: [1.75, 2.45] }, zx: 2,
     els: () => XS.map((x, i) => ({ seg: [x, Y0, x, Y1], w: .045, x, y: (Y0 + Y1) / 2, y0: Y0, y1: Y1, deg: i * 3, steps: 5, v: i < 2 ? 'cello' : i === 2 ? 'viola' : 'violin', pos: 0 })),
     pack: e => [e.x, e.pos || 0, 0, e.act], packX: (e, i) => [e.act > .2 ? 1 : 0, 0, 0, 0],
     scene: `
-float body(vec2 l){float top=.36-.62*l.x*l.x;float b=l.y-top;vec2 cb=vec2(abs(l.x)-.64,l.y+.16);float cbout=.2-length(cb*vec2(1.,.8));return max(b,cbout);}
+float body(vec2 l){float top=.36-.62*l.x*l.x;float b=l.y-top;vec2 cb=vec2(abs(l.x)-.64,l.y+.16);float cbout=.2-length(cb*vec2(1.,.8));float side=abs(l.x)-(.7+.05*cos(l.y*2.2));return max(max(b,cbout),side);}
 vec3 fhole(vec2 f,vec3 c){float s=f.x-.035*sin(f.y*9.);float stem=max(abs(s)-.007,abs(f.y)-.16);float e1=length(f-vec2(.045,.17))-.017,e2=length(f-vec2(-.045,-.17))-.019;
  float nt=max(abs(f.y)-.008,abs(s)-.028);float d=min(min(stem,nt),min(e1,e2));c=mix(c,c*.45,fill(d-.006));return mix(c,vec3(.004,.002,.001),fill(d));}
 vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){vec3 Ld=normalize(vec3(-.35+uTilt.x*.3,.6,.7));

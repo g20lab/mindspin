@@ -39,9 +39,9 @@ vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){float r=length(l),a=atan(l.y,
     scene: `
 vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){float tot=0.;for(int i=0;i<3;i++)tot+=uE[i].w;vec3 Ld=normalize(vec3(-.3,.7,.65));
  float h=0.;vec2 gr=vec2(0.);for(int k=0;k<4;k++){float fk=float(k);float f=2.+fk*1.7;float ph=uT*(.5+fk*.3);float amp=(.06/(1.+fk))*(1.+tot*.8);h+=sin(w.y*f+sin(w.x*1.3+fk)*1.5+ph)*amp;gr.y+=cos(w.y*f+sin(w.x*1.3+fk)*1.5+ph)*amp*f;}
- h+=fbm(w*2.+vec2(0.,uT*.1))*.08;vec3 n=normalize(vec3(-gr*.25,1.));vec3 rr=reflect(vec3(0.,0.,-1.),n);
+ h+=fbm(w*2.+vec2(0.,uT*.1))*.03;gr+=vec2(fbm(w*3.+uT*.05)-.5,fbm(w*3.+3.-uT*.04)-.5)*.12;vec3 n=normalize(vec3(-gr*.55,1.));vec3 rr=reflect(vec3(0.,0.,-1.),n);
  vec3 env=mix(vec3(.04,.012,.004),vec3(.9,.5,.2),smoothstep(-.6,.9,rr.y))+vec3(1.,.85,.6)*pow(max(dot(rr,normalize(vec3(-.3,.8,.5))),0.),30.)*1.2;
- vec3 col=vec3(.55,.3,.12)*env*.9;col*=.55+.45*smoothstep(-.3,.3,h);
+ vec3 col=vec3(.5,.26,.09)*env*.8;col*=.4+.6*smoothstep(-.3,.3,h);col+=vec3(1.,.8,.5)*pow(max(dot(rr,normalize(vec3(.4,.5,.75))),0.),80.)*.8;
  for(int i=0;i<3;i++){vec4 e=uE[i];float a=e.w;float d=abs(l.x-e.x);float tub=.026;
   col*=1.-.45*exp(-pow((l.x-e.x+.02)/.045,2.))*step(abs(l.y),.88);
   if(d<tub&&abs(l.y)<.9){float u=(l.x-e.x)/tub;vec3 tn=normalize(vec3(u,0.,sqrt(max(.05,1.-u*u))));vec3 tr=reflect(vec3(0.,0.,-1.),tn);
@@ -74,10 +74,10 @@ vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){float pan=uP.x*.25;vec3 col;
  for(int k=4;k>=0;k--){float fk=float(k);float par=(5.-fk)*.06;float x=w.x/uZf+pan*par+fk*1.7;float base=-.05-fk*.12+(.1*fk*0.);
   float hgt=base+ridge(x,2.2+fk*.8,fk*3.1)*(.35-fk*.03);if(k==0){float lx=l.x+.5;float cel=floor(lx);hgt=-.24+.025*fbm(vec2(l.x*9.,1.));for(int j=-1;j<=6;j++){float c=(float(j)+.5)/6.;float ph=.09+.045*h11(float(j)+cel*7.+3.);float dx=(fract(lx)-c);dx-=floor(dx+.5);hgt=max(hgt,-.23+ph*exp(-dx*dx/.018)*(1.+.25*fbm(vec2(dx*30.,float(j))))+.01*noise(vec2(l.x*40.,3.)));}}
   float m=smoothstep(PX*2.,-PX*2.,y-hgt);float fog=fk/5.;vec3 rc=mix(vec3(.006,.004,.01),vec3(.16,.07,.08),fog*.85)+vec3(.9,.4,.2)*exp(-(hgt-y)*8.)*.05*(1.-fog);
-  if(k==0){rc=vec3(.004,.003,.005)+vec3(.05,.025,.018)*fbm(vec2(l.x*20.,y*20.))*.5;float pk=fract(l.x+.5)*6.;float pi=floor(pk);float a=0.;for(int j=0;j<6;j++){if(abs(float(j)-pi)<.5)a=uE[j].w;}
-   rc+=vec3(1.,.55,.25)*a*exp(-(hgt-y)*6.)*.6;}
+  if(k==0){rc=vec3(.004,.003,.005)+vec3(.05,.025,.018)*fbm(vec2(l.x*20.,y*20.))*.5;float a=0.;float lx2=fract(l.x+.5)-.5;for(int j=0;j<6;j++){float dx=lx2-uE[j].x;dx-=floor(dx+.5);a+=uE[j].w*exp(-dx*dx*110.);}
+   rc+=vec3(1.,.55,.25)*a*exp(-(hgt-y)*11.)*.55;}
   col=mix(col,rc,m);col+=vec3(.6,.35,.3)*exp(-pow((y-hgt+.03)*9.,2.))*.06*(5.-fk)/5.;}
- for(int i=0;i<6;i++){vec4 e=uE[i];float a=e.w;float bx=e.x;float beam=exp(-pow((l.x-bx)*14.,2.))*smoothstep(-.15,.1,l.y)*exp(-max(l.y,0.)*1.2)*a;col+=vec3(1.,.7,.4)*beam*.45;}
+ for(int i=0;i<6;i++){vec4 e=uE[i];float a=e.w;float bx=e.x;float beam=exp(-pow((l.x-bx)*(40.-20.*clamp(l.y+.2,0.,1.)),2.))*smoothstep(-.16,-.05,l.y)*exp(-max(l.y+.1,0.)*2.2)*a;col+=vec3(1.,.72,.42)*beam*.35+vec3(1.,.6,.3)*a*exp(-length((l-vec2(bx,-.14))*vec2(1.,1.6))*14.)*.5;}
  col+=vec3(1.,.75,.5)*shocks(vec2(l.x,(l.y+.12)*1.8-.12),.8,12.)*.25*smoothstep(-.3,.2,y);
  float mist=fbm(vec2(w.x*1.5+uT*.02,y*6.));col+=vec3(.6,.4,.4)*smoothstep(.45,.75,mist)*exp(-pow((y+.2)*4.,2.))*.15;
  col*=1.-.2*smoothstep(.7,1.6,length(p*vec2(1.,.55)));return col*(.9+tot*.03);}` });

@@ -5,25 +5,26 @@
    every key that passes under it plays again, in time with the beat when one is running. Tilt the phone to glide across
    the lanes. Zoom out: the camera rises and the road widens into more lanes, all playable. Sound: grand piano. ---- */
 (() => {
-  const SP = 1.6, YH = .38;   /* key spacing along the road; the horizon */
-  const cam = S => ({ h: .55 * Math.pow(2, S.z * .8), f: .9 / Math.pow(2, S.z * .45) });
+  const SP = .34, YH = .38;   /* key spacing along the road; the horizon */
+  const cam = S => ({ h: .55 * Math.pow(2, S.z * .35), f: .054 / Math.pow(2, S.z * .55) });
   function laneAt(S, px, py) { if (py > YH - .02) return null; const c = cam(S), z = c.h / (YH - py), x = px * z / c.f + S.P[1]; return { L: Math.floor(x + 3.5), z, s: z + S.P[0] }; }
-  const has = (L, k) => { const fr = v => v - Math.floor(v); let x = fr(L * 123.34), y = fr(k * 456.21); const d = x * (x + 45.32) + y * (y + 45.32); x += d; y += d; return fr(x * y) > .32; };
+  const has = (L, k) => { const fr = v => v - Math.floor(v); let x = fr(L * 123.34), y = fr(k * 456.21); const d = x * (x + 45.32) + y * (y + 45.32); x += d; y += d; return fr(x * y) > .45; };
+  const open = (S, L) => Math.abs(Math.floor(L / 7)) <= Math.max(0, S.z) * 2.5 + .5;   /* the road is seven lanes; zooming out opens the roads beside it */
   const scr = (S, P) => { const m = Math.min(innerWidth, innerHeight); return [(P.x - innerWidth / 2) / m, (innerHeight / 2 - P.y) / m]; };
   INST.add({ id: 'ikeys', n: 'Infinity Keys', fam: 'Keys', hue: '#ff8bd0', voice: 'piano', sounds: ['piano', 'rhodes', 'harp', 'marim'], also: ['rhodes'],
     groove: 'synthwave', scale: 'pent', oct: 0, mech: 'lanes', gain: .75, rep: { k: 'none' }, zx: 1.6, motion: 'tilt', fade: 2.8, noLatch: true, hold: () => {},
     els: () => [0, 1, 2, 3, 4, 5, 6].map(i => ({ deg: i, act: 0 })),
     start: S => { S.P = [0, 0, 0, 0]; },
-    down: (P, S) => { const [px, py] = scr(S, P), h = laneAt(S, px, py); if (!h) return false; const d = ((h.L % 7) + 7) % 7; P.lane = h.L; P.seg = Math.floor(h.s / SP); P.el = d;
+    down: (P, S) => { const [px, py] = scr(S, P), h = laneAt(S, px, py); if (!h || !open(S, h.L)) return false; const d = ((h.L % 7) + 7) % 7; P.lane = h.L; P.seg = Math.floor(h.s / SP); P.el = d;
       INST.strike(INST.midi(d + 7 * Math.floor(h.L / 7) * 0), .8); S.els[d].act = 1; S.Q[0] = h.L; S.Q[1] = 1; return true; },
-    move: (P, S) => { const [px, py] = scr(S, P), h = laneAt(S, px, py); if (!h) return; if (h.L !== P.lane) { P.lane = h.L; const d = ((h.L % 7) + 7) % 7; P.el = d; P.seg = Math.floor(h.s / SP); INST.strike(INST.midi(d), .65); S.els[d].act = 1; } },
+    move: (P, S) => { const [px, py] = scr(S, P), h = laneAt(S, px, py); if (!h || !open(S, h.L)) return; if (h.L !== P.lane) { P.lane = h.L; const d = ((h.L % 7) + 7) % 7; P.el = d; P.seg = Math.floor(h.s / SP); INST.strike(INST.midi(d), .65); S.els[d].act = 1; } },
     stepP: (P, S) => { const [px, py] = scr(S, P), h = laneAt(S, px, py); if (!h || P.lane == null) return; const k = Math.floor((h.s - .15) / SP);
       if (k !== P.seg) { P.seg = k; if (has(P.lane, k)) { const d = ((P.lane % 7) + 7) % 7; INST.strike(INST.midi(d), .6); S.els[d].act = 1; } } },
     step: (S, dt) => { const k = MUS.key(), bpm = k.bpm || 96, base = SP / (60 / bpm); const tf = S.mo && S.mo.on() && !k.bpm ? 1 + S.mo.y * .5 : 1;
       S.P[0] += base * tf * dt; S.P[1] += ((S.mo && S.mo.on() ? S.mo.x * 3 : 0) - S.P[1]) * (1 - Math.exp(-dt * 2)); const c = cam(S); S.P[2] = c.h; S.P[3] = c.f; S.Q[1] *= Math.exp(-dt * 3); },
     pack: (e) => [e.act, 0, 0, 0],
     scene: `
-float hasK(float L,float k){return step(.32,h21(vec2(L,k)));}
+float hasK(float L,float k){return step(.45,h21(vec2(L,k)));}
 vec3 laneCol(float d){return pal(d/7.,vec3(.55,.45,.6),vec3(.45,.35,.4),vec3(1.),vec3(.0,.15,.35));}
 vec3 sky(vec2 p){float y=p.y-${YH.toFixed(2)};vec3 c=mix(vec3(1.,.42,.25),vec3(.32,.08,.35),smoothstep(0.,.35,y));c=mix(c,vec3(.02,.015,.07),smoothstep(.3,.95,y));
  vec2 sd=p-vec2(.0,${YH.toFixed(2)}+.1);float sun=smoothstep(.22,.2,length(sd));float bands=step(.35,fract((sd.y+.04)*28.))*smoothstep(.04,-.12,sd.y)+step(-.02,sd.y);c=mix(c,mix(vec3(1.,.55,.25),vec3(1.,.9,.55),smoothstep(-.2,.2,sd.y)),sun*bands);
@@ -32,15 +33,17 @@ vec3 dunes(vec2 p,vec3 c){float hz=${YH.toFixed(2)};float x=p.x/uZf;float d1=hz+
  c=mix(c,vec3(.13,.03,.12)*(.6+.4*fbm(vec2(x*20.,p.y*30.))),smoothstep(d1+PX,d1-PX,p.y));c=mix(c,vec3(.05,.012,.05),smoothstep(d2+PX,d2-PX,p.y));return c;}
 vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){float hz=${YH.toFixed(2)};vec3 col=sky(p);col=dunes(p,col);
  if(p.y<hz-.005){float h=uP.z,F=uP.w;float z=h/(hz-p.y);float x=p.x*z/F+uP.y;float s=z+uP.x;float L=floor(x+3.5);float fx=fract(x+3.5);float d=mod(L,7.);
-  float fog=exp(-z*.075);vec3 road=vec3(.006,.004,.012)+vec3(.02,.01,.03)*fbm(vec2(x*2.,s*.6));
-  float kk=floor(s/${SP.toFixed(2)});float fs=fract(s/${SP.toFixed(2)})*${SP.toFixed(2)};float key=hasK(L,kk)*smoothstep(.15,.17,fs)*smoothstep(1.22,1.2,fs)*smoothstep(.08,.1,fx)*smoothstep(.92,.9,fx);
+  float fog=exp(-z*.11);float grp=floor(L/7.);float onR=step(abs(grp),max(uZoom,0.)*2.5+.5);vec3 road=vec3(.006,.004,.012)+vec3(.02,.01,.03)*fbm(vec2(x*2.,s*.6));
+  vec3 sand=vec3(.03,.012,.02)*(.6+.8*fbm(vec2(x*1.2,s*2.)))+vec3(.06,.02,.03)*pow(.5+.5*sin(x*.9+fbm(vec2(x*.3,s*.4))*4.),6.)*.5;road=mix(sand,road,onR);
+  float kk=floor(s/${SP.toFixed(2)});float fs=fract(s/${SP.toFixed(2)})*${SP.toFixed(2)};float key=hasK(L,kk)*smoothstep(.04,.05,fs)*smoothstep(.28,.27,fs)*smoothstep(.07,.09,fx)*smoothstep(.93,.91,fx);
   float aw=0.;for(int i=0;i<7;i++){if(abs(float(i)-d)<.5)aw=uE[i].x;}
-  vec3 kc=laneCol(d);float edge=min(min(fx-.1,.9-fx),min(fs-.17,1.2-fs)*.5);float bev=smoothstep(0.,.06,edge);
+  vec3 kc=laneCol(d);float edge=min(min(fx-.08,.92-fx),min(fs-.045,.275-fs)*3.);float bev=smoothstep(0.,.07,edge);
   vec3 glass=kc*(.08+.25*bev)+kc*(1.-bev)*.9+vec3(1.)*pow(1.-bev,6.)*.35;glass+=kc*aw*(1.5+1.5*(1.-bev));
-  vec3 refl=kc*hasK(L,kk-1.)*exp(-pow(fs-.15,2.)*8.)*.08*step(fs,.17);
+  vec3 refl=kc*hasK(L,kk-1.)*exp(-(fs-.275)*14.)*.12*step(.275,fs);
   float lane=smoothstep(.03,.0,min(fx,1.-fx))*.6;vec3 lc=mix(kc,vec3(1.),.3)*(lane*(.25+aw*1.5));
   float under=exp(-pow((fx-.5)*2.2,2.))*aw*.25;
-  col=mix(col,(road+lc+refl+kc*under)*1.+mix(vec3(0.),glass,key),fog)+vec3(.5,.15,.3)*(1.-fog)*.5*smoothstep(hz-.2,hz,p.y);
+  key*=onR;lc*=onR;refl*=onR;float rim=onR*0.+smoothstep(.04,0.,min(abs(x+3.5-7.*grp),abs(x-3.5-7.*grp)))*onR;
+  col=mix(col,(road+lc+refl+kc*under*onR)*1.+vec3(1.,.5,.7)*rim*.4+mix(vec3(0.),glass,key),fog)+vec3(.5,.15,.3)*(1.-fog)*.5*smoothstep(hz-.2,hz,p.y);
   col=mix(col,col+kc*key*.2*uAu,1.);}
  col*=1.-.25*smoothstep(.7,1.5,length(p*vec2(1.,.6)));return col;}` });
 })();

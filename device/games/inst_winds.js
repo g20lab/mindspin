@@ -11,7 +11,7 @@
     groove: 'bossa', scale: 'pent', oct: 1, mech: 'breath', gain: .75, attack: .09, release: .5, glide: .06, motion: 'tilt', fade: 1.6,
     rep: { k: 'rect', D: [1000, DY] }, zx: 1.9,
     els: () => [...Array(N)].map((_, i) => ({ i, deg: i, y: Y0 + i * GAP })),
-    hit: (l, S) => { let b = -1, bd = .13; S.els.forEach((e, i) => { const d = Math.abs(l.y - yc(S, i, l.x)); if (d < bd) { bd = d; b = i; } }); return b; },
+    hit: (l, S) => { let b = -1, bd = .17; S.els.forEach((e, i) => { const d = Math.abs(l.y - yc(S, i, l.x)); if (d < bd) { bd = d; b = i; } }); return b; },
     step: (S, dt) => { S.P[0] += dt * (.25 + (S.mo && S.mo.on() ? S.mo.x * .3 : 0)); },
     pack: e => [e.y, e.act, 0, 0],
     scene: `
@@ -20,9 +20,9 @@ vec3 sky(vec2 w,vec2 p){vec3 c=mix(vec3(.09,.03,.025),vec3(.015,.012,.04),smooth
 vec3 scene(vec2 w,vec2 l,vec2 cid,float ck,vec2 p){vec3 col=sky(w,p);
  for(int i=0;i<${N};i++){float fi=float(i);float a=uE[i].y;float yc=(${Y0.toFixed(2)})+fi*${GAP.toFixed(2)}+.045*sin(l.x*3.6+uT*.7+fi*1.3);float th=.035+.012*sin(l.x*2.3+fi)+a*.03;
   float d=(l.y-yc)/th;float body=exp(-d*d*1.6);float flow=fbm(vec2(l.x*3.-uP.x*(1.+a*2.)*3.-uT*(.4+a),l.y*14.+fi*7.));
-  float silk=.55+.45*sin(l.x*22.-uT*2.*(1.+a)+d*2.+flow*5.);vec3 hue=pal(fi/7.+.05,vec3(.65,.6,.62),vec3(.3,.25,.3),vec3(1.),vec3(.0,.12,.3));
+  float silk=.55+.45*sin(l.x*7.-uT*.9*(1.+a)+d*1.4+flow*3.);vec3 hue=pal(fi/7.+.05,vec3(.65,.6,.62),vec3(.3,.25,.3),vec3(1.),vec3(.0,.12,.3));
   float edge=exp(-pow(abs(d)-1.,2.)*8.)*.3;col=mix(col,col*.5+hue*(.1+.42*pow(silk,2.))*(.5+a*1.8),body*(.5+.3*flow))+hue*edge*(.08+a*.7);
-  float motes=pow(noise(vec2(l.x*40.-uT*4.*(1.+a)-uP.x*8.,l.y*40.+fi*13.)),18.)*body;col+=vec3(1.,.95,.9)*motes*(2.+a*4.);}
+  float motes=pow(noise(vec2(l.x*55.-uT*3.*(1.+a)-uP.x*8.,l.y*55.+fi*13.)),26.)*body;col+=vec3(1.,.95,.9)*motes*(1.2+a*3.);}
  col+=vec3(1.,.9,.85)*touchGlow(l,.09)*.08;col*=1.-.25*smoothstep(.7,1.5,length(p*vec2(1.,.55)));return col;}` });
 })();
 

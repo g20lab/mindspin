@@ -33,9 +33,9 @@ with sync_playwright() as pw:
     # ---- every kaleidoscope on its own
     def br(a): return sum(a[k] + a[k + 1] + a[k + 2] for k in range(0, len(a), 4)) / (len(a) / 4) / 3
     def dark(a): return sum(1 for k in range(0, len(a), 4) if a[k] + a[k + 1] + a[k + 2] < 45) / (len(a) / 4)
-    def outer(a):   # the share of the screen away from the middle (the grab is 12 x 24 points) that shows something
-        pts = [(k // 4 % 12, k // 4 // 12) for k in range(0, len(a), 4)]
-        far = [k for k, (x, y) in zip(range(0, len(a), 4), pts) if math.hypot((x + .5) / 12 - .5, ((y + .5) / 24 - .5) * 2.16) > .42]
+    def outer(a, nx=12):   # the share of the screen away from the middle that shows something (the grab is nx x 2nx points)
+        ny = len(a) // 4 // nx; pts = [(k // 4 % nx, k // 4 // nx) for k in range(0, len(a), 4)]
+        far = [k for k, (x, y) in zip(range(0, len(a), 4), pts) if math.hypot((x + .5) / nx - .5, ((y + .5) / ny - .5) * 2.16) > .42]
         return sum(1 for k in far if a[k] + a[k + 1] + a[k + 2] > 90) / len(far)
     names = J("__gx.kscope().looks.map(v=>v.n)"); check(len(names) == 18, f'18 looks ({len(names)})')
     for i, n in enumerate(names):
@@ -46,8 +46,10 @@ with sync_playwright() as pw:
         zx = J(f"{T}.VARS[{i}].zx || 1.6"); inf = J(f"{T}.VARS[{i}].inf")
         J(f"{T}.K.z=0;{T}.K.zu=0"); pg.wait_for_timeout(120); dk0 = dark(J(f"Array.from({T}.grab())"))
         if not inf: J(f"{T}.K.z={zx};{T}.K.zu={zx}"); pg.wait_for_timeout(150)
-        out = J(f"Array.from({T}.grab())"); dk = dark(out); ou = outer(out)   # zoomed right out, there is still something to see away from the middle
-        check(br(a0) > 6 and not w[3] and ch > .15 and w[0] == round(w[1] * min(3, w[2])) and (inf or ou > .15),
+        outs = []
+        for _ in range(3): outs.append(J(f"Array.from({T}.grab(36,72))")); pg.wait_for_timeout(350)   # three moments, finely sampled: small far-off pieces count
+        out = max(outs, key=lambda o: outer(o, 36)); dk = dark(out); ou = outer(out, 36)   # zoomed right out, there is still something to see away from the middle
+        check(br(a0) > 6 and not w[3] and ch > .15 and w[0] == round(w[1] * min(3, w[2])) and (inf or ou > .07),   # finely sampled: a look shrunk to one object in the middle shows ~0-2% out here (Lotus was 1% before trial 150); a rosette or garden shows 9% or more
               f'{n}: first frame not black ({br(a0):.0f}), keeps moving ({ch:.1f}), native resolution {w[0]}px for {w[1]}pt at {w[2]}x, zoomed out {"(travels for ever)" if inf else f"to {zx}: {ou:.0%} of the outer screen alive, {dk:.0%} dark (home {dk0:.0%})"}')
         J("__gx.close()"); pg.wait_for_timeout(250)
     # reopening after a close: the old picture's lost-context event must not blank the new one

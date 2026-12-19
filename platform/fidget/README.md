@@ -8,7 +8,7 @@ or losers: they are for exploring, relaxing and making music.
 | Classic | playable | the original programmable FidgetSpin (`device/engine.js`) |
 | Multi-mechanism | playable | Master Spinner (`device/spinner.js`) |
 | Kaleidoscopes | playable, 18 looks | `device/games/kscope.js` |
-| Instruments | hidden, next phase | 18 to build |
+| Instruments | playable, 18 instruments (trial 151) | `device/games/inst.js` (runtime) + `inst_perc.js`, `inst_keys.js`, `inst_strings.js`, `inst_winds.js`, `inst_brass.js`, `inst_elec.js`; voices in `device/games/voices.js` |
 | Nature | hidden | 18 to build |
 | Architecture | hidden | 18 to build |
 | Sports | hidden | 18 to build |
@@ -73,3 +73,21 @@ pieces come into view continuously as the zoom changes (no popping), and newly r
    multi-touch notes, loop record/play/clear, latch and release, no sound after Home) and run the release checks.
 10. **Miniature for the wheel**: a phone-size picture saved as `docs/preview/shots/fidget-i-<id>.jpg` (see
     `device/make_kscope_icons.py`).
+
+## Instruments (trial 151): how they are built
+
+- **One runtime, eighteen definitions.** `INST.add(def)` registers an instrument on the wheel. A definition gives its name,
+  family, curated sound (`voice`, alternatives in `sounds`), groove, scale, register (`oct`), way of playing (`mech`:
+  strike, tiles, lanes, breath, bow, pluck, strum, slide, field, pulse), its playable elements (`els`), the repetition that
+  reveals its world when zoomed out (`rep`: rose, hex, rect, field or none), how far it zooms (`zx`), optional `motion`, and
+  its own GLSL `scene(w, l, cid, ck, p)` on the shared library (noise, shapes, lighting, ACES tone mapping).
+- **Sounds.** Real recordings (`SAMPLES`) where they exist; in-house synthesised tuned drums and warm electronic voices
+  (`VX` in `voices.js`, registered as kit voices so loops replay them); held, bowed, blown and slid notes are shaped live
+  by `VX.hold` (crossfaded sustained recordings, glide, swell, vibrato, brightness) and written into the loop with
+  `MUS.rec`. Every note goes through the music engine's buses (mixer, limiter, silent play, My Library).
+- **Curation.** Each instrument opens with its own groove selected for the beat (never started for you), its own key and
+  register; the player's groove is restored on leaving. Sounds can be changed in the music panel; "Default" brings back
+  the curated one.
+- **The toolbar** of every full-screen experience (kaleidoscopes, instruments) hides after five seconds without being
+  touched and comes back with a touch along the very top edge (`BAR` in `wheel.js`); games are unaffected.
+- **Tests:** `tests/preview/instruments.py` (all eighteen one by one, the toolbar) and `tests/preview/spinnav_smoke.py`.

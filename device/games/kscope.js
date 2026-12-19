@@ -220,7 +220,7 @@ vec4 shard(vec2 x,vec2 p,float R,float off,float s,float px,float lay){float r=l
  float edge=min(abs(d),min(abs(u)*r*s,abs(r-sh*.55)));float eg=smoothstep(px*3.+.002,0.,edge);
  vec3 tint=mix(vec3(.75,.9,1.),spec(lay*.21+uT*.01),.3);
  vec3 col=g*tint*1.3+tint*.06+vec3(1.)*sp*1.3+spec(r*2.+lay*.3+uT*.05)*eg*.7+vec3(1.)*eg*.25;return vec4(col,al*.92);}
-vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);float s=PI/uSeg;vec2 qw=Wrose(p,zf,2.6,6.,.5);float px=uPx*zf/gK;
+vec3 scene(vec2 q,vec2 p,float h,float rip){float zf=exp2(uZoom);float s=PI/uSeg;vec2 qw=Wrose(p,zf,2.6,6.,.62);float px=uPx*zf/gK;
  float open=.88+.1*sin(uT*.21)+uAudio*.12+h*.15;vec2 x=qw/open;
  vec4 o=vec4(vec3(.006,.01,.025)+bgl(p*.7)*.18,0.);
  for(int i=0;i<4;i++){float fi=float(i);vec4 sd=shard(rot(sin(uT*.05+fi)*.04)*x,p,1.15-fi*.25,mod(fi,2.)*s,s,px,fi);o.rgb=mix(o.rgb*(1.-sd.a*.3),sd.rgb,sd.a);}
@@ -669,6 +669,6 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
      soft. The governor is shared by every FidgetSpin experience (XP.quality, device/games/xp.js) */
   function adapt(dt, frameDt) { if (!K.qg) return; if (K.qg.frame(frameDt)) { resize(); render(); } }   /* draw again at once: a resized canvas is empty until drawn */
   function qualityFor(i) { K.qg = XP.quality('ks_' + VARS[i].id); K.q = K.qg.scale / Math.max(1, Math.min(3, devicePixelRatio || 1)); }
-  g.test = { icons: size => iconsMake(size), grab: () => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < 24; y++) for (let x = 0; x < 12; x++) { gl.readPixels(Math.floor((x + .5) / 12 * w), Math.floor((y + .5) / 24 * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
+  g.test = { icons: size => iconsMake(size), grab: (nx = 12, ny = 24) => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { gl.readPixels(Math.floor((x + .5) / nx * w), Math.floor((y + .5) / ny * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
   return g;
 })();
