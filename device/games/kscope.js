@@ -500,10 +500,9 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
 
   /* ---------------- touch ---------------- */
   const T = () => performance.now();
-  function reveal() { K.idle = 0; K.act = T(); setBare(false); }
-  function setBare(v) { if (K.bare === v) return; K.bare = v; G.el.classList.toggle('ksidle', v); }
+  /* the toolbar hides and comes back in the host now, the same for every full-screen experience (wheel.js, BAR, 18 Dec 2026) */
+  function reveal() { K.idle = 0; K.act = T(); if (G.barPoke) G.barPoke(); }
   function pdown(p, id) { const top = 56 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-    if (K.bare && p.y < top + 18) { reveal(); K.pts[id] = { ign: true }; return; }
     K.idle = 0; K.act = T(); if (live()) audioInit();
     const z = zoneAt(p.x, p.y), P = { id, x: p.x, y: p.y, x0: p.x, y0: p.y, hx: p.x, hy: p.y, t0: T(), lt: T(), vx: 0, vy: 0, z, nt: T(), held: false, moved: 0, a: angTo(p) };
     K.pts[id] = P; addTap(p.x, p.y, .9);
@@ -639,7 +638,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   g.stop = () => { if (!K.open) return; K.open = false; stopLatched(); Object.values(K.pts).forEach(P => P && P.riff && MUS.riff(P.riff, def())); K.pts = {};
     store.set('ks_on', MUS.M.on); MUS.M.on = K.pmOn == null ? MUS.M.on : K.pmOn; store.set('mus_on', MUS.M.on);
     try { if (K.an) { OUT.disconnect(K.an); } } catch (e) {} K.an = null; ambient(false); window.MS_AMBIENT = false;
-    barRemove(); glFree(); G.el.classList.remove('ks', 'ksidle'); K.bare = false; store.set('jam_kscope', false); };
+    barRemove(); glFree(); G.el.classList.remove('ks'); store.set('jam_kscope', false); };
   g.lay = () => { resize(); };
   g.down = p => { K.prim = G.ptr; pdown(p, K.prim); }; g.move = p => pmove(p, K.prim); g.up = p => pup(p, K.prim);
   g.down2 = (p, id) => pdown(p, id); g.move2 = (p, id) => pmove(p, id); g.up2 = (p, id) => pup(p, id);
@@ -656,7 +655,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (K.mix < 1) K.mix = Math.min(1, K.mix + dt / 1.1);
     const lv = live() ? audioLevel() : 0; K.audio += (lv - K.audio) * .25;
     K.tilt = opt('tilt', 0) && MO.seen ? [MO.tx * .6, -MO.ty * .6] : null; if (K.tilt) K.rv += MO.tx * dt * .25;
-    if (anyTouch || MUS.M.sheet) { K.idle = 0; K.act = T(); if (MUS.M.sheet) setBare(false); } else { K.idle = (T() - (K.act || T())) / 1000; if (K.idle > 3.2) setBare(true); }   /* by the clock, not by frames, so a busy phone fades on time */
+    if (anyTouch || MUS.M.sheet) { K.idle = 0; K.act = T(); } else { K.idle = (T() - (K.act || T())) / 1000; }
     Object.keys(K.zflash).forEach(k => { K.zflash[k] -= dt * 3; if (K.zflash[k] <= 0) delete K.zflash[k]; }); barSync(); };
   g.draw = c => { if (!K.cv) return; const now = performance.now(), dt = K.lastDraw ? Math.min(.05, (now - K.lastDraw) / 1000) : .016; K.lastDraw = now;
     /* battery: full rate while it's being played or moving; a calm picture left alone draws every other frame */
@@ -668,7 +667,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   /* (18 Dec 2026) each look has its own quality, starting at the phone's native resolution or at what this phone settled on
      for that look last time; it steps down only when frames stay slow, and one heavy look no longer leaves the next one
      soft. The governor is shared by every FidgetSpin experience (XP.quality, device/games/xp.js) */
-  function adapt(dt, frameDt) { if (!K.qg) return; if (K.qg.frame(frameDt)) resize(); }
+  function adapt(dt, frameDt) { if (!K.qg) return; if (K.qg.frame(frameDt)) { resize(); render(); } }   /* draw again at once: a resized canvas is empty until drawn */
   function qualityFor(i) { K.qg = XP.quality('ks_' + VARS[i].id); K.q = K.qg.scale / Math.max(1, Math.min(3, devicePixelRatio || 1)); }
   g.test = { icons: size => iconsMake(size), grab: () => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < 24; y++) for (let x = 0; x < 12; x++) { gl.readPixels(Math.floor((x + .5) / 12 * w), Math.floor((y + .5) / 24 * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
   return g;

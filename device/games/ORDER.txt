@@ -48,8 +48,16 @@ pt_ocean.js
 pt_dragon.js
 pt_city.js
 pinball.js
+voices.js
 xp.js
 kscope.js
+inst.js
+inst_perc.js
+inst_keys.js
+inst_strings.js
+inst_winds.js
+inst_brass.js
+inst_elec.js
 road.js
 race.js
 tour.js

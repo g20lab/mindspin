@@ -25,6 +25,12 @@ const MUS = (() => {
     const tones = o.roll ? [0, 2, 4, 5] : [0, 2, 4]; tones.forEach((j, n) => play(v, base + sc[j], (o.gain || .5), w + (o.roll ? n * d16 : 0), 'chords'));
     if (o.bass) play(KIT.upright ? 'upright' : 'sbass', c.root, 1.1, w, 'chords'); M.flash[o.fk || 'ch'] = 1; }
   function quit() { stop(); lpClear(); rfStop(); beatVol(); modClear(); }
+  /* ---- for the FidgetSpin instruments (18 Dec 2026): a note played right now (not on the next step of the beat), recorded by
+     the loop pedal like any other; rec() records a note an instrument is already sounding itself (a held, bowed or blown note
+     it shapes live), so the loop plays that instrument back; key() is the key the beat is in, so every note fits it ---- */
+  function note(v, m, gain = .8, cat = 'notes') { discover(); if (!M.on) return false; audioInit(); if (!AC || !KIT[v]) return false; play(v, m, gain, 0, cat); return true; }
+  function rec(v, m, gain = .8) { if (!AC || !M.on) return; lpRec({ v, m, g: gain * nrm(v) }, AC.currentTime); }
+  function key() { const g = GS(), pr = BMOD.prog || g.prog; return { root: g.key + (BMOD.key || 0), minor: /^m/.test(pr[0][1]), bpm: B.on ? B.bpm : 0, on: !!(B.on && M.mine) }; }
   /* the loops that reshape the beat: two other chord paths, a lift in key, harmony on every note, an answer to every phrase */
   const MODS = { minor: { prog: [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']] }, gospel: { prog: [[5, 'M7'], [4, 'm7'], [2, 'm7'], [7, '7']] }, lift: { key: 2 }, harm: { harm: true }, call: { call: true } };
   function modOn(k) { const m = MODS[k]; return !!m && (m.prog ? BMOD.prog === m.prog : m.key ? BMOD.key === m.key : !!BMOD[k]); }
@@ -219,5 +225,5 @@ const MUS = (() => {
   const PARTS = ['drums', 'bass', 'chords', 'melody'];
   function running() { let n = Object.keys(RF.on).filter(k => RF.on[k]).length; if (B.on && M.mine) n += PARTS.filter(k => !BMUTE[k]).length; n += (BMOD.prog ? 1 : 0) + (BMOD.key ? 1 : 0) + (BMOD.harm ? 1 : 0) + (BMOD.call ? 1 : 0); return n; }
   function runningIn(sn) { if (!sn) return 0; let n = Object.keys(sn.riffs || {}).length; if (sn.beat) n += PARTS.filter(k => !(sn.mute || {})[k]).length; const m = sn.mod || {}; return n + (m.prog ? 1 : 0) + (m.key ? 1 : 0) + (m.harm ? 1 : 0) + (m.call ? 1 : 0); }
-  return { _bus: k => bus(k), setSpeed, lpTray, lpUndo, running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
+  return { _bus: k => bus(k), note, rec, key, setSpeed, lpTray, lpUndo, running, runningIn, modToggle, modOn, modClear, preview, rise, chordHere, setGroove, setTempo, snapshot, restore, setVol, VOL, beatVol, solo, chord, riff, riffOn, riffBeat, rfStop, loop, lpClear, LP, quit, M, LAY, live, layerOn, layer, hit, step, stop, setOn, discover, ui, sheet, flash: k => M.flash[k] || 0 };
 })();

@@ -76,6 +76,9 @@ const SAMPLES = (() => {
     harp: 'Harp', flute: 'Flute', oboe: 'Oboe', clarinet: 'Clarinet', bassoon: 'Bassoon', brass: 'French horn', trumpet: 'Trumpet', trombone: 'Trombone', tuba: 'Tuba', marim: 'Marimba',
     rhodes: 'Electric piano', nylon: 'Nylon guitar', guitar: 'Steel guitar', choir: 'Choir', sax: 'Saxophone', organ: 'Organ', bell: 'Vibraphone', koto: 'Koto', kal: 'Kalimba', steel: 'Steel drum' };
   const ORCH = ['piano', 'strings', 'violin', 'viola', 'cello', 'cbass', 'upright', 'harp', 'flute', 'oboe', 'clarinet', 'bassoon', 'brass', 'trumpet', 'trombone', 'tuba', 'marim'];
-  return { load, ready, play, list: () => Object.keys(LIST), has: n => !!LIST[n], on, set: v => store.set('real_inst', !!v), loaded: n => !!(S[n] && S[n].keys.length), NAMES, ORCH, hall };
+  /* the recording nearest to a note, for instruments that shape a held note themselves (bowing, breathing, sliding) */
+  function buffer(name, m) { if (!AC || !on()) return null; load(name); const s = S[name]; if (!s || !s.keys.length) return null; let k = s.keys[0]; for (const x of s.keys) if (Math.abs(x - m) < Math.abs(k - m)) k = x;
+    return Math.abs(k - m) > 7 ? null : { buf: s.buf[k], k, norm: s.norm, sh: SHAPE[name] || SHAPE.piano }; }
+  return { load, ready, play, buffer, list: () => Object.keys(LIST), has: n => !!LIST[n], on, set: v => store.set('real_inst', !!v), loaded: n => !!(S[n] && S[n].keys.length), NAMES, ORCH, hall };
 })();
 window.__samples = SAMPLES; window.__audio = () => { audioInit(); return AC; };   /* for the test scripts */

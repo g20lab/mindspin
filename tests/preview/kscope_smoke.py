@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     check(band() < .05, 'keyboard off: no strip either')
     J("document.querySelector('#ksst').click()"); pg.wait_for_timeout(500); rows = J("Array.from(document.querySelectorAll('#gxms .gxmss')).map(h=>h.textContent)"); check(any('Hidden notes' in r for r in rows) and any('Sound' == r for r in rows), f'settings in the music panel: {rows[:9]}'); shot('7-panel')
     check(not any('Kaleidoscope' in r for r in rows), 'the looks are not among the sound settings')
-    J("document.querySelector('#gxms [data-gx]').click()"); pg.wait_for_timeout(4200); check(J("document.getElementById('gx').classList.contains('ksidle')"), 'controls fade away while playing (Home stays faint)')
+    J("document.querySelector('#gxms [data-gx]').click()"); pg.wait_for_timeout(5600); check(J("document.getElementById('gx').classList.contains('gxhid')"), 'the toolbar hides after five seconds (trial 151: the shared toolbar of every full-screen experience)')
     J("__gx.close()"); pg.wait_for_timeout(500); check(J("!document.getElementById('gx').classList.contains('on') && !document.getElementById('ksgl')"), 'Home closes it and frees the WebGL picture')
     check(not errs, f'no errors {errs[:3]}')
     b.close()

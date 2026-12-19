@@ -767,7 +767,10 @@ ol.gxtop li b{color:rgba(255,255,255,.5)}ol.gxtop li em{font-style:normal;color:
 /* ===== Kaleidoscope (FidgetSpin): the picture fills the phone edge to edge; the bar fades while you play, Home stays as a faint mini wheel ===== */
 #gx.ks{background:#000}#ksgl{position:absolute;inset:0;width:100vw;height:100%;display:block;touch-action:none;z-index:0}
 #gx.ks #gxc{z-index:1}#gx.ks .gxbar{z-index:3;width:100vw}#gx.ks #gxt,#gx.ks #gxgr{display:none}
-#gx.ks .gxbar>*{transition:opacity .6s}#gx.ks.ksidle .gxbar>*:not(#gxx){opacity:0;pointer-events:none}#gx.ks.ksidle #gxx{opacity:.3}
+#gx.ks .gxbar>*,#gx.xp .gxbar>*{transition:opacity .6s}#gx.gxhid .gxbar>*{opacity:0!important;pointer-events:none!important}
+/* ===== FidgetSpin instruments: the same edge-to-edge picture ===== */
+#gx.xp{background:#000}#gx .xpgl{position:absolute;inset:0;width:100vw;height:100%;display:block;touch-action:none;z-index:0}
+#gx.xp #gxc{z-index:1}#gx.xp .gxbar{z-index:3;width:100vw}#gx.xp #gxt,#gx.xp #gxgr{display:none}
 #gx #kskb,#gx #ksst{position:static;width:38px;height:38px;flex:none;border:0;border-radius:19px;display:grid;place-items:center;padding:0;background:rgba(14,12,24,.42);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #gx #kskb[hidden]{display:none}#gx #kskb svg,#gx #ksst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .packs .pk.fKscope{display:flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(135deg,#7f5cff,#ff6fb5 55%,#3ec9ff);border-color:#c9a7ff;font-weight:800}.packs .pk.fKscope svg{width:18px;height:18px;flex:none}

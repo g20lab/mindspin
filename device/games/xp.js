@@ -122,6 +122,41 @@ const XP = (() => {
             if (!q.a.fixed) { q.a.vx += dx * f * h / q.a.m; q.a.vy += dy * f * h / q.a.m; } if (!q.b.fixed) { q.b.vx -= dx * f * h / q.b.m; q.b.vy -= dy * f * h / q.b.m; } }
           const k = Math.exp(-damp * h); for (const p of pts) { if (p.fixed) continue; p.vx = (p.vx + g.x * h) * k; p.vy = (p.vy + g.y * h) * k; p.x += p.vx * h; p.y += p.vy * h; } } } }; }
 
+  /* ---------------- gl: a full-screen WebGL picture made of fragment shaders ----------------
+     One canvas, one triangle, a program per scene (compiled once, cached), uniforms set by name and type, resolution from
+     XP.quality. Its own lost/restored context events only (a closed picture's late 'lost' event can't blank the next one),
+     and free() hands the context back (iPhones cap the canvas memory a page may hold). */
+  function gl(o = {}) {
+    const R = { cv: null, gl: null, prog: {}, buf: null, lost: false, q: null, W: 0, H: 0, flat: false };
+    R.init = parent => { const cv = document.createElement('canvas'); cv.id = o.id || 'xpgl'; cv.className = 'xpgl'; R.cv = cv; parent.insertBefore(cv, parent.firstChild);
+      let x = null; try { x = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: !!o.keep, powerPreference: 'high-performance' }); } catch (e) {}
+      if (!x) { R.flat = true; return R; } R.gl = x; R.lost = false;
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (R.cv === cv) R.lost = true; }, false);
+      cv.addEventListener('webglcontextrestored', () => { if (R.cv !== cv) return; R.lost = false; R.prog = {}; setup(); }, false);
+      setup(); return R; };
+    function setup() { const x = R.gl; R.buf = x.createBuffer(); x.bindBuffer(x.ARRAY_BUFFER, R.buf); x.bufferData(x.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), x.STATIC_DRAW); }
+    R.program = (id, src) => { if (R.prog[id]) return R.prog[id]; const x = R.gl; if (!x) return null;
+      const sh = (type, txt) => { const s = x.createShader(type); x.shaderSource(s, txt); x.compileShader(s); if (!x.getShaderParameter(s, x.COMPILE_STATUS)) { console.warn('xp shader', id, (x.getShaderInfoLog(s) || '').slice(0, 600)); return null; } return s; };
+      const vs = sh(x.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'), fs = sh(x.FRAGMENT_SHADER, src); if (!vs || !fs) return (R.prog[id] = null);
+      const p = x.createProgram(); x.attachShader(p, vs); x.attachShader(p, fs); x.bindAttribLocation(p, 0, 'a'); x.linkProgram(p);
+      if (!x.getProgramParameter(p, x.LINK_STATUS)) { console.warn('xp link', id); return (R.prog[id] = null); }
+      return (R.prog[id] = { p, u: {} }); };
+    R.quality = key => { R.q = quality(key, o.q || {}); R.size(); };
+    R.size = () => { if (!R.cv) return false; const W = innerWidth, H = innerHeight, d = R.q ? R.q.scale : Math.min(2, devicePixelRatio || 1); R.W = W; R.H = H;
+      const bw = Math.max(2, Math.round(W * d)), bh = Math.max(2, Math.round(H * d)); R.cv.style.width = W + 'px'; R.cv.style.height = H + 'px';
+      if (R.cv.width !== bw || R.cv.height !== bh) { R.cv.width = bw; R.cv.height = bh; return true; } return false; };
+    R.frame = fd => { if (R.q && R.q.frame(fd)) R.size(); };
+    R.draw = (id, U) => { const x = R.gl; if (!x || R.lost) return false; const pr = R.prog[id]; if (!pr) return false; x.useProgram(pr.p); x.viewport(0, 0, R.cv.width, R.cv.height);
+      x.bindBuffer(x.ARRAY_BUFFER, R.buf); x.enableVertexAttribArray(0); x.vertexAttribPointer(0, 2, x.FLOAT, false, 0, 0);
+      for (const k in U) { let l = pr.u[k]; if (l === undefined) l = pr.u[k] = x.getUniformLocation(pr.p, k); if (!l) continue; const v = U[k];
+        if (typeof v === 'number') x.uniform1f(l, v); else if (v instanceof Float32Array) x.uniform4fv(l, v); else if (v.length === 2) x.uniform2f(l, v[0], v[1]); else if (v.length === 3) x.uniform3f(l, v[0], v[1], v[2]); else if (v.length === 4) x.uniform4f(l, v[0], v[1], v[2], v[3]); }
+      x.drawArrays(x.TRIANGLES, 0, 3); return true; };
+    R.grab = (nx = 12, ny = 24) => { const x = R.gl; if (!x) return []; const out = [], b = new Uint8Array(4), w = R.cv.width, h = R.cv.height;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { x.readPixels(Math.floor((i + .5) / nx * w), Math.floor((j + .5) / ny * h), 1, 1, x.RGBA, x.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; };
+    R.free = () => { try { const x = R.gl; if (x) { Object.values(R.prog).forEach(p => p && x.deleteProgram(p.p)); x.deleteBuffer(R.buf); const lx = x.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } } catch (e) {}
+      if (R.cv) { R.cv.width = 1; R.cv.height = 1; R.cv.remove(); } Object.assign(R, { cv: null, gl: null, prog: {}, buf: null }); };
+    return R; }
+
   /* ---------------- credits: where each picture came from, and the right to use it ----------------
      Every photograph or recording an experience ships is listed in docs/preview/xp/<collection>/credits.json (the build
      refuses a file that isn't listed, device/offline/make.py). use: 'ok' cleared for a paid app, 'review' not yet: an
@@ -135,7 +170,7 @@ const XP = (() => {
     ['nature', 'Nature', 'Living, natural worlds', '#7bd88f'],
     ['architecture', 'Architecture', 'Folding cities and impossible buildings', '#d7b98e'],
     ['sports', 'Sports', 'Athletic movement, choreography and physics', '#5ec8ff'],
-    ['cosmos', 'Cosmos', 'Galaxies, nebulae and stars', '#a58cff']].forEach(([id, n, full, hue], i) => collection({ id, n, full, hue, ready: false, order: 10 + i, ic: 'i:gkscope' }));
+    ['cosmos', 'Cosmos', 'Galaxies, nebulae and stars', '#a58cff']].forEach(([id, n, full, hue], i) => collection({ id, n, full, hue, order: 10 + i, ic: 'i:gkscope' }));   /* empty, so hidden: each appears by itself with its first ready experience */
 
-  return { collection, experience, visible, items, get: id => CI[id], all: () => COLS.slice(), quality, motion, voicer, layers, particles, springs, credits };
+  return { collection, experience, visible, items, get: id => CI[id], all: () => COLS.slice(), quality, motion, voicer, layers, particles, springs, credits, gl };
 })();

@@ -25,9 +25,9 @@ with sync_playwright() as pw:
     # ---- the registry: eight collections, three on the wheel, five hidden until ready
     allc = J("__gx.XP.all().sort((a,b)=>a.order-b.order).map(c=>c.id)"); vis = J("__gx.XP.visible().map(c=>c.id)")
     check(allc == ['classic', 'multi', 'kscope', 'instruments', 'nature', 'architecture', 'sports', 'cosmos'], f'eight collections, in order: {allc}')
-    check(vis == ['classic', 'multi', 'kscope'], f'only the three ready ones show: {vis}')
-    fams = J("__as.NODES['sh-spin'].c.map(x=>x.n)"); check(fams == ['Classic spinners', 'Multi-mechanism spinners', 'Kaleidoscopes'], f'the wheel is unchanged: {fams}')
-    check(J("!Object.keys(__as.NODES).some(k=>/^spf-(instruments|nature|architecture|sports|cosmos)$/.test(k))"), 'no empty collection anywhere on the wheel')
+    check(vis == ['classic', 'multi', 'kscope', 'instruments'], f'only the ready ones show (Instruments since trial 151): {vis}')
+    fams = J("__as.NODES['sh-spin'].c.map(x=>x.n)"); check(fams == ['Classic spinners', 'Multi-mechanism spinners', 'Kaleidoscopes', 'Instruments'], f'the wheel: {fams}')
+    check(J("!Object.keys(__as.NODES).some(k=>/^spf-(nature|architecture|sports|cosmos)$/.test(k))"), 'no empty collection anywhere on the wheel')
     J("__gx.XP.experience('nature',{id:'t',n:'Test',ready:false})"); check(J("!__gx.XP.visible().some(c=>c.id==='nature')"), 'a collection with only unfinished experiences stays hidden')
 
     # ---- every kaleidoscope on its own

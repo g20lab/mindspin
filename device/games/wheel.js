@@ -1,4 +1,4 @@
-const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes, pinball, kscope];   /* kscope (Kaleidoscope) lives in FidgetSpin, not on a game shelf: offWheel */   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
+const LIST = [hoops, toss, skee, gallery, balloons, cans, ringtoss, archery, darts, derby, pens, bowl, golf, hockey, fish, maze, brick, pong, rocket, race, tour, rodeo, grid, pad, field, blaster, bubble, meteor, river, shoes, pinball, kscope, inst];   /* inst: the 18 FidgetSpin instruments (inst*.js), offWheel like kscope */   /* kscope (Kaleidoscope) lives in FidgetSpin, not on a game shelf: offWheel */   /* skate and surf: archived (off the wheel, code kept in skate.js and surf.js) */
 Object.assign(P, {   // wheel icons for the games (24×24, stroked like the rest of the set)
   gcar: '<path d="M4 16v-3.5l2-4.5h12l2 4.5V16z"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M8.5 9.5l1-1.5h5l1 1.5"/>',
   gbike: '<circle cx="6" cy="16" r="3.8"/><circle cx="18" cy="16" r="3.8"/><path d="M6 16l4-7h5l3 7M10 9l2 7h-6M14 5.5h2.5"/>',
@@ -43,6 +43,7 @@ function dom() {
   document.body.appendChild(d); G.el = d; G.cv = d.querySelector('#gxc'); G.c = G.cv.getContext('2d');
   const pt = e => { const r = G.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   G.cv.addEventListener('pointerdown', e => { e.preventDefault();
+    if (barEdge(e)) { G.skipPtr = e.pointerId; return; }   /* the hidden toolbar comes back with a touch at the very top; that touch plays nothing */
     try { G.cv.setPointerCapture(e.pointerId); } catch (er) {} if (G.on && !G.panel && STAGE.down(pt(e), e.pointerId)) return;   /* Jam mode: the tiles at the edges take their own touches (the loop circles by the table row too) */
     if (nearWorldBar(e)) { G.skipPtr = e.pointerId; return; }   /* a touch on the table that just misses the table buttons must not start the game */
     if (G.ptr != null) { if (G.on && !G.panel && G.cur.multi && G.cur.down2) G.cur.down2(pt(e), e.pointerId); return; } G.ptr = e.pointerId; const p = pt(e); G.hist = [p]; if (G.on && !G.panel && G.cur.down) G.cur.down(p); });
@@ -220,11 +221,26 @@ G.end = r => { if (STAGE.endRound(r)) return; G.lastR = r; const g = G.cur, k = 
   if (nb) SFX.chime(); G.pk = 'end'; endCard(); };
 function endCard() { const g = G.cur, r = G.lastR || {};
   panel(`<div class="gxcard gxst gxend"><div class="res" style="--h:${g.hue}">${icon(g)}<h2>${esc(r.head || g.n)}</h2>${r.sub ? `<p>${esc(r.sub)}</p>` : ''}</div><div class="ch">${choices(g)}</div></div>`); }
+/* ---- the toolbar of the full-screen experiences (kaleidoscopes, instruments; founder 18 Dec 2026): it hides after five
+   seconds without anyone touching it, so the picture fills the whole phone (and a screen recording is a clean concert).
+   It comes back with a deliberate touch along the very top edge, never from playing; using any of its controls, or having
+   the music panel or loop tracks open, keeps it up. Hiding it stops nothing: music, loops and held notes carry on.
+   Only experiences marked bare; games keep their bars and scores. ---- */
+const BAR = { t: 0, hid: false };
+const barOn = () => !!(G.on && G.cur && G.cur.bare);
+function barSet(v) { if (BAR.hid === v) return; BAR.hid = v; if (G.el) G.el.classList.toggle('gxhid', v); }
+function barPoke() { BAR.t = performance.now(); barSet(false); }
+function barTick() { if (!barOn()) { barSet(false); return; } const busy = G.panel || (MUS.M && MUS.M.sheet) || (G.el && G.el.querySelector('#gxlt.on'));
+  if (busy) BAR.t = performance.now(); barSet(performance.now() - BAR.t > 5000); }
+function barEdge(e) { if (!barOn() || !BAR.hid) return false; const sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0;
+  if (e.clientY > sat + 30) return false; barPoke(); return true; }
+document.addEventListener('pointerdown', e => { const x = e.target; if (G.el && x && x.closest && x.closest('#gx .gxbar, #sheet, #gxlt')) BAR.t = performance.now(); }, true);
+G.barPoke = barPoke; G.barHidden = () => BAR.hid;
 function loop(t) { G.raf = requestAnimationFrame(loop); if (!G.el || !G.el.classList.contains('on')) return; const dt = Math.min(.034, Math.max(0, (t - G.last) / 1000)); G.last = t;
   MO.tx = lerp(MO.tx, cl((MO.g - MO.g0) / 24, -1, 1), .35); MO.ty = lerp(MO.ty, cl((MO.b - MO.b0) / 24, -1, 1), .35);
   MO.px = cl((MO.tx + (MO.yaw || 0) / 28) * 1.65, -1, 1); MO.py = cl(MO.ty * 1.65, -1, 1);   /* the pointer reaches the edges with a small turn or tilt (about 15 degrees), not a big one */   /* the pointer: where the phone points, from turning it (gyroscope) and tilting it, like a Wii remote */
   MO.hist.push([t, MO.px, MO.py]); if (MO.hist.length > 90) MO.hist.shift();
-  MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); STAGE.step(dt); SESS.tick(dt); } { const kb = G.el && G.el.querySelector('#gxks'); if (kb) { const show = !!(G.on && STAGE.active() && STAGE.isFrame()); if (kb.hidden === show) kb.hidden = !show; kb.classList.toggle('on', STAGE.away()); } } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); STAGE.draw(c); } catch (e) {} } }
+  barTick(); MUS.step(dt); if (G.on && !G.panel) { G.t += dt; G.cur.step(dt); STAGE.step(dt); SESS.tick(dt); } { const kb = G.el && G.el.querySelector('#gxks'); if (kb) { const show = !!(G.on && STAGE.active() && STAGE.isFrame()); if (kb.hidden === show) kb.hidden = !show; kb.classList.toggle('on', STAGE.away()); } } { const wd = G.el && G.el.querySelector('#gxwd'); if (wd && !wd.hidden) wd.classList.toggle('off', !!G.panel || !(G.cur && G.cur.canSwitch && G.cur.canSwitch())); } if (G.cur && G.W) { const c = G.c; c.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); c.clearRect(0, 0, G.W, G.H); try { G.cur.draw(c); STAGE.draw(c); } catch (e) {} } }
 function open(id, opt) { const g = LIST.find(x => x.id === id); if (!g) return; freeOffs(); dom(); G.el.classList.toggle('kids', KM()); noUndo(); G.cur = g; G.diff = gd(g.id); G.gm = store.get('gmode_' + g.id, 0) || 0; G.on = false; G.el.classList.add('on'); G.el.querySelector('#gxt').textContent = g.n; size(); g.start(G); g.lay && g.lay(); chip(); MUS.ui(); worldBar(); if (!G.raf) { G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
   if (opt && opt.level) return levelAsk();
   if (!(opt && opt.direct)) return intro();

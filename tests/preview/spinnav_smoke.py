@@ -14,19 +14,32 @@ with sync_playwright() as pw:
         J(f"(()=>{{__as.S.frame='{frame}'; __as.fillRings(0,[{outer},{inner},0]); __as.setFocus({focus}); __as.commitView(true)}})()"); pg.wait_for_timeout(250)
     def spot(): return J("[__as.S.frame, __as.S.focus, __as.RG[0].list[((Math.round(__as.RG[0].pos)%__as.RG[0].list.length)+__as.RG[0].list.length)%__as.RG[0].list.length].n, __as.RG[1].list.length ? __as.RG[1].list[((Math.round(__as.RG[1].pos)%__as.RG[1].list.length)+__as.RG[1].list.length)%__as.RG[1].list.length].n : null]")
     at('home', 0, 0, 0); J("__as.doSelect()"); pg.wait_for_timeout(700)
-    fams = J("__as.RG[0].list.map(x=>x.n)"); check(J("__as.S.frame") == 'sh-spin' and fams == ['Classic spinners', 'Multi-mechanism spinners', 'Kaleidoscopes'], f'Select on FidgetSpin: the families on the outer ring {fams}')
+    fams = J("__as.RG[0].list.map(x=>x.n)"); check(J("__as.S.frame") == 'sh-spin' and fams == ['Classic spinners', 'Multi-mechanism spinners', 'Kaleidoscopes', 'Instruments'], f'Select on FidgetSpin: the families on the outer ring {fams}')
     check(J("document.querySelectorAll('#ring2')[0].style.display") == 'none', 'still two rings (no third ring)')
-    # Kaleidoscopes: every look straight from the wheel
-    at('sh-spin', 2, 0, 0); looks = J("__as.RG[1].list.map(x=>x.n)"); check(looks == ['Crystalline', 'Liquid Prism', 'Cosmic', 'Infinite Neon', 'Mechanical', 'Organic'], f'Kaleidoscopes: the six looks on the inner ring {looks}')
+    # Kaleidoscopes (18 Dec 2026): the inner ring previews all eighteen; Select fills both rings, bright looks outside, calm inside
+    allk = J("__gx.kscope().looks.map(v=>v.n)")
+    at('sh-spin', 2, 0, 0); looks = J("__as.RG[1].list.map(x=>x.n)"); check(sorted(looks) == sorted(allk) and len(looks) == 18, f'Kaleidoscopes: all eighteen looks on the inner ring ({len(looks)})')
     check(J("__as.RG[1].list.every(x=>x.ic.startsWith('pic:shots/fidget-k-'))") and J("document.querySelectorAll('#ring1 image[href^=\"shots/fidget-k-\"]').length") >= 6, 'the looks show their own miniatures on the ring')
-    J("__as.doSelect()"); pg.wait_for_timeout(300); check(J("__as.S.focus") == 1 and J("__as.S.frame") == 'sh-spin', 'Select on a family hands the turn to the inner ring (no drilling in)')
-    for i in range(6):
-        at('sh-spin', 2, i, 1); want = looks[i]; J("__as.doSelect()"); pg.wait_for_timeout(1300)
+    J("__as.doSelect()"); pg.wait_for_timeout(400)
+    outer = J("__as.RG[0].list.map(x=>x.n)"); inner = J("__as.RG[1].list.map(x=>x.n)"); fr = J("__as.S.frame")
+    check(fr == 'spf-kscope' and len(outer) + len(inner) == 18 and not set(outer) & set(inner), f'Select on Kaleidoscopes: both rings fill with looks ({len(outer)} bright outside, {len(inner)} calm inside)')
+    for ring, idx in ((0, 0), (0, len(outer) - 1), (1, 0), (1, len(inner) - 1)):
+        want = (outer if ring == 0 else inner)[idx]
+        J(f"(()=>{{__as.S.frame='spf-kscope'; __as.fillRings(0,[{idx if ring == 0 else 0},{idx if ring == 1 else 0},0]); __as.setFocus({ring}); __as.commitView(true)}})()"); pg.wait_for_timeout(250)
+        J("__as.doSelect()"); pg.wait_for_timeout(1300)
         on = J("__gx.G.on && __gx.G.cur.id==='kscope'"); look = J("__gx.G.cur.test.VARS[__gx.G.cur.test.K.shown].n") if on else None
-        check(on and look == want, f'Select launches {want} directly ({look})')
+        check(on and look == want, f'Select on the {"outer" if ring == 0 else "inner"} ring launches {want} directly ({look})')
         J("document.querySelector('#gxx').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(700)
-        sp = spot(); check(not J("document.getElementById('gx').classList.contains('on')") and sp == ['sh-spin', 1, 'Kaleidoscopes', want], f'Home goes back to the same spot on the wheel {sp}')
+        sp = spot(); check(not J("document.getElementById('gx').classList.contains('on')") and sp[0] == 'spf-kscope' and want in sp, f'Home goes back to the same spot on the wheel {sp}')
     check(J("!document.querySelector('#ksv') && !document.querySelector('#ksdial')"), 'no looks wheel inside the Kaleidoscope')
+    # Instruments (trial 151): the eighteen instruments on the inner ring, each launched by Select, Home back to the same spot
+    at('sh-spin', 3, 0, 0); ins = J("__as.RG[1].list.map(x=>x.n)"); check(len(ins) == 18, f'Instruments: eighteen on the inner ring ({len(ins)}: {ins[:4]}…)')
+    check(J("__as.RG[1].list.every(x=>x.ic.startsWith('pic:shots/fidget-i-'))"), 'the instruments show their own miniatures on the ring')
+    for k in range(18):
+        at('sh-spin', 3, k, 1); want = ins[k]; J("__as.doSelect()"); pg.wait_for_timeout(900)
+        on = J("__gx.G.on && __gx.G.cur.id==='inst'"); got = J("__gx.G.cur.test.S.d.n") if on else None
+        J("document.querySelector('#gxx').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(500)
+        sp = spot(); check(on and got == want and sp == ['sh-spin', 1, 'Instruments', want], f'Select launches {want} ({got}); Home back to {sp[2:]}')
     # Master Spinner
     at('sh-spin', 1, 0, 1); check(J("__as.RG[1].list.map(x=>x.n)") == ['Master Spinner'], 'Multi-mechanism: the Master Spinner')
     J("__as.doSelect()"); pg.wait_for_timeout(900); check(J("__mspin.Z.on"), 'Select launches the Master Spinner')
