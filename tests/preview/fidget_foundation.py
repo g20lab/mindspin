@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         ny = len(a) // 4 // nx; pts = [(k // 4 % nx, k // 4 // nx) for k in range(0, len(a), 4)]
         far = [k for k, (x, y) in zip(range(0, len(a), 4), pts) if math.hypot((x + .5) / nx - .5, ((y + .5) / ny - .5) * 2.16) > .42]
         return sum(1 for k in far if a[k] + a[k + 1] + a[k + 2] > 90) / len(far)
-    names = J("__gx.kscope().looks.map(v=>v.n)"); check(len(names) == 18, f'18 looks ({len(names)})')
+    names = J("__gx.kscope().looks.map(v=>v.n)"); check(len(names) == 36, f'36 looks: 18 Kaleidoscopes + 18 Instrument editions ({len(names)})')
     for i, n in enumerate(names):
         J(f"localStorage.setItem('ms_ks_var','{i}')"); J("__gx.open('kscope',{direct:true})"); J("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         a0 = J(f"Array.from({T}.grab())"); w = J(f"[{T}.K.cv.width, innerWidth, devicePixelRatio, {T}.K.lost]")
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
         J("__gx.MUS.loop()"); pg.mouse.click(300, 250); J("__gx.MUS.loop()"); dub = J("[__gx.MUS.LP.st, __gx.MUS.LP.ev.length]")
         J("__gx.MUS.lpClear()"); cl = J("[__gx.MUS.LP.st, !!__gx.MUS.LP.timer]")
         if not (st[0] == 'play' and st[1] >= 4 and st[2] > .4 and dub == ['play', st[1] + 1] and cl == ['empty', False]): lbad.append((n, st, dub, cl))
-    check(not lbad, f'loop: record → play → overdub → clear the same in all 18 looks {lbad[:3]}')
+    check(not lbad, f'loop: record → play → overdub → clear the same in all 36 looks {lbad[:3]}')
     J("__gx.MUS.loop()"); pg.mouse.click(195, 250); pg.wait_for_timeout(300); pg.mouse.click(20, 600); J("__gx.MUS.loop()"); pg.wait_for_timeout(400)
     J("document.querySelector('#gxx').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(4000)   # the last notes ring out naturally (hall reverb); the loop itself must be gone
     lv = J("__meas(1200)"); check(not J("__gx.G.on") and J("__gx.MUS.LP.st") == 'empty' and lv[0] < .01 and lv[1] < .03, f'Home: the loop stops with the kaleidoscope, silence after ({lv})')

@@ -34,13 +34,40 @@ const kscope = (() => {
     { id: 'fractal', n: 'Fractal Infinity', seg: 6, hue: '#ff9b5c', snd: 'Clarinet', disp: .05, inf: 1, zs: .05, ring: 1 },
     { id: 'tunnel', n: 'Prism Tunnel', seg: 6, hue: '#e0f4ff', snd: 'Desert oud', disp: .06, inf: 1, zs: .08 },
     { id: 'velvet', n: 'Velvet Waves', seg: 6, hue: '#e6a0d8', snd: 'Saxophone', disp: .2, inf: 0, zs: 0, ring: 1 },
-    { id: 'symphony', n: 'Chromatic Symphony', seg: 8, hue: '#ff7ae0', snd: 'Orchestra', disp: .07, inf: 0, zs: 0 }];
+    { id: 'symphony', n: 'Chromatic Symphony', seg: 8, hue: '#ff7ae0', snd: 'Orchestra', disp: .07, inf: 0, zs: 0 },
+    /* the Instrument editions (founder, 18 Dec 2026): the same engine, mirrors, touch, music and zoom, with the founder's
+       artwork in the object chamber, the way a real kaleidoscope mirrors what's inside it, and each its own instrument's sound.
+       Always after the eighteen looks above, so saved picks keep pointing at the same look. fam: 'inst' puts them on the wheel
+       under FidgetSpin › Instruments (not Kaleidoscopes). art: the picture (power-of-two sizes, so it mip-maps sharply when
+       zoomed out; files and credits in xp/instruments/); artA: its original width / height; tint: the metal of the frames;
+       vc: the edition's own voices (melody, bass, chords; mo/bo shift them by octaves); perc: a percussion edition's eight
+       drums instead. zn: how far in it can be zoomed (into the formation inside the heart of the picture) */
+    ...[
+      ['piano', 'Piano', 4, '#e9d6b0', '1.,.8,.5', 1086 / 1448, { mel: 'piano', bass: 'piano', ch: 'piano' }, 'Grand piano'],
+      ['synth', 'Synthesizer', 4, '#ff5fd1', '.8,.85,1.', 252 / 380, { mel: 'xs_mag', bass: 'xs_sub', ch: 'xs_pad' }, 'Analogue synth'],
+      ['aguitar', 'Acoustic guitar', 4, '#f0a04a', '1.,.76,.42', 1, { mel: 'guitar', bass: 'guitar', ch: 'guitar', bo: 1 }, 'Acoustic guitar'],
+      ['eguitar', 'Electric guitar', 4, '#8a7bff', '.82,.86,1.', 1, { mel: 'eg_amp', bass: 'eg_bass', ch: 'eg_amp' }, 'Electric guitar'],
+      ['bass', 'Bass guitar', 4, '#3ad1ff', '.85,.9,1.', 252 / 380, { mel: 'eg_bass', bass: 'eg_bass', ch: 'eg_amp', mo: -1 }, 'Bass guitar'],
+      ['violin', 'Violin', 4, '#ff7a3a', '1.,.72,.4', 1, { mel: 'violin', bass: 'cello', ch: 'strings' }, 'Violin'],
+      ['cello', 'Cello', 4, '#d9692c', '1.,.7,.4', 252 / 380, { mel: 'cello', bass: 'cbass', ch: 'cello', mo: -1 }, 'Cello'],
+      ['harp', 'Harp', 4, '#c9b6ff', '1.,.86,.6', 1, { mel: 'harp', bass: 'harp', ch: 'harp' }, 'Harp'],
+      ['flute', 'Flute', 4, '#7fd6ff', '.86,.93,1.', 1, { mel: 'flute', bass: 'bassoon', ch: 'flute' }, 'Flute'],
+      ['clarinet', 'Clarinet', 4, '#b48cff', '.88,.9,1.', 252 / 380, { mel: 'clarinet', bass: 'bassoon', ch: 'clarinet' }, 'Clarinet'],
+      ['brass', 'Brass & Saxophones', 4, '#f2b544', '1.,.74,.36', 941 / 1672, { mel: 'sax', bass: 'trombone', ch: 'brass' }, 'Saxophone'],
+      ['trumpet', 'Trumpet', 4, '#ffc44d', '1.,.76,.38', 252 / 380, { mel: 'trumpet', bass: 'trombone', ch: 'trumpet' }, 'Trumpet'],
+      ['horn', 'French horn', 4, '#e8a23c', '1.,.74,.36', 252 / 380, { mel: 'brass', bass: 'tuba', ch: 'brass' }, 'French horn'],
+      ['trombone', 'Trombone', 4, '#f0b040', '1.,.75,.38', 252 / 380, { mel: 'trombone', bass: 'tuba', ch: 'trombone', mo: -1 }, 'Trombone'],
+      ['drums', 'Drums', 4, '#ff5a4a', '.9,.88,.85', 1, null, 'Drum kit', ['akick', 'tom', 'asnare', 'tom', 'chh', 'open', 'ride', 'crash']],
+      ['congas', 'Congas', 4, '#e89a4a', '1.,.76,.42', 252 / 380, null, 'Congas', ['tumba', 'congaO', 'congaS', 'conga', 'bongoL', 'bongoH', 'bongo', 'shaker']],
+      ['marimba', 'Marimba', 4, '#ffb24a', '1.,.78,.45', 252 / 380, { mel: 'marim', bass: 'marim', ch: 'marim' }, 'Marimba'],
+      ['eperc', 'Electronic percussion', 4, '#ff6ad5', '.8,.85,1.', 252 / 380, null, 'Electronic kit', ['k808', 'snap', 'clap', 'chh', 'open', 'cow', 'rim', 'tk']]
+    ].map(([id, n, seg, hue, tint, artA, vc, snd, perc]) => ({ id, n, seg, hue, tint, snd, vc, perc, fam: 'inst', disp: .035, inf: 0, zs: 0, zx: 1.9, zn: -1.8, art: 'xp/instruments/k-' + id + '.jpg', artA }))];
   const vi = () => Math.max(0, Math.min(VARS.length - 1, store.get('ks_var', 0) | 0)), V = () => VARS[vi()];
 
   /* ---------------- the shaders: one shared frame (fold, touch field, ripples, transitions), one scene per look ---------------- */
   const HEAD = `precision highp float;
 uniform vec2 uRes;uniform float uT,uMT,uRot,uZoom,uSeg,uEnergy,uAudio,uMix,uPx,uDisp;uniform vec2 uTilt,uHT;
-uniform sampler2D uHeat,uPrev;uniform vec4 uTap[8];
+uniform sampler2D uHeat,uPrev,uArt;uniform vec2 uArtA;uniform vec4 uTap[8];
 #define PI 3.14159265
 #define TAU 6.2831853
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -417,6 +444,42 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
  col+=mix(cB,cM,.5)*h*1.1+vec3(1.)*rip*1.3;col*=1.+uEnergy*.25;return col;}`
   };
 
+  /* ---------------- the Instrument editions' scene: one template for every edition (founder, 18 Dec 2026) ----------------
+     The edition's artwork in the object chamber, mirrored so its own radial layout lines up with the mirrors. Light travels
+     across the metal (the picture's own relief catches a moving key light), polished rings frame each formation, and a whole
+     formation sits inside the heart of the picture: zooming in goes through it into the next, smaller one (up to four deep),
+     zooming out shows a rose of formations around this one, each turning its own way, filling the screen. A touch polishes
+     it; the music makes the bright metal glow. Only the picture, the number of mirrors, the frames' metal and the sound differ
+     between editions. artMap (below) follows the same steps in script, so a finger lands on the piece of the picture it sees. */
+  const ART_SCENE = v => `
+vec3 bart(vec2 x){vec2 a=vec2(x.y,x.x);vec2 uv=vec2(.5+a.x*.5/uArtA.x,.5+a.y*.5);vec3 c=mix(vec3(.09,.035,.13),texture2D(uArt,uv).rgb,uArtA.y);c=c*c*(3.-2.*c)*.35+c*.65;return -log(max(1.-c*.97,.03))/1.3;}   /* undoes the engine's tone curve, so the art keeps its own contrast */
+vec3 benv(vec3 r){vec2 a=rot(uT*.11)*r.xy;vec3 c=vec3(.04,.02,.07)+vec3(.2,.08,.3)*smoothstep(-.7,.5,-a.y);
+ c+=vec3(1.,.86,.6)*smoothstep(.3,.85,a.y)*1.6+vec3(1.,.62,.25)*pow(max(0.,a.x),4.)*1.2+vec3(.6,.35,1.)*pow(max(0.,-a.x),5.)*.8+vec3(1.,.95,.85)*pow(abs(sin(a.y*4.+a.x*2.)),50.)*.8;return c;}
+vec3 bring(vec3 col,vec2 x,float R,float w,float px,float tw){float r=length(x),d=r-R;float sh=exp(-max(abs(d)-w,0.)*55.);col*=1.-.55*sh;
+ float a=smoothstep(w+px,w-px,abs(d));if(a<=0.)return col;float u=clamp(d/w,-1.,1.);vec2 dn=x/max(r,1e-4);vec3 n=vec3(dn*u,sqrt(max(0.,1.-u*u)));
+ vec3 rf=reflect(vec3(0.,0.,-1.),n);vec3 g=vec3(${v.tint || '1.,.74,.36'});vec3 m=g*(benv(rf)*1.3+.03)+g*pow(1.-n.z,2.)*.3;
+ float an=atan(x.y,x.x);float bd=abs(fract(an*R*95./TAU+tw)-.5);m*=.82+.18*smoothstep(.0,.18,bd);
+ return mix(col,m,a);}
+vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);const float S=.7;
+ vec2 x=Wrose(p*S,zf,1.37,8.,.6);float px=uPx*S*zf/gK;float sc=1.;float lv=0.;
+ float br=1.+.025*sin(t*.37)+uAudio*.04;x/=br;
+ /* the heart of the bells holds the whole formation again, turning the other way: up to four levels deep */
+ for(int i=0;i<4;i++){if(length(x)>=.125)break;lv+=1.;x=kfold(rot(t*.045*(mod(lv,2.)*2.-1.)+lv*.7)*x*6.8,uSeg);sc*=6.8;}
+ float e=.0035;vec3 c0=bart(x);vec3 cx=bart(x+vec2(e,0.)),cy=bart(x+vec2(0.,e));
+ float l0=dot(c0,vec3(.3,.55,.15)),lx=dot(cx,vec3(.3,.55,.15)),ly=dot(cy,vec3(.3,.55,.15));
+ float mg=.001*br/max(uPx*S*zf*sc/gK,1e-6);c0+=(2.*c0-cx-cy)*clamp(mg-1.,0.,2.5)*.28;   /* zoomed past the picture's own resolution: keep its edges crisp */
+ vec3 n=normalize(vec3((l0-lx)*7.,(l0-ly)*7.,1.));vec3 L=normalize(vec3(cos(t*.27)*.85,sin(t*.21)*.85,.55));
+ float spc=pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),22.)*smoothstep(.25,.75,l0);float dif=.82+.3*max(0.,dot(n,L));
+ vec3 col=c0*dif*(1.+uEnergy*.18)+vec3(1.,.9,.68)*spc*(.55+uAudio*.6);
+ float gold=smoothstep(.45,.85,l0)*smoothstep(-.05,.15,c0.r-c0.b);col+=c0*gold*uAudio*.9;   /* the bells glow with the music */
+ vec2 sg=x*sc*55.;vec2 cc=floor(sg);float sh=h21(cc+floor(t*.6)+lv*7.);vec2 so=h22(cc)-.5;float sd=length(fract(sg)-.5-so*.5);
+ float tw=.5+.5*sin(t*4.+sh*30.);col+=vec3(1.,.95,.85)*exp(-sd*sd*500.)*step(.88-h*.3,sh)*tw*smoothstep(.6,.95,l0)*2.2;
+ float r=length(x);col*=mix(1.,.72,smoothstep(.86,.9,r));col+=vec3(.05,.015,.09)*smoothstep(.86,.95,r);   /* outside the frame the brass falls back into the dark: room between the formations */
+ col=bring(col,x,.12,.009,px*sc,t*.02);col=bring(col,x,.86,.016,px*sc,-t*.015);
+ col+=c0*h*1.1+vec3(1.,.85,.55)*h*h*.5+vec3(1.,.9,.7)*rip*1.1*smoothstep(.3,.8,l0+.2);
+ return col;}`;
+  VARS.forEach(v => { if (v.art) SCENES[v.id] = ART_SCENE(v); });
+
   /* ---------------- state ---------------- */
   const K = { gl: null, cv: null, prog: {}, cur: null, buf: null, heat: null, hc: null, htex: 0, prev: 0, prevW: 0, prevH: 0, W: 0, H: 0, q: .8, fts: [], t: 0, mt: 0,
     rot: 0, rv: .05, z: 0, zv: 0, energy: 0, taps: [], pts: {}, pinch: null, mix: 0, pend: -1, idle: 0, bare: false, audio: 0, an: null, anBuf: null, lastDraw: 0, skip: 0, lost: false, flat: false,
@@ -427,8 +490,11 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   const sndI = () => { const L = SOUNDS(); let i = store.get(sndKey(), -1); if (i < 0 || i >= L.length) { i = L.findIndex(s => s.n === V().snd); if (i < 0) i = 0; } return i; };
   const pack = () => SOUNDS()[sndI()] || SOUNDS()[0];
   const ok = v => !!(v && KIT[v]);
-  const voices = () => { const p = pack(), mel = ok(p.v) ? p.v : 'piano', bowed = /strings|cello|violin|viola|orch/i.test(p.n + p.v);
-    return { mel, bass: bowed ? (ok('cello') ? 'cello' : mel) : (ok('upright') ? 'upright' : mel), ch: ok(p.c) ? p.c : mel }; };
+  const own = () => { const v = V(); return (v.vc || v.perc) && store.get(sndKey(), -1) < 0 ? v : null; };   /* an Instrument edition plays its own instrument unless another sound was picked */
+  const voices = () => { const e = own(); if (e && e.vc) { const m = ok(e.vc.mel) ? e.vc.mel : 'piano'; return { mel: m, bass: ok(e.vc.bass) ? e.vc.bass : m, ch: ok(e.vc.ch) ? e.vc.ch : m, mo: e.vc.mo || 0, bo: e.vc.bo || 0 }; }
+    if (e && e.perc) return { mel: 'piano', bass: 'piano', ch: 'piano', mo: 0, bo: 0, perc: e.perc.map(d => ok(d) ? d : 'tom') };
+    const p = pack(), mel = ok(p.v) ? p.v : 'piano', bowed = /strings|cello|violin|viola|orch/i.test(p.n + p.v);
+    return { mel, bass: bowed ? (ok('cello') ? 'cello' : mel) : (ok('upright') ? 'upright' : mel), ch: ok(p.c) ? p.c : mel, mo: 0, bo: 0 }; };
   const def = () => store.get('mus_groove', 'synthwave');
   const opt = (k, d) => store.get('ks_' + k, d);
 
@@ -441,7 +507,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     /* only this canvas's own events count: closing a kaleidoscope throws its old context away, and that 'lost' event can
        arrive after the next one has opened (it used to blank the new picture: the black screen on opening, 18 Dec 2026) */
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (K.cv === cv) K.lost = true; }, false);
-    cv.addEventListener('webglcontextrestored', () => { if (K.cv !== cv) return; K.lost = false; K.prog = {}; glSetup(); }, false);
+    cv.addEventListener('webglcontextrestored', () => { if (K.cv !== cv) return; K.lost = false; K.prog = {}; K.arts = {}; glSetup(); }, false);
     glSetup(); }
   function glSetup() { const gl = K.gl;
     K.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -456,11 +522,11 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'), fs = sh(gl.FRAGMENT_SHADER, HEAD + SCENES[id] + MAIN); if (!vs || !fs) return null;
     const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn('kscope link', id, gl.getProgramInfoLog(p)); return null; }
-    const u = {}; ['uRes', 'uT', 'uMT', 'uRot', 'uZoom', 'uSeg', 'uEnergy', 'uAudio', 'uMix', 'uPx', 'uDisp', 'uTilt', 'uHT', 'uHeat', 'uPrev', 'uTap'].forEach(n => { u[n] = gl.getUniformLocation(p, n); });
+    const u = {}; ['uRes', 'uT', 'uMT', 'uRot', 'uZoom', 'uSeg', 'uEnergy', 'uAudio', 'uMix', 'uPx', 'uDisp', 'uTilt', 'uHT', 'uHeat', 'uPrev', 'uTap', 'uArt', 'uArtA'].forEach(n => { u[n] = gl.getUniformLocation(p, n); });
     return (K.prog[id] = { p, u }); }
-  function glFree() { try { const gl = K.gl; if (gl) { Object.values(K.prog).forEach(o => o && gl.deleteProgram(o.p)); gl.deleteBuffer(K.buf); gl.deleteTexture(K.htex); gl.deleteTexture(K.prev);
+  function glFree() { try { const gl = K.gl; if (gl) { Object.values(K.prog).forEach(o => o && gl.deleteProgram(o.p)); Object.values(K.arts || {}).forEach(A => gl.deleteTexture(A.tex)); gl.deleteBuffer(K.buf); gl.deleteTexture(K.htex); gl.deleteTexture(K.prev);
       const lx = gl.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } } catch (e) {}
-    if (K.cv) { K.cv.width = 1; K.cv.height = 1; K.cv.remove(); } Object.assign(K, { gl: null, cv: null, prog: {}, buf: null, htex: 0, prev: 0, prevW: 0, c2: null }); }
+    if (K.cv) { K.cv.width = 1; K.cv.height = 1; K.cv.remove(); } Object.assign(K, { gl: null, cv: null, prog: {}, arts: {}, buf: null, htex: 0, prev: 0, prevW: 0, c2: null }); }
   function resize() { if (!K.cv) return; const W = innerWidth, H = innerHeight, d = K.qg ? K.qg.scale : Math.min(2, devicePixelRatio || 1) * K.q; K.W = W; K.H = H;
     const bw = Math.max(2, Math.round(W * d)), bh = Math.max(2, Math.round(H * d)); if (K.cv.width !== bw || K.cv.height !== bh) { K.cv.width = bw; K.cv.height = bh; K.prevW = 0; }
     K.cv.style.width = W + 'px'; K.cv.style.height = H + 'px'; heatSize(); }
@@ -483,20 +549,44 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
       const role = sw === 2 ? 'mel' : (left ? (sw === 1 ? 'ch' : 'bass') : (sw === 1 ? 'bass' : 'ch')); return { key: (left ? 'L' : 'R') + k, role, d: role === 'ch' ? Math.min(k, 5) : k }; }
     const cx = W / 2, cy = H / 2, dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) / Math.min(W, H);
     if (r < .13) return { key: 'C', role: 'home', d: 0 };
+    if (V().art) return artZone(x, y);
     const a = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2), s = Math.floor(a / (Math.PI * 2) * 8) % 8;   /* eight slices round the middle, clockwise from 12 o'clock, climbing the scale */
     return { key: (r < .3 ? 'i' : 'o') + s, role: 'mel', d: s, oct: r < .3 ? -1 : 0 }; }
+  /* the same steps as the edition's scene (ART_SCENE): screen point → the formation it belongs to (Wrose) → its mirrors →
+     the formation nested inside it → the point of the picture. A ring of the picture plays a step of the scale (the heart
+     low, the rim high, the formation nested inside an octave lower), so every copy of the same piece plays the same note,
+     however it is turned or zoomed; between the formations' frames, chords. Same numbers as the shader, kept in step. */
+  const R2 = (a, x, y) => { const c = Math.cos(a), s = Math.sin(a); return [c * x + s * y, -s * x + c * y]; };
+  const fmod = (a, b) => a - b * Math.floor(a / b);
+  const kfold = (x, y, n) => { let a = Math.atan2(y, x); const r = Math.hypot(x, y), s = Math.PI * 2 / n; a = fmod(a, s); a = Math.abs(a - s * .5); return [Math.cos(a) * r, Math.sin(a) * r]; };
+  function artMap(sx, sy) { const v = V(), m = Math.min(K.W, K.H), S = .7, zf = Math.pow(2, K.z), t = K.t % 3600, n = v.seg;
+    const wf = (x, y, dir, off) => { const q = R2(K.rot * dir + off, x, y); return kfold(q[0], q[1], n); };
+    let gx = (sx - K.W / 2) / m * S * zf, gy = (K.H / 2 - sy) / m * S * zf, x, y; const r = Math.hypot(gx, gy), R1 = 1.37;
+    if (r < R1 * .62) [x, y] = wf(gx, gy, 1, 0);
+    else { const i = Math.max(1, Math.floor(Math.log2(r / R1) + .5) + 1), Ri = R1 * Math.pow(2, i - 1), N = 8 * Math.pow(2, i - 1), a = Math.atan2(gy, gx), sc = Math.PI * 2 / N, off = fmod(i + 1, 2) * sc * .5;
+      const j = Math.floor((a - off) / sc + .5), ac = j * sc + off; [x, y] = wf((gx - Math.cos(ac) * Ri) / .6, (gy - Math.sin(ac) * Ri) / .6, fmod(i, 2) < .5 ? 1 : -1, i * .9); }
+    const br = 1 + .025 * Math.sin(t * .37) + Math.min(1, K.audio || 0) * .04; x /= br; y /= br; let lv = 0;
+    for (let k = 0; k < 4; k++) { if (Math.hypot(x, y) >= .125) break; lv++; const q = R2(t * .045 * (fmod(lv, 2) * 2 - 1) + lv * .7, x * 6.8, y * 6.8); [x, y] = kfold(q[0], q[1], n); }
+    return { r: Math.hypot(x, y), a: Math.atan2(y, x), lv, x, y }; }
+  function artZone(sx, sy) { const A = artMap(sx, sy);
+    if (A.r > .86) { const k = Math.min(7, A.lv * 2 + (A.a > Math.PI / V().seg / 2 ? 1 : 0)); return { key: 'f' + k, role: 'ch', d: k % 6, art: A }; }
+    const d = cl(Math.floor((A.r - .125) / (.86 - .125) * 8), 0, 7); return { key: (A.lv ? 'i' : 'o') + d, role: 'mel', d, oct: A.lv ? -1 : 0, art: A }; }
   const live = () => MUS.M.on;
+  /* a percussion edition: the picture's rings and the edges are its drums (the low ones on the left edge, cymbals on the right) */
+  const drumOf = (z, P) => z.role === 'bass' ? P[[0, 0, 1, 2, 1, 3, 2][z.d % 7]] : z.role === 'ch' ? P[4 + z.d % 4] : z.role === 'home' ? P[0] : P[z.d % P.length];
   function playZone(z, loud) { if (!live()) return; const vc = voices(), L = cl(loud || .8, .3, 1.2);
-    if (z.role === 'mel') MUS.hit(4 + z.d, def(), vc.mel, z.oct == null ? 0 : z.oct, null, L);
-    else if (z.role === 'bass') MUS.hit(4 + z.d, def(), vc.bass, -2, null, L);
+    if (vc.perc) { MUS.hit(0, def(), drumOf(z, vc.perc), 0, null, L); if (z.role === 'home') MUS.hit(1, def(), vc.perc[2], 0, null, L * .8); K.zflash[z.key] = 1; return; }
+    if (z.role === 'mel') MUS.hit(4 + z.d, def(), vc.mel, (z.oct == null ? 0 : z.oct) + vc.mo, null, L);
+    else if (z.role === 'bass') MUS.hit(4 + z.d, def(), vc.bass, -2 + vc.bo, null, L);
     else if (z.role === 'ch') MUS.chord(z.d, def(), vc.ch, null, false, -1);
     else MUS.chord(0, def(), vc.ch, null, true, -1);
     if (V().id === 'mech') tock(L); K.zflash[z.key] = 1; }
   function tock(L) { try { if (!AC) return; const d = DEST; DEST = MUS._bus('notes'); tone('triangle', 620, 380, .045, .05 * L); hiss('bandpass', 1800, 900, .03, .06 * L, 0, 2); DEST = d; } catch (e) {} }
   function holdSpec(z) { const vc = voices(), d = Math.min(7, z.d);
+    if (vc.perc) return { kind: 'h', v: drumOf(z, vc.perc), pat: z.role === 'ch' ? 'x...x...x...x.x.' : 'x.x.x.x.x.x.xxxx', gain: .7 };   /* holding a drum rolls on it, in time */
     if (z.role === 'ch' || z.role === 'home') return { kind: 'c', v: vc.ch, pat: 'x.......x...x...', gain: .45 };
-    if (z.role === 'bass') return { kind: 'n', v: vc.bass, pat: (`${d}.......${d}...${Math.min(9, d + 2)}...`), oct: -2, gain: .9 };
-    return { kind: 'n', v: vc.mel, pat: `${d}...${Math.min(9, d + 1)}...${Math.min(9, d + 2)}...${Math.min(9, d + 1)}...`, oct: z.oct || 0, gain: .42 }; }
+    if (z.role === 'bass') return { kind: 'n', v: vc.bass, pat: (`${d}.......${d}...${Math.min(9, d + 2)}...`), oct: -2 + vc.bo, gain: .9 };
+    return { kind: 'n', v: vc.mel, pat: `${d}...${Math.min(9, d + 1)}...${Math.min(9, d + 2)}...${Math.min(9, d + 1)}...`, oct: (z.oct || 0) + vc.mo, gain: .42 }; }
 
   /* ---------------- touch ---------------- */
   const T = () => performance.now();
@@ -531,7 +621,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (fresh && sp > 900 && P.moved > 40) { /* a flick: the mirrors keep turning, and a run climbs out of it */
       const a = angTo(p), tx = -Math.sin(a), ty = Math.cos(a), tang = (P.vx * tx + P.vy * ty) / Math.max(60, Math.hypot(p.x - K.W / 2, p.y - K.H / 2));
       K.rv -= cl(tang, -14, 14) * .45; K.energy = Math.min(1.5, K.energy + .6); addTap(p.x, p.y, 1.2);
-      if (live()) MUS.rise(P.z.d || 0, P.z.oct || 0, voices().mel, [0, 1, 2, 3, 4], def(), 'ksr'); }
+      if (live()) { const vc = voices(); if (vc.perc) [0, 1, 2, 3].forEach(k => setTimeout(() => { if (K.open) MUS.hit(0, def(), vc.perc[(P.z.d + k) % 8], 0, null, .9 - k * .1); }, k * 70)); else MUS.rise(P.z.d || 0, (P.z.oct || 0) + vc.mo, vc.mel, [0, 1, 2, 3, 4], def(), 'ksr'); } }
     else addTap(p.x, p.y, .35); }
   function holdCheck() { const now = T();
     Object.values(K.pts).forEach(P => { if (P.ign || P.rel || P.held || P.moved > 14 || now - P.t0 < 430) return; P.held = true; K.energy = Math.min(1.5, K.energy + .25);
@@ -546,12 +636,13 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     const S = size || 120, fb = gl.createFramebuffer(), tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); texParams(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
     const px = new Uint8Array(S * S * 4), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S);
-    VARS.forEach((v, i) => { const pr = program(v.id); if (!pr) { out.push(''); return; } gl.viewport(0, 0, S, S); use(pr, { W: S, H: S, t: 40 + i * 7, mt: 40 + i * 7, rot: .4, z: v.inf ? .3 : .15, seg: v.seg, mix: 1, energy: .3, disp: 0, taps: [], heatOff: true });
+    VARS.forEach((v, i) => { const pr = program(v.id); if (!pr) { out.push(''); return; } gl.viewport(0, 0, S, S); use(pr, { W: S, H: S, t: 40 + i * 7, mt: 40 + i * 7, rot: .4, z: v.inf ? .3 : .15, seg: v.seg, mix: 1, energy: .3, disp: 0, art: artTex(v), taps: [], heatOff: true });
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
       for (let y = 0; y < S; y++) im.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); x.putImageData(im, 0, 0); out.push(c.toDataURL('image/jpeg', .85)); });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); return out; }
-  function setVar(i) { i = cl(i | 0, 0, VARS.length - 1); if (i === vi() && K.pend < 0) return; store.set('ks_var', i); K.pend = i; preload(); try { MUS.ui(); } catch (e) {} }
-  function preload() { try { const vc = voices(); [vc.mel, vc.bass, vc.ch].forEach(n => { if (SAMPLES.has(n)) SAMPLES.load(n); }); } catch (e) {} }
+  function setVar(i) { i = cl(i | 0, 0, VARS.length - 1); if (i === vi() && K.pend < 0) return; store.set('ks_var', i); K.pend = i; artTex(VARS[i]); preload(); try { MUS.ui(); } catch (e) {} }
+  function preload() { try { const vc = voices(), src = { eg_amp: 'guitar', eg_bass: 'upright' }; [vc.mel, vc.bass, vc.ch].map(n => src[n] || n).forEach(n => { if (SAMPLES.has(n)) SAMPLES.load(n); }); } catch (e) {}
+    try { if (V().art && typeof MSOFF !== 'undefined' && MSOFF.install && !K.asked) { K.asked = true; const r = MSOFF.install(['col:instruments']); if (r && r.catch) r.catch(() => {}); } } catch (e) {} }   /* the editions' pictures come with the Instruments download (offline afterwards) */
 
   /* ---------------- drawing ---------------- */
   function use(pr, o) { const gl = K.gl, u = pr.u; gl.useProgram(pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, K.buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -561,12 +652,23 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     const tp = new Float32Array(32); (o.taps || []).forEach((t, i) => { tp.set([t.x, t.y, t.t, t.s], i * 4); }); gl.uniform4fv(u.uTap, tp);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, K.htex); if (!o.heatOff) { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, K.heat); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }
     else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); K.heatDirty = true; }
-    gl.uniform1i(u.uHeat, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.uniform1i(u.uPrev, 1); }
+    gl.uniform1i(u.uHeat, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.uniform1i(u.uPrev, 1);
+    if (u.uArt) { const A = o.art; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, A ? A.tex : K.prev); gl.uniform1i(u.uArt, 2); gl.uniform2f(u.uArtA, A ? A.a : 1, A && A.ok ? 1 : 0); gl.activeTexture(gl.TEXTURE0); } }
+  /* a themed edition's artwork: loaded once per open, mip-mapped, mirrored at its edges so the chamber never runs out */
+  function artTex(v) { if (!v || !v.art || !K.gl) return null; const gl = K.gl; K.arts = K.arts || {}; let A = K.arts[v.id]; if (A) return A;
+    A = K.arts[v.id] = { tex: gl.createTexture(), ok: false, a: v.artA || 1 }; gl.bindTexture(gl.TEXTURE_2D, A.tex); texParams();
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([22, 10, 34, 255]));
+    const im = new Image(); im.onload = () => { if (!K.gl || !K.arts || K.arts[v.id] !== A) return; gl.bindTexture(gl.TEXTURE_2D, A.tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      const ex = gl.getExtension('EXT_texture_filter_anisotropic'); if (ex) gl.texParameterf(gl.TEXTURE_2D, ex.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(ex.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      A.ok = true; }; im.src = v.art; return A; }
   function render() { const gl = K.gl; if (!gl || K.lost) return; if (K.shown == null) K.shown = vi(); const v = VARS[K.shown];
     const pr = program(v.id); if (!pr) return; gl.viewport(0, 0, K.cv.width, K.cv.height);
-    use(pr, { W: K.cv.width, H: K.cv.height, t: K.t, mt: K.mt, rot: K.rot, z: v.inf ? (K.z % 16 + 16) % 16 : K.z, seg: v.seg, mix: K.mix < 1 ? K.mix * K.mix * (3 - 2 * K.mix) : 1, energy: K.energy, audio: K.audio, disp: v.disp, taps: K.taps, tx: K.tilt ? K.tilt[0] : 0, ty: K.tilt ? K.tilt[1] : 0 });
+    use(pr, { W: K.cv.width, H: K.cv.height, t: K.t, mt: K.mt, rot: K.rot, z: v.inf ? (K.z % 16 + 16) % 16 : K.z, seg: v.seg, mix: K.mix < 1 ? K.mix * K.mix * (3 - 2 * K.mix) : 1, energy: K.energy, audio: K.audio, disp: v.disp, art: artTex(v), taps: K.taps, tx: K.tilt ? K.tilt[0] : 0, ty: K.tilt ? K.tilt[1] : 0 });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (K.pend >= 0) { /* a new look: keep this picture, and let the new one grow out of it from the middle */
+    const pa = K.pend >= 0 && VARS[K.pend].art ? artTex(VARS[K.pend]) : null;   /* an edition's picture still loading: keep showing this one until it's there */
+    if (K.pend >= 0 && !(pa && !pa.ok && (K.pw = (K.pw || 0) + 1) < 90)) { K.pw = 0; /* a new look: keep this picture, and let the new one grow out of it from the middle */
       if (K.prevW !== K.cv.width || K.prevH !== K.cv.height) { gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, K.cv.width, K.cv.height, 0, gl.RGB, gl.UNSIGNED_BYTE, null); K.prevW = K.cv.width; K.prevH = K.cv.height; }
       gl.bindTexture(gl.TEXTURE_2D, K.prev); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, K.cv.width, K.cv.height);
       K.shown = K.pend; K.pend = -1; K.mix = 0; if (!VARS[K.shown].inf) { K.z = 0; K.zu = 0; } program(VARS[K.shown].id);
@@ -580,7 +682,8 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
   function zonesDraw(c) { if (!opt('zones', 0)) return; const W = K.W, H = K.H, e = EDGE(), top = H * .12, m = Math.min(W, H);
     c.save(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1; c.setLineDash([4, 6]);
     [[0, 7], [W - e, 6]].forEach(([x0, n], s) => { c.strokeRect(x0 + .5, top, e - 1, H - top); for (let k = 1; k < n; k++) { const y = H - k * (H - top) / n; c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + e, y); c.stroke(); } });
-    c.beginPath(); c.arc(W / 2, H / 2, m * .13, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(W / 2, H / 2, m * .3, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(W / 2, H / 2, m * .13, 0, Math.PI * 2); c.stroke(); if (V().art) { c.restore(); return; }   /* an edition's notes are the rings of its picture */
+    c.beginPath(); c.arc(W / 2, H / 2, m * .3, 0, Math.PI * 2); c.stroke();
     for (let s = 0; s < 8; s++) { const a = -Math.PI / 2 + s * Math.PI / 4; c.beginPath(); c.moveTo(W / 2 + Math.cos(a) * m * .13, H / 2 + Math.sin(a) * m * .13); c.lineTo(W / 2 + Math.cos(a) * m * .62, H / 2 + Math.sin(a) * m * .62); c.stroke(); }
     c.restore(); }
 
@@ -614,12 +717,12 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (k === 'latch' && !i) stopLatched();
     if (k === 'mixo') ambient(!!i);
     if (k === 'tilt' && i) { try { motionAsk(okk => { if (okk) { recenter(); } else store.set('ks_tilt', 0); try { MUS.sheet(); } catch (e) {} }); } catch (e) {} } }
-  function latchedCount() { return ['C'].concat([...Array(7)].flatMap((_, k) => ['L' + k, 'R' + k]), [...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s])).filter(z => MUS.riffOn('ksl' + z)).length; }
-  function stopLatched() { ['L', 'R'].forEach(s => { for (let k = 0; k < 7; k++) { const id = 'ksl' + s + k; if (MUS.riffOn(id)) MUS.riff(id, def()); } }); ['C'].concat([...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s])).forEach(z => { const id = 'ksl' + z; if (MUS.riffOn(id)) MUS.riff(id, def()); }); }
+  function latchedCount() { return ['C'].concat([...Array(7)].flatMap((_, k) => ['L' + k, 'R' + k]), [...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s, 'f' + s])).filter(z => MUS.riffOn('ksl' + z)).length; }
+  function stopLatched() { ['L', 'R'].forEach(s => { for (let k = 0; k < 7; k++) { const id = 'ksl' + s + k; if (MUS.riffOn(id)) MUS.riff(id, def()); } }); ['C'].concat([...Array(8)].flatMap((_, s) => ['i' + s, 'o' + s, 'f' + s])).forEach(z => { const id = 'ksl' + z; if (MUS.riffOn(id)) MUS.riff(id, def()); }); }
   function ambient(on) { window.MS_AMBIENT = !!on; try { if (navigator.audioSession) navigator.audioSession.type = on ? 'ambient' : 'playback'; } catch (e) {} }
 
   /* ---------------- the game object the host runs ---------------- */
-  const g = { id: 'kscope', n: 'Kaleidoscope', hue: '#c9a7ff', ic: 'gkscope', line: 'The whole screen is a kaleidoscope you play: touch, drag, circle and flick. Eighteen looks.', tag: 'A kaleidoscope you play with your fingers.',
+  const g = { id: 'kscope', n: 'Kaleidoscope', hue: '#c9a7ff', ic: 'gkscope', line: 'The whole screen is a kaleidoscope you play: touch, drag, circle and flick. Nineteen looks.', tag: 'A kaleidoscope you play with your fingers.',
     how: { touch: '', motion: '' }, best: { fmt: () => '', better: () => false }, touchOnly: true, wide: true, offWheel: true, music: 'always', multi: true, partsWithKeys: true, lazyAudio: true, bare: true, frameOpt: { noScore: true },
     looks: VARS, look: vi, setLook: setVar };
   g.sounds = () => SOUNDS().map(p => p.n); g.sound = sndI; g.setSound = i => { store.set(sndKey(), i | 0); preload(); };
@@ -632,7 +735,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     if (opt('mixo', 0)) ambient(true);
     /* mix 1: the picture is there from the first frame (it used to grow out of black, which read as a black opening frame) */
     K.shown = vi(); Object.assign(K, { t: 20 + Math.random() * 60, mt: 0, rot: 0, rv: .06, z: 0, zu: 0, zv: 0, energy: .4, act: performance.now(), taps: [], pts: {}, pinch: null, mix: 1, pend: -1, idle: 0, bare: false, audio: 0, fts: [], lastR: 0 });
-    qualityFor(K.shown); resize();
+    qualityFor(K.shown); resize(); artTex(V());
     if (K.gl) { const pr = program(V().id); if (!pr) { K.flat = true; } } barButtons(); preload();
     if (store.get('ks_kb', false)) setTimeout(() => { if (K.open && !STAGE.active()) { store.set('jam_kscope', true); STAGE.start(g); barSync(); MUS.ui(); } }, 0); else store.set('jam_kscope', false); };
   g.stop = () => { if (!K.open) return; K.open = false; stopLatched(); Object.values(K.pts).forEach(P => P && P.riff && MUS.riff(P.riff, def())); K.pts = {};
@@ -648,7 +751,7 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
     const v = V(), anyTouch = Object.values(K.pts).some(P => !P.ign);
     K.rot += K.rv * dt; const base = .045 * (v.id === 'mech' ? 0 : 1); K.rv += (base * Math.sign(K.rv || 1) - K.rv) * (1 - Math.exp(-dt * (anyTouch ? .2 : .55)));   /* flicks glide and slow down like a real bearing, settling to a slow drift */
     if (v.inf) { K.z += (v.zs * (1 + K.energy * 1.5) + K.zv) * dt; } else { const zx = v.zx || 1.6; K.z += K.zv * dt; if (anyTouch || Math.abs(K.zv) > .04) K.zu = K.z;
-      K.zu = cl(K.zu || 0, -1.2, zx); K.z += (K.zu + .22 * Math.sin(K.t * .11) - K.z) * dt * .08; K.z = cl(K.z, -1.2, zx); }   /* the looks that go on forever keep travelling in; the others breathe round wherever you zoomed them (18 Dec 2026: they used to drift back to the start) */
+      const zn = v.zn == null ? -1.2 : v.zn; K.zu = cl(K.zu || 0, zn, zx); K.z += (K.zu + .22 * Math.sin(K.t * .11) - K.z) * dt * .08; K.z = cl(K.z, zn, zx); }   /* the looks that go on forever keep travelling in; the others breathe round wherever you zoomed them (18 Dec 2026: they used to drift back to the start) */
     K.zv *= Math.exp(-dt * 1.6); K.energy += ((anyTouch ? .55 : .12) + Math.min(.6, Math.abs(K.rv) * .08) - K.energy) * (1 - Math.exp(-dt * 1.2));
     K.mt += dt * (.35 + K.energy * 2.4 + Math.abs(K.rv) * .25);   /* the watch movement: idles slowly, runs when you play with it */
     K.taps.forEach(t => { t.t += dt; }); K.taps = K.taps.filter(t => t.t < 2.6);
@@ -669,6 +772,6 @@ vec3 scene(vec2 q,vec2 p,float h,float rip){float t=uT;float zf=exp2(uZoom);vec2
      soft. The governor is shared by every FidgetSpin experience (XP.quality, device/games/xp.js) */
   function adapt(dt, frameDt) { if (!K.qg) return; if (K.qg.frame(frameDt)) { resize(); render(); } }   /* draw again at once: a resized canvas is empty until drawn */
   function qualityFor(i) { K.qg = XP.quality('ks_' + VARS[i].id); K.q = K.qg.scale / Math.max(1, Math.min(3, devicePixelRatio || 1)); }
-  g.test = { icons: size => iconsMake(size), grab: (nx = 12, ny = 24) => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { gl.readPixels(Math.floor((x + .5) / nx * w), Math.floor((y + .5) / ny * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
+  g.test = { icons: size => iconsMake(size), grab: (nx = 12, ny = 24) => { if (!K.gl) return []; render(); const gl = K.gl, w = K.cv.width, h = K.cv.height, out = [], b = new Uint8Array(4); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { gl.readPixels(Math.floor((x + .5) / nx * w), Math.floor((y + .5) / ny * h), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); out.push(b[0], b[1], b[2], 255); } return out; }, K, VARS, zoneAt, artMap, voices, KIT, setVar, keyboard, iconsMake, rows: () => g.panelRows() };
   return g;
 })();

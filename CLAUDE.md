@@ -101,7 +101,8 @@ with `beats.js` inside it), then the preview modules: `dogspin.js`, the games, `
 | `device/spinner.js` | Master Spinner (`SPIN`, opens from the Master chip in FidgetSpin): modular multi-part spinner engine and its layouts |
 | `device/games/xp.js` | **FidgetSpin experiences kit** (`XP`, phase one 18 Dec 2026): the collection registry the wheel reads (Classic, Multi-mechanism, Kaleidoscopes visible; Instruments, Nature, Architecture, Sports, Cosmos hidden until they hold a ready experience), shared quality governor, motion profiles, touch → notes, photo layers, particles, springs. Guide: `platform/fidget/README.md` |
 | `device/spinnav.js` | FidgetSpin › collection › experience on the MindSpin wheel |
-| `device/games/inst.js`, `inst_*.js` | **FidgetSpin › Instruments** (trial 151): the instrument runtime and the eighteen instruments, three per family file (perc, keys, strings, winds, brass, elec). Guide: `platform/fidget/README.md` |
+| `device/games/kscope.js` (Instrument editions) | **FidgetSpin › Instruments** (founder, 18 Dec 2026): eighteen editions of the original Kaleidoscope, same engine, mirrors, touch, zoom, music and loop, with the founder's artwork in the object chamber (`docs/preview/xp/instruments/k-<id>.jpg`, credits.json) and each instrument's own sound (`vc`, or `perc` for the drum editions). One shared scene (`ART_SCENE`) for all; `artMap` follows the shader's steps so a finger plays the piece of the picture it sees. A new edition is one line in the editions list + its picture. Miniatures: `device/make_edition_icons.py` |
+| `device/games/inst.js`, `inst_*.js` | Trial 151's separate instruments: **rejected by the founder** (18 Dec 2026), kept in the code, off the wheel. Don't build on them |
 | `device/games/voices.js` | Tuned drum and electronic kit voices (`tk_*`, `xs_*`) and `VX.hold`, held notes shaped live (bow, breath, slide, bend) |
 | `docs/preview/xp/<collection>/` | a collection's pictures/sounds, each listed in `credits.json` (source, licence, use); see `platform/offline/collections.md` |
 | `device/games/pintables.js` | Pinball's five tables as data (`PINTABLES`): walls, flippers, bumpers, toys, ramps, words, music, look. A new table is a new entry here |
@@ -141,7 +142,7 @@ python3 tests/offline/upgrade_beta.py webkit   # the live beta upgraded in place
 python3 tests/preview/loop_meter.py           # Pinball Jam: each of the 16 loop circles alone must be clearly heard on the app's output
 python3 tests/preview/fidget_foundation.py   # FidgetSpin: registry, all 18 kaleidoscopes one by one (sharp, never black, zoom-out worlds), quality, loop, latch, kit
 python3 tests/preview/kscope_smoke.py         # Kaleidoscope: touch, notes, keyboard, panel, Home
-python3 tests/preview/instruments.py         # the 18 instruments one by one (picture, zoom, playing, latch, loop, nothing left sounding) + the auto-hiding toolbar
+python3 tests/preview/kscope_editions.py     # the 18 Instrument editions one by one: artwork loads, touch lands on the picture it sees (vs the rendered pixels), screen full at every zoom, own sound, taps, hold, drag, two fingers
 python3 tests/preview/spinnav_smoke.py        # FidgetSpin on the wheel: families, 18 kaleidoscopes on both rings, 18 instruments, Home back to the spot
 ```
 

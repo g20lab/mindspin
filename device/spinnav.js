@@ -16,15 +16,22 @@ const SPINNERS = (() => {
     { id: 'classic', n: 'Classic spinners', full: 'Classic programmable spinners', ic: fid.ic, hue: fid.hue || '#ffd166', pics: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'],
       kids: [{ id: 'fidgetspin', n: 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', pics: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'], open: () => classic() }] },
     { id: 'multi', n: 'Multi-mechanism spinners', full: 'Multi-mechanism spinners', ic: 'i:gmspin', hue: '#e8c07d', pics: ['shots/fidget-mspin.jpg'], node: 'snd-mspin' },
-    KS && { id: 'kscope', n: 'Kaleidoscopes', full: 'Kaleidoscopes', ic: 'i:gkscope', hue: '#c9a7ff', tri: true, pics: KS.looks.map(v => kpic(v.id)),
-      both: true, kids: KS.looks.map((v, i) => ({ id: 'k-' + v.id, n: v.n, ic: 'pic:' + kpic(v.id), hue: v.hue, pics: [kpic(v.id)], ring: v.ring ? 1 : 0, open: () => { KS.setLook(i); GAMES.open('kscope', { direct: true }); } })) }].filter(Boolean);
+    KS && { id: 'kscope', n: 'Kaleidoscopes', full: 'Kaleidoscopes', ic: 'i:gkscope', hue: '#c9a7ff', tri: true, pics: KS.looks.filter(v => !v.fam).map(v => kpic(v.id)),
+      both: true, kids: look(v => !v.fam) }].filter(Boolean);
+  /* a Kaleidoscope look on the wheel, by its place in the engine's list (saved picks are indices, so the list is only appended to) */
+  function look(keep) { return KS.looks.map((v, i) => [v, i]).filter(([v]) => keep(v)).map(([v, i]) => ({ id: 'k-' + v.id, n: v.n, ic: 'pic:' + kpic(v.id), hue: v.hue, pics: [kpic(v.id)], ring: v.ring ? 1 : 0, open: () => { KS.setLook(i); GAMES.open('kscope', { direct: true }); } })); }
+  /* Instruments (founder, 18 Dec 2026): the Kaleidoscope's Instrument editions (its own engine with the founder's artwork and
+     each instrument's sound) are the Instruments collection on the wheel; trial 151's separate instrument experiences
+     (inst.js) were rejected and stay in the code, off the wheel */
+  const INSTK = KS ? look(v => v.fam === 'inst').map(k => Object.assign(k, { ring: 0 })) : [];
   /* the collection registry (device/games/xp.js, 18 Dec 2026): the three families above are its first entries, in this order;
      Instruments, Nature, Architecture, Sports and Cosmos are registered there, hidden, and join the wheel by themselves once
      they hold a ready experience (a family of its own, one experience each on the wheel, opened by its open()). */
   const XP = GAMES.XP;
   if (XP) { FAMS.forEach((f, i) => XP.collection({ id: f.id, n: f.n, full: f.full, ic: f.ic, hue: f.hue, pics: f.pics, own: true, order: i }));
     XP.visible().filter(c => !c.own).forEach(c => FAMS.push({ id: c.id, n: c.n, full: c.full || c.n, ic: c.ic, hue: c.hue, pics: c.pics || [],
-      kids: XP.items(c.id).map(e => ({ id: c.id + '-' + e.id, n: e.n, ic: e.ic, hue: e.hue || c.hue, pics: e.pics || [], open: e.open })) })); }
+      kids: c.id === 'instruments' && INSTK.length ? INSTK : XP.items(c.id).map(e => ({ id: c.id + '-' + e.id, n: e.n, ic: e.ic, hue: e.hue || c.hue, pics: e.pics || [], open: e.open })) }));
+    const fi = FAMS.find(f => f.id === 'instruments'); if (fi && INSTK.length) { fi.pics = INSTK.slice(0, 3).map(k => k.pics[0]); fi.full = 'Instrument kaleidoscopes'; } }
 
   const cat = { id: 'sh-spin', kind: 'shelf', n: fid.n || 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', line: fid.line || 'Spinners to play.', parent: 'home', c: [], pics: { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] } };
   NODES[cat.id] = cat;

@@ -45,9 +45,28 @@ const VX = (() => {
     xs_pad(m) { if (!AC) return; const t = T0(), f = mhz(m), o = voiceOut(t, 9000, .45), lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .8; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1500, t + 1.2); lp.connect(o);
       [-.006, -.002, .002, .006].forEach(d => mode('sawtooth', f * (1 + d), null, 0, .13, 2.6, t, lp, .7)); mode('sine', f / 2, null, 0, .22, 2.4, t, o, .6); },
     xs_sub(m) { if (!AC) return; const t = T0(), f = mhz(m), o = voiceOut(t, 900, .06);
-      mode('sine', f * 1.5, f, .025, 1.1, .75, t, o, .003); mode('triangle', f, null, 0, .32, .5, t, o, .003); mode('sine', f * 2, null, 0, .12, .25, t, o, .004); } };
+      mode('sine', f * 1.5, f, .025, 1.1, .75, t, o, .003); mode('triangle', f, null, 0, .32, .5, t, o, .003); mode('sine', f * 2, null, 0, .12, .25, t, o, .004); },
+    /* the Instrument editions' electric guitar and bass guitar (18 Dec 2026): no recordings of either here, so they are built
+       from real ones. Electric guitar: the steel-string guitar's recording through an amp (a soft valve-like drive) and a
+       speaker cabinet (its low thump, its mid bite, no fizz above 4.5 kHz). Bass guitar: the plucked double bass, tightened
+       and rounded like a bass guitar's pick-up, a sine an octave down underneath. A plucked synth stands in until the
+       recordings are downloaded. */
+    eg_amp(m) { if (!AC) return; const t = T0(), f = mhz(m), b = typeof SAMPLES !== 'undefined' ? SAMPLES.buffer('guitar', m) : null, o = voiceOut(t, 4500, .22);
+      const sh = AC.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; cv[i] = Math.tanh(x * 3.2) / Math.tanh(3.2); } sh.curve = cv; sh.oversample = '2x';
+      const pre = AC.createGain(), hp = AC.createBiquadFilter(), mid = AC.createBiquadFilter(), body = AC.createBiquadFilter(), g = AC.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 90; mid.type = 'peaking'; mid.frequency.value = 1700; mid.Q.value = .9; mid.gain.value = 5; body.type = 'peaking'; body.frequency.value = 120; body.Q.value = 1; body.gain.value = 3;
+      pre.gain.value = 2.2; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.5 * GM, t + .004); g.gain.setTargetAtTime(.0001, t + 1.6, .5);
+      pre.connect(hp); hp.connect(sh); sh.connect(mid); mid.connect(body); body.connect(g); g.connect(o);
+      if (b) { const src = AC.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = Math.pow(2, (m - b.k) / 12); src.connect(pre); vreg(src, g, t); src.start(t); src.stop(t + 3.2); }
+      else { mode('sawtooth', f, null, 0, .35, 1.4, t, pre, .003); mode('square', f * 2.003, null, 0, .12, .6, t, pre, .003); } },
+    eg_bass(m) { if (!AC) return; const t = T0(), f = mhz(m), b = typeof SAMPLES !== 'undefined' ? SAMPLES.buffer('upright', m) : null, o = voiceOut(t, 2400, .08);
+      const lp = AC.createBiquadFilter(), pk = AC.createBiquadFilter(), g = AC.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = .9; pk.type = 'peaking'; pk.frequency.value = 800; pk.Q.value = 1.2; pk.gain.value = 4;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(1.05 * GM, t + .004); g.gain.setTargetAtTime(.0001, t + 1.2, .35); lp.connect(pk); pk.connect(g); g.connect(o);
+      if (b) { const src = AC.createBufferSource(); src.buffer = b.buf; src.playbackRate.value = Math.pow(2, (m - b.k) / 12); src.connect(lp); vreg(src, g, t); src.start(t); src.stop(t + 2.6); }
+      else mode('triangle', f, null, 0, .7, 1.2, t, lp, .004);
+      mode('sine', f / 2, null, 0, .28, 1, t, o, .006); } };
   Object.assign(KIT, K);
-  const NAMES = { tk_taiko: 'Taiko drums', tk_conga: 'Congas', tk_bongo: 'Bongos', tk_djembe: 'Djembe', tk_udu: 'Udu pot', tk_tongue: 'Tongue drum', xs_mag: 'Analogue synth', xs_pad: 'Warm pad', xs_sub: 'Sub bass' };
+  const NAMES = { tk_taiko: 'Taiko drums', tk_conga: 'Congas', tk_bongo: 'Bongos', tk_djembe: 'Djembe', tk_udu: 'Udu pot', tk_tongue: 'Tongue drum', xs_mag: 'Analogue synth', xs_pad: 'Warm pad', xs_sub: 'Sub bass', eg_amp: 'Electric guitar', eg_bass: 'Bass guitar' };
 
   /* ---------------- HV: held notes shaped live ---------------- */
   const LIVE = new Set();

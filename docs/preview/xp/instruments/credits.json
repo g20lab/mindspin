@@ -1,4 +1,167 @@
 {
  "collection": "instruments",
- "assets": []
+ "assets": [
+  {
+   "file": "k-piano.jpg",
+   "source": "Artwork supplied by the MindSpin founder (343a21a8-image.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1086x1448, resampled to 1024x2048"
+  },
+  {
+   "file": "k-brass.jpg",
+   "source": "Artwork supplied by the MindSpin founder (459c348c-image.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 941x1672, resampled to 1024x2048"
+  },
+  {
+   "file": "k-drums.jpg",
+   "source": "Artwork supplied by the MindSpin founder (01_Drums.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-congas.jpg",
+   "source": "Artwork supplied by the MindSpin founder (02_Congas.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-marimba.jpg",
+   "source": "Artwork supplied by the MindSpin founder (03_Marimba.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-eguitar.jpg",
+   "source": "Artwork supplied by the MindSpin founder (04_Electric_guitar.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-aguitar.jpg",
+   "source": "Artwork supplied by the MindSpin founder (05_Acoustic_guitar.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-bass.jpg",
+   "source": "Artwork supplied by the MindSpin founder (06_Bass_guitar.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-violin.jpg",
+   "source": "Artwork supplied by the MindSpin founder (07_Violin.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-cello.jpg",
+   "source": "Artwork supplied by the MindSpin founder (08_Cello.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-harp.jpg",
+   "source": "Artwork supplied by the MindSpin founder (09_Harp.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-flute.jpg",
+   "source": "Artwork supplied by the MindSpin founder (10_Flute.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 1254x1254, resampled to 2048x2048"
+  },
+  {
+   "file": "k-clarinet.jpg",
+   "source": "Artwork supplied by the MindSpin founder (11_Clarinet.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-trumpet.jpg",
+   "source": "Artwork supplied by the MindSpin founder (12_Trumpet.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-horn.jpg",
+   "source": "Artwork supplied by the MindSpin founder (13_French_horn.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-trombone.jpg",
+   "source": "Artwork supplied by the MindSpin founder (14_Trombone.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-synth.jpg",
+   "source": "Artwork supplied by the MindSpin founder (15_Synthesizer.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  },
+  {
+   "file": "k-eperc.jpg",
+   "source": "Artwork supplied by the MindSpin founder (16_Electronic_percussion.png, 18 Dec 2026)",
+   "author": "MindSpin",
+   "licence": "Founder-supplied artwork; commercial rights to be confirmed by the founder",
+   "credit": "MindSpin",
+   "use": "review",
+   "note": "original 252x380, resampled to 512x1024"
+  }
+ ]
 }
