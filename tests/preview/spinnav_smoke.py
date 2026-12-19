@@ -36,6 +36,17 @@ with sync_playwright() as pw:
     edn = J("__gx.kscope().looks.filter(v=>v.fam==='inst').map(v=>v.n)")
     at('sh-spin', 3, 0, 0); ins = J("__as.RG[1].list.map(x=>x.n)"); check(len(ins) == 18 and ins == edn, f'Instruments: the eighteen editions on the inner ring ({len(ins)}: {ins[:4]}…)')
     check(J("__as.RG[1].list.every(x=>x.ic.startsWith('pic:shots/fidget-k-'))"), 'the editions show their own miniatures on the ring')
+    J("__as.doSelect()"); pg.wait_for_timeout(400)   # Select on Instruments: both rings fill with editions, like Kaleidoscopes
+    outer = J("__as.RG[0].list.map(x=>x.n)"); inner = J("__as.RG[1].list.map(x=>x.n)"); fr = J("__as.S.frame")
+    check(fr == 'spf-instruments' and len(outer) == 9 and len(inner) == 9 and sorted(outer + inner) == sorted(edn), f'Select on Instruments: both rings fill with editions ({outer[:3]}… outside, {inner[:3]}… inside)')
+    for ring, idx in ((0, 0), (0, 8), (1, 0), (1, 8)):
+        want = (outer if ring == 0 else inner)[idx]
+        J(f"(()=>{{__as.S.frame='spf-instruments'; __as.fillRings(0,[{idx if ring == 0 else 0},{idx if ring == 1 else 0},0]); __as.setFocus({ring}); __as.commitView(true)}})()"); pg.wait_for_timeout(250)
+        J("__as.doSelect()"); pg.wait_for_timeout(1300)
+        on = J("__gx.G.on && __gx.G.cur.id==='kscope'"); got = J("__gx.G.cur.test.VARS[__gx.G.cur.test.K.shown].n") if on else None
+        check(on and got == want, f'Instruments: Select on the {"outer" if ring == 0 else "inner"} ring launches {want} ({got})')
+        J("document.querySelector('#gxx').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(700)
+        sp = spot(); check(not J("document.getElementById('gx').classList.contains('on')") and sp[0] == 'spf-instruments' and want in sp, f'Home goes back to the same spot {sp}')
     for k in range(18):
         at('sh-spin', 3, k, 1); want = ins[k]; J("__as.doSelect()"); pg.wait_for_timeout(900)
         on = J("__gx.G.on && __gx.G.cur.id==='kscope'"); got = J("__gx.G.cur.test.VARS[__gx.G.cur.test.K.shown].n") if on else None

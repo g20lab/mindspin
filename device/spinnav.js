@@ -23,7 +23,7 @@ const SPINNERS = (() => {
   /* Instruments (founder, 18 Dec 2026): the Kaleidoscope's Instrument editions (its own engine with the founder's artwork and
      each instrument's sound) are the Instruments collection on the wheel; trial 151's separate instrument experiences
      (inst.js) were rejected and stay in the code, off the wheel */
-  const INSTK = KS ? look(v => v.fam === 'inst').map(k => Object.assign(k, { ring: 0 })) : [];
+  const INSTK = KS ? look(v => v.fam === 'inst').map((k, i) => Object.assign(k, { ring: i < 9 ? 0 : 1 })) : [];   /* both rings, like Kaleidoscopes (founder, 18 Dec 2026): keys and strings outside; winds, brass and percussion inside */
   /* the collection registry (device/games/xp.js, 18 Dec 2026): the three families above are its first entries, in this order;
      Instruments, Nature, Architecture, Sports and Cosmos are registered there, hidden, and join the wheel by themselves once
      they hold a ready experience (a family of its own, one experience each on the wheel, opened by its open()). */
@@ -31,7 +31,7 @@ const SPINNERS = (() => {
   if (XP) { FAMS.forEach((f, i) => XP.collection({ id: f.id, n: f.n, full: f.full, ic: f.ic, hue: f.hue, pics: f.pics, own: true, order: i }));
     XP.visible().filter(c => !c.own).forEach(c => FAMS.push({ id: c.id, n: c.n, full: c.full || c.n, ic: c.ic, hue: c.hue, pics: c.pics || [],
       kids: c.id === 'instruments' && INSTK.length ? INSTK : XP.items(c.id).map(e => ({ id: c.id + '-' + e.id, n: e.n, ic: e.ic, hue: e.hue || c.hue, pics: e.pics || [], open: e.open })) }));
-    const fi = FAMS.find(f => f.id === 'instruments'); if (fi && INSTK.length) { fi.pics = INSTK.slice(0, 3).map(k => k.pics[0]); fi.full = 'Instrument kaleidoscopes'; } }
+    const fi = FAMS.find(f => f.id === 'instruments'); if (fi && INSTK.length) { fi.pics = INSTK.map(k => k.pics[0]); fi.full = 'Instrument kaleidoscopes'; fi.both = true; fi.tri = true; } }
 
   const cat = { id: 'sh-spin', kind: 'shelf', n: fid.n || 'FidgetSpin', ic: fid.ic, hue: fid.hue || '#ffd166', line: fid.line || 'Spinners to play.', parent: 'home', c: [], pics: { list: ['shots/fidget-1.jpg', 'shots/fidget-2.jpg', 'shots/fidget-3.jpg'] } };
   NODES[cat.id] = cat;
