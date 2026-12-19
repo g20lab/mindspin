@@ -168,7 +168,7 @@ with sync_playwright() as pw:
     J("MSOFF.apply()"); pg.wait_for_load_state(); pg.wait_for_function("window.MSOFF && MSOFF.ready", timeout=30000); pg.wait_for_timeout(1000)
     J("document.getElementById('msstw') && document.getElementById('msstw').remove()")
     up_list = J("MSOFF.scan().then(()=>MSOFF.updates().map(s=>[s.pid,s.upd+s.need]))")   # as the storage screen does when it opens
-    i4 = len(LOG); r = J("MSOFF.install(MSOFF.updates().map(s=>s.pid))"); pkg_bytes = bytes_since(i4)
+    i4 = len(LOG); r = J("MSOFF.install(MSOFF.updates().map(s=>s.pid))"); pkg_bytes = bytes_since(i4, lambda p: not p.endswith('/sw.js'))   # the browser's own new-version check of sw.js can land in this window; it isn't a package file
     check('16 Install an individual game/instrument update', J("BUILD_ID") == '20990101000001' and up_list and up_list[0][0] == 'snd:tuba' and r['ok'],
           f'new console staged then applied on tap; updates offered: {up_list}')
     unrelated = [p for p, _, _ in LOG[i3:] if ('/samples2/' in p or '/shots/' in p or '/fonts/' in p or '/lib/' in p) and 'tuba/41.mp3' not in p]
